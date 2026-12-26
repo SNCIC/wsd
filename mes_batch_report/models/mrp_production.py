@@ -1,6 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from odoo import Command, _, models
+from odoo import _, models
 from odoo.exceptions import UserError
 
 
@@ -8,7 +8,12 @@ class MrpProduction(models.Model):
     _inherit = 'mrp.production'
 
     def action_open_batch_work_report_wizard(self):
-        """Open the batch work report wizard for the selected manufacturing orders."""
+        """Open the batch work report workbench for the selected orders.
+
+        Cross-route batches are supported: every order must carry its own
+        valid MES route, the workbench builds the lines and every cap per
+        (order, node of its own route). Same company and valid state stay
+        required."""
         if not self:
             raise UserError(_('Please select at least one manufacturing order.'))
         invalid = self.filtered(
@@ -22,19 +27,12 @@ class MrpProduction(models.Model):
             ))
         if len(self.company_id) > 1:
             raise UserError(_('Selected manufacturing orders must belong to the same company.'))
-        if len(self.mes_route_id) > 1:
-            raise UserError(_('Selected manufacturing orders must use the same MES route.'))
-        wizard = self.env['mes.batch.work.report.wizard'].create({
-            'mo_ids': [Command.set(self.ids)],
-        })
-        wizard._onchange_mo_ids()
         return {
             'name': _('批量报工'),
-            'type': 'ir.actions.act_window',
-            'res_model': 'mes.batch.work.report.wizard',
-            'res_id': wizard.id,
-            'view_mode': 'form',
+            'type': 'ir.actions.client',
+            'tag': 'mes_batch_report.workbench',
             'target': 'current',
+            'params': {'mo_ids': self.ids},
         }
 
     def _mes_post_receipts_for_mos(self, reports=None):

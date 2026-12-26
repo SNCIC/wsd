@@ -13,6 +13,7 @@
                     </group>
                     <group>
                         <field name="price"/>
+                        <field name="piece_rate_factor"/>
                         <field name="rate_id" invisible="1"/>
                     </group>
                 </group>

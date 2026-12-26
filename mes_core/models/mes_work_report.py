@@ -4,6 +4,37 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
 
+def distribute_cents(total, shares):
+    """Split ``total`` (money) across ``shares`` without losing a cent.
+
+    The total is rounded to cents first, every share takes its floor cents, and
+    the leftover cents go to the largest fractional remainders, ties broken
+    from the last share to the first (stable input order: re-sorting the
+    shares never changes the result). Returns one 2-decimal amount per share,
+    and the amounts always add up exactly to the rounded total.
+    """
+    count = len(shares)
+    if count <= 0:
+        return []
+    total_cents = int(round(round(total or 0.0, 2) * 100))
+    base = float(sum(shares))
+    if base <= 0.0:
+        return [0.0] * count
+    if count == 1:
+        return [total_cents / 100.0]
+    raw = [total_cents * share / base for share in shares]
+    floors = [int(cents) for cents in raw]
+    leftover = total_cents - sum(floors)
+    if leftover > 0:
+        # largest fractional remainder first; on a tie the later share is
+        # served first (stable order from the end)
+        order = sorted(
+            range(count), key=lambda i: (-(raw[i] - floors[i]), -i))
+        for i in order[:leftover]:
+            floors[i] += 1
+    return [cents / 100.0 for cents in floors]
+
+
 class MesWorkReport(models.Model):
     _name = 'mes.work.report'
     _description = 'MES Shopfloor Work Report (Normal / Rework)'
@@ -666,10 +697,14 @@ class MesWorkReportLine(models.Model):
     piece_qty = fields.Float(
         string='Piece Qty',
         default=0.0,
-        help='Quantity this operator actually did. The piece amount is '
-             'computed from this quantity (qty x unit price x rate factor), '
-             'not from a share of the report quantity: operators working on '
-             'the same report each carry their own quantity.',
+        help='Quantity this operator did of the good quantity reported by '
+             'the report. The piece amount is computed from this quantity '
+             '(qty x unit price x rate factor, x the operator weight as '
+             'well for weight-split lines). The operators of one report '
+             'share the reported good quantity: the batch wizard splits it '
+             'across them by their weights (By Quantity mode) or gives '
+             'every row the whole quantity and splits the amount by weight '
+             '(Split by Weight mode).',
     )
     piece_unit_price = fields.Float(
         string='Unit Price',
@@ -699,20 +734,52 @@ class MesWorkReportLine(models.Model):
         string='Piece Rate Factor',
         digits=(16, 3),
         default=1.0,
-        help='Multiplier for piece-rate payroll. Rework reports pay the normal '
-             'node price of the report date, so they keep the default 1.0; '
-             'kept with 3 decimals so a rate such as 1.125 stays exact.',
+        help='Multiplier for piece-rate payroll. Quantity mode and rework '
+             'reports keep the default 1.0; ratio (split by weight) batch '
+             'reporting stores the pay ratio of the rate version in force on '
+             'the report date, so a later ratio change never rewrites the '
+             'settled amounts; kept with 3 decimals so a ratio such as '
+             '0.4 stays exact.',
     )
 
     @api.depends('piece_qty', 'piece_unit_price', 'piece_rate_factor',
-                 'weight', 'qty_calc_mode')
+                 'weight', 'qty_calc_mode',
+                 'report_id.line_ids.piece_qty',
+                 'report_id.line_ids.piece_unit_price',
+                 'report_id.line_ids.piece_rate_factor',
+                 'report_id.line_ids.weight',
+                 'report_id.line_ids.qty_calc_mode')
     def _compute_piece_amount(self):
+        """Crew amounts of one report are settled as a whole: the process
+        amount (rounded to cents) is shared across the operator lines by
+        their shares, so the amounts add up to the process amount and no
+        cent is lost between the rows (largest-remainder split, ties from
+        the last row to the first).
+
+        By quantity the process amount is the sum of the row amounts; by
+        ratio (weight mode) it is good qty x unit price x the pay ratio —
+        the weights (which total 100% on a valid report) share that amount
+        proportionally, so a row with 20% of the weights gets 20% of the
+        process amount whatever the other rows carry."""
+        groups = {}
         for line in self:
-            factor = line.weight / 100.0 if line.qty_calc_mode == 'weight' else 1.0
-            line.piece_amount = round(
-                line.piece_qty * line.piece_unit_price * line.piece_rate_factor * factor,
-                2,
-            )
+            key = line.report_id
+            groups.setdefault(key, self.env['mes.work.report.line'])
+            groups[key] |= line
+        for lines in groups.values():
+            shares = [
+                line.piece_qty * line.piece_unit_price * line.piece_rate_factor * (
+                    line.weight / 100.0 if line.qty_calc_mode == 'weight' else 1.0)
+                for line in lines
+            ]
+            total = sum(shares)
+            if lines[0].qty_calc_mode == 'weight':
+                weight_total = sum(lines.mapped('weight')) / 100.0
+                if weight_total > 0.0:
+                    total = total / weight_total
+            amounts = distribute_cents(total, shares)
+            for line, amount in zip(lines, amounts):
+                line.piece_amount = amount
 
     @api.onchange('weight')
     def _onchange_weight(self):

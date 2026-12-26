@@ -1,0 +1,64 @@
+.o_mes_batch_workbench {
+    height: 100%;
+    min-height: 0;
+    background: var(--bs-body-bg);
+
+    .o_workbench_top,
+    .o_workbench_footer {
+        background-color: #f1f5f9;
+    }
+
+    .o_workbench_columns {
+        display: grid;
+        grid-template-columns: minmax(0, 58fr) minmax(0, 42fr);
+
+        @media (max-width: 840px) {
+            grid-template-columns: minmax(0, 1fr);
+            .o_workbench_right {
+                border-left: 0 !important;
+                border-top: 1px solid $border-color;
+            }
+        }
+    }
+
+    .o_workbench_group {
+        margin-bottom: $spacer;
+    }
+
+    table {
+        font-variant-numeric: tabular-nums;
+    }
+
+    .o_wb_check {
+        width: 34px;
+        text-align: center;
+        input {
+            width: 16px;
+            height: 16px;
+            accent-color: $primary;
+            cursor: pointer;
+        }
+    }
+
+    .o_wb_qty input {
+        width: 80px;
+        text-align: right;
+    }
+
+    .o_wb_active,
+    .o_wb_active:hover > * {
+        background: rgba(var(--bs-primary-rgb), 0.08);
+        box-shadow: inset 3px 0 $primary;
+    }
+
+    tr.o_wb_error_row {
+        cursor: pointer;
+        td {
+            padding-block: 2px;
+        }
+    }
+
+    .o_workbench_right {
+        min-width: 0;
+    }
+}

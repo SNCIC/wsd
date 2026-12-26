@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="mes_batch_report.WorkbenchConfirmDialog">
+        <Dialog size="'md'" title="props.title" modalRef="modalRef">
+            <p class="text-prewrap" t-out="props.body"/>
+            <t t-set-slot="footer">
+                <button class="btn btn-secondary" t-on-click="cancel" t-esc="props.cancelLabel" data-hotkey="x"/>
+                <button class="btn btn-primary" t-on-click="confirm" t-esc="props.confirmLabel" data-hotkey="q"/>
+            </t>
+        </Dialog>
+    </t>
+
+    <t t-name="mes_batch_report.Workbench">
+        <div class="o_mes_batch_workbench d-flex flex-column h-100">
+            <!-- top bar -->
+            <div class="o_workbench_top border-bottom bg-view">
+                <div class="d-flex align-items-center flex-wrap gap-2 py-2 px-3">
+                    <strong class="fs-5 me-2">批量报工</strong>
+                    <span class="text-muted" t-out="state.lines.length + ' processes / ' + groupedLines.length + ' orders'"/>
+                    <span class="text-muted" t-if="state.teamName" t-out="'· ' + state.teamName"/>
+                    <div class="ms-auto d-flex align-items-center flex-wrap gap-2">
+                        <label class="d-flex align-items-center gap-1">
+                            <span>整批方式</span>
+                            <select class="form-select form-select-sm" t-att-value="state.mode" t-on-change="onModeChange">
+                                <option value="qty">按数量</option>
+                                <option value="weight">按比例</option>
+                            </select>
+                        </label>
+                        <label class="d-flex align-items-center gap-1">
+                            <span>班组</span>
+                            <select class="form-select form-select-sm" t-att-value="state.teamId" t-on-change="onTeamChange">
+                                <option value="0">—</option>
+                                <t t-foreach="state.teams" t-as="team" t-key="team.id">
+                                    <option t-att-value="team.id" t-out="team.display_name"/>
+                                </t>
+                            </select>
+                        </label>
+                        <label class="d-flex align-items-center gap-1">
+                            <span>班次</span>
+                            <select class="form-select form-select-sm" t-att-value="state.shift" t-on-change="onShiftChange">
+                                <option value="day">白班</option>
+                                <option value="night">夜班</option>
+                                <option value="mid">中班</option>
+                            </select>
+                        </label>
+                        <label class="d-flex align-items-center gap-1">
+                            <span>类型</span>
+                            <select class="form-select form-select-sm" t-att-value="state.reportType" t-on-change="onReportTypeChange">
+                                <option value="normal">正常生产</option>
+                                <option value="rework">返修</option>
+                            </select>
+                        </label>
+                        <label class="d-flex align-items-center gap-1">
+                            <span>报工时间</span>
+                            <input type="datetime-local" class="form-control form-control-sm"
+                                   t-att-value="state.startTime" t-on-change="onStartTimeChange"/>
+                        </label>
+                    </div>
+                </div>
+                <div class="px-3 pb-2 d-flex flex-wrap gap-2" t-if="checkedLines.length">
+                    <span class="badge text-bg-info">勾选 <t t-out="checkedLines.length"/> 行 · 批量调整人员</span>
+                    <select class="form-select form-select-sm w-auto" t-on-change="batchAdd">
+                        <option value="0">＋ 批量增加人员…</option>
+                        <t t-foreach="state.teamMembers" t-as="member" t-key="member.employee_id">
+                            <option t-att-value="member.employee_id" t-out="member.employee_name"/>
+                        </t>
+                    </select>
+                    <select class="form-select form-select-sm w-auto" t-on-change="batchRemove">
+                        <option value="0">－ 批量移除人员…</option>
+                        <t t-foreach="state.teamMembers" t-as="member" t-key="member.employee_id">
+                            <option t-att-value="member.employee_id" t-out="member.employee_name"/>
+                        </t>
+                    </select>
+                </div>
+            </div>
+
+            <!-- columns -->
+            <div class="o_workbench_columns flex-grow-1 overflow-hidden">
+                <!-- left: orders & processes -->
+                <div class="o_workbench_left overflow-auto p-3">
+                    <div t-if="state.loading" class="text-center py-5">
+                        <i class="fa fa-circle-o-notch fa-spin fa-2x text-muted" role="img" aria-label="Loading"/>
+                    </div>
+                    <div t-else="">
+                        <div t-if="!state.lines.length" class="alert alert-warning">
+                            所选订单没有可报工序，请确认订单已确认且配置了工艺路线。
+                        </div>
+                        <t t-foreach="groupedLines" t-as="group" t-key="group.mo_id">
+                            <div class="o_workbench_group">
+                                <label class="d-flex align-items-center gap-2 py-1 fw-semibold border-bottom">
+                                    <input type="checkbox"
+                                           t-att-checked="group.lines.every((l) => l.checked)"
+                                           t-on-change="(ev) => toggleGroup(group, ev.target.checked)"/>
+                                    <t t-out="group.mo_name"/>
+                                    <small class="text-muted fw-normal" t-out="group.product_name + ' · 计划 ' + group.plan_qty + ' 件'"/>
+                                </label>
+                                <table class="table table-sm table-hover align-middle mb-2">
+                                    <thead>
+                                        <tr>
+                                            <th class="o_wb_check"></th>
+                                            <th class="text-start">工序</th>
+                                            <th>已报</th>
+                                            <th>可报</th>
+                                            <th>本次合格</th>
+                                            <th>不良</th>
+                                            <th>人数</th>
+                                            <th>工资 / 元</th>
+                                            <th>预计入库</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="group.lines" t-as="line" t-key="line.node_id">
+                                            <tr t-att-class="{
+                                                    o_wb_active: lineKey(line) === state.currentKey,
+                                                    'table-danger': lineError(line),
+                                                }" t-on-click="() => selectLine(line)">
+                                                <td class="o_wb_check" t-on-click="(ev) => { ev.stopPropagation(); toggleCheck(line, ev.target.checked); }">
+                                                    <input type="checkbox" t-att-checked="line.checked"/>
+                                                </td>
+                                                <td class="text-start">
+                                                    <t t-out="line.node_name"/>
+                                                    <span class="text-muted ms-1" t-if="line.track_mode and line.track_mode.indexOf('pass') >= 0">· 过站</span>
+                                                    <span class="badge text-bg-secondary ms-1" t-if="previewOf(line).max_good !== undefined and previewOf(line).max_good !== null" t-out="'上限 ' + previewOf(line).max_good"/>
+                                                </td>
+                                                <td class="text-end" t-out="line.reported_qty"/>
+                                                <td class="text-end" t-out="line.remaining_qty"/>
+                                                <td class="o_wb_qty">
+                                                    <input type="number" min="0" class="form-control form-control-sm text-end"
+                                                           t-att-value="line.qty_good"
+                                                           t-on-change="(ev) => onLineQty(line, ev)"/>
+                                                </td>
+                                                <td class="o_wb_qty">
+                                                    <input type="number" min="0" class="form-control form-control-sm text-end"
+                                                           t-att-value="line.qty_ng"
+                                                           t-on-change="(ev) => onLineNg(line, ev)"/>
+                                                </td>
+                                                <td class="text-end" t-out="line.employees.length"/>
+                                                <td class="text-end" t-out="lineAmount(line) !== undefined ? lineAmount(line).toFixed(2) : '—'"/>
+                                                <td class="text-end" t-out="previewOf(line).expected_receipt_qty ? previewOf(line).expected_receipt_qty : '—'"/>
+                                            </tr>
+                                            <tr t-if="lineError(line)" class="o_wb_error_row" t-on-click="() => selectLine(line)">
+                                                <td colspan="9" class="text-danger small ps-4">
+                                                    <i class="fa fa-exclamation-triangle me-1" role="img" aria-hidden="true"/>
+                                                    <t t-out="line.mo_name + ' · ' + line.node_name + '：' + lineError(line)"/>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </t>
+                    </div>
+                </div>
+
+                <!-- right: crew of the current line -->
+                <aside class="o_workbench_right border-start overflow-auto p-3">
+                    <t t-if="currentLine">
+                        <div class="d-flex align-items-baseline gap-2">
+                            <span class="text-primary fw-semibold">当前工序 · 人员分配</span>
+                        </div>
+                        <h6 class="mt-1 mb-2">
+                            <t t-out="currentLine.mo_name + ' / ' + currentLine.node_name"/>
+                        </h6>
+                        <small class="text-muted d-block mb-2">
+                            合格 <t t-out="currentLine.qty_good"/> 件
+                            · 工价 ¥<t t-out="currentLine.piece_unit_price"/>
+                            · <t t-if="isWeightMode()">计薪比例 <t t-out="(currentLine.pay_ratio * 100) + '%'"
+                                t-if="currentLine.pay_ratio !== undefined"/></t>
+                            <t t-else="">按数量</t>
+                        </small>
+                        <div class="alert py-2 px-3" t-att-class="lineError(currentLine) ? 'alert-danger' : 'alert-info'">
+                            本工序工资 <strong t-out="'¥' + (lineAmount(currentLine) !== undefined ? lineAmount(currentLine).toFixed(2) : '0.00')"/>
+                            <span class="ms-2" t-att-class="lineError(currentLine) ? 'text-danger' : 'text-success'">
+                                <t t-if="lineError(currentLine)" t-out="lineError(currentLine)"/>
+                                <t t-else="">已分配完成</t>
+                            </span>
+                        </div>
+                        <table class="table table-sm align-middle">
+                            <thead>
+                                <tr>
+                                    <th class="text-start">人员</th>
+                                    <th t-if="!isWeightMode()">个人数量</th>
+                                    <th t-if="isWeightMode()">比例 %</th>
+                                    <th t-if="isWeightMode()" class="text-center">固定</th>
+                                    <th>金额 / 元</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="lineEmployees(currentLine)" t-as="row" t-key="row.employee_id">
+                                    <tr>
+                                        <td t-out="row.employee_name"/>
+                                        <td t-if="!isWeightMode()" class="o_wb_qty">
+                                            <input type="number" min="0" step="0.001" class="form-control form-control-sm text-end"
+                                                   t-att-value="row.qty"
+                                                   t-on-change="(ev) => onRowQty(currentLine, row, ev)"/>
+                                        </td>
+                                        <td t-if="isWeightMode()" class="o_wb_qty">
+                                            <input type="number" min="0" step="0.001" class="form-control form-control-sm text-end"
+                                                   t-att-value="row.weight"
+                                                   t-on-change="(ev) => onRowWeight(currentLine, row, ev)"/>
+                                        </td>
+                                        <td t-if="isWeightMode()" class="text-center">
+                                            <input type="checkbox" t-att-checked="row.weight_fixed"
+                                                   t-on-change="(ev) => onRowFixed(currentLine, row, ev)"/>
+                                        </td>
+                                        <td class="text-end" t-out="row.amount.toFixed(2)"/>
+                                        <td>
+                                            <button class="btn btn-link btn-sm text-danger p-0" t-on-click="() => removeEmployee(currentLine, row.employee_id)">移除</button>
+                                        </td>
+                                    </tr>
+                                </t>
+                                <tr t-if="!currentLine.employees.length">
+                                    <td colspan="5" class="text-muted">未分配人员（可直接提交，或从下方添加）</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div class="d-flex flex-wrap gap-2">
+                            <select class="form-select form-select-sm w-auto" t-on-change="(ev) => addEmployee(currentLine, ev)"
+                                    t-if="availableEmployees(currentLine).length">
+                                <option value="0">＋ 添加人员…</option>
+                                <t t-foreach="availableEmployees(currentLine)" t-as="member" t-key="member.employee_id">
+                                    <option t-att-value="member.employee_id" t-out="member.employee_name"/>
+                                </t>
+                            </select>
+                            <button class="btn btn-outline-secondary btn-sm" t-on-click="resplitCurrent">本行重新均分</button>
+                        </div>
+                        <small class="text-muted d-block mt-2" t-if="!isWeightMode()">
+                            手调后保留个人数量，差额需分配完才能提交。
+                        </small>
+                        <small class="text-muted d-block mt-2" t-else="">
+                            手改比例自动固定，其余人员均分余额；删除固定人员后其份额回到可分配余额。
+                        </small>
+                    </t>
+                    <div t-else="" class="text-muted">点击左侧工序查看人员分配。</div>
+                </aside>
+            </div>
+
+            <!-- footer -->
+            <footer class="o_workbench_footer border-top bg-view d-flex align-items-center gap-3 px-3 py-2">
+                <span>预计入库 <strong t-out="totalReceipt"/> 件</span>
+                <span>应分工资 <strong class="text-primary" t-out="'¥' + totalAmount.toFixed(2)"/></span>
+                <span t-att-class="errorCount ? 'text-danger' : 'text-success'">
+                    <t t-if="errorCount" t-out="errorCount + ' 行异常'"/>
+                    <t t-else="">校验通过</t>
+                </span>
+                <span class="ms-auto d-flex gap-2">
+                    <button class="btn btn-secondary" t-on-click="cancel">取消</button>
+                    <button class="btn btn-primary" t-att-disabled="!canSubmit" t-on-click="submitReport">
+                        <t t-if="state.busy">提交中…</t>
+                        <t t-else="">核对并提交</t>
+                    </button>
+                </span>
+            </footer>
+        </div>
+    </t>
+</templates>
