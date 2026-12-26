@@ -47,6 +47,7 @@ PUSH_BATCH_LIMIT = 50
 # same query: the account answers one row per **entry**, the header repeating on
 # each of them (the same shape the receivable conditions have).
 PRICE_LIST_HEADER_FIELDS = (
+    "FID",
     "FNumber",
     "FName",
     "FSupplierID.FNumber",
@@ -537,6 +538,47 @@ class SnPurchasePriceList(models.Model):
             entry["FNote"] = line.sn_note
         return entry
 
+    def _kingdee_ensure_master_id(self):
+        """Read the internal id of a list the account already holds.
+
+        A list read from the account keeps its number and its internal id. The
+        import stores the id from ``FID``; a list imported before that field was
+        read has none yet, and saving it without ``FID`` makes the account treat
+        the Save as a new document ("编码唯一"). The id is looked up by number the
+        first time such a list is pushed and stored on the record. A list the
+        account does not hold (a new list numbered here) has nothing to look up
+        and is created by its Save.
+        """
+        self.ensure_one()
+        if (self.kingdee_master_id or "").strip().isdigit():
+            return self.kingdee_master_id
+        number = self._kingdee_number()
+        if not number:
+            return False
+        client = self.env[CLIENT_MODEL]
+        if not client.is_enabled():
+            return False
+        filter_string = "FNumber = '%s'" % number.replace("'", "''")
+        for row in client.iter_bill_query(
+            PRICE_LIST_FORM_ID, "FID,FNumber", filter_string=filter_string,
+            order_string="FNumber",
+        ):
+            if (self._kingdee_text(self._kingdee_row_value(row, "FNumber"))
+                    or "").strip() != number:
+                continue
+            master_id = self._kingdee_text(self._kingdee_row_value(row, "FID"))
+            if master_id.isdigit():
+                self.with_context(sn_kingdee_syncing=True).write({
+                    "kingdee_master_id": master_id,
+                })
+                return master_id
+        return False
+
+    def _kingdee_prepare_save(self):
+        self.ensure_one()
+        self._kingdee_ensure_master_id()
+        return super()._kingdee_prepare_save()
+
     def _kingdee_payload(self, client):
         """``Save`` model of the price list: header flat, entries nested."""
         self.ensure_one()
@@ -771,6 +813,11 @@ class SnPurchasePriceList(models.Model):
             values.pop("price_type")
         if not self._kingdee_can_store("price_object", values["price_object"]):
             values.pop("price_object")
+        master_id = (header.get("FID") or "").strip()
+        if master_id.isdigit():
+            # The internal id is what lets a later Save update this list instead
+            # of being taken as a new one ("编码唯一").
+            values["kingdee_master_id"] = master_id
         price_list = self.search(
             [("kingdee_number", "=", number)] + self._kingdee_company_domain(),
             limit=1)
