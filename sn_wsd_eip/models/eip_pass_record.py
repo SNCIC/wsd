@@ -31,13 +31,24 @@ def _eip_limit_text(value):
     return '%g' % value if value else ''
 
 
+def _eip_number_text(number):
+    """Transform result -> wide-table text: integral values lose the
+    '.0' (IDs like table numbers must stay plain digits)."""
+    if float(number).is_integer():
+        return '%d' % int(number)
+    return str(number)
+
+
 def _eip_item_text(item):
     """mes.test.item measured value -> the EIP line snapshot text:
-    the verbatim text when the device sent one, else the number."""
+    the verbatim text when the device sent one, else the number
+    (fixed-point, never scientific notation -- IDs like table numbers
+    must stay readable)."""
     if item.measured_text:
         return item.measured_text
     if item.measured_val:
-        return '%g' % item.measured_val
+        text = '%.10f' % item.measured_val
+        return text.rstrip('0').rstrip('.') or '0'
     return ''
 
 
@@ -57,6 +68,21 @@ BACKFILL_WINDOW_HOURS = 24
 ZONE_PACKET_MODELS = {
     '1009': 'sn.wsd.device.reflow.record',
     '1010': 'sn.wsd.device.wave.record',
+}
+
+# parameter-setting interfaces whose plant / nameplate codes come from
+# the unit archive (mes.unit) instead of any value mapping
+UNIT_IDENTITY_CODES = ('1008', '2004')
+
+# spec dictionary: the payload TEST_NAME of these interfaces is a fixed
+# test-process name, not the station/node name (1007 keeps its
+# per-point translated name)
+TEST_PROCESS_NAMES = {
+    '1002': '试验过程-耐压测试',
+    '1004': '试验过程-日计时误差',
+    '1008': '试验过程-参数设置',
+    '2003': '试验过程-耐压测试',
+    '2004': '试验过程-参数设置',
 }
 
 
@@ -394,7 +420,9 @@ class EipPassRecord(models.Model):
                     'pcb_code': (
                         unit.sn
                         if mapping.info_code != AGING_INFO_CODE else False),
-                    'test_name': node.name,
+                    'test_name': (
+                        TEST_PROCESS_NAMES.get(mapping.info_code)
+                        or node.name),
                     'check_time': log.pass_time,
                     'conclusion': 1 if log.result == 'fail' else 0,
                     'aging_in_time': unit.aging_checkin_at,
@@ -490,6 +518,24 @@ class EipPassRecord(models.Model):
             self._extract_aging_points()
         except Exception as exc:  # noqa: BLE001 -- deliberate tolerance
             _logger.warning('EIP aging extraction failed: %s', exc)
+        try:
+            self._fill_unit_identity()
+        except Exception as exc:  # noqa: BLE001 -- deliberate tolerance
+            _logger.warning('EIP unit identity fill failed: %s', exc)
+
+    def _fill_unit_identity(self):
+        """Unit-archive identity fill for parameter-setting rows: the
+        plant code is the unit's own SN, the nameplate code is the
+        external (nameplate) SN bound on the unit -- both straight from
+        mes.unit, no value mapping involved. Fill-empty only."""
+        for record in self.filtered(
+                lambda row: row.info_type_code in UNIT_IDENTITY_CODES
+                and row.unit_id):
+            unit = record.unit_id
+            record._fill_empty_values({
+                'plant_code': unit.sn,
+                'nameplate_code': unit.external_sn,
+            })
 
     def _extract_test_details(self):
         """Bucket 1: map the test items of the row's own report by
@@ -516,6 +562,17 @@ class EipPassRecord(models.Model):
                     continue
                 item = result.item_ids.filtered(
                     lambda line: line.item_name == mapping.source_key)[:1]
+                if not item and not record[mapping.eip_field]:
+                    # mixed-equipment stations: a pass carries only one
+                    # device's report (verification OR parameter
+                    # setting) while the interface needs items of both
+                    # -- fall back to the nearest other report of the
+                    # same unit at the same node
+                    item = self.env['mes.test.item'].search([
+                        ('test_record_id.unit_id', '=', result.unit_id.id),
+                        ('test_record_id.node_id', '=', result.node_id.id),
+                        ('item_name', '=', mapping.source_key),
+                    ], order='test_record_id desc, id desc', limit=1)
                 if item:
                     actual = _eip_item_text(item)
                     low = _eip_limit_text(item.lower_limit)
@@ -524,7 +581,7 @@ class EipPassRecord(models.Model):
                         # transform contract: cleanse the raw item value
                         # before it lands in the wide-table column
                         try:
-                            result_value = mapping._eip_call_transform(
+                            number, err = mapping._eip_call_transform(
                                 actual, low, up, item.item_name,
                                 mapping_index,
                                 {'project_name': item.item_name,
@@ -536,14 +593,14 @@ class EipPassRecord(models.Model):
                                 'EIP transform failed for %s: %s',
                                 mapping.source_key, exc)
                             continue
-                        if result_value is None:
+                        if err or number is None:
                             continue
-                        values[mapping.eip_field] = str(result_value)
+                        values[mapping.eip_field] = _eip_number_text(number)
                         line = record.line_ids.filtered(
                             lambda row: row.line_type == 'test_detail'
                             and row.project_name == item.item_name)[:1]
                         if line:
-                            line.cleansed_value = str(result_value)
+                            line.cleansed_value = _eip_number_text(number)
                     else:
                         values[mapping.eip_field] = actual
             if record._fill_empty_values(values):
