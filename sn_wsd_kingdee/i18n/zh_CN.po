@@ -11526,3 +11526,33 @@ msgid ""
 "such a route is enabled again when it is restored: a route the team disabled"
 " by hand stays disabled."
 msgstr "该工艺路线因在本系统作废而在金蝶禁用。只有这类路线恢复启用时才会在金蝶反禁用；在金蝶手工禁用的路线保持禁用。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
+msgid "%s has no Odoo validator to name as its Kingdee approver."
+msgstr "%s 没有可确定的 Odoo 验证人，无法写入金蝶审核人。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
+msgid "%(document)s cannot be pushed to Kingdee: its approver %(user)s has no Kingdee user mapping on account %(account)s and the account has no role account either. Map the user or configure the role account of the Kingdee account before pushing."
+msgstr "%(document)s 无法推送到金蝶：其审核人 %(user)s 在金蝶账套 %(account)s 没有用户映射，账套也没有配置默认岗位账号。请先为该用户维护映射，或配置金蝶账套的默认岗位账号后再推送。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
+msgid "%(document)s: Kingdee did not keep the approver %(user)s on %(number)s (Kingdee holds %(current)s)."
+msgstr "%(document)s：金蝶未在 %(number)s 上保留审核人 %(user)s（金蝶当前为 %(current)s）。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid "%(document)s: the Kingdee stock location %(location)s has no configured bin dimensions."
+msgstr "%(document)s：金蝶仓位 %(location)s 未配置仓位维度。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
+msgid "%(document)s: the Kingdee stock location %(location)s of the purchase receipt %(number)s has no bin dimensions."
+msgstr "%(document)s：金蝶采购入库单 %(number)s 的仓位 %(location)s 没有仓位维度值。"

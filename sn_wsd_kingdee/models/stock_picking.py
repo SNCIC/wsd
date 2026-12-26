@@ -326,9 +326,26 @@ class StockPicking(models.Model):
     def _kingdee_bill_kind(self):
         return self._kingdee_picking_kind()
 
+    def _kd_validated_by_candidates(self):
+        """Users who validated the transfer (the validators of the record)."""
+        self.ensure_one()
+        candidates = []
+        for field_name in ("sn_iqc_validated_by_id", "sn_prn_validated_by_id"):
+            if field_name in self._fields and self[field_name]:
+                user = self[field_name].sudo()
+                if user not in candidates:
+                    candidates.append(user)
+        return candidates
+
     def _kd_creator_candidates(self):
         self.ensure_one()
-        candidates = [self.create_uid]
+        kind = self._kingdee_picking_kind()
+        if kind in ("receive_bill", "subcontract_receive_bill",
+                    "receipt", "subcontract_receipt"):
+            candidates = list(self._kd_validated_by_candidates())
+        else:
+            candidates = []
+        candidates.append(self.create_uid)
         for field_name in (
                 "sn_receive_employee_id", "sn_issue_employee_id",
                 "sn_return_employee_id"):
@@ -342,6 +359,27 @@ class StockPicking(models.Model):
         if sale:
             candidates.extend(sale._kd_creator_candidates())
         return candidates
+
+    def _kd_approver_is_required(self):
+        self.ensure_one()
+        return self._kingdee_picking_kind() in (
+            "receive_bill", "subcontract_receive_bill",
+            "receipt", "subcontract_receipt",
+        )
+
+    def _kd_approver_candidates(self):
+        self.ensure_one()
+        kind = self._kingdee_picking_kind()
+        if kind in ("receive_bill", "subcontract_receive_bill"):
+            return self._kd_validated_by_candidates()
+        if kind in ("receipt", "subcontract_receipt"):
+            candidates = []
+            for receipt in self._kingdee_reception_receipt_pickings():
+                for user in receipt._kd_validated_by_candidates():
+                    if user not in candidates:
+                        candidates.append(user)
+            return candidates
+        return []
 
     def _kingdee_number_from_conversion(self):
         """Whether the account assigns the number when this transfer is converted.
@@ -1171,14 +1209,18 @@ class StockPicking(models.Model):
             save_entries.append(row)
         # Only the lines and the document id: sending the header fields again
         # makes the account recompute and clear the changed line quantities. The
-        # creator is the exception: a receive notice converted from a purchase
-        # order is created by the WebAPI session user, so the actual operator is
-        # written by the same update when the first push did not set it yet.
+        # creator and approver are the exception: a receive notice converted from
+        # a purchase order is created and audited by the WebAPI session user, so
+        # the Odoo validator is written by the same update when it is missing.
         header = {"FID": data.get("Id"), "FDetailEntity": save_entries}
         creator_ref = self._kd_creator_ref()
         creator_mismatch = bool(creator_ref) and (
             self._kingdee_document_creator_id(data)
             != str(creator_ref.get("FUserId") or "").strip())
+        approver_ref = self._kd_approver_ref()
+        approver_mismatch = bool(approver_ref) and (
+            self._kingdee_document_approver_id(data)
+            != str(approver_ref.get("FUserId") or "").strip())
         if not needs_save:
             for source_id, quantity in targets.items():
                 entry = matched[source_id]
@@ -1198,6 +1240,9 @@ class StockPicking(models.Model):
         if creator_mismatch:
             header["FCreatorId"] = creator_ref
             needs_save = True
+        if approver_mismatch:
+            header["FApproverId"] = approver_ref
+            needs_save = True
         if needs_save:
             # First update the kept lines without deleting the converted ones:
             # the account validates a line whose quantity changes only on an
@@ -1213,6 +1258,7 @@ class StockPicking(models.Model):
                 entries = []
         self._kingdee_verify_receive_entries(entries, targets, matched, number)
         self._kingdee_check_creator_applied(data, creator_ref, number)
+        self._kingdee_check_approver_applied(data, approver_ref, number)
         return data
 
     def _kingdee_push_receive_bill(self):
@@ -1259,6 +1305,11 @@ class StockPicking(models.Model):
                     self._kingdee_submit_audit(client, map_row, number)
                     data = self._kingdee_view_receive_bill(
                         client, master_id, number)
+            if self._kd_approver_is_required():
+                self._kingdee_ensure_approver(
+                    client, map_row.form_id, master_id, number)
+                data = self._kingdee_view_receive_bill(
+                    client, master_id, number)
             status = str(data.get("DocumentStatus") or "").strip()
             now = fields.Datetime.now()
             values = {
@@ -1747,7 +1798,8 @@ class StockPicking(models.Model):
         return {"Id": target_id, "BillNo": number}
 
     def _kingdee_new_stock_in_entry(self, base_entry, target, warehouse, lot,
-                                    status, receive_number):
+                                    status, receive_number,
+                                    stock_location_value=None):
         """Additional purchase receipt line for another batch of the same entry."""
         entry = {
             "FMaterialId": self._kd_ref(target["material"]),
@@ -1760,7 +1812,12 @@ class StockPicking(models.Model):
             base_entry.get("StockLocId_Id")
             or (base_entry.get("StockLocId") or {}).get("Id"))
         if stock_loc_id:
-            entry["FStockLocId"] = int(stock_loc_id)
+            if not stock_location_value:
+                raise UserError(_(
+                    "%(document)s: the Kingdee stock location %(location)s has no "
+                    "configured bin dimensions.",
+                ) % {"document": self.display_name, "location": stock_loc_id})
+            entry["FStockLocId"] = dict(stock_location_value)
         stock = self._kd_ref_number(base_entry.get("StockId")) or warehouse
         if stock:
             entry["FStockId"] = self._kd_ref(stock)
@@ -1853,11 +1910,20 @@ class StockPicking(models.Model):
             ) % {"number": number})
 
     def _kingdee_apply_stock_in(self, client, map_row, number, master_id,
-                                targets, receive_number):
+                                targets, receive_number, approver_ref=None):
         """Align the converted purchase receipt with the storage transfer."""
         self.ensure_one()
         data = self._kingdee_view_stock_in(client, master_id, number)
         entries = self._kingdee_stock_in_entries(data)
+        flex_ids = set()
+        for entry in entries:
+            flex = (
+                entry.get("StockLocId_Id")
+                or (entry.get("StockLocId") or {}).get("Id"))
+            if flex and str(flex).strip().isdigit():
+                flex_ids.add(int(flex))
+        flex_refs = self._kingdee_stock_location_refs(
+            client, sorted(flex_ids)) if flex_ids else {}
         groups = {}
         for target in targets:
             groups.setdefault(target["receive_entry_id"], []).append(target)
@@ -1919,7 +1985,19 @@ class StockPicking(models.Model):
                         entry.get("StockLocId_Id")
                         or (entry.get("StockLocId") or {}).get("Id"))
                     if stock_loc_id:
-                        values["FStockLocId"] = int(stock_loc_id)
+                        parts = flex_refs.get(int(stock_loc_id))
+                        if not parts:
+                            raise UserError(_(
+                                "%(document)s: the Kingdee stock location "
+                                "%(location)s of the purchase receipt %(number)s "
+                                "has no bin dimensions.",
+                            ) % {
+                                "document": self.display_name,
+                                "location": stock_loc_id,
+                                "number": number,
+                            })
+                        values["FStockLocId"] = self._kingdee_stock_location_value(
+                            "FStockLocId", parts)
                     if entry.get("Price") is not None:
                         values["FPrice"] = self._kd_float(entry.get("Price"))
                     if entry.get("TaxPrice") is not None:
@@ -1982,9 +2060,19 @@ class StockPicking(models.Model):
                             or (status and current_status != status)):
                         needs_save = True
                 else:
+                    base_loc_id = (
+                        base_entry.get("StockLocId_Id")
+                        or (base_entry.get("StockLocId") or {}).get("Id"))
+                    base_location_value = None
+                    if base_loc_id:
+                        parts = flex_refs.get(int(base_loc_id))
+                        if parts:
+                            base_location_value = self._kingdee_stock_location_value(
+                                "FStockLocId", parts)
                     values = self._kingdee_new_stock_in_entry(
                         base_entry, target, warehouse, lot, status,
-                        receive_number)
+                        receive_number,
+                        stock_location_value=base_location_value)
                     needs_save = True
                 save_entries.append(values)
         creator_ref = self._kd_creator_ref()
@@ -1992,6 +2080,12 @@ class StockPicking(models.Model):
             self._kingdee_document_creator_id(data)
             != str(creator_ref.get("FUserId") or "").strip())
         if creator_mismatch:
+            needs_save = True
+        approver_ref = approver_ref or self._kd_approver_ref()
+        approver_mismatch = bool(approver_ref) and (
+            self._kingdee_document_approver_id(data)
+            != str(approver_ref.get("FUserId") or "").strip())
+        if approver_mismatch:
             needs_save = True
         if needs_save:
             status = str(data.get("DocumentStatus") or "").strip()
@@ -2001,6 +2095,8 @@ class StockPicking(models.Model):
             header = {"FID": data.get("Id"), "FInStockEntry": save_entries}
             if creator_mismatch:
                 header["FCreatorId"] = creator_ref
+            if approver_mismatch:
+                header["FApproverId"] = approver_ref
             client.save(
                 map_row.form_id, header, res_record=self, IsDeleteEntry="False")
             if len(entries) != len(targets):
@@ -2010,6 +2106,7 @@ class StockPicking(models.Model):
             entries = self._kingdee_stock_in_entries(data)
         self._kingdee_verify_stock_in_entries(entries, targets, number)
         self._kingdee_check_creator_applied(data, creator_ref, number)
+        self._kingdee_check_approver_applied(data, approver_ref, number)
         return data
 
     def _kingdee_receive_notice_data(self, client, receipt):
@@ -2116,13 +2213,19 @@ class StockPicking(models.Model):
                     "state": "saved",
                 })
             data = self._kingdee_apply_stock_in(
-                client, map_row, number, master_id, targets, receive_number)
+                client, map_row, number, master_id, targets, receive_number,
+                approver_ref=receipt._kd_approver_ref())
             if map_row.auto_audit:
                 status = str(data.get("DocumentStatus") or "").strip()
                 if status != "C":
                     self._kingdee_submit_audit(client, map_row, number)
                     data = self._kingdee_view_stock_in(
                         client, master_id, number)
+            if receipt._kd_approver_is_required():
+                self._kingdee_ensure_approver(
+                    client, map_row.form_id, master_id, number,
+                    approver_ref=receipt._kd_approver_ref())
+                data = self._kingdee_view_stock_in(client, master_id, number)
             status = str(data.get("DocumentStatus") or "").strip()
             link.update({
                 "stock_in_number": data.get("BillNo") or number,
