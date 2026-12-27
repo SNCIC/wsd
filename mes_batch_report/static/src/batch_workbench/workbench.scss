@@ -8,6 +8,34 @@
         background-color: #f1f5f9;
     }
 
+    // top bar: keep every label+control on one line
+    .o_workbench_top label {
+        flex: 0 0 auto;
+        white-space: nowrap;
+        font-size: $font-size-sm;
+        color: $text-muted;
+    }
+
+    .o_workbench_top select,
+    .o_workbench_top input[type="datetime-local"] {
+        width: auto;
+        min-width: 110px;
+        flex: 0 0 auto;
+    }
+
+    .o_workbench_top input[type="datetime-local"] {
+        min-width: 180px;
+    }
+
+    // per-line team picker (opens a native-style dialog)
+    .o_wb_team_pick {
+        min-width: 140px;
+        max-width: 220px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
     .o_workbench_columns {
         display: grid;
         grid-template-columns: minmax(0, 58fr) minmax(0, 42fr);
@@ -29,25 +57,54 @@
         font-variant-numeric: tabular-nums;
     }
 
-    .o_wb_check {
-        width: 34px;
-        text-align: center;
-        input {
-            width: 16px;
-            height: 16px;
-            accent-color: $primary;
-            cursor: pointer;
+    // left table: click-to-select full-row highlight (no checkboxes),
+    // fixed column widths so headers match their columns
+    .o_workbench_left table {
+        table-layout: fixed;
+
+        th:nth-child(1) { width: auto; }
+        th:nth-child(2) { width: 70px; }   // 已报
+        th:nth-child(3) { width: 70px; }   // 可报
+        th:nth-child(4) { width: 120px; }  // 本次良数
+        th:nth-child(5) { width: 60px; }   // 不良
+        th:nth-child(6) { width: 50px; }   // 人员
+        th:nth-child(7) { width: 80px; }   // 单价 / ¥
+        th:nth-child(8) { width: 90px; }   // 总价 / ¥
+        th:nth-child(9) { width: 70px; }   // 入库数
+    }
+
+    .o_workbench_left tbody tr {
+        cursor: pointer;
+
+        &:hover:not(.o_wb_active) > td {
+            background: rgba(var(--primary-rgb), 0.06);
         }
     }
 
-    .o_wb_qty input {
-        width: 80px;
+    .o_wb_qty {
+        // keep the qty input on the column's right edge, under the
+        // right-aligned header, so the table columns line up
         text-align: right;
     }
 
-    .o_wb_active,
-    .o_wb_active:hover > * {
-        background: rgba(var(--bs-primary-rgb), 0.08);
+    .o_wb_qty input {
+        width: 100%;
+        max-width: 110px;
+        text-align: right;
+    }
+
+    // in the left table the qty cells are fixed-width columns: stretch the
+    // input to the full cell so its edges land under the header
+    .o_workbench_left .o_wb_qty input {
+        max-width: none;
+    }
+
+    // selected row: distinct full-row highlight, no per-cell decorations
+    tr.o_wb_active > td {
+        background: rgba(var(--primary-rgb), 0.15);
+    }
+
+    tr.o_wb_active > td:first-child {
         box-shadow: inset 3px 0 $primary;
     }
 
@@ -60,5 +117,44 @@
 
     .o_workbench_right {
         min-width: 0;
+
+        // fixed column widths: the crew table keeps a compact, predictable
+        // layout no matter how wide the pane is (no stretched gaps)
+        .table {
+            table-layout: fixed;
+
+            // Odoo-list-like look: bordered cells, zebra rows, column rules
+            --bs-table-border-color: #d5d9e0;
+            border: 1px solid #d5d9e0;
+            border-radius: 3px;
+            overflow: hidden;
+
+            th, td {
+                border-color: #e3e6eb;
+                padding-block: 6px;
+            }
+
+            thead th {
+                background: #f5f6f8;
+                border-bottom: 1px solid #d5d9e0;
+                font-weight: 600;
+            }
+
+            tbody tr:nth-child(even) td {
+                background: #fafbfc;
+            }
+
+            tbody td:not(:last-child) {
+                border-right: 1px solid #e9ecef;
+            }
+
+            .o_wb_col_qty    { width: 120px; }
+        .o_wb_col_hours  { width: 90px; }
+        .o_wb_col_wage   { width: 90px; }
+        .o_wb_col_price  { width: 90px; }
+            .o_wb_col_fixed { width: 48px; }
+            .o_wb_col_amt   { width: 100px; }
+            .o_wb_col_btn   { width: 64px; }
+        }
     }
 }

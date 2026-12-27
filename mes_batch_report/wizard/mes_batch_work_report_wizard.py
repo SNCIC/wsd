@@ -847,6 +847,20 @@ class MesBatchWorkReportWizard(models.TransientModel):
     # OWL console support (read-only helpers for the batch report console)
     # ------------------------------------------------------------------
     @api.model
+    def _mes_wizard_team_member_dicts(self, team):
+        """Plain roster dicts of ``team`` (the per-line "add operator"
+        source — with per-line teams every line carries its own roster)."""
+        return [
+            {
+                'employee_id': member.employee_id.id,
+                'employee_name': member.employee_id.name,
+                'weight': member.weight,
+                'weight_fixed': member.weight_fixed,
+            }
+            for member in team.member_ids.filtered('active')
+        ] if team else []
+
+    @api.model
     def _mes_wizard_line_dict(self, line):
         """Plain line values for the OWL batch report console."""
         rate, price, factor = line._mes_rate_and_price()
@@ -874,6 +888,7 @@ class MesBatchWorkReportWizard(models.TransientModel):
             'qty_scrap': line.qty_scrap,
             'team_id': line.team_id.id,
             'team_name': line.team_id.display_name,
+            'team_members': self._mes_wizard_team_member_dicts(line.team_id),
             'qty_calc_mode': line.qty_calc_mode,
             'shift': line.shift,
             'is_terminal': line.is_terminal,
@@ -999,7 +1014,8 @@ class MesBatchWorkReportWizard(models.TransientModel):
                 current = current_map.get((mo.id, node.id))
                 if current:
                     # team change: keep the typed quantities and work center,
-                    # apply the wizard team / calc mode / shift
+                    # apply the per-line team (fallback: the wizard default
+                    # team) / calc mode / shift
                     line_vals.append({
                         'mo_id': mo.id,
                         'node_id': node.id,
@@ -1007,7 +1023,7 @@ class MesBatchWorkReportWizard(models.TransientModel):
                         'qty_good': current.get('qty_good', 0.0) or 0.0,
                         'qty_ng': current.get('qty_ng', 0.0) or 0.0,
                         'qty_scrap': current.get('qty_scrap', 0.0) or 0.0,
-                        'team_id': team.id,
+                        'team_id': current.get('team_id') or team.id,
                         'qty_calc_mode': qty_calc_mode or 'qty',
                         'shift': shift or 'day',
                     })
@@ -1075,6 +1091,25 @@ class MesBatchWorkReportWizard(models.TransientModel):
         return [self._mes_wizard_row_dict(row) for row in rows]
 
     @api.model
+    def mes_wizard_line_team(self, line_state, team_id=False):
+        """Public RPC entry: switch the team of ONE console line and rebuild
+        its employee allocation from the new team's active members (the
+        native line team onchange, per line). Read-only: everything happens
+        on virtual records, nothing is stored. Returns the new team identity,
+        its roster and the rebuilt crew rows."""
+        line_state = dict(line_state or {})
+        self.env['mrp.production'].browse(
+            int(line_state.get('mo_id') or 0)).exists().check_access('read')
+        team = self.env['mes.team'].browse(int(team_id or 0)).exists()
+        line_state['team_id'] = team.id
+        return {
+            'team_id': team.id,
+            'team_name': team.display_name,
+            'team_members': self._mes_wizard_team_member_dicts(team),
+            'employees': self._mes_wizard_line_employees(line_state),
+        }
+
+    @api.model
     def _mes_wizard_qty_clamp(self, lines, report_type='normal'):
         """Instant quantity clamping of the OWL console, the native line
         onchange: pass nodes are capped by their unreported pass logs, and
@@ -1126,7 +1161,9 @@ class MesBatchWorkReportWizard(models.TransientModel):
         prices a row."""
         mode = wizard_vals.get('qty_calc_mode') or 'qty'
         shift = wizard_vals.get('shift') or 'day'
-        team_id = wizard_vals.get('team_id')
+        # per-line team first (the console lets every line pick its own
+        # team), the wizard team is only the batch default
+        team_id = line_state.get('team_id') or wizard_vals.get('team_id')
         line_vals = {
             'mo_id': int(line_state['mo_id']),
             'node_id': int(line_state['node_id']),
@@ -1134,7 +1171,7 @@ class MesBatchWorkReportWizard(models.TransientModel):
             'qty_good': float(line_state.get('qty_good') or 0.0),
             'qty_ng': float(line_state.get('qty_ng') or 0.0),
             'qty_scrap': float(line_state.get('qty_scrap') or 0.0),
-            'team_id': team_id or False,
+            'team_id': int(team_id) if team_id else False,
             'qty_calc_mode': mode,
             'shift': shift,
         }
@@ -1158,7 +1195,8 @@ class MesBatchWorkReportWizard(models.TransientModel):
                 'qty_hand_fixed': bool(emp.get('qty_hand_fixed')),
                 'weight': float(emp.get('weight') or 0.0),
                 'weight_fixed': bool(emp.get('weight_fixed')),
-                'work_hours': 0.0,
+                'work_hours': float(emp.get('work_hours') or 0.0),
+                'wage_type': emp.get('wage_type') or 'piece',
                 'wage_type': 'piece',
                 'piece_unit_price': price,
                 'piece_rate_factor': factor,
@@ -1379,7 +1417,11 @@ class MesBatchWorkReportWizard(models.TransientModel):
                 ),
             ))
         self._mes_check_pass_node_caps(lines)
-        self._mes_check_employee_weights(lines)
+        # the 100% weight sum only matters for split-by-weight lines: a
+        # by-quantity line shares the good quantity, its rows carry no
+        # meaningful weights
+        self._mes_check_employee_weights(
+            lines.filtered(lambda line: line.qty_calc_mode == 'weight'))
         self._mes_check_rate_factors(lines)
         # The crew rows must share their line good quantity EXACTLY: a
         # pending or exceeded quantity blocks the submit instead of being
@@ -1448,6 +1490,10 @@ class MesBatchWorkReportWizard(models.TransientModel):
                         'piece_unit_price': row.piece_unit_price,
                         'node_rate_id': rate.id if rate else False,
                     } for row in rows])
+                else:
+                    # no crew: freeze the rate price at submit time so the
+                    # wage detail never drifts with later rate changes
+                    report.crewless_unit_price = line.piece_unit_price
                 reports |= report
             action = reports.with_context(mes_auto_receipt=True).action_confirm()
             # Per-order receipt verification inside the same savepoint: one
@@ -1462,6 +1508,7 @@ class MesBatchWorkReportWizard(models.TransientModel):
             'type': 'ir.actions.act_window',
             'res_model': 'mes.work.report',
             'domain': [('id', 'in', reports.ids)],
+            'views': [[False, 'list'], [False, 'form']],
             'view_mode': 'list,form',
             'target': 'current',
         }

@@ -141,10 +141,14 @@ class MesWorkReport(models.Model):
             elif rep.line_ids:
                 rep._allocate_team_lines()
             # The crew allocation must cover exactly 100% of the crew share
-            # before the report is confirmed (the weight no longer enters the
-            # piece amount, which is driven by the operator quantities)
-            if rep.line_ids:
-                total_weight = sum(rep.line_ids.mapped('weight'))
+            # before the report is confirmed — but only for split-by-weight
+            # lines: by-quantity lines share the good quantity instead, their
+            # rows carry no meaningful weights (the weight no longer enters
+            # the piece amount, which is driven by the operator quantities)
+            weight_lines = rep.line_ids.filtered(
+                lambda line: line.qty_calc_mode == 'weight')
+            if weight_lines:
+                total_weight = sum(weight_lines.mapped('weight'))
                 if abs(total_weight - WEIGHT_TOTAL) > WEIGHT_TOLERANCE:
                     raise UserError(_(
                         'The operator weights of report %s must add up to 100%% '

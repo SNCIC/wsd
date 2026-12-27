@@ -2,6 +2,7 @@ import { Component, onWillStart, useState } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { Dialog } from "@web/core/dialog/dialog";
+import { SelectCreateDialog } from "@web/views/view_dialogs/select_create_dialog";
 import { useChildRef } from "@web/core/utils/hooks";
 import { Mutex } from "@web/core/utils/concurrency";
 import { useService } from "@web/core/utils/hooks";
@@ -76,13 +77,10 @@ export class MesBatchReportWorkbench extends Component {
             loading: true,
             busy: false,
             moIds: (this.props.action?.params?.mo_ids || []).map(Number),
+            noMos: false,
             mode: "qty",
-            teamId: 0,
-            teamName: "",
             shift: "day",
             reportType: "normal",
-            teams: [],
-            teamMembers: [],
             lines: [],
             currentKey: "",
             preview: {},
@@ -91,21 +89,18 @@ export class MesBatchReportWorkbench extends Component {
         });
 
         onWillStart(async () => {
-            // the team picker is optional: mes_team may not be installed
-            try {
-                this.state.teams = await this.orm.searchRead(
-                    "mes.team", [["active", "=", true]],
-                    ["id", "display_name", "shift"],
-                    { order: "code, id" });
-            } catch {
-                this.state.teams = [];
+            if (!this.state.moIds.length) {
+                // opened without a selection (e.g. page refresh): show the
+                // hint instead of raising "请至少选择一个制造订单"
+                this.state.noMos = true;
+                this.state.loading = false;
+                return;
             }
             await this.reload();
         });
     }
 
-    _localNow() {
-        const now = new Date();
+    _localNow() {        const now = new Date();
         now.setSeconds(0, 0);
         const pad = (n) => String(n).padStart(2, "0");
         return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
@@ -120,10 +115,6 @@ export class MesBatchReportWorkbench extends Component {
 
     get currentLine() {
         return this.state.lines.find((l) => this.lineKey(l) === this.state.currentKey);
-    }
-
-    get checkedLines() {
-        return this.state.lines.filter((l) => l.checked);
     }
 
     get groupedLines() {
@@ -180,18 +171,25 @@ export class MesBatchReportWorkbench extends Component {
     }
 
     lineEmployees(line) {
+        // merge the server-priced amount / unit price INTO the stored rows
+        // (no copies: the row handlers must mutate the live line.employees,
+        // otherwise typed values are lost on the next render)
         const preview = this.previewOf(line);
-        const amounts = new Map(
-            (preview.employees || []).map((row) => [row.employee_id, row.amount]));
-        return line.employees.map((row) => ({
-            ...row,
-            amount: amounts.has(row.employee_id) ? amounts.get(row.employee_id) : 0,
-        }));
+        const byEmployee = new Map(
+            (preview.employees || []).map((row) => [row.employee_id, row]));
+        for (const row of line.employees) {
+            const priced = byEmployee.get(row.employee_id);
+            if (priced) {
+                row.amount = priced.amount;
+                row.piece_unit_price = priced.piece_unit_price;
+            }
+        }
+        return line.employees;
     }
 
     availableEmployees(line) {
         const present = new Set(line.employees.map((row) => row.employee_id));
-        return this.state.teamMembers.filter((m) => !present.has(m.employee_id));
+        return (line.team_members || []).filter((m) => !present.has(m.employee_id));
     }
 
     isWeightMode() {
@@ -206,6 +204,10 @@ export class MesBatchReportWorkbench extends Component {
             mo_id: line.mo_id,
             node_id: line.node_id,
             workcenter_id: line.workcenter_id,
+            team_id: line.team_id || false,
+            // the calc mode must travel with every line: the server rebuilds
+            // the crew rows from it (weight mode = whole qty per row)
+            qty_calc_mode: this.state.mode,
             qty_good: line.qty_good,
             qty_ng: line.qty_ng,
             qty_scrap: line.qty_scrap,
@@ -215,6 +217,8 @@ export class MesBatchReportWorkbench extends Component {
                 qty_hand_fixed: row.qty_hand_fixed,
                 weight: row.weight,
                 weight_fixed: row.weight_fixed,
+                work_hours: row.work_hours,
+                wage_type: row.wage_type,
             })),
         }));
     }
@@ -222,7 +226,6 @@ export class MesBatchReportWorkbench extends Component {
     _serverState() {
         return {
             mo_ids: this.state.moIds,
-            team_id: this.state.teamId || false,
             qty_calc_mode: this.state.mode,
             shift: this.state.shift,
             report_type: this.state.reportType,
@@ -233,13 +236,9 @@ export class MesBatchReportWorkbench extends Component {
     }
 
     _applyLoad(data) {
-        this.state.teamId = data.team_id || 0;
-        this.state.teamName = data.team_name || "";
         this.state.shift = data.shift || "day";
-        this.state.teamMembers = data.team_members || [];
         this.state.lines = data.lines.map((line) => ({
             ...line,
-            checked: false,
             employees: line.employees.map((row) => ({
                 ...row,
                 qty_hand_fixed: false,
@@ -258,7 +257,6 @@ export class MesBatchReportWorkbench extends Component {
                 "mes.batch.work.report.wizard", "mes_wizard_load",
                 [this.state.moIds],
                 {
-                    team_id: this.state.teamId || false,
                     qty_calc_mode: this.state.mode,
                     shift: this.state.shift,
                     report_type: this.state.reportType,
@@ -302,7 +300,7 @@ export class MesBatchReportWorkbench extends Component {
     }
 
     notifyError(error) {
-        const message = error?.data?.message || error?.message || _t("Unexpected error.");
+        const message = error?.data?.message || error?.message || _t("发生未知错误。");
         this.notification.add(message, { type: "danger", sticky: true });
     }
 
@@ -318,12 +316,12 @@ export class MesBatchReportWorkbench extends Component {
             const affected = this.state.lines.filter((l) => l.employees.length).length;
             const confirmed = await new Promise((resolve) => {
                 this.dialog.add(WorkbenchConfirmDialog, {
-                    title: _t("Switch calc mode"),
+                    title: _t("切换计算方式"),
                     body: _t(
-                        "Switching re-shares %(count)s process lines evenly: the hand-adjusted quantities and the fixed ratios are reset (the crew lists and the line quantities are kept). Continue?",
+                        "切换后将把 %(count)s 条工序行重新平均分摊：手工调整的数量和锁定的权重会被重置（人员名单和工序数量保留）。是否继续？",
                         { count: affected }),
-                    confirmLabel: _t("Re-share"),
-                    cancelLabel: _t("Keep current"),
+                    confirmLabel: _t("重新分摊"),
+                    cancelLabel: _t("保持现状"),
                     onConfirm: () => resolve(true),
                     onCancel: () => resolve(false),
                 });
@@ -338,9 +336,50 @@ export class MesBatchReportWorkbench extends Component {
         await this.requestPreview();
     }
 
-    async onTeamChange(ev) {
-        this.state.teamId = Number(ev.target.value) || 0;
-        await this.reload();
+    /** Native-m2o-style picker: open the standard select-create dialog
+        (search + list view of mes.team, like the old wizard's team field). */
+    openTeamDialog() {
+        const line = this.currentLine;
+        if (!line) return;
+        this.dialog.add(SelectCreateDialog, {
+            resModel: "mes.team",
+            title: _t("搜索: 班组"),
+            multiSelect: false,
+            domain: [["active", "=", true]],
+            onSelected: async (resIds) => {
+                const teamId = (resIds || [])[0];
+                if (!teamId) return;
+                const teams = await this.orm.searchRead(
+                    "mes.team", [["id", "=", teamId]], ["id", "display_name"]);
+                const team = teams[0];
+                if (team) {
+                    await this.pickLineTeam(team);
+                }
+            },
+        });
+    }
+
+    /** Switch the team of the CURRENT line only and rebuild its crew from
+        the new team's roster (per-line team: every line picks its own). */
+    async pickLineTeam(team) {
+        const line = this.currentLine;
+        if (!line) return;
+        const data = await this.orm.call(
+            "mes.batch.work.report.wizard", "mes_wizard_line_team",
+            [this._stateLines().find(
+                (l) => l.mo_id === line.mo_id && l.node_id === line.node_id) || {
+                mo_id: line.mo_id, node_id: line.node_id,
+                workcenter_id: line.workcenter_id,
+                qty_good: line.qty_good, qty_ng: line.qty_ng,
+                qty_scrap: line.qty_scrap,
+            }, team ? team.id : false]);
+        line.team_id = data.team_id;
+        line.team_name = data.team_name;
+        line.team_members = data.team_members || [];
+        line.employees = (data.employees || []).map((row) => ({
+            ...row, qty_hand_fixed: false,
+        }));
+        await this.requestPreview();
     }
 
     onShiftChange(ev) {
@@ -370,14 +409,6 @@ export class MesBatchReportWorkbench extends Component {
         this.state.currentKey = this.lineKey(line);
     }
 
-    toggleCheck(line, checked) {
-        line.checked = checked;
-    }
-
-    toggleGroup(group, checked) {
-        for (const line of group.lines) line.checked = checked;
-    }
-
     onLineQty(line, ev) {
         line.qty_good = Math.max(0, Number(ev.target.value) || 0);
         // the rows never hand-adjusted re-share what is left
@@ -396,8 +427,14 @@ export class MesBatchReportWorkbench extends Component {
     }
 
     resplitQty(line) {
-        // mirror of the server resplit: hand-adjusted rows keep their
-        // quantity, the auto rows share what is left in whole unit steps
+        if (this.isWeightMode()) {
+            // weight mode: every row carries the WHOLE good quantity (the
+            // weights only split the amount server side); sharing the
+            // quantity here would halve the crew pay
+            line.employees.forEach((row) => { row.qty = line.qty_good; });
+            return;
+        }
+        // quantity mode: the rows never hand-adjusted re-share what is left
         const autos = line.employees.filter((row) => !row.qty_hand_fixed);
         if (!autos.length) return;
         const handTotal = line.employees
@@ -437,10 +474,54 @@ export class MesBatchReportWorkbench extends Component {
     }
 
     // ------------------------------------------------------------------
-    // crew actions (current line, or the checked lines for batch ops)
+    // crew actions (current line)
     // ------------------------------------------------------------------
+    /** Native select-create dialog on hr.employee, multi-select: every
+        picked employee joins the CURRENT line's crew (already-present
+        ones are skipped). */
+    openAddOperatorDialog(line) {
+        if (!line) return;
+        this.dialog.add(SelectCreateDialog, {
+            resModel: "hr.employee",
+            title: _t("搜索: 操作工"),
+            multiSelect: true,
+            domain: [["active", "=", true]],
+            onSelected: async (resIds) => {
+                const ids = (resIds || []).map(Number).filter(Boolean);
+                if (!ids.length) return;
+                const employees = await this.orm.searchRead(
+                    "hr.employee", [["id", "in", ids]], ["id", "name"]);
+                let added = false;
+                for (const emp of employees) {
+                    if (line.employees.some((r) => r.employee_id === emp.id)) continue;
+                    line.employees.push({
+                        employee_id: emp.id,
+                        employee_name: emp.name,
+                        qty: 0,
+                        qty_hand_fixed: false,
+                        weight: 0,
+                        weight_fixed: false,
+                        work_hours: 0,
+                        wage_type: "piece",
+                        piece_unit_price: line.piece_unit_price,
+                        amount: 0,
+                    });
+                    added = true;
+                }
+                if (added) {
+                    if (this.isWeightMode()) {
+                        this.redistributeWeights(line);
+                    } else {
+                        this.resplitQty(line);
+                    }
+                    await this.requestPreview();
+                }
+            },
+        });
+    }
+
     _addEmployee(line, employeeId) {
-        const member = this.state.teamMembers.find(
+        const member = (line.team_members || []).find(
             (m) => m.employee_id === employeeId);
         if (!member || line.employees.some((r) => r.employee_id === employeeId)) return;
         line.employees.push({
@@ -450,6 +531,10 @@ export class MesBatchReportWorkbench extends Component {
             qty_hand_fixed: false,
             weight: 0,
             weight_fixed: false,
+            work_hours: 0,
+            wage_type: "piece",
+            piece_unit_price: line.piece_unit_price,
+            amount: 0,
         });
         if (this.isWeightMode()) {
             // the newcomer joins the pool of the unfixed rows
@@ -459,14 +544,6 @@ export class MesBatchReportWorkbench extends Component {
             // hand-adjusted re-share what is left)
             this.resplitQty(line);
         }
-    }
-
-    async addEmployee(line, ev) {
-        const employeeId = Number(ev.target.value) || 0;
-        ev.target.value = "0";
-        if (!employeeId) return;
-        this._addEmployee(line, employeeId);
-        await this.requestPreview();
     }
 
     _removeEmployee(line, employeeId) {
@@ -499,6 +576,16 @@ export class MesBatchReportWorkbench extends Component {
         this.schedulePreview();
     }
 
+    onRowHours(line, row, ev) {
+        row.work_hours = Math.max(0, Number(ev.target.value) || 0);
+        this.schedulePreview();
+    }
+
+    onRowWage(line, row, ev) {
+        row.wage_type = ev.target.value;
+        this.schedulePreview();
+    }
+
     onRowFixed(line, row, ev) {
         row.weight_fixed = ev.target.checked;
         if (!row.weight_fixed) {
@@ -521,29 +608,6 @@ export class MesBatchReportWorkbench extends Component {
     }
 
     // ------------------------------------------------------------------
-    // batch crew ops on the checked lines
-    // ------------------------------------------------------------------
-    async batchAdd(ev) {
-        const employeeId = Number(ev.target.value) || 0;
-        ev.target.value = "0";
-        if (!employeeId || !this.checkedLines.length) return;
-        for (const line of this.checkedLines) {
-            this._addEmployee(line, employeeId);
-        }
-        await this.requestPreview();
-    }
-
-    async batchRemove(ev) {
-        const employeeId = Number(ev.target.value) || 0;
-        ev.target.value = "0";
-        if (!employeeId || !this.checkedLines.length) return;
-        for (const line of this.checkedLines) {
-            this._removeEmployee(line, employeeId);
-        }
-        await this.requestPreview();
-    }
-
-    // ------------------------------------------------------------------
     // submit
     // ------------------------------------------------------------------
     submitReport() {
@@ -556,9 +620,15 @@ export class MesBatchReportWorkbench extends Component {
                     "mes.batch.work.report.wizard",
                     "mes_wizard_submit", [this._serverState()]);
                 this.notification.add(
-                    _t("Batch work report submitted successfully."),
+                    _t("批量报工提交成功。"),
                     { type: "success" });
                 if (action && action.res_model) {
+                    // a windowed action must carry views: the action service
+                    // crashes on action.views.map when they are missing
+                    if (action.type === "ir.actions.act_window" && !action.views) {
+                        const modes = (action.view_mode || "list").split(",");
+                        action.views = modes.map((m) => [false, m]);
+                    }
                     this.action.doAction(action);
                 } else {
                     await this.reload();
@@ -573,13 +643,24 @@ export class MesBatchReportWorkbench extends Component {
         });
     }
 
+    backToList() {
+        this.cancel();
+    }
+
     cancel() {
+        // pop back to the list the way we came: pushing another action
+        // keeps appending URL segments, and a refresh on a doubled stack
+        // replays actions without views (the views.map crash)
+        if (window.history.length > 1) {
+            window.history.back();
+            return;
+        }
         this.action.doAction({
             type: "ir.actions.act_window",
             res_model: "mrp.production",
             views: [[false, "list"]],
             target: "current",
-        });
+        }, { clearBreadcrumbs: true });
     }
 }
 

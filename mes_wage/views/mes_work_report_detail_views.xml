@@ -6,8 +6,8 @@
         <field name="arch" type="xml">
             <!-- Kingdee process-report-list column order: one row per
                  operator, report header repeated; footer sums only on the
-                 true line-level quantities (qty_good is report-level and
-                 would double-count multi-operator reports). -->
+                 true line-level quantities (qty_good is the per-operator
+                 piece qty, so summing it is safe and shows crew totals). -->
             <list string="Work Report Details" create="0" edit="0" delete="0">
                 <field name="start_time"/>
                 <field name="workshop_name" optional="show"/>
@@ -15,7 +15,7 @@
                 <field name="create_date" optional="show"/>
                 <field name="node_sequence" optional="show"/>
                 <field name="node_id" string="Operation Description"/>
-                <field name="qty_good"/>
+                <field name="qty_good" string="合格数量"/>
                 <field name="employee_id" widget="many2one_avatar_user"/>
                 <field name="piece_unit_price" optional="show"/>
                 <field name="piece_amount" string="Line Total" sum="Total"/>

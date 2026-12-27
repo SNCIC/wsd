@@ -54,7 +54,10 @@ class MesWorkReportDetail(models.Model):
     material_code = fields.Char(string='Material Code', readonly=True)
     material_specification = fields.Char(string='Material Specification', readonly=True)
     product_uom_id = fields.Many2one('uom.uom', string='Process Unit', readonly=True)
-    qty_good = fields.Float(string='Good Qty', readonly=True, digits='Product Unit')
+    qty_good = fields.Float(
+        string='Operator Qty', readonly=True, digits='Product Unit',
+        help='Quantity the operator did on this report (per-operator piece '
+             'qty, not the report-level good quantity).')
     qty_ng = fields.Float(string='NG Qty', readonly=True, digits='Product Unit')
     qty_scrap = fields.Float(string='Scrap Qty', readonly=True, digits='Product Unit')
     employee_id = fields.Many2one('hr.employee', string='Operator', readonly=True)
@@ -72,8 +75,8 @@ class MesWorkReportDetail(models.Model):
         self.env.cr.execute(f"""
             CREATE OR REPLACE VIEW {self._table} AS (
                 SELECT
-                    l.id                                   AS id,
-                    l.id                                   AS line_id,
+                    CASE WHEN l.id IS NULL THEN -r.id ELSE l.id END AS id,
+                    COALESCE(l.id, 0)                      AS line_id,
                     r.id                                   AS report_id,
                     r.name                                 AS name,
                     r.report_type                          AS report_type,
@@ -92,18 +95,23 @@ class MesWorkReportDetail(models.Model):
                     pt.default_code                        AS material_code,
                     pt.material_specification              AS material_specification,
                     mo.product_uom_id                      AS product_uom_id,
-                    r.qty_good                             AS qty_good,
+                    COALESCE(l.piece_qty, r.qty_good)      AS qty_good,
                     r.qty_ng                               AS qty_ng,
                     r.qty_scrap                            AS qty_scrap,
                     l.employee_id                          AS employee_id,
-                    l.piece_unit_price                     AS piece_unit_price,
+                    COALESCE(l.piece_unit_price, r.crewless_unit_price,
+                             n.piece_unit_price, 0.0)          AS piece_unit_price,
+                    COALESCE(l.piece_amount,
+                             r.qty_good * COALESCE(r.crewless_unit_price,
+                                                   l.piece_unit_price,
+                                                   n.piece_unit_price, 0.0),
+                             0.0)                              AS piece_amount,
                     l.piece_rate_factor                    AS piece_rate_factor,
-                    l.piece_amount                         AS piece_amount,
                     r.shift                                AS shift,
                     r.synced_to_erp                        AS synced_to_erp,
                     r.is_aggregated_from_pass              AS is_aggregated_from_pass
-                FROM mes_work_report_line l
-                JOIN mes_work_report r ON r.id = l.report_id
+                FROM mes_work_report r
+                LEFT JOIN mes_work_report_line l ON l.report_id = r.id
                 LEFT JOIN hr_employee e ON e.id = l.employee_id
                 LEFT JOIN mrp_production mo ON mo.id = r.mo_id
                 LEFT JOIN mes_route_node n ON n.id = r.node_id
