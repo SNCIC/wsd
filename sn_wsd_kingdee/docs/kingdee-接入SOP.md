@@ -486,6 +486,8 @@ Odoo 的取消随事务回滚 —— 宁可取消不了，也不要一边取消�
 
 **取消与重开**：`action_cancel` 同时结掉金蝶副本（按映射行 `cancel_action` 作废/删除/关闭，工作流拦截时降级整单关闭），`action_draft` 反作废/反关闭/反审核后重开；已取消单不参与任何推送。
 
+**整单关闭（2026-12-28）**：销售订单在金蝶的整单关闭/反关闭操作码是 `YLBillClose` / `YLUnBillClose`，不是采购订单的 `BillClose` / `BillUnClose`（S00225 实测 `BillClose` 报「销售订单没有此接口」）；`kingdee_bill_mixin.BILL_CLOSE_OPERATIONS` 按表单区分，`_kingdee_set_closed()` 统一走 `ExcuteOperation`。Odoo 销售订单表单新增 **Close Entire Order / Reopen Entire Order**：关闭会取消未完成的出库、标记 `sn_closed`，再对已推送金蝶的订单调 `YLBillClose`；关闭后整单不能再创建/下发/验证发货通知、订单行锁定、推送与自动重推跳过；反关闭调 `YLUnBillClose` 并恢复。若仍有 `draft`/`confirmed` 发货通知则拒绝关闭，需先取消通知。整单关闭是业务操作，不反审核，不受审批工作流和已有下游单据拦截。行级取消在金蝶对应 `YLTerminate` / `YLUnTerminate`（需按分录传 `PkEntryIds`），尚未接入自动同步。
+
 **更新已审核订单**：Save 前先反审核（已关闭先反关闭），并且分录携带 `FEntryID` 更新原分录，避免金蝶生成“变更”版本后重建分录内码；金蝶因已有下游单据拒绝反审核时，推送直接报错，不强行变更。发货通知单下推前会重新读取销售订单当前分录内码，确保 `FSOEntryId` 与“上查”关联有效。
 
 **修改自动重推**：`sale.order` 监听报文字段（客户、币别、订单日期、交期、销售员、订单类型、摘要、公司），`sale.order.line` 监听产品、数量、单位、单价、折扣、税、要货日期、顺序与显示类型；对已确认（`state = sale`）且已推送的订单修改这些字段或增删明细行时，调用 `_kingdee_mark_modified()` 置为 `modified` 并递增 `kingdee_change_seq`，事务提交后自动重推（映射行或账套关闭自动推送时保留 `modified`，由人工 **Push Pending** 发送）；带 `sn_kingdee_syncing` 上下文的写入不触发。回读同样比对行数、逐行税率、金额与单价；单价容差按金额舍入取 `PRICE_READBACK_TOLERANCE = 0.011`，避免含税价反推不含税单价的分位舍入差被误报（如 `122.12 / 6 = 20.353333` 与 `23 / 1.13 = 20.353982`）。
