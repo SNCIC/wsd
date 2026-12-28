@@ -515,14 +515,11 @@ class QmsInspection(models.Model):
                         client, receipt_info, source_entry_id)
                     master_id = pushed["Id"]
                     number = pushed["BillNo"]
-                self.with_context(
-                    sn_kingdee_syncing=True, sn_kingdee_skip_numbering=True,
-                ).write({
+                identity = {
                     "kingdee_number": number,
                     "kingdee_master_id": master_id,
                     "kingdee_source_entry_id": int(source_entry_id),
                     "kingdee_sync_state": "saved",
-                    "code": number,
                     "kingdee_sync_message": _(
                         "Converted from the receive notice %(notice)s: "
                         "%(number)s.",
@@ -530,7 +527,14 @@ class QmsInspection(models.Model):
                         "notice": receipt_info["number"],
                         "number": number,
                     },
-                })
+                }
+                if not self.search_count([
+                        ("id", "!=", self.id),
+                        ("code", "=", number)]):
+                    identity["code"] = number
+                self.with_context(
+                    sn_kingdee_syncing=True, sn_kingdee_skip_numbering=True,
+                ).write(identity)
             data, adopted = self._kingdee_apply_inspection(
                 client, map_row, number, master_id)
             if map_row.auto_audit:
