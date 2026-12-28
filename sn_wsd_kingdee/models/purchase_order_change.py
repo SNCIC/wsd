@@ -1283,7 +1283,6 @@ class SnPurchaseOrderChange(models.Model):
         entry["FAllAmount"] = round(total, 2)
         order._kd_put(entry, "FDeliveryDate", delivery_date)
         order._kd_put(entry, "FContractNo", (order.contract_number or "").strip())
-        entry["FEntryNote"] = order._kd_note_text()
         return entry
 
     def _sn_delivery_date(self, order, line, purchase_date):

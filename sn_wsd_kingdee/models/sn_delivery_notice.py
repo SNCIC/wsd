@@ -533,7 +533,6 @@ class SnDeliveryNotice(models.Model):
             self._kingdee_department_number()))
         self._kd_put(header, "FSalesManID", self._kd_ref(
             self._kingdee_salesman_number()))
-        self._kd_put(header, "FNote", self._kd_note_text())
         header["SubHeadEntity"] = {
             "FSettleOrgID": self._kd_ref(self._kd_org("create")),
             "FSettleCurrID": self._kd_ref(self._kd_currency_number(
@@ -567,7 +566,7 @@ class SnDeliveryNotice(models.Model):
                 # The key the account links the notice to the order with: the
                 # order number as text does not make the order show the notice.
                 entry["FSOEntryId"] = line.sale_line_id.kingdee_entry_id
-            self._kd_put(entry, "FNoteEntry", line.note or self._kd_note_text())
+            self._kd_put(entry, "FNoteEntry", line.note)
             self._kd_put(entry, "FOwnerTypeID", self._kd_owner_type(account))
             self._kd_put(entry, "FOwnerID", self._kd_ref(self._kd_org("create")))
             price, tax_price, rate, amount, all_amount = \

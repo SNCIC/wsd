@@ -489,10 +489,6 @@ class SnPurchaseExpensePayable(models.Model):
     def _kingdee_is_cancelled(self):
         return self.state == "cancel"
 
-    def _kingdee_note_trace(self):
-        """An empty remark stays empty: the remark is a business field."""
-        return False
-
     # ------------------------------------------------------------------
     # Payload
     # ------------------------------------------------------------------

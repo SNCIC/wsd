@@ -124,10 +124,6 @@ class SaleOrder(models.Model):
             or self.date_order
         return date
 
-    def _kingdee_note_trace(self):
-        """The account note is the summary only: never the integration trace."""
-        return False
-
     def _kingdee_salesman_number(self):
         """BD_Saler number of the salesman of the order.
 

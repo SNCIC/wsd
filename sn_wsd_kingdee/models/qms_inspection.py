@@ -90,9 +90,6 @@ class QmsInspection(models.Model):
         self.ensure_one()
         return (self.kingdee_number or self.code or "").strip()
 
-    def _kd_note_text(self):
-        return "Odoo %s %s" % (self._name, self.code or self.id)
-
     def _kingdee_number_document_date(self):
         self.ensure_one()
         return self.inspected_at or self.create_date
@@ -404,7 +401,6 @@ class QmsInspection(models.Model):
         model = {
             "FID": data.get("Id"),
             "FDate": self._kd_date(inspected_at),
-            "FDescription": self._kd_note_text(),
             "FEntity": [entity_values],
         }
         creator_ref = self._kd_creator_ref()

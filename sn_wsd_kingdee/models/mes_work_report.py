@@ -138,7 +138,7 @@ class MesWorkReport(models.Model):
         if target.get("DocumentStatus") in ("A", "D", "Z"):
             client.save(REPORT_FORM, {
                 "FID": target["Id"], "FDate": self._kd_date(self.end_time or self.start_time),
-                "FDescription": self._kd_note_text(), "FEntity": [{
+                "FEntity": [{
                     "FEntryID": entry["Id"], "FQuaQty": self.qty_good, "FFinishQty": self.qty_good,
                     "FFailQty": 0, "FReworkQty": 0, "FConfOptStatus": "B",
                     "FProcessStartTime": self._kd_datetime(self.start_time),

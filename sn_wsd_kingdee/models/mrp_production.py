@@ -219,7 +219,6 @@ class MrpProduction(models.Model):
         header["FOwnerTypeId"] = self._kd_owner_type(account)
         self._kd_put(header, "FOwnerId", self._kd_ref(org))
         header["FPPBOMType"] = (map_row.production_bom_type or "1").strip()
-        self._kd_put(header, "FDescription", self._kd_note_text())
         entry = {}
         self._kd_put(entry, "FMaterialId",
                      self._kd_ref(self._kd_product_number(self.product_id)))
@@ -263,7 +262,6 @@ class MrpProduction(models.Model):
         self._kd_put(header, "FOwnerTypeId", self._kd_owner_type(account))
         self._kd_put(header, "FOwnerId", self._kd_ref(self._kd_org("create")))
         header["FPPBOMType"] = (map_row.production_bom_type or "2").strip()
-        self._kd_put(header, "FDescription", self._kd_note_text())
         entry = {}
         self._kd_put(entry, "FMaterialId",
                      self._kd_ref(self._kd_product_number(self.product_id)))

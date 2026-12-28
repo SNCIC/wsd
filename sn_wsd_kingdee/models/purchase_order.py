@@ -2026,7 +2026,6 @@ class PurchaseOrder(models.Model):
             entry, "FDeliveryDate",
             self._kingdee_delivery_date(line, purchase_date))
         self._kd_put(entry, "FContractNo", (self.contract_number or "").strip())
-        entry["FEntryNote"] = self._kd_note_text()
         return entry
 
     def _kingdee_store_readback(self, data):
