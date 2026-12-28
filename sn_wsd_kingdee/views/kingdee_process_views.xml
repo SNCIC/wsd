@@ -74,6 +74,9 @@
         <field name="model">mes.route</field>
         <field name="inherit_id" ref="mes_core.mes_route_view_form"/>
         <field name="arch" type="xml">
+            <xpath expr="//field[@name='node_ids']/list/field[@name='piece_unit_price']" position="after">
+                <field name="kingdee_opt_ctrl_code" optional="show"/>
+            </xpath>
             <xpath expr="//notebook" position="inside">
                 <page string="Kingdee" name="kingdee">
                     <group>
@@ -181,6 +184,9 @@
         <field name="model">mes.route.node</field>
         <field name="inherit_id" ref="mes_core.view_mes_route_detail_list"/>
         <field name="arch" type="xml">
+            <xpath expr="//list/field[@name='piece_unit_price']" position="after">
+                <field name="kingdee_opt_ctrl_code" optional="show"/>
+            </xpath>
             <xpath expr="//list/field[@name='route_state']" position="after">
                 <field name="kingdee_sync_state" optional="show"/>
                 <field name="kingdee_dirty" optional="hide"/>

@@ -11304,6 +11304,21 @@ msgid "OCC000003"
 msgstr "OCC000003"
 
 #. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route_node__kingdee_opt_ctrl_code
+msgid "Process Control Code"
+msgstr "工序控制码"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_mes_route_node__kingdee_opt_ctrl_code
+msgid "Control code (FOptCtrlCodeId) written on this operation when the route is pushed to Kingdee. Use Account Default takes the code configured on the Kingdee account or in Settings, or keeps the code Kingdee already holds for the line."
+msgstr "该工序推送到金蝶时写入的控制码（FOptCtrlCodeId）。选择“按账号默认”时取金蝶账号或设置中的控制码，或保留金蝶该工序行已有的控制码。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mes_route_node__kingdee_opt_ctrl_code__account
+msgid "Use Account Default"
+msgstr "按账号默认"
+
+#. module: sn_wsd_kingdee
 #: model:ir.model,name:sn_wsd_kingdee.model_sn_wsd_kingdee_user_map
 msgid "Kingdee User Mapping"
 msgstr "金蝶用户映射"

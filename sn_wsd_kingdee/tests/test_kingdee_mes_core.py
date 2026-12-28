@@ -103,6 +103,8 @@ class TestKingdeeMesCore(TransactionCase):
         self.assertIn("default_route_opt_ctrl_code", account_fields)
         self.assertIn("kingdee_route_opt_ctrl_code",
                       self.env["res.config.settings"]._fields)
+        self.assertIn("kingdee_opt_ctrl_code",
+                      self.env["mes.route.node"]._fields)
 
         class FakeClient:
             def __init__(self, explicit, default):
@@ -130,6 +132,23 @@ class TestKingdeeMesCore(TransactionCase):
         self.assertEqual(
             Route._kingdee_expected_control_code(
                 FakeClient("OCC000003", "OCC000002"), "OCC000001"),
+            "OCC000003")
+
+        class FakeNode:
+            def __init__(self, code):
+                self.kingdee_opt_ctrl_code = code
+
+        # A code set on the operation node wins over account/Settings and the
+        # code Kingdee currently holds.
+        self.assertEqual(
+            Route._kingdee_expected_control_code(
+                FakeClient("OCC000003", "OCC000003"),
+                "OCC000002", FakeNode("OCC000001")),
+            "OCC000001")
+        self.assertEqual(
+            Route._kingdee_expected_control_code(
+                FakeClient("OCC000003", "OCC000003"),
+                "OCC000002", FakeNode("account")),
             "OCC000003")
         # The inbound route line parser reads the control code of the account.
         lines = Route._kingdee_route_lines(self._rows(

@@ -40,6 +40,7 @@ from datetime import date
 from odoo import SUPERUSER_ID, _, api, fields, models
 from odoo.exceptions import UserError
 
+from .kingdee_client import ROUTE_OPT_CTRL_CODE_SELECTION
 from .kingdee_sync_mixin import CLIENT_MODEL, KINGDEE_PENDING_STATES
 
 _logger = logging.getLogger(__name__)
@@ -554,14 +555,19 @@ class MesRoute(models.Model):
             "operation.") % {
                 "route": self.display_name, "lines": "\n".join(missing)})
 
-    def _kingdee_expected_control_code(self, client, existing_code=""):
+    def _kingdee_expected_control_code(self, client, existing_code="", node=None):
         """Control code to write on a pushed route line.
 
-        An explicitly configured account/Settings value overrides every line.
-        While no explicit value is configured, an existing Kingdee line keeps
-        the code it already holds and a new line takes the integration default
-        (OCC000003, Inspection Exempt + Report + Rework).
+        The code set on the operation node wins; otherwise an explicitly
+        configured account/Settings value overrides every line. While neither
+        is set, an existing Kingdee line keeps the code it already holds and a
+        new line takes the integration default (OCC000003, Inspection Exempt +
+        Report + Rework).
         """
+        if node is not None:
+            node_code = (node.kingdee_opt_ctrl_code or "").strip()
+            if node_code and node_code != "account":
+                return node_code
         explicit = client.get_configured_setting("route_opt_ctrl_code")
         if explicit:
             return explicit
@@ -592,7 +598,7 @@ class MesRoute(models.Model):
                     self.display_name))
             workcenter = self._kingdee_node_workcenter(node, workcenters)[0]
             control_code = self._kingdee_expected_control_code(
-                client, (control_codes or {}).get(code, ""))
+                client, (control_codes or {}).get(code, ""), node)
             lines.append({
                 "FProcessId": {"FNumber": code},
                 "FWorkCenterId": {"FNumber": workcenter},
@@ -798,7 +804,7 @@ class MesRoute(models.Model):
                 return False
             existing_code = (entry.get("control_code") or "").strip()
             expected_code = self._kingdee_expected_control_code(
-                client, existing_code)
+                client, existing_code, node)
             if expected_code != existing_code:
                 return False
             expected_workcenter, _reason = self._kingdee_node_workcenter(node)
@@ -2074,13 +2080,23 @@ class MesRouteNode(models.Model):
         string="Disabled in Kingdee",
         readonly=True,
     )
+    kingdee_opt_ctrl_code = fields.Selection(
+        [("account", "Use Account Default")] + ROUTE_OPT_CTRL_CODE_SELECTION,
+        string="Process Control Code",
+        default="account",
+        help="Control code (FOptCtrlCodeId) written on this operation when the "
+             "route is pushed to Kingdee. Use Account Default takes the code "
+             "configured on the Kingdee account or in Settings, or keeps the "
+             "code Kingdee already holds for the line.",
+    )
 
     def write(self, vals):
         result = super().write(vals)
         if (not self.env.context.get("sn_kingdee_syncing")
-                and "piece_unit_price" in vals):
-            # A price changed here has to reach the account: the route it belongs
-            # to is marked as pending, the way a structural change is.
+                and ({"piece_unit_price", "kingdee_opt_ctrl_code"} & set(vals))):
+            # A price or control code changed here has to reach the account: the
+            # route it belongs to is marked as pending, the way a structural
+            # change is.
             routes = self.mapped("route_id").filtered(
                 lambda route: not route.is_mo_override)
             if routes:
