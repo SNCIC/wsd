@@ -4133,9 +4133,16 @@ class StockPicking(models.Model):
 
     @staticmethod
     def _kingdee_stock_location_value(field_name, parts):
-        """Save value of a dynamic location field (``FStockLocId`` style)."""
+        """Save value of a dynamic location field (``FStockLocId`` style).
+
+        Kingdee publishes the dynamic field key in upper case in the form
+        metadata (``FSTOCKLOCID__FF100009``); a mixed-case key is ignored on
+        ``STK_InStock`` and the account then rejects the line with the empty
+        bin dimension error.
+        """
+        prefix = (field_name or "").upper()
         return {
-            "%s__%s" % (field_name, dim): value
+            "%s__%s" % (prefix, dim): value
             for dim, value in (parts or {}).items()
         }
 
