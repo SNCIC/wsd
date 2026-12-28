@@ -1837,6 +1837,9 @@ class StockPicking(models.Model):
             "FPriceUnitQty": target["quantity"],
             "FBaseUnitQty": target["quantity"],
         }
+        stock = self._kd_ref_number(base_entry.get("StockId")) or warehouse
+        if stock:
+            entry["FStockId"] = self._kd_ref(stock)
         stock_loc_id = (
             base_entry.get("StockLocId_Id")
             or (base_entry.get("StockLocId") or {}).get("Id"))
@@ -1846,10 +1849,9 @@ class StockPicking(models.Model):
                     "%(document)s: the Kingdee stock location %(location)s has no "
                     "configured bin dimensions.",
                 ) % {"document": self.display_name, "location": stock_loc_id})
+            # The warehouse is written before the bin: the account clears the
+            # bin when the warehouse field is filled.
             entry["FStockLocId"] = dict(stock_location_value)
-        stock = self._kd_ref_number(base_entry.get("StockId")) or warehouse
-        if stock:
-            entry["FStockId"] = self._kd_ref(stock)
         status_number = status or self._kd_ref_number(
             base_entry.get("StockStatusId"))
         if status_number:
@@ -2010,6 +2012,7 @@ class StockPicking(models.Model):
                         "FPriceUnitQty": quantity,
                         "FBaseUnitQty": quantity,
                     }
+                    stock_location_value = None
                     stock_loc_id = (
                         entry.get("StockLocId_Id")
                         or (entry.get("StockLocId") or {}).get("Id"))
@@ -2025,7 +2028,7 @@ class StockPicking(models.Model):
                                 "location": stock_loc_id,
                                 "number": number,
                             })
-                        values["FStockLocId"] = self._kingdee_stock_location_value(
+                        stock_location_value = self._kingdee_stock_location_value(
                             "FStockLocId", parts)
                     if entry.get("Price") is not None:
                         values["FPrice"] = self._kd_float(entry.get("Price"))
@@ -2068,19 +2071,22 @@ class StockPicking(models.Model):
                         values["FKeeperId"] = self._kd_ref(keeper_id)
                     if lot:
                         values["FLot"] = self._kd_ref(lot)
-                    stock = (
-                        self._kd_ref_number(entry.get("StockId"))
-                        or warehouse)
-                    if stock:
+                    current_stock = self._kd_ref_number(
+                        entry.get("StockId"))
+                    stock = current_stock or warehouse
+                    # Resending the unchanged warehouse triggers the account's
+                    # warehouse change rule, which clears the bin.
+                    if stock and stock != current_stock:
                         values["FStockId"] = self._kd_ref(stock)
+                    if stock_location_value:
+                        # The bin must follow the warehouse in the Save row.
+                        values["FStockLocId"] = stock_location_value
                     if status:
                         values["FStockStatusId"] = self._kd_ref(status)
                     current_qty = self._kd_float(entry.get("RealQty"))
                     current_lot = (
                         self._kd_ref_number(entry.get("Lot"))
                         or str(entry.get("Lot_Text") or "").strip())
-                    current_stock = self._kd_ref_number(
-                        entry.get("StockId"))
                     current_status = self._kd_ref_number(
                         entry.get("StockStatusId"))
                     if (abs(current_qty - quantity) > QTY_EPSILON
@@ -2121,7 +2127,10 @@ class StockPicking(models.Model):
             if status in ("B", "C"):
                 client.bill_action(
                     "UnAudit", map_row.form_id, numbers=[number], res_record=self)
-            header = {"FID": data.get("Id"), "FInStockEntry": save_entries}
+            header = {"FID": data.get("Id"), "FInStockEntry": [
+                self._kingdee_location_after_warehouse(row)
+                for row in save_entries
+            ]}
             if creator_mismatch:
                 header["FCreatorId"] = creator_ref
             if approver_mismatch:
@@ -4136,15 +4145,27 @@ class StockPicking(models.Model):
         """Save value of a dynamic location field (``FStockLocId`` style).
 
         Kingdee publishes the dynamic field key in upper case in the form
-        metadata (``FSTOCKLOCID__FF100009``); a mixed-case key is ignored on
-        ``STK_InStock`` and the account then rejects the line with the empty
-        bin dimension error.
+        metadata (``FSTOCKLOCID__FF100009``).
         """
         prefix = (field_name or "").upper()
         return {
             "%s__%s" % (prefix, dim): value
             for dim, value in (parts or {}).items()
         }
+
+    @staticmethod
+    def _kingdee_location_after_warehouse(entry):
+        """Move ``FStockLocId`` after ``FStockId`` in a Save row.
+
+        Kingdee fills a Save payload field by field and its warehouse
+        value-update service clears the bin when ``FStockId`` is written, so a
+        row carrying the bin before the warehouse is validated with an empty
+        bin dimension (``第N行物料...的仓位维度【...】不能为空``).
+        """
+        if "FStockLocId" in entry:
+            location = entry.pop("FStockLocId")
+            entry["FStockLocId"] = location
+        return entry
 
     @staticmethod
     def _kingdee_dict_number(value):

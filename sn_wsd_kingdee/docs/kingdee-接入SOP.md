@@ -262,6 +262,8 @@ Expense Payables。明细嵌套实体为 `FEntityDetail`（View 回读为 `AP_PA
 发货通知单，以及关联生产类的转换单据，在转换后由对齐 Save/`_kingdee_claim_creator()` 补写 `FCreatorId` /
 `FApproverId` 并回读校验。采购入库单的分录仓位维度由 `StockLocId_Id` 经 `_kingdee_stock_location_refs()` /
 `_kingdee_stock_location_value()` 展开为 `FSTOCKLOCID__FF…` 动态字段（字段名大写，与元数据 Key 一致）发送。
+更新分录时 `FStockLocId` 必须排在 `FStockId` 之后发送（且仓库未变时不重发 `FStockId`）：金蝶按字段顺序模拟录单，
+写入仓库会触发仓库值更新清空仓位，仓位在前会被校验为「仓位维度不能为空」；`_kingdee_location_after_warehouse()` 负责保证顺序。
 历史已推送单据不在本逻辑内回填。经办人另用员工类字段承载（采购员 `FPurchaserId`、仓管员 `FStockerId`、
 销售员 `FSalerId`）。**本账套的采购员字段不回写**：P00283 报文带了 `FPurchaserId: {FNumber: CG0005}`，
 单据上仍为空，账套现有采购订单的采购员也全空，所以手工建的采购单只靠创建人区分经办人；`FPurchaserId` 先保留，

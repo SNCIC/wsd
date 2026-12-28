@@ -335,3 +335,14 @@ class TestKingdeeMesCore(TransactionCase):
         self.assertEqual(
             self.env["mes.route"].search(
                 [("kingdee_material_code", "=", "DWG-KD-009")]), route)
+
+    def test_stock_in_bin_follows_warehouse(self):
+        """The Save row writes FStockLocId after FStockId."""
+        picking = self.env["stock.picking"]
+        row = picking._kingdee_location_after_warehouse({
+            "FEntryID": 129697,
+            "FStockLocId": {"FSTOCKLOCID__FF100012": {"FNumber": "A000"}},
+            "FStockId": {"FNumber": "02.01"},
+        })
+        keys = list(row)
+        self.assertGreater(keys.index("FStockLocId"), keys.index("FStockId"))
