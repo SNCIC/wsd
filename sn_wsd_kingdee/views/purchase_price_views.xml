@@ -172,8 +172,7 @@
                             domain="[('kingdee_sync_state', 'in', ('not_synced', 'error'))]"/>
                     <separator/>
                     <filter name="filter_company" string="My Company"
-                            domain="[('company_id', '=', current_company_id)]"
-                            groups="base.group_multi_company"/>
+                            domain="[('company_id', '=', allowed_company_ids[0])]"/>
                     <group>
                         <filter name="group_partner" string="Vendor"
                                 context="{'group_by': 'partner_id'}"/>
@@ -367,8 +366,7 @@
                             domain="[('kingdee_sync_state', 'in', ('not_synced', 'error'))]"/>
                     <separator/>
                     <filter name="filter_company" string="My Company"
-                            domain="[('company_id', '=', current_company_id)]"
-                            groups="base.group_multi_company"/>
+                            domain="[('company_id', '=', allowed_company_ids[0])]"/>
                     <group>
                         <filter name="group_reason" string="Reason"
                                 context="{'group_by': 'reason'}"/>
