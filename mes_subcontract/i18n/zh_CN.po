@@ -333,6 +333,7 @@ msgstr "委外 BOM 倒冲的默认允许物料损耗率 (%)。"
 #: model:ir.model.fields,field_description:mes_subcontract.field_qms_inspection__display_name
 #: model:ir.model.fields,field_description:mes_subcontract.field_res_partner__display_name
 #: model:ir.model.fields,field_description:mes_subcontract.field_stock_picking__display_name
+#: model:ir.model.fields,field_description:mes_subcontract.field_stock_move__display_name
 msgid "Display Name"
 msgstr "显示名称"
 
@@ -436,6 +437,7 @@ msgstr "有消息"
 #: model:ir.model.fields,field_description:mes_subcontract.field_qms_inspection__id
 #: model:ir.model.fields,field_description:mes_subcontract.field_res_partner__id
 #: model:ir.model.fields,field_description:mes_subcontract.field_stock_picking__id
+#: model:ir.model.fields,field_description:mes_subcontract.field_stock_move__id
 msgid "ID"
 msgstr "ID"
 
@@ -1211,3 +1213,8 @@ msgstr "网站沟通记录"
 #: model:ir.model.fields,field_description:mes_subcontract.field_mes_subcon_statement__rating_ids
 msgid "Ratings"
 msgstr "点评"
+
+#. module: mes_subcontract
+#: model:ir.model,name:mes_subcontract.model_stock_move
+msgid "Stock Move"
+msgstr "库存移动"

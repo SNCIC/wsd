@@ -71,3 +71,161 @@ msgstr "已共享"
 #: code:addons/sn_wsd_list_layout/static/src/js/list_renderer_layout_patch.js:0
 msgid "Stop using a layout"
 msgstr "不使用布局"
+
+#. module: sn_wsd_list_layout
+#: model:ir.model.fields,help:sn_wsd_list_layout.field_sn_list_column_layout__table_width
+msgid "CSS width of the table element."
+msgstr "表格元素的 CSS 宽度。"
+
+#. module: sn_wsd_list_layout
+#: model:ir.model.fields,field_description:sn_wsd_list_layout.field_sn_list_column_layout__column_order
+msgid "Column Order"
+msgstr "列顺序"
+
+#. module: sn_wsd_list_layout
+#: model:ir.model.fields,field_description:sn_wsd_list_layout.field_sn_list_column_layout__column_widths
+msgid "Column Widths"
+msgstr "列宽"
+
+#. module: sn_wsd_list_layout
+#: model:ir.model.fields,field_description:sn_wsd_list_layout.field_sn_list_column_layout__create_uid
+#: model:ir.model.fields,field_description:sn_wsd_list_layout.field_sn_list_column_layout_selection__create_uid
+msgid "Created by"
+msgstr "创建人"
+
+#. module: sn_wsd_list_layout
+#: model:ir.model.fields,field_description:sn_wsd_list_layout.field_sn_list_column_layout__create_date
+#: model:ir.model.fields,field_description:sn_wsd_list_layout.field_sn_list_column_layout_selection__create_date
+msgid "Created on"
+msgstr "创建日期"
+
+#. module: sn_wsd_list_layout
+#: model:ir.model.fields,field_description:sn_wsd_list_layout.field_sn_list_column_layout__display_name
+#: model:ir.model.fields,field_description:sn_wsd_list_layout.field_sn_list_column_layout_selection__display_name
+msgid "Display Name"
+msgstr "显示名称"
+
+#. module: sn_wsd_list_layout
+#: model:ir.model.fields,field_description:sn_wsd_list_layout.field_sn_list_column_layout__id
+#: model:ir.model.fields,field_description:sn_wsd_list_layout.field_sn_list_column_layout_selection__id
+msgid "ID"
+msgstr "ID"
+
+#. module: sn_wsd_list_layout
+#: model:ir.model.fields,field_description:sn_wsd_list_layout.field_sn_list_column_layout__is_auto
+msgid "Is Auto"
+msgstr "自动"
+
+#. module: sn_wsd_list_layout
+#: model:ir.model.fields,field_description:sn_wsd_list_layout.field_sn_list_column_layout__write_uid
+#: model:ir.model.fields,field_description:sn_wsd_list_layout.field_sn_list_column_layout_selection__write_uid
+msgid "Last Updated by"
+msgstr "最后更新人"
+
+#. module: sn_wsd_list_layout
+#: model:ir.model.fields,field_description:sn_wsd_list_layout.field_sn_list_column_layout__write_date
+#: model:ir.model.fields,field_description:sn_wsd_list_layout.field_sn_list_column_layout_selection__write_date
+msgid "Last Updated on"
+msgstr "上次更新日期"
+
+#. module: sn_wsd_list_layout
+#: model:ir.model.fields,field_description:sn_wsd_list_layout.field_sn_list_column_layout_selection__layout_id
+msgid "Layout"
+msgstr "布局"
+
+#. module: sn_wsd_list_layout
+#: model:ir.model,name:sn_wsd_list_layout.model_sn_list_column_layout
+msgid "List View Column Layout"
+msgstr "列表列布局"
+
+#. module: sn_wsd_list_layout
+#: model:ir.model,name:sn_wsd_list_layout.model_sn_list_column_layout_selection
+msgid "List View Column Layout Selection"
+msgstr "列表列布局选择"
+
+#. module: sn_wsd_list_layout
+#: model:ir.model.fields,help:sn_wsd_list_layout.field_sn_list_column_layout__optional_active
+msgid "List of active optional column names."
+msgstr "已启用的可选列名称列表。"
+
+#. module: sn_wsd_list_layout
+#: model:ir.model.fields,help:sn_wsd_list_layout.field_sn_list_column_layout__column_widths
+msgid "Mapping of column name to width in px."
+msgstr "列名到宽度（像素）的映射。"
+
+#. module: sn_wsd_list_layout
+#: model:ir.model.fields,help:sn_wsd_list_layout.field_sn_list_column_layout__is_auto
+msgid ""
+"Marked on the unnamed layout automatically created to keep the adjustments "
+"of a user who did not pick a layout yet."
+msgstr "标记在自动创建的未命名布局上，用于保存尚未选择布局的用户所做的调整。"
+
+#. module: sn_wsd_list_layout
+#: model:ir.model.fields,field_description:sn_wsd_list_layout.field_sn_list_column_layout__model_name
+#: model:ir.model.fields,field_description:sn_wsd_list_layout.field_sn_list_column_layout_selection__model_name
+msgid "Model Name"
+msgstr "模型名称"
+
+#. module: sn_wsd_list_layout
+#: model:ir.model.fields,field_description:sn_wsd_list_layout.field_sn_list_column_layout__name
+msgid "Name"
+msgstr "名称"
+
+#. module: sn_wsd_list_layout
+#: model:ir.model.fields,field_description:sn_wsd_list_layout.field_sn_list_column_layout__optional_active
+msgid "Optional Active"
+msgstr "已启用可选列"
+
+#. module: sn_wsd_list_layout
+#: model:ir.model.fields,help:sn_wsd_list_layout.field_sn_list_column_layout__column_order
+msgid "Ordered list of column ids."
+msgstr "按顺序排列的列 ID 列表。"
+
+#. module: sn_wsd_list_layout
+#: model:ir.model.fields,field_description:sn_wsd_list_layout.field_sn_list_column_layout__relational_field
+#: model:ir.model.fields,field_description:sn_wsd_list_layout.field_sn_list_column_layout_selection__relational_field
+msgid "Relational Field"
+msgstr "关联字段"
+
+#. module: sn_wsd_list_layout
+#: model:ir.model.fields,help:sn_wsd_list_layout.field_sn_list_column_layout__relational_field
+msgid ""
+"Set when the layout applies to an embedded x2many sub list, in which case "
+"model_name is the sub list model."
+msgstr "布局用于内嵌的子列表时设置，此时 model_name 为子列表的模型。"
+
+#. module: sn_wsd_list_layout
+#: model:ir.model.fields,field_description:sn_wsd_list_layout.field_sn_list_column_layout__user_ids
+msgid "Shared With"
+msgstr "共享给"
+
+#. module: sn_wsd_list_layout
+#: model:ir.model.fields,field_description:sn_wsd_list_layout.field_sn_list_column_layout__table_width
+msgid "Table Width"
+msgstr "表格宽度"
+
+#. module: sn_wsd_list_layout
+#. odoo-javascript
+#: code:addons/sn_wsd_list_layout/static/src/js/list_renderer_layout_patch.js:0
+msgid ""
+"This layout is shared: everyone using it will fall back to their default "
+"columns. Delete it anyway?"
+msgstr "该布局已共享：删除后所有使用者都将恢复默认列。仍要删除吗？"
+
+#. module: sn_wsd_list_layout
+#: model:ir.model.fields,field_description:sn_wsd_list_layout.field_sn_list_column_layout_selection__user_id
+msgid "User"
+msgstr "用户"
+
+#. module: sn_wsd_list_layout
+#: model:ir.model.fields,help:sn_wsd_list_layout.field_sn_list_column_layout__user_ids
+msgid ""
+"Users the layout is shared with. Leave empty to make it selectable by all "
+"users."
+msgstr "可使用该布局的用户。留空则所有用户都可选择。"
+
+#. module: sn_wsd_list_layout
+#: model:ir.model.fields,field_description:sn_wsd_list_layout.field_sn_list_column_layout__view_id
+#: model:ir.model.fields,field_description:sn_wsd_list_layout.field_sn_list_column_layout_selection__view_id
+msgid "View"
+msgstr "视图"

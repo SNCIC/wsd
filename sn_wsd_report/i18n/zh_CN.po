@@ -375,11 +375,6 @@ msgid "Assembly Line 3D Screen Data Service"
 msgstr "整机自动线看板数据服务"
 
 #. module: sn_wsd_report
-#: model_terms:ir.ui.view,arch_db:sn_wsd_report.view_mrp_production_form_prn
-msgid "Preview Task Order"
-msgstr "预览生产任务单"
-
-#. module: sn_wsd_report
 #. odoo-python
 #: code:addons/sn_wsd_report/models/mrp_production_prn.py:0
 msgid "Print"
@@ -1898,8 +1893,6 @@ msgstr "（最近生产日）"
 #. odoo-python
 #: code:addons/sn_wsd_report/static/src/xml/terminal_client_action.xml:0
 #: code:addons/sn_wsd_report/report/mrp_production_task_order_prn.py:0
-#: model:ir.model.fields,field_description:sn_wsd_report.field_mrp_workorder_report__remark
-#: model:ir.model.fields,field_description:sn_wsd_report.field_sn_wsd_workorder_terminal_wizard__remark
 msgid "Remark"
 msgstr "备注"
 

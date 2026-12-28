@@ -610,7 +610,9 @@ msgstr "关闭人"
 
 #. module: sn_wsd_sale
 #: model:ir.model.fields,help:sn_wsd_sale.field_sale_order__sn_closed
-msgid "The whole order is closed: the remaining deliveries are cancelled and no delivery notice can be created for the order any more."
+msgid ""
+"The whole order is closed: the remaining deliveries are cancelled and no "
+"delivery notice can be created for the order any more."
 msgstr "整单已关闭：剩余未发货数量已取消，且该订单不能再创建发货通知。"
 
 #. module: sn_wsd_sale
@@ -625,7 +627,9 @@ msgstr "整单反关闭"
 
 #. module: sn_wsd_sale
 #: model_terms:ir.ui.view,arch_db:sn_wsd_sale.view_sale_order_form_close_buttons
-msgid "Closing the order cancels the remaining deliveries and blocks any further delivery notice. Continue?"
+msgid ""
+"Closing the order cancels the remaining deliveries and blocks any further "
+"delivery notice. Continue?"
 msgstr "关闭整单将取消剩余未发货数量，并禁止再创建发货通知。是否继续？"
 
 #. module: sn_wsd_sale
@@ -649,13 +653,15 @@ msgstr "订单%(order)s未关闭。"
 #. module: sn_wsd_sale
 #. odoo-python
 #: code:addons/sn_wsd_sale/models/sale_order.py:0
-msgid "The closed order %(order)s must be reopened before it can be cancelled."
+msgid ""
+"The closed order %(order)s must be reopened before it can be cancelled."
 msgstr "已关闭的订单%(order)s必须先整单反关闭，才能取消。"
 
 #. module: sn_wsd_sale
 #. odoo-python
 #: code:addons/sn_wsd_sale/models/sale_order.py:0
-msgid "The closed order %(order)s must be reopened before it can be reset to draft."
+msgid ""
+"The closed order %(order)s must be reopened before it can be reset to draft."
 msgstr "已关闭的订单%(order)s必须先整单反关闭，才能重置为草稿。"
 
 #. module: sn_wsd_sale

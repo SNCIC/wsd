@@ -43,6 +43,7 @@ msgstr "创建时间"
 #: model:ir.model.fields,field_description:sn_wsd_stock_report.field_stock_forecasted_product_product__display_name
 #: model:ir.model.fields,field_description:sn_wsd_stock_report.field_stock_location__display_name
 #: model:ir.model.fields,field_description:sn_wsd_stock_report.field_stock_quant__display_name
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_product_product__display_name
 msgid "Display Name"
 msgstr "显示名称"
 
@@ -60,6 +61,7 @@ msgstr "导出 Excel"
 #: model:ir.model.fields,field_description:sn_wsd_stock_report.field_stock_forecasted_product_product__id
 #: model:ir.model.fields,field_description:sn_wsd_stock_report.field_stock_location__id
 #: model:ir.model.fields,field_description:sn_wsd_stock_report.field_stock_quant__id
+#: model:ir.model.fields,field_description:sn_wsd_stock_report.field_product_product__id
 msgid "ID"
 msgstr "ID"
 
@@ -437,3 +439,8 @@ msgstr "起始日期"
 #: code:addons/sn_wsd_stock_report/models/stock_balance_wizard.py:0
 msgid "起始日期不能晚于截止日期。"
 msgstr "起始日期不能晚于截止日期。"
+
+#. module: sn_wsd_stock_report
+#: model:ir.model,name:sn_wsd_stock_report.model_product_product
+msgid "Product Variant"
+msgstr "产品变体"

@@ -1977,3 +1977,8 @@ msgstr "收货仓库"
 #: code:addons/sn_wsd_iqc/report/inspection_request_prn.py:0
 msgid "Purchase Order No."
 msgstr "采购订单号"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_sampling_standard__rating_ids
+msgid "Ratings"
+msgstr "点评"

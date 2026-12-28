@@ -171,6 +171,7 @@ msgstr "需要处理"
 #: model:ir.model.fields,field_description:mes_eam.field_eam_location__active
 #: model:ir.model.fields,field_description:mes_eam.field_eam_manufacturer__active
 #: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__active
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_template__active
 msgid "Active"
 msgstr "启用"
 
@@ -848,6 +849,10 @@ msgstr "生成记录"
 #: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_zone__create_uid
 #: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_record__create_uid
 #: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_zone__create_uid
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_line__create_uid
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan_item__create_uid
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_template__create_uid
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_template_item__create_uid
 msgid "Created by"
 msgstr "创建人"
 
@@ -885,6 +890,10 @@ msgstr "创建人"
 #: model_terms:ir.ui.view,arch_db:mes_eam.view_aging_record_list
 #: model_terms:ir.ui.view,arch_db:mes_eam.view_reflow_record_list
 #: model_terms:ir.ui.view,arch_db:mes_eam.view_wave_record_list
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_line__create_date
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan_item__create_date
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_template__create_date
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_template_item__create_date
 msgid "Created on"
 msgstr "创建时间"
 
@@ -980,14 +989,6 @@ msgid "Daily Checks Count"
 msgstr "日常点检数"
 
 #. module: mes_eam
-#. odoo-python
-#: code:addons/mes_eam/models/maintenance_equipment.py:0
-msgid ""
-"Daily check required: equipment %(name)s has not passed the %(shift)s shift "
-"daily check for %(date)s."
-msgstr "需要日常点检：设备 %(name)s 尚未通过 %(date)s %(shift)s 班次的日常点检。"
-
-#. module: mes_eam
 #: model:ir.model.fields,field_description:mes_eam.field_eam_oee_batch_wizard__date
 #: model:ir.model.fields,field_description:mes_eam.field_eam_oee_record__date
 #: model_terms:ir.ui.view,arch_db:mes_eam.eam_daily_check_view_search
@@ -1021,6 +1022,7 @@ msgstr "所有库存操作使用的默认计量单位。"
 
 #. module: mes_eam
 #: model:ir.model.fields,help:mes_eam.field_eam_pm_line__result
+#: model:ir.model.fields,help:mes_eam.field_eam_daily_check_line__result
 msgid "Defaults to Pass: operators only mark the items that fail."
 msgstr "默认为合格：操作工只需标记不合格的项目。"
 
@@ -1084,6 +1086,10 @@ msgstr "外形尺寸（cm）"
 #: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_record__display_name
 #: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_zone__display_name
 #: model:ir.model.fields,field_description:mes_eam.field_stock_picking__display_name
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_line__display_name
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan_item__display_name
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_template__display_name
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_template_item__display_name
 msgid "Display Name"
 msgstr "显示名称"
 
@@ -1335,38 +1341,6 @@ msgstr "请先填写校准证书编号。"
 #: model_terms:ir.ui.view,arch_db:mes_eam.eam_oee_record_view_search
 msgid "Equipment"
 msgstr "设备"
-
-#. module: mes_eam
-#. odoo-python
-#: code:addons/mes_eam/models/maintenance_equipment.py:0
-msgid ""
-"Equipment %(name)s is locked due to expired calibration (due %(due)s). "
-"Complete recalibration before operating."
-msgstr "设备 %(name)s 因计量校准过期（到期日 %(due)s）已被锁定，请先完成重新校准后再操作。"
-
-#. module: mes_eam
-#. odoo-python
-#: code:addons/mes_eam/models/maintenance_equipment.py:0
-msgid "Equipment %s is currently under breakdown repair."
-msgstr "设备 %s 当前正在故障维修中。"
-
-#. module: mes_eam
-#. odoo-python
-#: code:addons/mes_eam/models/maintenance_equipment.py:0
-msgid "Equipment %s is currently under preventive maintenance."
-msgstr "设备 %s 当前正在执行预防性维护（PM）。"
-
-#. module: mes_eam
-#. odoo-python
-#: code:addons/mes_eam/models/maintenance_equipment.py:0
-msgid "Equipment %s is locked due to overdue preventive maintenance (PM)."
-msgstr "设备 %s 因预防性维护（PM）超期已被锁定。"
-
-#. module: mes_eam
-#. odoo-python
-#: code:addons/mes_eam/models/maintenance_equipment.py:0
-msgid "Equipment %s is scrapped and cannot be used."
-msgstr "设备 %s 已报废，无法使用。"
 
 #. module: mes_eam
 #: model:ir.ui.menu,name:mes_eam.mes_eam_menu_root
@@ -1759,6 +1733,10 @@ msgstr "如何预防"
 #: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_record__id
 #: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_zone__id
 #: model:ir.model.fields,field_description:mes_eam.field_stock_picking__id
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_line__id
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan_item__id
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_template__id
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_template_item__id
 msgid "ID"
 msgstr "ID"
 
@@ -2013,6 +1991,10 @@ msgstr "最近任务"
 #: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_zone__write_uid
 #: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_record__write_uid
 #: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_zone__write_uid
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_line__write_uid
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan_item__write_uid
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_template__write_uid
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_template_item__write_uid
 msgid "Last Updated by"
 msgstr "最后更新人"
 
@@ -2047,6 +2029,10 @@ msgstr "最后更新人"
 #: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_zone__write_date
 #: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_record__write_date
 #: model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_zone__write_date
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_line__write_date
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan_item__write_date
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_template__write_date
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_template_item__write_date
 msgid "Last Updated on"
 msgstr "最后更新时间"
 
@@ -2327,14 +2313,6 @@ msgstr "计量校准"
 #: model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__is_metrology
 msgid "Metrology Instrument"
 msgstr "计量器具"
-
-#. module: mes_eam
-#. odoo-python
-#: code:addons/mes_eam/models/maintenance_equipment.py:0
-msgid ""
-"Metrology instrument %(name)s calibration expired on %(due)s and is now "
-"locked."
-msgstr "计量器具 %(name)s 的校准已于 %(due)s 过期，现已锁定。"
 
 #. module: mes_eam
 #: model:ir.model.fields.selection,name:mes_eam.selection__eam_daily_check__shift__mid
@@ -3776,12 +3754,6 @@ msgid "[PM] %(plan)s - %(eq)s"
 msgstr "[PM] %(plan)s - %(eq)s"
 
 #. module: mes_eam
-#. odoo-python
-#: code:addons/mes_eam/models/maintenance_equipment.py:0
-msgid "current"
-msgstr "当前"
-
-#. module: mes_eam
 #: model_terms:ir.ui.view,arch_db:mes_eam.eam_knowledge_view_form
 msgid "e.g. Feeder jam on the mounter"
 msgstr "例如：贴片机飞达卡料"
@@ -3869,3 +3841,75 @@ msgstr "保养单 %(req)s 上的必检保养项目“%(item)s”尚未判定合�
 #: model_terms:ir.ui.view,arch_db:mes_eam.eam_pm_template_view_search
 msgid "PM Item Templates"
 msgstr "保养项目模板"
+
+#. module: mes_eam
+#. odoo-python
+#: code:addons/mes_eam/models/maintenance_equipment.py:0
+msgid "中班"
+msgstr "中班"
+
+#. module: mes_eam
+#. odoo-python
+#: code:addons/mes_eam/models/maintenance_equipment.py:0
+msgid "夜班"
+msgstr "夜班"
+
+#. module: mes_eam
+#. odoo-python
+#: code:addons/mes_eam/models/maintenance_equipment.py:0
+msgid "当前"
+msgstr "当前"
+
+#. module: mes_eam
+#. odoo-python
+#: code:addons/mes_eam/models/maintenance_equipment.py:0
+msgid "未知"
+msgstr "未知"
+
+#. module: mes_eam
+#. odoo-python
+#: code:addons/mes_eam/models/maintenance_equipment.py:0
+msgid "白班"
+msgstr "白班"
+
+#. module: mes_eam
+#. odoo-python
+#: code:addons/mes_eam/models/maintenance_equipment.py:0
+msgid "计量器具 %(name)s 校准已于 %(due)s 过期，现已锁定。"
+msgstr "计量器具 %(name)s 校准已于 %(due)s 过期，现已锁定。"
+
+#. module: mes_eam
+#. odoo-python
+#: code:addons/mes_eam/models/maintenance_equipment.py:0
+msgid "设备 %(name)s 尚未完成 %(date)s %(shift)s 班的点检，请先完成点检后再过站。"
+msgstr "设备 %(name)s 尚未完成 %(date)s %(shift)s 班的点检，请先完成点检后再过站。"
+
+#. module: mes_eam
+#. odoo-python
+#: code:addons/mes_eam/models/maintenance_equipment.py:0
+msgid "设备 %(name)s 校准已过期（到期日 %(due)s）已被锁定，请先完成校准后再操作。"
+msgstr "设备 %(name)s 校准已过期（到期日 %(due)s）已被锁定，请先完成校准后再操作。"
+
+#. module: mes_eam
+#. odoo-python
+#: code:addons/mes_eam/models/maintenance_equipment.py:0
+msgid "设备 %s 保养（PM）已逾期，已被锁定。"
+msgstr "设备 %s 保养（PM）已逾期，已被锁定。"
+
+#. module: mes_eam
+#. odoo-python
+#: code:addons/mes_eam/models/maintenance_equipment.py:0
+msgid "设备 %s 已报废，不能使用。"
+msgstr "设备 %s 已报废，不能使用。"
+
+#. module: mes_eam
+#. odoo-python
+#: code:addons/mes_eam/models/maintenance_equipment.py:0
+msgid "设备 %s 正在故障维修中。"
+msgstr "设备 %s 正在故障维修中。"
+
+#. module: mes_eam
+#. odoo-python
+#: code:addons/mes_eam/models/maintenance_equipment.py:0
+msgid "设备 %s 正在预防性维护保养中。"
+msgstr "设备 %s 正在预防性维护保养中。"
