@@ -114,6 +114,13 @@ CURRENCY_FORM_ID = "BD_Currency"
 DEPARTMENT_FORM_ID = "BD_Department"
 UOM_FORM_ID = "BD_UNIT"
 STOCK_FORM_ID = "BD_STOCK"
+# Bin dimensions of a warehouse (BD_FLEXVALUESDETAIL): a flex id identifies one
+# combination of dimension values, while a Save payload names each dimension.
+STOCK_FLEX_FORM_ID = "BD_FLEXVALUESDETAIL"
+STOCK_FLEX_DIMENSIONS = (
+    "FF100002", "FF100003", "FF100009", "FF100010",
+    "FF100011", "FF100012", "FF100013", "FF100014",
+)
 BATCH_FORM_ID = "BD_BatchMainFile"
 EMPLOYEE_FORM_ID = "BD_Empinfo"
 JOB_FORM_ID = "HR_ORG_HRPOST"
