@@ -233,9 +233,11 @@ msgid "Close"
 msgstr "关闭"
 
 #. module: sn_wsd_bom
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_line_batch_update__component_id
 #: model:ir.model.fields.selection,name:sn_wsd_bom.selection__sn_bom_change_log__target__line
 #: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_change_log_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_detail_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_line_batch_update_form
 #: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_plm_bom_search
 msgid "Component"
 msgstr "组件"
@@ -787,6 +789,17 @@ msgstr "更新损耗率"
 #: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_line_batch_update__update_sequence
 msgid "Update Sequence"
 msgstr "更新项次"
+
+#. module: sn_wsd_bom
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_line_batch_update__update_component
+msgid "Update Component"
+msgstr "更新组件"
+
+#. module: sn_wsd_bom
+#. odoo-python
+#: code:addons/sn_wsd_bom/wizard/bom_line_batch_update.py:0
+msgid "Choose the component to set."
+msgstr "请选择要设置的组件。"
 
 #. module: sn_wsd_bom
 #: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_line_batch_update__update_usage
