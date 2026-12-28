@@ -765,7 +765,8 @@ class SnWsdKingdeeClient(models.AbstractModel):
             res_record=res_record, request_payload=payload,
         )
 
-    def push(self, source_form, source_id, entry_ids, rule, target_form, res_record):
+    def push(self, source_form, source_id, entry_ids, rule, target_form, res_record,
+             draft_when_save_fail=False):
         payload = {
             "Ids": str(source_id),
             "Numbers": [],
@@ -775,7 +776,7 @@ class SnWsdKingdeeClient(models.AbstractModel):
             "TargetBillTypeId": "",
             "TargetOrgId": 0,
             "IsEnableDefaultRule": "false",
-            "IsDraftWhenSaveFail": "false",
+            "IsDraftWhenSaveFail": "true" if draft_when_save_fail else "false",
             "CustomParams": {},
         }
         return self._call(

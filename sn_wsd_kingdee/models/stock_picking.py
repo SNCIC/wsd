@@ -1917,9 +1917,22 @@ class StockPicking(models.Model):
         for target in targets:
             if target["receive_entry_id"] not in entry_ids:
                 entry_ids.append(target["receive_entry_id"])
-        answer = client.push(
-            "PUR_ReceiveBill", receive_master_id, entry_ids,
-            "PUR_ReceiveBill-STK_InStock", "STK_InStock", self)
+        draft_conversion = False
+        try:
+            answer = client.push(
+                "PUR_ReceiveBill", receive_master_id, entry_ids,
+                "PUR_ReceiveBill-STK_InStock", "STK_InStock", self)
+        except UserError as err:
+            if "批号为空" not in str(err):
+                raise
+            # A source batch that never had a stock-in date is not carried over
+            # as the stock batch of the converted receipt; convert as draft and
+            # write the batch on the receipt entries before saving it.
+            draft_conversion = True
+            answer = client.push(
+                "PUR_ReceiveBill", receive_master_id, entry_ids,
+                "PUR_ReceiveBill-STK_InStock", "STK_InStock", self,
+                draft_when_save_fail=True)
         result = client.get_result(answer)
         status = result.get("ResponseStatus")
         if not isinstance(status, dict):
@@ -1941,12 +1954,82 @@ class StockPicking(models.Model):
         entity = entities[0]
         target_id = str(entity.get("Id") or "").strip()
         number = str(entity.get("Number") or "").strip()
-        if not target_id or not number:
+        if not target_id:
             raise UserError(_(
                 "Kingdee converted the receive notice without returning the "
                 "purchase receipt number and internal id.",
             ))
+        if draft_conversion or not number:
+            number = self._kingdee_fill_converted_stock_in_lots(
+                client, target_id, targets)
         return {"Id": target_id, "BillNo": number}
+
+    def _kingdee_fill_converted_stock_in_lots(self, client, master_id, targets):
+        """Complete batches of a purchase receipt converted as a draft.
+
+        Kingdee refuses the conversion when the source batch is not accepted as
+        the stock batch of an entry (a batch that was never stocked in has no
+        stock-in date, for example). Converting with ``IsDraftWhenSaveFail``
+        returns the receipt with the source batch in ``ReceiveLot`` but an empty
+        ``FLot``; writing the batch back and saving the draft numbers the
+        receipt so the normal alignment can continue.
+        """
+        self.ensure_one()
+        master_id = str(master_id or "").strip()
+        data = client.get_response_data(client.view(
+            "STK_InStock", record_id=master_id, res_record=self))
+        if not data.get("Id"):
+            raise UserError(_(
+                "Kingdee did not return the purchase receipt %s.",
+            ) % master_id)
+        lots_by_entry = {}
+        for target in targets:
+            source_id = str(target.get("receive_entry_id") or "")
+            entry = target.get("entry") or {}
+            lot = (target.get("kingdee_lot") or "").strip() or self._kd_ref_number(
+                entry.get("Lot"))
+            if source_id and lot:
+                lots_by_entry.setdefault(source_id, lot)
+        rows = []
+        for entry in self._kingdee_stock_in_entries(data):
+            lot = ""
+            for link in entry.get("FInStockEntry_Link") or []:
+                if not isinstance(link, dict):
+                    continue
+                source_id = link.get("SId")
+                if source_id not in (None, "", 0):
+                    lot = lots_by_entry.get(str(source_id), "")
+                    if lot:
+                        break
+            if not lot:
+                lot = self._kd_ref_number(entry.get("ReceiveLot"))
+            if not lot:
+                continue
+            quantity = self._kd_float(entry.get("RealQty"), entry.get("BaseUnitQty"))
+            rows.append({
+                "FEntryID": entry.get("Id"),
+                "FRealQty": quantity,
+                "FMustQty": self._kd_float(entry.get("MustQty"), quantity),
+                "FPriceUnitQty": self._kd_float(
+                    entry.get("PriceUnitQty"), quantity),
+                "FBaseUnitQty": self._kd_float(
+                    entry.get("BaseUnitQty"), quantity),
+                "FLot": self._kd_ref(lot),
+            })
+        if rows:
+            client.save(
+                "STK_InStock",
+                {"FID": int(master_id), "FInStockEntry": rows},
+                res_record=self, IsDeleteEntry="False")
+        data = client.get_response_data(client.view(
+            "STK_InStock", record_id=master_id, res_record=self))
+        number = str(data.get("BillNo") or "").strip()
+        if not number:
+            raise UserError(_(
+                "Kingdee converted the receive notice without returning the "
+                "purchase receipt number and internal id.",
+            ))
+        return number
 
     def _kingdee_new_stock_in_entry(self, base_entry, target, warehouse, lot,
                                     status, receive_number,
