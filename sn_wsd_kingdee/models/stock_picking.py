@@ -321,6 +321,31 @@ class StockPicking(models.Model):
     def _kingdee_bill_kind(self):
         return self._kingdee_picking_kind()
 
+    def action_kingdee_push(self):
+        """Push the selected transfers, leaving the quality control step aside.
+
+        The quality control transfer of a three step reception is an Odoo step
+        covered by the receive notice and the storage transfer; it is never a
+        Kingdee document of its own. Selecting it by mistake reports a warning
+        instead of flagging the transfer as a failed push.
+        """
+        if not self:
+            return False
+        unsupported = self.filtered(lambda record: not record._kingdee_picking_kind())
+        if not unsupported:
+            return super().action_kingdee_push()
+        supported = self - unsupported
+        if not supported:
+            return self._kingdee_notify(
+                _("Kingdee"),
+                _("%s is not a transfer this integration pushes to Kingdee: its "
+                  "operation type is neither a receipt, a storage step, a vendor "
+                  "return, another operation, a direct transfer nor a production "
+                  "transfer.") % ", ".join(unsupported.mapped("display_name")),
+                kind="warning",
+            )
+        return super(StockPicking, supported).action_kingdee_push()
+
     def _kd_validated_by_candidates(self):
         """Users who validated the transfer (the validators of the record)."""
         self.ensure_one()
