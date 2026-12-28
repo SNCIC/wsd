@@ -510,6 +510,57 @@ class MrpProduction(models.Model):
             ) % {"number": number, "status": status})
         return data, entry
 
+    def _kingdee_align_operation_plan_users(self, client):
+        """Name the production order operator as the operation plan creator/approver.
+
+        Kingdee generates the operation plan (``SFC_OperationPlanning``) from the
+        production order when the order is released/started, under the WebAPI
+        session user. The plan must carry the same creator and approver as the
+        production order.
+        """
+        self.ensure_one()
+        ref = self._kd_creator_ref()
+        expected = str((ref or {}).get("FUserId") or "").strip()
+        number = (self.kingdee_number or "").strip()
+        if not expected or not number:
+            return 0
+        try:
+            rows = list(client.iter_bill_query(
+                PLAN_FORM, "FID,FBillNo,FMONumber,FCreatorId,FApproverId",
+                filter_string="FMONumber = '%s'" % number.replace("'", "''"),
+                page_size=100,
+            ))
+        except Exception:
+            _logger.warning(
+                "Unable to read the Kingdee operation plans of %s", number,
+                exc_info=True)
+            return 0
+        seen = set()
+        aligned = 0
+        for row in rows:
+            fid = str(row.get("FID") or "").strip()
+            if not fid.isdigit() or fid in seen:
+                continue
+            seen.add(fid)
+            creator = str(row.get("FCreatorId") or "").strip()
+            approver = str(row.get("FApproverId") or "").strip()
+            if creator == expected and approver == expected:
+                continue
+            try:
+                client.save(
+                    PLAN_FORM,
+                    {"FID": int(fid), "FCreatorId": ref, "FApproverId": ref},
+                    res_record=self, IsDeleteEntry="False",
+                    NeedUpDateFields=["FCreatorId", "FApproverId"],
+                    ValidateFlag="False",
+                )
+                aligned += 1
+            except Exception:
+                _logger.warning(
+                    "Unable to set the operator on Kingdee operation plan %s of %s",
+                    row.get("FBillNo"), number, exc_info=True)
+        return aligned
+
     def _kingdee_start_production(self, client):
         """Release the audited order to 开工 in Kingdee and verify the status."""
         self.ensure_one()
@@ -518,6 +569,7 @@ class MrpProduction(models.Model):
             return data, entry
         status = str(entry.get("Status") or "")
         if status in ("4", "5", "6", "7"):
+            self._kingdee_align_operation_plan_users(client)
             return data, entry
         number = data.get("BillNo") or self._kingdee_number()
         last_error = ""
@@ -534,6 +586,7 @@ class MrpProduction(models.Model):
                 client, record_id=data.get("Id"), number=number)
             status = str(after_entry.get("Status") or "")
             if status in ("4", "5", "6", "7"):
+                self._kingdee_align_operation_plan_users(client)
                 return after, after_entry
         if self.mes_order_type == "rework" and "必须存在工序计划" in last_error:
             after, after_entry = self._kingdee_view_document(
