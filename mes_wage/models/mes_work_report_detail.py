@@ -69,6 +69,13 @@ class MesWorkReportDetail(models.Model):
         readonly=True)
     synced_to_erp = fields.Boolean(string='Synced to ERP', readonly=True)
     is_aggregated_from_pass = fields.Boolean(string='Aggregated from Pass Logs', readonly=True)
+    total_qty = fields.Float(
+        string='Total Qty (MO Plan)', readonly=True, digits='Product Unit',
+        help='Planned quantity of the manufacturing order (MO planned qty).')
+    total_amount = fields.Float(
+        string='Total Amount (Plan)', readonly=True, digits='Product Price',
+        help='Planned quantity of the MO multiplied by the unit price of each '
+             'process.')
 
     def init(self):
         drop_view_if_exists(self.env.cr, self._table)
@@ -109,7 +116,11 @@ class MesWorkReportDetail(models.Model):
                     l.piece_rate_factor                    AS piece_rate_factor,
                     r.shift                                AS shift,
                     r.synced_to_erp                        AS synced_to_erp,
-                    r.is_aggregated_from_pass              AS is_aggregated_from_pass
+                    r.is_aggregated_from_pass              AS is_aggregated_from_pass,
+                    COALESCE(mo.product_qty, 0.0)          AS total_qty,
+                    COALESCE(mo.product_qty, 0.0) * COALESCE(
+                        l.piece_unit_price, r.crewless_unit_price,
+                        n.piece_unit_price, 0.0)           AS total_amount
                 FROM mes_work_report r
                 LEFT JOIN mes_work_report_line l ON l.report_id = r.id
                 LEFT JOIN hr_employee e ON e.id = l.employee_id
