@@ -82,7 +82,21 @@ class PurchaseRequest(models.Model):
 
     def _kd_creator_candidates(self):
         self.ensure_one()
-        return [self.requested_by, self.create_uid]
+        candidates = [self.requested_by]
+        # A supplementary requisition generated for a purchase order carries the
+        # buyer of that order, even when the request itself was created by the
+        # system administrator.
+        orders = self.line_ids.mapped("sn_kingdee_generated_order_line_id.order_id")
+        for order in orders:
+            reviewer = getattr(order, "sn_reviewer_id", False)
+            if reviewer:
+                candidates.append(reviewer)
+            if getattr(order, "user_id", False):
+                candidates.append(order.user_id)
+        candidates.append(self.create_uid)
+        for order in orders:
+            candidates.append(order.create_uid)
+        return candidates
 
     def _kd_approver_is_required(self):
         return True
