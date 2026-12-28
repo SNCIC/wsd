@@ -821,7 +821,8 @@ class PurchaseOrder(models.Model):
         purchase_date = fields.Date.to_date(self._kd_purchase_date(
             self.date_approve or self.date_order or fields.Datetime.now()
         )) or fields.Date.context_today(self)
-        requester = self.user_id or self.create_uid or self.env.ref("base.user_root")
+        requester = (self.user_id or getattr(self, "sn_reviewer_id", False)
+                     or self.create_uid or self.env.ref("base.user_root"))
         marker = self._kingdee_generated_marker([
             (plan["line"].id, plan["qty"]) for plan in plans])
         line_vals = []

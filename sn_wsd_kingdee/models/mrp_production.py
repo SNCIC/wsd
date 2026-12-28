@@ -182,7 +182,24 @@ class MrpProduction(models.Model):
 
     def _kd_creator_candidates(self):
         self.ensure_one()
-        return [self.create_uid, self.user_id]
+        candidates = []
+        if self._kingdee_is_subcontract_mo():
+            # Subcontracting manufacturing orders are created automatically by
+            # the receipt of the subcontracting purchase order: their Odoo
+            # creator is the system administrator. Name the buyer of the
+            # purchase order instead.
+            for picking in self.picking_ids:
+                purchase = getattr(picking, "purchase_id", False)
+                if not purchase:
+                    continue
+                candidates.append(purchase.create_uid)
+                reviewer = getattr(purchase, "sn_reviewer_id", False)
+                if reviewer:
+                    candidates.append(reviewer)
+                if getattr(purchase, "user_id", False):
+                    candidates.append(purchase.user_id)
+        candidates.extend([self.create_uid, self.user_id])
+        return candidates
 
     def _kd_approver_is_required(self):
         return True
