@@ -5,10 +5,9 @@ from odoo.exceptions import UserError
 class SnBomLineBatchUpdate(models.TransientModel):
     """Batch update of the values shared by several BOM component lines.
 
-    Only the fields that make sense to align across BOMs are offered: the
-    component usage (numerator / denominator), the loss rate, the board side,
-    the advance issue flag and the sequence. The component itself and its unit
-    of measure are left out on purpose, they are per line decisions.
+    The fields that make sense to align across BOMs are offered: the component
+    itself (with its unit of measure), its usage (numerator / denominator), the
+    loss rate, the board side, the advance issue flag and the sequence.
     """
 
     _name = 'sn.bom.line.batch.update'
@@ -25,6 +24,13 @@ class SnBomLineBatchUpdate(models.TransientModel):
     line_count = fields.Integer(
         string='Selected Lines',
         compute='_compute_line_count',
+    )
+
+    update_component = fields.Boolean(string='Update Component')
+    component_id = fields.Many2one(
+        'product.product',
+        string='Component',
+        domain="[('type', '=', 'consu')]",
     )
 
     update_usage = fields.Boolean(string='Update Usage')
@@ -79,6 +85,13 @@ class SnBomLineBatchUpdate(models.TransientModel):
         if not self.line_ids:
             raise UserError(_('Select at least one BOM line to update.'))
         values = {}
+        if self.update_component:
+            if not self.component_id:
+                raise UserError(_('Choose the component to set.'))
+            values.update({
+                'product_id': self.component_id.id,
+                'product_uom_id': self.component_id.uom_id.id,
+            })
         if self.update_usage:
             if not self.qty_denominator:
                 raise UserError(

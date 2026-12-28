@@ -5,6 +5,13 @@ from urllib.parse import urlencode
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
+from .bom_change_log import (
+    log_line_created,
+    log_line_deleted,
+    log_line_updated,
+    prepare_line_delete,
+    prepare_line_update,
+)
 from .bom_export import BOM_DETAIL_EXPORT_URL
 
 # The ERP expresses the component usage as numerator / denominator. In the live
@@ -285,9 +292,24 @@ class MrpBomLine(models.Model):
                 # quantity; the numerator carries it and the denominator stays.
                 vals['qty_numerator'], vals['qty_denominator'] = self._qty_fraction(
                     vals['product_qty'])
-        return super().create(vals_list)
+        lines = super().create(vals_list)
+        log_line_created(lines)
+        return lines
 
     def write(self, vals):
+        prepared = prepare_line_update(self, vals)
+        result = self._write_with_fraction(vals)
+        log_line_updated(self, prepared)
+        return result
+
+    def unlink(self):
+        snapshots = prepare_line_delete(self)
+        env = self.env
+        result = super().unlink()
+        log_line_deleted(env, snapshots)
+        return result
+
+    def _write_with_fraction(self, vals):
         qty_fields = {'product_qty', 'qty_numerator', 'qty_denominator'}
         if not qty_fields.intersection(vals):
             return super().write(vals)
@@ -353,24 +375,6 @@ class MrpBomLine(models.Model):
             "view_mode": "form",
             "target": "current",
         }
-
-    def action_new_bom(self):
-        """Open a new bill of materials from the flat list."""
-        return {
-            "type": "ir.actions.act_window",
-            "name": _("Bill of Materials"),
-            "res_model": "mrp.bom",
-            "view_mode": "form",
-            "views": [(False, "form")],
-            "target": "current",
-        }
-
-    def action_open_bom_list(self):
-        """Open the BOM header list, with its kanban and form views."""
-        action = self.env["ir.actions.actions"]._for_xml_id(
-            "sn_wsd_plm.mrp_bom_action_kanban")
-        action["target"] = "current"
-        return action
 
     def action_export_xlsx(self):
         """Download the BOM detail rows matching the current search."""

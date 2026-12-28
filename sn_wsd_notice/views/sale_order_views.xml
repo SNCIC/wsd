@@ -14,7 +14,7 @@
             <xpath expr="//header" position="inside">
                 <button name="action_sn_create_delivery_notice" type="object"
                         string="Create Delivery Notice" class="btn-secondary"
-                        invisible="state != 'sale'"/>
+                        invisible="state != 'sale' or sn_closed"/>
             </xpath>
         </field>
     </record>

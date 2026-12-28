@@ -1462,6 +1462,57 @@ class StockPicking(models.Model):
                     last[1]["quantity"] + target_total - allocated, 6)
         return result
 
+    def _kingdee_find_existing_stock_in(self, client, receive_number, targets):
+        """Purchase receipt the account already converted from these entries.
+
+        An operator may have created the purchase receipt in Kingdee before the
+        storage transfer was pushed. Converting again is refused by the account
+        (the receive entry has no open stock-in quantity left), so the existing
+        receipt is adopted when its source links cover every receive entry this
+        transfer stores.
+        """
+        self.ensure_one()
+        receive_number = (receive_number or "").strip()
+        required = {
+            str(target["receive_entry_id"]) for target in targets
+            if target.get("receive_entry_id")
+        }
+        if not receive_number or not required:
+            return {}
+        escaped = receive_number.replace("'", "''")
+        rows = list(client.iter_bill_query(
+            "STK_InStock", "FID,FBillNo,FDocumentStatus,FSrcBillNo",
+            filter_string="FSrcBillNo = '%s'" % escaped, page_size=50))
+        best = None
+        for row in rows:
+            master_id = str(row.get("FID") or "").strip()
+            number = str(row.get("FBillNo") or "").strip()
+            if not master_id or not number:
+                continue
+            if self.search_count([
+                    ("id", "!=", self.id),
+                    ("kingdee_master_id", "=", master_id)]):
+                continue
+            try:
+                data = self._kingdee_view_stock_in(client, master_id, number)
+            except UserError:
+                continue
+            sources = set()
+            for entry in self._kingdee_stock_in_entries(data):
+                for link in entry.get("FInStockEntry_Link") or []:
+                    if not isinstance(link, dict):
+                        continue
+                    source_id = link.get("SId")
+                    if source_id not in (None, "", 0):
+                        sources.add(str(source_id))
+            if not required.issubset(sources):
+                continue
+            extra = len(sources - required)
+            if best is None or extra < best["extra"]:
+                best = {"data": data, "master_id": master_id,
+                        "number": number, "extra": extra}
+        return best or {}
+
     def _kingdee_view_stock_in(self, client, master_id, number):
         if master_id:
             data = client.get_response_data(client.view(
@@ -1544,11 +1595,70 @@ class StockPicking(models.Model):
                 resolved = "1"
             elif numbers:
                 resolved = numbers[0]
+            else:
+                resolved = self._kingdee_create_default_batch(
+                    client, material)
         cache[key] = resolved
         return resolved
 
+    def _kingdee_create_default_batch(self, client, material, number="1"):
+        """Create the placeholder Kingdee batch of a batch-managed material.
+
+        A material first received from Odoo has no batch master in the account.
+        Kingdee requires a batch on the receive entry before it converts it into
+        a purchase receipt; when the material has no batch yet, the account's
+        usual placeholder batch ``1`` is created so the conversion can proceed.
+        """
+        if not material:
+            return ""
+        existing = list(client.iter_bill_query(
+            BATCH_FORM_ID, BATCH_QUERY_FIELDS,
+            filter_string=(
+                "FMaterialID.FNumber = '%s' AND FNumber = '%s'"
+            ) % (
+                material.replace("'", "''"),
+                number.replace("'", "''"),
+            ),
+            page_size=2))
+        for row in existing:
+            if str(row.get("FNumber") or "").strip() == number:
+                return number
+        org = self._kd_org("create")
+        if not org:
+            raise UserError(_(
+                "Cannot create the Kingdee batch %(batch)s of %(material)s: "
+                "the account has no create organization.",
+            ) % {"batch": number, "material": material})
+        model = {
+            "FNumber": number,
+            "FName": number,
+            "FMaterialID": self._kd_ref(material),
+            "FCreateOrgId": self._kd_ref(org),
+            "FUseOrgId": self._kd_ref(org),
+            "FBizType": "1",
+            "FLotStatus": "1",
+        }
+        try:
+            client.save(BATCH_FORM_ID, model, res_record=self)
+        except UserError:
+            rows = list(client.iter_bill_query(
+                BATCH_FORM_ID, BATCH_QUERY_FIELDS,
+                filter_string=(
+                    "FMaterialID.FNumber = '%s' AND FNumber = '%s'"
+                ) % (
+                    material.replace("'", "''"),
+                    number.replace("'", "''"),
+                ),
+                page_size=2))
+            if any(str(row.get("FNumber") or "").strip() == number
+                   for row in rows):
+                return number
+            raise
+        return number
+
     def _kingdee_receive_entry_update_row(self, entry, lot="",
-                                          qualified_qty=0.0):
+                                          qualified_qty=0.0,
+                                          stock_location_value=None):
         """Full receive entry row preserved while changing batch or quantity."""
         original_qty = self._kd_float(
             entry.get("ActReceiveQty"), entry.get("MustQty"))
@@ -1594,6 +1704,10 @@ class StockPicking(models.Model):
             stock = self._kd_stock_number(self.location_dest_id)
         if stock:
             row["FStockID"] = self._kd_ref(stock)
+            if stock_location_value:
+                # A warehouse with bin management refuses the update without
+                # its bin; the dynamic dimension fields follow the warehouse.
+                row["FStockLocId"] = dict(stock_location_value)
         status = self._kd_ref_number(entry.get("StockStatusId"))
         if status:
             row["FStockStatusId"] = self._kd_ref(status)
@@ -1649,6 +1763,7 @@ class StockPicking(models.Model):
             if lot and not item["lot"]:
                 item["lot"] = lot
         updates = {}
+        location_cache = {}
         for entry_id, item in grouped.items():
             entry = item["entry"]
             lot = item["lot"]
@@ -1667,10 +1782,15 @@ class StockPicking(models.Model):
             needs_stock = bool(target_stock) and not entry_stock
             if not lot_changed and not needs_qualified and not needs_stock:
                 continue
+            stock_location_value = None
+            if needs_stock and target_stock:
+                stock_location_value = self._kingdee_fg_receipt_location(
+                    client, target_stock, location_cache)
             updates[entry_id] = self._kingdee_receive_entry_update_row(
                 entry,
                 lot if lot_changed else (current_lot or lot),
-                desired_qty if needs_qualified else 0.0)
+                desired_qty if needs_qualified else 0.0,
+                stock_location_value=stock_location_value)
         if not updates:
             return receive_data
         # The account accepts the quantity/batch/warehouse update on an audited
@@ -1938,11 +2058,18 @@ class StockPicking(models.Model):
             ) % {"number": number})
 
     def _kingdee_apply_stock_in(self, client, map_row, number, master_id,
-                                targets, receive_number, approver_ref=None):
+                                targets, receive_number, approver_ref=None,
+                                adopted=False):
         """Align the converted purchase receipt with the storage transfer."""
         self.ensure_one()
         data = self._kingdee_view_stock_in(client, master_id, number)
         entries = self._kingdee_stock_in_entries(data)
+        if adopted:
+            # A purchase receipt already entered in the account is adopted as
+            # it is when its lines already carry the transfer's quantities and
+            # batches; do not rewrite its creator or audit state here.
+            self._kingdee_verify_stock_in_entries(entries, targets, number)
+            return data
         flex_ids = set()
         for entry in entries:
             flex = (
@@ -2211,45 +2338,58 @@ class StockPicking(models.Model):
             "state": "error",
         }
         try:
+            adopted = False
             if converted:
-                by_entry = {}
-                for target in targets:
-                    by_entry.setdefault(
-                        target["receive_entry_id"], []).append(target)
-                for entry_id, items in by_entry.items():
-                    entry = items[0]["entry"]
-                    open_qty = (
-                        self._kd_float(entry.get("ActReceiveQty"))
-                        - self._kd_float(entry.get("InStockQty")))
-                    if open_qty <= QTY_EPSILON:
-                        open_qty = self._kd_float(entry.get("ActReceiveQty"))
-                    total = sum(item["quantity"] for item in items)
-                    if total > open_qty + QTY_EPSILON:
-                        raise UserError(_(
-                            "%(document)s asks %(qty)s but the Kingdee receive "
-                            "notice %(number)s holds only %(open)s open for "
-                            "stock-in.",
-                        ) % {
-                            "document": self.display_name,
-                            "qty": total,
-                            "number": receive_number,
-                            "open": open_qty,
-                        })
-                receive_data = self._kingdee_prepare_stock_in_lots(
-                    client, map_row, receive_master_id, receive_number,
-                    targets, receive_data)
-                pushed = self._kingdee_push_down_stock_in(
-                    client, receive_master_id, targets)
-                master_id = pushed["Id"]
-                number = pushed["BillNo"]
-                link.update({
-                    "stock_in_number": number,
-                    "stock_in_master_id": master_id,
-                    "state": "saved",
-                })
+                existing = self._kingdee_find_existing_stock_in(
+                    client, receive_number, targets)
+                if existing:
+                    master_id = existing["master_id"]
+                    number = existing["number"]
+                    adopted = True
+                    link.update({
+                        "stock_in_number": number,
+                        "stock_in_master_id": master_id,
+                        "state": "saved",
+                    })
+                else:
+                    by_entry = {}
+                    for target in targets:
+                        by_entry.setdefault(
+                            target["receive_entry_id"], []).append(target)
+                    for entry_id, items in by_entry.items():
+                        entry = items[0]["entry"]
+                        open_qty = (
+                            self._kd_float(entry.get("ActReceiveQty"))
+                            - self._kd_float(entry.get("InStockQty")))
+                        if open_qty <= QTY_EPSILON:
+                            open_qty = self._kd_float(entry.get("ActReceiveQty"))
+                        total = sum(item["quantity"] for item in items)
+                        if total > open_qty + QTY_EPSILON:
+                            raise UserError(_(
+                                "%(document)s asks %(qty)s but the Kingdee receive "
+                                "notice %(number)s holds only %(open)s open for "
+                                "stock-in.",
+                            ) % {
+                                "document": self.display_name,
+                                "qty": total,
+                                "number": receive_number,
+                                "open": open_qty,
+                            })
+                    receive_data = self._kingdee_prepare_stock_in_lots(
+                        client, map_row, receive_master_id, receive_number,
+                        targets, receive_data)
+                    pushed = self._kingdee_push_down_stock_in(
+                        client, receive_master_id, targets)
+                    master_id = pushed["Id"]
+                    number = pushed["BillNo"]
+                    link.update({
+                        "stock_in_number": number,
+                        "stock_in_master_id": master_id,
+                        "state": "saved",
+                    })
             data = self._kingdee_apply_stock_in(
                 client, map_row, number, master_id, targets, receive_number,
-                approver_ref=receipt._kd_approver_ref())
+                approver_ref=receipt._kd_approver_ref(), adopted=adopted)
             if map_row.auto_audit:
                 status = str(data.get("DocumentStatus") or "").strip()
                 if status != "C":

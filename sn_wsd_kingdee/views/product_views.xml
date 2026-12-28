@@ -29,6 +29,7 @@
                                 </div>
                                 <field name="kingdee_erp_cls_id"
                                        placeholder="Material type, e.g. 2"/>
+                                <field name="kingdee_suite"/>
                                 <label for="kingdee_category_number"/>
                                 <div class="o_row">
                                     <field name="kingdee_category_number" nolabel="1"/>
@@ -55,6 +56,7 @@
                                     <field name="kingdee_workshop_name" nolabel="1"
                                            readonly="1" class="text-muted"/>
                                 </div>
+                                <field name="kingdee_default_route_number" readonly="1"/>
                                 <field name="sn_operation_type_id" readonly="1"/>
                             </group>
                         </group>

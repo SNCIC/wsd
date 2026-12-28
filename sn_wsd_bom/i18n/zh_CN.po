@@ -80,6 +80,11 @@ msgid "Archived BOMs"
 msgstr "已归档 BOM"
 
 #. module: sn_wsd_bom
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_change_log__bom_id
+#: model:ir.model.fields.selection,name:sn_wsd_bom.selection__sn_bom_change_log__target__bom
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_change_log_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_change_log_search
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_mrp_bom_form_change_log
 #: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_detail_form
 #: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_detail_search
 msgid "BOM"
@@ -228,7 +233,11 @@ msgid "Close"
 msgstr "关闭"
 
 #. module: sn_wsd_bom
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_line_batch_update__component_id
+#: model:ir.model.fields.selection,name:sn_wsd_bom.selection__sn_bom_change_log__target__line
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_change_log_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_detail_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_line_batch_update_form
 #: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_plm_bom_search
 msgid "Component"
 msgstr "组件"
@@ -454,6 +463,7 @@ msgstr "物料编码"
 #: code:addons/sn_wsd_bom/static/src/components/bom_overview_table/mrp_bom_overview_table.xml:0
 #: code:addons/sn_wsd_bom/models/bom_export.py:0
 #: code:addons/sn_wsd_bom/tests/test_bom_export.py:0
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_change_log__product_name
 msgid "Product Name"
 msgstr "产品名称"
 
@@ -566,6 +576,8 @@ msgstr "请先选择 Excel 模板文件。"
 #: code:addons/sn_wsd_bom/wizard/bom_import_wizard.py:0
 #: code:addons/sn_wsd_bom/models/bom_export.py:0
 #: model:ir.model,name:sn_wsd_bom.model_product_template
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_change_log__product_tmpl_id
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_change_log_search
 msgid "Product"
 msgstr "产品"
 
@@ -779,6 +791,17 @@ msgid "Update Sequence"
 msgstr "更新项次"
 
 #. module: sn_wsd_bom
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_line_batch_update__update_component
+msgid "Update Component"
+msgstr "更新组件"
+
+#. module: sn_wsd_bom
+#. odoo-python
+#: code:addons/sn_wsd_bom/wizard/bom_line_batch_update.py:0
+msgid "Choose the component to set."
+msgstr "请选择要设置的组件。"
+
+#. module: sn_wsd_bom
 #: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_line_batch_update__update_usage
 msgid "Update Usage"
 msgstr "更新用量"
@@ -801,6 +824,7 @@ msgstr "校验预览"
 
 #. module: sn_wsd_bom
 #: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__bom_version
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_change_log__bom_version
 #: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_plm_bom_list
 msgid "Version"
 msgstr "版本"
@@ -978,6 +1002,7 @@ msgid "Component Specification"
 msgstr "组件规格型号"
 
 #. module: sn_wsd_bom
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_change_log_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_detail_list
 msgid "Open the BOM"
 msgstr "打开 BOM"
@@ -1150,6 +1175,18 @@ msgid "Kit"
 msgstr "套件"
 
 #. module: sn_wsd_bom
+#: model:ir.model.fields.selection,name:sn_wsd_bom.selection__mrp_bom__type__phantom
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_mrp_bom_filter_bom_type_labels
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_plm_bom_search
+msgid "Kit (Skip Level)"
+msgstr "套件（跳层）"
+
+#. module: sn_wsd_bom
+#: model:ir.model.fields.selection,name:sn_wsd_bom.selection__mrp_bom__type__subcontract
+msgid "Subcontracting (Outsourced)"
+msgstr "分包（委外）"
+
+#. module: sn_wsd_bom
 #: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__bom_type
 #: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_plm_bom_search
 msgid "BoM Type"
@@ -1253,6 +1290,7 @@ msgid "Code"
 msgstr "代码"
 
 #. module: sn_wsd_bom
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_change_log__company_id
 #: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_mrp_workshop__company_id
 msgid "Company"
 msgstr "公司"
@@ -1409,3 +1447,116 @@ msgid ""
 "Whether the bill of materials is archived, shown as a column of the list so "
 "an archived bill can be told apart."
 msgstr "物料清单是否已归档，在列表中显示为一列，便于区分已归档的物料清单。"
+
+#. module: sn_wsd_bom
+#: model:ir.model,name:sn_wsd_bom.model_sn_bom_change_log
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_change_log_form
+msgid "BOM Change Log"
+msgstr "BOM修改日志"
+
+#. module: sn_wsd_bom
+#: model:ir.actions.act_window,name:sn_wsd_bom.action_sn_bom_change_log
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom__change_log_ids
+#: model:ir.ui.menu,name:sn_wsd_bom.menu_sn_bom_change_log
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_change_log_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_change_log_search
+msgid "BOM Change Logs"
+msgstr "BOM修改日志"
+
+#. module: sn_wsd_bom
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_change_log__bom_code
+msgid "BOM Reference"
+msgstr "BOM编号"
+
+#. module: sn_wsd_bom
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_change_log__product_code
+msgid "Product Code"
+msgstr "产品编码"
+
+#. module: sn_wsd_bom
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_change_log__action
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_change_log_search
+msgid "Action"
+msgstr "操作"
+
+#. module: sn_wsd_bom
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_change_log__target
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_change_log_search
+msgid "Target"
+msgstr "修改对象"
+
+#. module: sn_wsd_bom
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_change_log__component_code
+msgid "Component Code"
+msgstr "组件编码"
+
+#. module: sn_wsd_bom
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_change_log__component_name
+msgid "Component Name"
+msgstr "组件名称"
+
+#. module: sn_wsd_bom
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_change_log__field_name
+msgid "Field Name"
+msgstr "字段名"
+
+#. module: sn_wsd_bom
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_change_log__field_label
+msgid "Field Label"
+msgstr "修改字段"
+
+#. module: sn_wsd_bom
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_change_log__old_value
+msgid "Old Value"
+msgstr "修改前"
+
+#. module: sn_wsd_bom
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_change_log__new_value
+msgid "New Value"
+msgstr "修改后"
+
+#. module: sn_wsd_bom
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_change_log__user_id
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_change_log_search
+msgid "Changed By"
+msgstr "修改人"
+
+#. module: sn_wsd_bom
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_change_log__change_time
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_change_log_search
+msgid "Changed At"
+msgstr "修改时间"
+
+#. module: sn_wsd_bom
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_mrp_bom_form_change_log
+msgid "Change Log"
+msgstr "修改日志"
+
+#. module: sn_wsd_bom
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_change_log_form
+msgid "Change"
+msgstr "变更内容"
+
+#. module: sn_wsd_bom
+#: model:ir.model.fields.selection,name:sn_wsd_bom.selection__sn_bom_change_log__action__create
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_change_log_search
+msgid "Create"
+msgstr "新增"
+
+#. module: sn_wsd_bom
+#: model:ir.model.fields.selection,name:sn_wsd_bom.selection__sn_bom_change_log__action__delete
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_change_log_search
+msgid "Delete"
+msgstr "删除"
+
+#. module: sn_wsd_bom
+#: model:ir.model.fields.selection,name:sn_wsd_bom.selection__sn_bom_change_log__action__update
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_change_log_search
+msgid "Update"
+msgstr "修改"
+
+#. module: sn_wsd_bom
+#: model:ir.model.fields.selection,name:sn_wsd_bom.selection__sn_bom_change_log__target__byproduct
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_change_log_search
+msgid "By-product"
+msgstr "副产品"

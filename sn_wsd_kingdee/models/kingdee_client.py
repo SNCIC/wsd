@@ -256,10 +256,11 @@ class SnWsdKingdeeClient(models.AbstractModel):
         return self.env["sn.wsd.kingdee.account"].sudo()._check_company(self.env.company)
 
     def is_enabled(self):
-        """Whether the current company has a Kingdee account to talk to."""
+        """Whether the current company has an enabled Kingdee account to talk to."""
         accounts = self.env["sn.wsd.kingdee.account"].sudo()
         if accounts.search_count([("active", "=", True)]):
-            return bool(self._get_account())
+            account = self._get_account()
+            return bool(account and account.sync_enabled)
         return bool(self._get_param("enabled"))
 
     def get_default_org(self, kind):
@@ -913,6 +914,8 @@ class SnWsdKingdeeClient(models.AbstractModel):
         working for every other call.
         """
         account = self._get_account()
+        if not account or not account.sync_enabled:
+            return ""
         password = (account.login_password or "").strip() if account else ""
         if not password:
             return ""

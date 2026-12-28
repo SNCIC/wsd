@@ -309,14 +309,20 @@ class SnPurchasePriceAdjust(models.Model):
             raise UserError(_("%s is already effective.", self.display_name))
         if not self.line_ids:
             raise UserError(_("%s has no price to adjust.", self.display_name))
-        if self.env[CLIENT_MODEL].is_enabled():
+        client = self.env[CLIENT_MODEL].with_company(self.company_id or self.env.company)
+        if client.is_enabled():
             self._kingdee_ensure_price_lists()
         self.line_ids._apply()
         self.write({
             "state": "effective",
             "effective_at": fields.Datetime.now(),
         })
-        if not self.env[CLIENT_MODEL].is_enabled():
+        if self._kingdee_sync_disabled():
+            return self._kingdee_notify(_("Kingdee"), _(
+                "The prices were applied. Synchronization is disabled for the Kingdee "
+                "account of %(company)s, so nothing was pushed.",
+                company=self._kingdee_company().display_name))
+        if not client.is_enabled():
             return self._kingdee_notify(_("Kingdee"), _(
                 "The prices were applied. The Kingdee integration is not configured, "
                 "so nothing was pushed."))
@@ -381,8 +387,20 @@ class SnPurchasePriceAdjust(models.Model):
     def action_kingdee_push(self):
         """Save, submit, audit and make the document effective in the account."""
         errors = {}
-        if self.env[CLIENT_MODEL].is_enabled():
+        for adjust in self:
+            if adjust._kingdee_sync_disabled():
+                raise UserError(_(
+                    "Synchronization is disabled for the Kingdee account of "
+                    "%(company)s. Enable it in Settings > Kingdee > Accounts before "
+                    "synchronizing.",
+                    company=adjust._kingdee_company().display_name,
+                ))
+        if any(self.env[CLIENT_MODEL].with_company(
+                adjust.company_id or self.env.company).is_enabled() for adjust in self):
             for adjust in self:
+                if not self.env[CLIENT_MODEL].with_company(
+                        adjust.company_id or self.env.company).is_enabled():
+                    continue
                 try:
                     adjust._kingdee_ensure_price_lists()
                 except Exception as err:  # noqa: BLE001 - reported on the record

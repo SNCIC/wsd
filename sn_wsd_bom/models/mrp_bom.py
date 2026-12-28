@@ -1,8 +1,30 @@
 from odoo import api, fields, models
 
+from .bom_change_log import (
+    log_bom_created,
+    log_bom_deleted,
+    log_bom_updated,
+    prepare_bom_delete,
+    prepare_bom_update,
+)
+
 
 class MrpBom(models.Model):
     _inherit = 'mrp.bom'
+
+    # BOM type labels shown on the form, list and PLM lists: the standard labels
+    # do not say what the type does in the account, so they name the behaviour.
+    type = fields.Selection(selection_add=[
+        ('phantom', 'Kit (Skip Level)'),
+        ('subcontract', 'Subcontracting (Outsourced)'),
+    ])
+
+    change_log_ids = fields.One2many(
+        'sn.bom.change.log',
+        'bom_id',
+        string='BOM Change Logs',
+        readonly=True,
+    )
 
     # Workshop of the BOM, formerly provided by sn_wsd_mrp: the ERP import
     # writes it and the BOM detail list shows it on the component lines.
@@ -63,6 +85,26 @@ class MrpBom(models.Model):
                 for line in lines
                 if line.product_id.default_code
             ) or False
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        boms = super().create(vals_list)
+        log_bom_created(boms)
+        return boms
+
+    def write(self, vals):
+        prepared = prepare_bom_update(self, vals)
+        result = super().write(vals)
+        log_bom_updated(self, prepared)
+        return result
+
+    def unlink(self):
+        snapshots = prepare_bom_delete(self)
+        env = self.env
+        result = super(
+            MrpBom, self.with_context(sn_bom_change_log_skip=True)).unlink()
+        log_bom_deleted(env, snapshots)
+        return result
 
     def copy(self, default=None):
         """Keep the waste by-product linked to the copied source component.

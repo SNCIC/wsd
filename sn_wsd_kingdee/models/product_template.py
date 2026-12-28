@@ -41,7 +41,6 @@ MATERIAL_PRESET_FIELDS = {
     "FBackFlushType": "1",                   # 倒冲类型
     "FFirstQCControlType": "0",              # 首检方式
     "FFeatureItem": "1",                     # 特征件
-    "FSuite": "0",                           # 套件
 }
 
 # Entity each material field belongs to, taken from the BD_MATERIAL metadata
@@ -103,6 +102,7 @@ KINGDEE_MATERIAL_FIELDS = (
     "FDocumentStatus",
     "FForbidStatus",
     "FErpClsID",
+    "FSuite",
     "FCategoryID.FNumber",
     "FCategoryID.FName",
     "FMaterialGroup.FNumber",
@@ -111,6 +111,7 @@ KINGDEE_MATERIAL_FIELDS = (
     "FBaseUnitId.FName",
     "FWorkShopId.FNumber",
     "FWorkShopId.FName",
+    "FDefaultRouting.FNumber",
     "FGROSSWEIGHT",
     "FNETWEIGHT",
 )
@@ -130,6 +131,7 @@ KINGDEE_MATERIAL_VIEW_KEYS = {
     "FDocumentStatus": "DocumentStatus",
     "FForbidStatus": "ForbidStatus",
     "FErpClsID": "ErpClsID",
+    "FSuite": "Suite",
     "FCategoryID.FNumber": "CategoryID.Number",
     "FCategoryID.FName": "CategoryID.Name",
     "FMaterialGroup.FNumber": "MaterialGroup.Number",
@@ -138,6 +140,7 @@ KINGDEE_MATERIAL_VIEW_KEYS = {
     "FBaseUnitId.FName": "BaseUnitId.Name",
     "FWorkShopId.FNumber": "WorkShopId.Number",
     "FWorkShopId.FName": "WorkShopId.Name",
+    "FDefaultRouting.FNumber": "DefaultRouting.Number",
     "FGROSSWEIGHT": "GROSSWEIGHT",
     "FNETWEIGHT": "NETWEIGHT",
 }
@@ -150,6 +153,7 @@ KINGDEE_MATERIAL_VIEW_KEYS = {
 # only when the field is there (see ``_kingdee_base_values`` in the mixin).
 KINGDEE_MATERIAL_VALUE_MAP = {
     "FErpClsID": "kingdee_erp_cls_id",
+    "FSuite": "kingdee_suite",
     "FCategoryID.FNumber": "kingdee_category_number",
     "FCategoryID.FName": "kingdee_category_name",
     "FMaterialGroup.FNumber": "kingdee_material_group",
@@ -189,6 +193,13 @@ KINGDEE_ERP_CLS_SELECTION = [
     ("11", "Expense"),
     ("12", "Model"),
     ("13", "Product Series"),
+]
+
+# Kingdee FSuite (套件): 1 yes makes the material a kit whose components are
+# planned and issued directly instead of the kit itself; 0 no.
+KINGDEE_SUITE_SELECTION = [
+    ("0", "No"),
+    ("1", "Yes"),
 ]
 
 # Number of already linked materials refreshed by the scheduled job.
@@ -268,6 +279,13 @@ class ProductTemplate(models.Model):
         help="Kingdee material type (FErpClsID): 1 purchased, 2 self-made, 3 subcontract "
              "(the options of the account). The default from Settings is used when empty.",
     )
+    kingdee_suite = fields.Selection(
+        KINGDEE_SUITE_SELECTION,
+        string="Kingdee Kit", copy=False,
+        help="Kingdee kit flag (FSuite): 1 yes, 0 no. Follows a kit (phantom) BoM of "
+             "the product so the account skips that level; read from Kingdee so a push "
+             "keeps the value the account holds.",
+    )
     kingdee_category_number = fields.Selection(
         KINGDEE_INVENTORY_CATEGORY_SELECTION,
         string="Kingdee Material Category", copy=False,
@@ -299,6 +317,12 @@ class ProductTemplate(models.Model):
         string="Kingdee Workshop Name", copy=False, readonly=True,
         help="Name the account gives to the workshop above, so the screen shows the "
              "code and what it stands for. Read from Kingdee.",
+    )
+    kingdee_default_route_number = fields.Char(
+        string="Kingdee Default Route", copy=False, readonly=True,
+        help="Process route number the account holds as the default route of this "
+             "material (BD_MATERIAL.FDefaultRouting). The Odoo default MES route is "
+             "resolved from this number, not inferred from a route's material.",
     )
     sn_operation_type_id = fields.Many2one(
         "stock.picking.type",
@@ -444,6 +468,9 @@ class ProductTemplate(models.Model):
         erp_cls = (self.kingdee_erp_cls_id or "").strip()
         if not erp_cls and not existing:
             erp_cls = client.get_setting("erp_cls_id")
+        suite = (self.kingdee_suite or "").strip()
+        if not suite and not existing:
+            suite = "0"
         category = self._kingdee_category_code()
         if not category and not existing:
             category = client.get_setting("category_number")
@@ -459,6 +486,8 @@ class ProductTemplate(models.Model):
         })
         if erp_cls:
             values["FErpClsID"] = erp_cls
+        if suite:
+            values["FSuite"] = suite
         if category:
             values["FCategoryID"] = {"FNumber": category}
         if unit:
@@ -716,6 +745,13 @@ class ProductTemplate(models.Model):
             # A material read from the account of a company belongs to that company:
             # two accounts hold two independent catalogues.
             values["company_id"] = self.env.company.id
+        route_number = (data.get("FDefaultRouting.FNumber") or "").strip()
+        if "kingdee_default_route_number" in self._fields:
+            values["kingdee_default_route_number"] = route_number or False
+        suite = data.get("FSuite")
+        if suite not in (None, False, ""):
+            values["kingdee_suite"] = (
+                "1" if str(suite).strip().lower() in ("1", "true", "yes") else "0")
         weight = self._kingdee_material_weight(data)
         if weight:
             values["weight"] = weight
@@ -732,6 +768,30 @@ class ProductTemplate(models.Model):
         if category and not self.categ_id:
             values["categ_id"] = category.id
         return values
+
+    @api.model
+    def _kingdee_default_route(self, route_number):
+        """Resolve a Kingdee default route number to an active standard route.
+
+        The account keeps the default route on the material (FDefaultRouting) and
+        it may be a generic route or a route of another material, so the number is
+        the authoritative link. A route not mirrored here yet, or not active, leaves
+        the Odoo default empty instead of guessing one from the route's material.
+        """
+        number = (route_number or "").strip()
+        if not number:
+            return self.env["mes.route"].browse()
+        Route = self.env["mes.route"].sudo()
+        company = self.company_id if self else self.env.company
+        domain = [
+            ("code", "=", number),
+            ("is_mo_override", "=", False),
+            ("state", "=", "active"),
+        ]
+        route = Route.search(domain + [("company_id", "=", company.id)], limit=1)
+        if not route:
+            route = Route.search(domain + [("company_id", "=", False)], limit=1)
+        return route
 
     @api.model
     def _kingdee_category(self, group_number, group_name=None):
@@ -819,6 +879,8 @@ class ProductTemplate(models.Model):
         ("kingdee_category_number", "FCategoryID.FNumber"),
         ("kingdee_unit_number", "FBaseUnitId.FNumber"),
         ("kingdee_erp_cls_id", "FErpClsID"),
+        ("kingdee_suite", "FSuite"),
+        ("kingdee_default_route_number", "FDefaultRouting.FNumber"),
     )
 
     @api.model
@@ -1105,6 +1167,7 @@ class ProductTemplate(models.Model):
         """
         return ("default_code", "name", "uom_id", "categ_id",
                 "kingdee_material_group", "kingdee_unit_number", "kingdee_erp_cls_id",
+                "kingdee_suite",
                 "kingdee_category_number", "material_specification", "brand_id",
                 "mnemonic_code", "image_1920", "weight", "mes_default_route_id")
 
@@ -1136,6 +1199,7 @@ class ProductTemplate(models.Model):
                 ("FMaterialGroup", "kingdee_material_group"),
                 ("FBaseUnitId", "kingdee_unit_number"),
                 ("FErpClsID", "kingdee_erp_cls_id"),
+                ("FSuite", "kingdee_suite"),
                 ("FCategoryID", "kingdee_category_number")):
             value = sent(field)
             if not value or (self[odoo_field] or "").strip():
@@ -1147,6 +1211,10 @@ class ProductTemplate(models.Model):
             name = (payload.get("FName") or "").strip()
             if name:
                 values["kingdee_name"] = name
+        route_number = sent("FDefaultRouting")
+        if (route_number and "kingdee_default_route_number" in self._fields
+                and (self.kingdee_default_route_number or "").strip() != route_number):
+            values["kingdee_default_route_number"] = route_number
         number = (self.default_code or "").strip()
         parts = number.split(".")
         if (len(parts) == 4 and parts[3][:1].isdigit()
@@ -1193,6 +1261,14 @@ class ProductTemplate(models.Model):
     def _kingdee_import_done(self, data, form_id=None):
         """Keep a pending specification marked for its push after a read-back."""
         result = super()._kingdee_import_done(data, form_id=form_id)
+        if self and "mes_default_route_id" in self._fields:
+            route_number = (data.get("FDefaultRouting.FNumber") or "").strip()
+            route = self._kingdee_default_route(route_number)
+            for variant in self.product_variant_ids:
+                if variant.mes_default_route_id != route:
+                    variant.with_context(sn_kingdee_syncing=True).write({
+                        "mes_default_route_id": route.id or False,
+                    })
         if self and self.kingdee_specification_pending:
             self.with_context(sn_kingdee_syncing=True).write({
                 "kingdee_sync_state": "modified",
@@ -1382,13 +1458,18 @@ class ProductTemplate(models.Model):
     @api.model
     def _cron_kingdee_pull_materials(self):
         """Refresh the materials already linked to Kingdee, oldest sync first."""
-        client = self.env["sn.wsd.kingdee.client"]
-        if not client.is_enabled():
+        if not self.env["sn.wsd.kingdee.account"].sudo()._any_sync_enabled():
             _logger.info("Kingdee material refresh skipped: the integration is disabled.")
             return False
+        domain = [
+            ("kingdee_number", "!=", False),
+            ("kingdee_specification_pending", "=", False),
+        ]
+        disabled = self.env["sn.wsd.kingdee.account"].sudo()._sync_disabled_company_ids()
+        if disabled:
+            domain.append(("company_id", "not in", list(disabled)))
         products = self.search(
-            [("kingdee_number", "!=", False),
-             ("kingdee_specification_pending", "=", False)],
+            domain,
             limit=CRON_BATCH_SIZE,
             order="kingdee_last_sync_at asc, id asc",
         )

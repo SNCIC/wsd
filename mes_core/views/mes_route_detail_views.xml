@@ -9,17 +9,9 @@
         <field name="name">mes.route.node.route.detail.list</field>
         <field name="model">mes.route.node</field>
         <field name="arch" type="xml">
-            <list string="MES Routes" create="false" delete="false"
+            <list string="MES Routes" delete="false"
                   js_class="sn_wsd_merged_cells_list"
                   default_order="route_code, route_version, route_id, sequence, id">
-                <header>
-                    <button name="action_new_route" type="object"
-                            string="New Route" icon="fa-plus"
-                            display="always"/>
-                    <button name="action_open_route_list" type="object"
-                            string="All Routes" icon="fa-th-large"
-                            display="always"/>
-                </header>
                 <field name="route_id" column_invisible="1"/>
                 <button name="action_open_route" type="object"
                         icon="fa-external-link" title="Open the Route"/>
@@ -118,8 +110,7 @@
         <!-- The route header information is printed once per route: the
              merged cells list compares the node lines on the route of the
              list below. -->
-        <field name="context">{'create': False,
-            'search_default_standard_routes': 1,
+        <field name="context">{'search_default_standard_routes': 1,
             'sn_merged_cells_key': 'route_id',
             'sn_merged_cells_fields': ['route_code', 'route_name',
                 'route_version', 'material_code', 'material_name',

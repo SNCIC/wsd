@@ -1434,24 +1434,6 @@ class MesRouteNode(models.Model):
         self.ensure_one()
         return self.route_id.action_duplicate_route()
 
-    def action_new_route(self):
-        """Open a blank route form from the flat route list header."""
-        return {
-            'type': 'ir.actions.act_window',
-            'name': _('MES Route'),
-            'res_model': 'mes.route',
-            'view_mode': 'form',
-            'views': [(False, 'form')],
-            'target': 'current',
-        }
-
-    def action_open_route_list(self):
-        """Open the route header list from the flat route list header."""
-        action = self.env['ir.actions.actions']._for_xml_id(
-            'mes_core.mes_route_action')
-        action['target'] = 'current'
-        return action
-
 
 class MesRouteEdge(models.Model):
     _name = 'mes.route.edge'

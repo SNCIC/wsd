@@ -6680,6 +6680,7 @@ msgstr "图号"
 
 #. module: mes_core
 #: model:ir.model.fields,field_description:mes_core.field_mes_route__product_record_ids
+#: model_terms:ir.ui.view,arch_db:mes_core.mes_route_view_form
 msgid "Drawing Number Records"
 msgstr "图号记录"
 

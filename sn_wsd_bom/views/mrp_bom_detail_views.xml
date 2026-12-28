@@ -59,8 +59,8 @@
     <!-- PLM Bill of Materials list: the BOM detail rows, with the child
          material code editable, so a bill with several components reads as
          several rows like the BOM details list. The header columns of the BOM
-         list stay on the merged parent cells and the New BOM / BOM Overview
-         buttons keep the create and kanban functions of the BOM list. -->
+         list stay on the merged parent cells and the official New button keeps
+         the create function of the list. -->
     <record id="view_sn_plm_bom_list" model="ir.ui.view">
         <field name="name">mrp.bom.line.sn.plm.bom.list</field>
         <field name="model">mrp.bom.line</field>
@@ -69,13 +69,7 @@
         <field name="arch" type="xml">
             <xpath expr="//list" position="attributes">
                 <attribute name="string">Bill of Materials</attribute>
-            </xpath>
-            <xpath expr="//list/header" position="inside">
-                <button name="action_new_bom" type="object" string="New BOM"
-                        icon="fa-plus" display="always"/>
-                <button name="action_open_bom_list" type="object"
-                        string="BOM Overview" icon="fa-th-large"
-                        display="always"/>
+                <attribute name="create">true</attribute>
             </xpath>
             <xpath expr="//field[@name='bom_code']" position="replace">
                 <field name="bom_code" string="Reference" optional="show"/>
@@ -180,7 +174,7 @@
             <xpath expr="//filter[@name='advance_issue']" position="after">
                 <filter name="bom_type_normal" string="Manufacturing"
                         domain="[('bom_type', '=', 'normal')]"/>
-                <filter name="bom_type_phantom" string="Kit"
+                <filter name="bom_type_phantom" string="Kit (Skip Level)"
                         domain="[('bom_type', '=', 'phantom')]"/>
             </xpath>
             <xpath expr="//group" position="inside">

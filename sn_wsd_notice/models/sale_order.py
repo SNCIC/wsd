@@ -12,9 +12,30 @@ class SaleOrder(models.Model):
 
     _inherit = 'sale.order'
 
+    def _sn_check_close_order(self):
+        """Refuse to close an order that still has an open delivery notice."""
+        self.ensure_one()
+        notices = self.env['sn.delivery.notice'].sudo().search([
+            ('line_ids.sale_order_id', '=', self.id),
+            ('state', 'in', ('draft', 'confirmed')),
+        ])
+        if notices:
+            raise UserError(_(
+                'Cancel the open delivery notices of %(order)s before closing '
+                'it: %(notices)s.',
+                order=self.name,
+                notices=', '.join(notices.mapped('name')),
+            ))
+
     def action_sn_create_delivery_notice(self):
         """Open the delivery notice wizard on the pending order lines."""
         self.ensure_one()
+        if self.sn_closed:
+            raise UserError(_(
+                'The order %(order)s is closed: no delivery notice can be '
+                'created.',
+                order=self.name,
+            ))
         self.order_line._sn_ensure_delivery_moves()
         sale_lines = self.order_line.filtered(
             lambda line: line.sn_notice_pending)

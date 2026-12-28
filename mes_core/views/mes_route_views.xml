@@ -1,44 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <record id="mes_route_view_search" model="ir.ui.view">
-        <field name="name">mes.route.search</field>
-        <field name="model">mes.route</field>
-        <field name="arch" type="xml">
-            <search string="Search MES Routes">
-                <field name="code"/>
-                <field name="name"/>
-                <field name="mo_id"/>
-                <filter name="standard_routes" string="Standard Routes" domain="[('is_mo_override', '=', False)]"/>
-                <filter name="mo_overrides" string="MO Overrides" domain="[('is_mo_override', '=', True)]"/>
-                <separator/>
-                <filter name="active_routes" string="Active" domain="[('state', '=', 'active')]"/>
-                <filter name="draft_routes" string="Draft" domain="[('state', '=', 'draft')]"/>
-            </search>
-        </field>
-    </record>
-
-    <record id="mes_route_view_list" model="ir.ui.view">
-        <field name="name">mes.route.list</field>
-        <field name="model">mes.route</field>
-        <field name="arch" type="xml">
-            <list string="MES Routes">
-                <field name="code"/>
-                <field name="name"/>
-                <field name="version"/>
-                <field name="mo_id" optional="hide"/>
-                <field name="default_track_mode"/>
-                <field name="date_start" optional="hide"/>
-                <field name="date_end" optional="hide"/>
-                <field name="state" widget="badge"
-                       decoration-info="state == 'draft'"
-                       decoration-success="state == 'active'"
-                       decoration-muted="state == 'obsolete'"/>
-                <button name="action_open_dag_designer" string="Visual Designer" type="object" class="btn-link"/>
-                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
-            </list>
-        </field>
-    </record>
-
     <record id="mes_route_view_form" model="ir.ui.view">
         <field name="name">mes.route.form</field>
         <field name="model">mes.route</field>
@@ -79,31 +40,23 @@
                             <field name="date_start" readonly="is_structure_locked"/>
                             <field name="date_end" readonly="is_structure_locked"/>
                             <field name="mo_id" invisible="not is_mo_override"/>
-                            <field name="product_ids" invisible="1"/>
                             <field name="company_id" groups="base.group_multi_company"/>
                         </group>
                     </group>
+                    <!-- The material of the route sits above the notebook, by the
+                         route code, like the process route of the account; the
+                         first tab is the process nodes. -->
+                    <group>
+                        <field name="product_ids" invisible="is_mo_override"
+                               nolabel="1" colspan="2">
+                            <list editable="bottom">
+                                <field name="default_code" string="物料编码"/>
+                                <field name="name" string="名称"/>
+                                <field name="material_specification" string="规格型号"/>
+                            </list>
+                        </field>
+                    </group>
                     <notebook>
-                        <page string="适用产品" name="products">
-                            <field name="product_ids" invisible="is_mo_override">
-                                <list editable="bottom">
-                                    <field name="default_code" string="物料编码"/>
-                                    <field name="name" string="名称"/>
-                                    <field name="material_specification" string="规格型号"/>
-                                </list>
-                            </field>
-                            <separator string="图号记录"/>
-                            <field name="product_record_ids" readonly="1" invisible="is_mo_override"
-                                   help="Append-only history of the drawing numbers bound to this route; removing a binding stamps it unbound instead of deleting it.">
-                                <list create="false" delete="false">
-                                    <field name="product_code" string="图号"/>
-                                    <field name="product_name" string="名称"/>
-                                    <field name="material_specification" string="规格型号"/>
-                                    <field name="bound_on" string="绑定时间"/>
-                                    <field name="unbound_on" string="解绑时间"/>
-                                </list>
-                            </field>
-                        </page>
                         <page string="Process Nodes" name="nodes">
                             <field name="node_ids" readonly="is_structure_locked">
                                 <list editable="bottom">
@@ -141,6 +94,19 @@
                         <page string="Notes" name="notes">
                             <field name="note"/>
                         </page>
+                        <page string="Drawing Number Records" name="product_records"
+                              invisible="is_mo_override">
+                            <field name="product_record_ids" readonly="1"
+                                   help="Append-only history of the drawing numbers bound to this route; removing a binding stamps it unbound instead of deleting it.">
+                                <list create="false" delete="false">
+                                    <field name="product_code" string="图号"/>
+                                    <field name="product_name" string="名称"/>
+                                    <field name="material_specification" string="规格型号"/>
+                                    <field name="bound_on" string="绑定时间"/>
+                                    <field name="unbound_on" string="解绑时间"/>
+                                </list>
+                            </field>
+                        </page>
                     </notebook>
                 </sheet>
                 <chatter/>
@@ -148,13 +114,6 @@
         </field>
     </record>
 
-    <record id="mes_route_action" model="ir.actions.act_window">
-        <field name="name">All Routes</field>
-        <field name="res_model">mes.route</field>
-        <field name="view_mode">list,form</field>
-        <field name="search_view_id" ref="mes_route_view_search"/>
-        <field name="context">{'search_default_standard_routes': 1}</field>
-    </record>
     <!-- Retire the routes ticked in the list in one go. -->
     <record id="action_server_mes_route_set_obsolete" model="ir.actions.server">
         <field name="name">Set Obsolete</field>

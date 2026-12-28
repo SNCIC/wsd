@@ -67,6 +67,11 @@ class SnDeliveryNoticeWizard(models.TransientModel):
                     '%(line)s: the order is not confirmed.',
                     line=sale_line.display_name))
                 continue
+            if sale_line.order_id.sn_closed:
+                skipped.append(_(
+                    '%(line)s: the order is closed.',
+                    line=sale_line.display_name))
+                continue
             moves = sale_line._sn_get_delivery_moves().filtered(
                 lambda move: move.product_uom_qty > 0)
             if not moves:
@@ -111,6 +116,13 @@ class SnDeliveryNoticeWizard(models.TransientModel):
                     demand=line.product_uom_qty,
                 ))
         orders = lines.sale_line_id.order_id
+        closed_orders = orders.filtered('sn_closed')
+        if closed_orders:
+            raise UserError(_(
+                'The order %(order)s is closed: no delivery notice can be '
+                'created.',
+                order=closed_orders[:1].name,
+            ))
         partners = orders.partner_id
         if len(partners) != 1:
             raise UserError(_(

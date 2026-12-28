@@ -420,6 +420,7 @@ class SnWsdKingdeeBillMap(models.Model):
             mine = records.filtered(
                 lambda record: self._belongs(record, row)
                 and not record._kingdee_is_cancelled()
+                and not record._kingdee_sync_disabled()
                 and not getattr(record, "kingdee_skip_push", False))
             row.pending_count = len(mine)
             row.failed_count = len(mine.filtered(
@@ -436,6 +437,10 @@ class SnWsdKingdeeBillMap(models.Model):
     def _pending_domain(self):
         self.ensure_one()
         domain = [("kingdee_sync_state", "in", list(KINGDEE_PENDING_STATES))]
+        model = self.env.get(self.model_name or "")
+        disabled = self.env["sn.wsd.kingdee.account"].sudo()._sync_disabled_company_ids()
+        if disabled and model is not None and "company_id" in model._fields:
+            domain.append(("company_id", "not in", list(disabled)))
         if self.model_name == "stock.picking":
             # A transfer is a document of the account only once it is done: a
             # draft or assigned transfer keeps the default not_synced state and
@@ -477,6 +482,7 @@ class SnWsdKingdeeBillMap(models.Model):
         return records.filtered(
             lambda record: self._belongs(record, self)
             and not record._kingdee_is_cancelled()
+            and not record._kingdee_sync_disabled()
             and not getattr(record, "kingdee_skip_push", False))
 
     def _push_pending(self, limit=100):
@@ -501,6 +507,8 @@ class SnWsdKingdeeBillMap(models.Model):
     @api.model
     def _cron_push_pending_bills(self):
         """Scheduled retry of every document kind that pushes automatically."""
+        if not self.env["sn.wsd.kingdee.account"].sudo()._any_sync_enabled():
+            return 0
         total = 0
         for row in self.search([("active", "=", True), ("auto_push", "=", True)]):
             try:

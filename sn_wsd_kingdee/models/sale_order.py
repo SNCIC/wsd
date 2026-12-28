@@ -411,8 +411,7 @@ class SaleOrder(models.Model):
         status = state.get("status") or ""
         closed = bool(state.get("closed"))
         if closed:
-            client.bill_action(
-                "BillUnClose", map_row.form_id, numbers=[number], res_record=self)
+            self._kingdee_set_closed(client, map_row, number, closed=False)
         try:
             if status in ("B", "C"):
                 client.bill_action(
@@ -420,8 +419,7 @@ class SaleOrder(models.Model):
         except UserError:
             if closed:
                 try:
-                    client.bill_action(
-                        "BillClose", map_row.form_id, numbers=[number], res_record=self)
+                    self._kingdee_set_closed(client, map_row, number, closed=True)
                 except Exception:  # noqa: BLE001 - keep the original refusal
                     _logger.warning(
                         "Kingdee could not re-close %s after a failed un-audit", number)
@@ -435,11 +433,113 @@ class SaleOrder(models.Model):
         return result
 
     # ------------------------------------------------------------------
+    # Whole-order closure
+    # ------------------------------------------------------------------
+    def _kingdee_close_orders(self):
+        """Close the copies of the orders in Kingdee, when the account holds one."""
+        closed = self.browse()
+        for order in self:
+            if order._kingdee_close_sale_order():
+                closed |= order
+        return closed
+
+    def _kingdee_close_sale_order(self):
+        """Close the whole sales order in the account (YLBillClose).
+
+        A document the account does not hold is left alone. The close is a
+        business operation: it does not need an un-audit and is not blocked by an
+        approval workflow or by the downstream documents already created.
+        """
+        self.ensure_one()
+        number = (self._kingdee_number() or "").strip()
+        if not number or not self._kingdee_is_existing_document():
+            return False
+        client = self.env[CLIENT_MODEL].with_company(self.company_id or self.env.company)
+        if not client.is_enabled():
+            return False
+        try:
+            map_row = self._kingdee_bill_map()
+        except UserError:
+            return False
+        state = client.bill_state(
+            map_row.form_id, number,
+            record_id=(self.kingdee_master_id or "").strip() or None)
+        if not state:
+            return False
+        if state.get("cancelled"):
+            raise UserError(_(
+                "The order %(order)s is voided in Kingdee: it cannot be closed.",
+                order=self.name,
+            ))
+        if state.get("closed"):
+            return False
+        self._kingdee_set_closed(client, map_row, number, closed=True)
+        return True
+
+    def _kingdee_reopen_sale_order(self):
+        """Reopen the whole sales order in the account (YLUnBillClose)."""
+        self.ensure_one()
+        number = (self._kingdee_number() or "").strip()
+        if not number or not self._kingdee_is_existing_document():
+            return False
+        client = self.env[CLIENT_MODEL].with_company(self.company_id or self.env.company)
+        if not client.is_enabled():
+            return False
+        try:
+            map_row = self._kingdee_bill_map()
+        except UserError:
+            return False
+        state = client.bill_state(
+            map_row.form_id, number,
+            record_id=(self.kingdee_master_id or "").strip() or None)
+        if not state or not state.get("closed"):
+            return False
+        self._kingdee_set_closed(client, map_row, number, closed=False)
+        return True
+
+    def action_sn_close_order(self):
+        """Close the whole order locally, then close its copy in Kingdee."""
+        result = super().action_sn_close_order()
+        closed = self._kingdee_close_orders()
+        for order in closed:
+            self._kingdee_log_order_action(order, _("Closed in Kingdee."))
+        return result
+
+    def action_sn_reopen_order(self):
+        """Reopen the order locally, then reopen its copy in Kingdee."""
+        result = super().action_sn_reopen_order()
+        reopened = self.browse()
+        for order in self:
+            if order._kingdee_reopen_sale_order():
+                reopened |= order
+        for order in reopened:
+            self._kingdee_log_order_action(order, _("Reopened in Kingdee."))
+        return result
+
+    @staticmethod
+    def _kingdee_log_order_action(order, message):
+        order.with_context(sn_kingdee_syncing=True).write({
+            "kingdee_sync_message": message,
+        })
+        order.message_post(body=message)
+
+    # ------------------------------------------------------------------
     # Cancellation
     # ------------------------------------------------------------------
     def _kingdee_is_cancelled(self):
-        """A cancelled order is never pushed (its copy is voided instead)."""
-        return self.state == "cancel"
+        """A cancelled or closed order is never pushed (its copy is settled instead)."""
+        return self.state == "cancel" or self.sn_closed
+
+    def action_kingdee_push(self):
+        """Refuse to push an order closed in Odoo: it has to be reopened first."""
+        closed = self.filtered("sn_closed")
+        if closed:
+            raise UserError(_(
+                "The order %(order)s is closed: reopen it before pushing it to "
+                "Kingdee.",
+                order=closed[:1].name,
+            ))
+        return super().action_kingdee_push()
 
     def action_cancel(self):
         """Settle the copy of the order in Kingdee when it is cancelled.

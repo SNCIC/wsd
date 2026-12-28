@@ -56,4 +56,26 @@
             </xpath>
         </field>
     </record>
+
+    <record id="qms_inspection_view_search_kingdee" model="ir.ui.view">
+        <field name="name">qms.inspection.search.kingdee</field>
+        <field name="model">qms.inspection</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="code"/>
+                <field name="product_id"/>
+                <field name="partner_id"/>
+                <field name="stage"/>
+                <field name="state"/>
+                <field name="kingdee_sync_state"/>
+                <separator/>
+                <filter name="kingdee_pending" string="Kingdee Pending"
+                        domain="[('kingdee_sync_state', 'in', ('not_synced', 'error', 'modified'))]"/>
+                <filter name="kingdee_failed" string="Kingdee Failed"
+                        domain="[('kingdee_sync_state', '=', 'error')]"/>
+                <filter name="kingdee_audited" string="In Kingdee"
+                        domain="[('kingdee_sync_state', '=', 'audited')]"/>
+            </search>
+        </field>
+    </record>
 </odoo>

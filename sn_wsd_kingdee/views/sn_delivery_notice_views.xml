@@ -61,4 +61,24 @@
             </xpath>
         </field>
     </record>
+
+    <record id="view_sn_delivery_notice_search_kingdee" model="ir.ui.view">
+        <field name="name">sn.delivery.notice.search.kingdee</field>
+        <field name="model">sn.delivery.notice</field>
+        <field name="inherit_id" ref="sn_wsd_notice.view_sn_delivery_notice_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search/field[@name='name']" position="after">
+                <field name="kingdee_sync_state"/>
+            </xpath>
+            <xpath expr="//search" position="inside">
+                <separator/>
+                <filter name="kingdee_pending" string="Kingdee Pending"
+                        domain="[('kingdee_sync_state', 'in', ('not_synced', 'error', 'modified'))]"/>
+                <filter name="kingdee_failed" string="Kingdee Failed"
+                        domain="[('kingdee_sync_state', '=', 'error')]"/>
+                <filter name="kingdee_audited" string="In Kingdee"
+                        domain="[('kingdee_sync_state', '=', 'audited')]"/>
+            </xpath>
+        </field>
+    </record>
 </odoo>

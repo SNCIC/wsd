@@ -877,7 +877,7 @@ class SnPurchaseOrderChange(models.Model):
                               self.display_name))
         self._sn_validate_for_effective()
         push_result = None
-        if self._sn_kingdee_required():
+        if self._sn_kingdee_required() and not self._kingdee_sync_disabled():
             push_result = self._sn_push_kingdee_change()
         self._sn_apply_to_order()
         if push_result:

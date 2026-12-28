@@ -16,8 +16,11 @@ same way, so a route of the account becomes:
   linked on ``workcenter_ids`` (the default work center the shop floor starts
   from);
 * ``mes.route.edge`` — the linear main sequence as pass edges between the nodes;
-* ``mes.route.product_ids`` and ``product.mes_default_route_id`` — the binding of
-  the route to the material it is built for.
+* ``mes.route.product_ids`` — the applicable material of the route
+  (``FMATERIALID``). The default route of a material is not inferred from it:
+  the account keeps that choice on the material (``BD_MATERIAL.FDefaultRouting``)
+  and it is mirrored from there (see ``_kingdee_default_route`` in
+  ``product_template.py``).
 
 **A route without a material is skipped.** The account also keeps routes for a
 material group or a generic operation set (``FProcessType`` G/C, no
@@ -1278,7 +1281,8 @@ class MesRoute(models.Model):
         """Align the disable state of the account once the transaction commits."""
         routes = self.filtered(
             lambda route: not route.is_mo_override and (route.code or "").strip()
-            and route.code.startswith("RT"))
+            and route.code.startswith("RT")
+            and not route._kingdee_sync_disabled())
         if not routes:
             return False
         ids = routes.ids
@@ -1374,6 +1378,13 @@ class MesRoute(models.Model):
                 "%s is not a manufacturing order route.") % self.display_name)
         route = self.with_company(self.company_id)
         client = self.env[CLIENT_MODEL].with_company(route.company_id)
+        if route._kingdee_sync_disabled():
+            raise UserError(_(
+                "Synchronization is disabled for the Kingdee account of "
+                "%(company)s. Enable it in Settings > Kingdee > Accounts before "
+                "synchronizing.",
+                company=route.company_id.display_name,
+            ))
         if not client.is_enabled():
             raise UserError(_(
                 "The Kingdee account of %s is not enabled.") % route.company_id.display_name)
@@ -1797,7 +1808,7 @@ class MesRoute(models.Model):
             summary["prices"] += len(
                 [line for line in lines if line["price"] > 0.0])
             if dry_run:
-                self._kingdee_route_preview_binding(summary, drawing, product)
+                self._kingdee_route_preview_binding(summary, route, product)
                 continue
             self._kingdee_route_bind(route, product, summary, number)
         return self._kingdee_route_notification(summary, dry_run=dry_run)
@@ -2066,7 +2077,10 @@ class MesRoute(models.Model):
         # sequence of the account, then activated, which obsoletes the previous
         # versions and moves the default route of the product over (the smooth
         # version switch of the MES core).
-        new_route = route.copy()
+        new_route = route.copy({
+            "code": route.code,
+            "version": route._get_next_version(),
+        })
         new_route = self._kingdee_route_rebuild(
             new_route, lines, operations, sync_values, name)
         if audited and new_route.node_ids:
@@ -2213,12 +2227,15 @@ class MesRoute(models.Model):
     def _kingdee_route_bind(self, route, product, summary, number):
         """Bind the material of the account to the route.
 
-        The binding is the pair the MES core keeps: the product among the
-        ``product_ids`` of the route, and the route as the default route of the
-        product. Only a live route is bound at the product level: a draft
-        mirror waits until the account audits it. A product already defaulted
-        to another route keeps it: two routes of the account can serve one
-        material, and overwriting the choice made here is not the import's call.
+        ``FMATERIALID`` only states which material the route belongs to: the
+        product joins ``route.product_ids`` (the applicable routes) and its
+        default route is left alone. The account keeps the default route on the
+        material (``BD_MATERIAL.FDefaultRouting``), which the material import
+        stores in ``kingdee_default_route_number``. When that number names this
+        route and the route is live, the default is resolved to it — that is how
+        a material imported before its route still ends up with the default the
+        account holds. A route the material does not name as default never
+        overwrites an existing default.
         """
         if not product or route.state != "active":
             return
@@ -2228,22 +2245,21 @@ class MesRoute(models.Model):
                 mes_skip_route_lock=True).write({
                     "product_ids": [fields.Command.link(product.id)]})
             summary["bindings"] += 1
-        current = product.mes_default_route_id
-        if current and current != route:
-            summary["errors"].append("%s: %s" % (number, _(
-                "the material is already bound to route %s")
-                % current.display_name))
-            return
-        if current != route:
+        route_number = (route.kingdee_number or route.code or "").strip()
+        desired = (
+            (product.kingdee_default_route_number or "").strip()
+            if "kingdee_default_route_number" in product._fields else ""
+        )
+        if desired and desired == route_number and product.mes_default_route_id != route:
             product.with_context(sn_kingdee_syncing=True).write({
                 "mes_default_route_id": route.id})
 
     @api.model
-    def _kingdee_route_preview_binding(self, summary, drawing, product):
+    def _kingdee_route_preview_binding(self, summary, route, product):
         """Count what a real run would bind, without writing anything."""
-        if not drawing or not product:
+        if not product:
             return
-        if not product.mes_default_route_id:
+        if not route or product not in route.product_ids:
             summary["bindings"] += 1
 
     # ------------------------------------------------------------------

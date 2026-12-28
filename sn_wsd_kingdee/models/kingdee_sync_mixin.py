@@ -867,6 +867,13 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
         are reported through a notification instead of an exception: the
         ``kingdee_sync_state`` written for the other records must survive.
         """
+        disabled = self.filtered(lambda record: record._kingdee_sync_disabled())
+        if disabled:
+            raise UserError(_(
+                "Synchronization is disabled for the Kingdee account of %(company)s. "
+                "Enable it in Settings > Kingdee > Accounts before synchronizing.",
+                company=disabled[0]._kingdee_company().display_name,
+            ))
         success, failures = 0, []
         for record in self:
             # The synchronization writes the very fields the automatic push watches
@@ -928,15 +935,36 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
             ("active", "=", True),
         ], limit=1)
 
+    def _kingdee_company(self):
+        """Company whose Kingdee account this record synchronizes with."""
+        if self and "company_id" in self._fields and self.company_id:
+            return self.company_id
+        return self.env.company
+
+    def _kingdee_sync_disabled(self):
+        """Whether the Kingdee account of the record's company is turned off."""
+        return self.env["sn.wsd.kingdee.account"].sudo()._sync_disabled_for_company(
+            self._kingdee_company())
+
     @api.model
     def _kingdee_auto_push_enabled(self, form_id=None):
         """Whether creating or changing a record should send it to Kingdee.
 
-        Two conditions, both needed: the integration is configured, and the console
-        row of the object carries the automatic switch. The switch is off by default
-        so a department stays on double entry until the implementation team opens it.
+        Two conditions, both needed: the integration is configured for the company
+        of the record (an account whose synchronization is switched off never
+        pushes), and the console row of the object carries the automatic switch.
+        The switch is off by default so a department stays on double entry until
+        the implementation team opens it.
         """
-        if not self.env[CLIENT_MODEL].is_enabled():
+        companies = self.env.company
+        if self and "company_id" in self._fields:
+            companies = self.mapped("company_id") or self.env.company
+        client = self.env[CLIENT_MODEL]
+        accounts = self.env["sn.wsd.kingdee.account"].sudo()
+        if not any(
+                client.with_company(company).is_enabled()
+                and not accounts._sync_disabled_for_company(company)
+                for company in companies):
             return False
         return bool(self._kingdee_auto_push_target(form_id))
 
@@ -962,17 +990,22 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
         holds (the material specification): only a configured account is needed
         then, not an enabled automatic push target.
         """
+        if self.env.context.get("sn_kingdee_syncing"):
+            return False
         if require_auto_push:
             if not self._kingdee_auto_push_enabled(form_id):
                 # The integration is not configured, or the object is kept on manual
                 # runs: a business write must never fail on the account's account.
                 return False
-        elif not self.env[CLIENT_MODEL].is_enabled():
+        client = self.env[CLIENT_MODEL]
+        records = self.filtered(
+            lambda record: not record._kingdee_sync_disabled()
+            and client.with_company(record._kingdee_company()).is_enabled())
+        if not records:
             return False
-        records = self
         state_field = self._kingdee_field("state", form_id)
         if not force:
-            records = self.filtered(
+            records = records.filtered(
                 lambda record: record[state_field] in KINGDEE_PENDING_STATES)
         if not records:
             return False
@@ -1042,8 +1075,12 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
         """
         if self.env.context.get("sn_kingdee_syncing"):
             return False
-        records = self.filtered(lambda record: (record.kingdee_number or "").strip())
-        if not records or not self.env[CLIENT_MODEL].is_enabled():
+        client = self.env[CLIENT_MODEL]
+        records = self.filtered(
+            lambda record: (record.kingdee_number or "").strip()
+            and not record._kingdee_sync_disabled()
+            and client.with_company(record._kingdee_company()).is_enabled())
+        if not records:
             return False
         model_name = self._name
         ids = records.ids
@@ -1151,10 +1188,14 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
             target = record._kingdee_visibility_target()
             if not target or not (record.kingdee_number or "").strip():
                 continue
+            if record._kingdee_sync_disabled():
+                continue
             record = record.with_context(sn_kingdee_syncing=True)
             if "company_id" in record._fields and record.company_id:
                 # The account follows the company of the record, as in ``_kingdee_run``.
                 record = record.with_company(record.company_id)
+            if not record.env[CLIENT_MODEL].is_enabled():
+                continue
             try:
                 with self.env.cr.savepoint():
                     record._kingdee_apply_visibility(

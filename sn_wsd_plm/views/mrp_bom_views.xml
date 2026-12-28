@@ -54,21 +54,6 @@
         </field>
     </record>
 
-    <record model="ir.actions.act_window" id="mrp_bom_action_kanban">
-        <field name="name">Bill of Materials</field>
-        <field name="res_model">mrp.bom</field>
-        <field name="view_mode">list,kanban,form</field>
-        <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">
-              No bill of materials found. Let's create one!
-            </p><p>
-              Bills of materials allow you to define the list of required components
-              used to make a finished product; through a manufacturing
-              order or a pack of products.
-            </p>
-        </field>
-    </record>
-
     <!-- Opened by the PLM Bill of Materials menu. It reads the component
          lines (one row per component) instead of one row per header; the
          views defined by sn_wsd_bom are attached to it on that module's

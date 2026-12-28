@@ -26,6 +26,17 @@
         </field>
     </record>
 
+    <record id="view_mrp_bom_filter_bom_type_labels" model="ir.ui.view">
+        <field name="name">mrp.bom.select.bom.type.labels</field>
+        <field name="model">mrp.bom</field>
+        <field name="inherit_id" ref="mrp.view_mrp_bom_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='phantom']" position="attributes">
+                <attribute name="string">Kit (Skip Level)</attribute>
+            </xpath>
+        </field>
+    </record>
+
     <record id="view_mrp_bom_byproduct_form_fields" model="ir.ui.view">
         <field name="name">mrp.bom.byproduct.form.fields</field>
         <field name="model">mrp.bom.byproduct</field>

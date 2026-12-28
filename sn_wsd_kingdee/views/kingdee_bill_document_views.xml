@@ -80,6 +80,9 @@
         <field name="model">stock.picking</field>
         <field name="inherit_id" ref="stock.view_picking_internal_search"/>
         <field name="arch" type="xml">
+            <xpath expr="//search/field[@name='name']" position="after">
+                <field name="kingdee_sync_state"/>
+            </xpath>
             <xpath expr="//search" position="inside">
                 <filter name="kingdee_pending" string="Kingdee Pending"
                         domain="[('kingdee_sync_state', 'in', ('not_synced', 'error', 'modified'))]"/>
@@ -88,6 +91,72 @@
                 <separator/>
                 <filter name="kingdee_audited" string="In Kingdee"
                         domain="[('kingdee_sync_state', '=', 'audited')]"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Standalone transfer lists (consignment, other operations, production
+         returns) that do not inherit the generic transfer list. -->
+    <record id="view_sn_wsd_consignment_in_list_kingdee" model="ir.ui.view">
+        <field name="name">stock.picking.consignment.in.list.kingdee</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="sn_wsd_stock.view_sn_wsd_consignment_in_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <field name="kingdee_sync_state" widget="badge" optional="show"
+                       decoration-success="kingdee_sync_state == 'audited'"
+                       decoration-warning="kingdee_sync_state in ['saved', 'submitted', 'modified']"
+                       decoration-muted="kingdee_sync_state == 'cancelled'"
+                       decoration-danger="kingdee_sync_state == 'error'"/>
+                <field name="kingdee_number" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_sn_wsd_other_receipt_list_kingdee" model="ir.ui.view">
+        <field name="name">stock.picking.other.receipt.list.kingdee</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="sn_wsd_stock.view_sn_wsd_other_receipt_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <field name="kingdee_sync_state" widget="badge" optional="show"
+                       decoration-success="kingdee_sync_state == 'audited'"
+                       decoration-warning="kingdee_sync_state in ['saved', 'submitted', 'modified']"
+                       decoration-muted="kingdee_sync_state == 'cancelled'"
+                       decoration-danger="kingdee_sync_state == 'error'"/>
+                <field name="kingdee_number" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_sn_wsd_other_delivery_list_kingdee" model="ir.ui.view">
+        <field name="name">stock.picking.other.delivery.list.kingdee</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="sn_wsd_stock.view_sn_wsd_other_delivery_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <field name="kingdee_sync_state" widget="badge" optional="show"
+                       decoration-success="kingdee_sync_state == 'audited'"
+                       decoration-warning="kingdee_sync_state in ['saved', 'submitted', 'modified']"
+                       decoration-muted="kingdee_sync_state == 'cancelled'"
+                       decoration-danger="kingdee_sync_state == 'error'"/>
+                <field name="kingdee_number" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_sn_wsd_production_return_list_kingdee" model="ir.ui.view">
+        <field name="name">stock.picking.production.return.list.kingdee</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="sn_wsd_stock.view_sn_wsd_production_return_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <field name="kingdee_sync_state" widget="badge" optional="show"
+                       decoration-success="kingdee_sync_state == 'audited'"
+                       decoration-warning="kingdee_sync_state in ['saved', 'submitted', 'modified']"
+                       decoration-muted="kingdee_sync_state == 'cancelled'"
+                       decoration-danger="kingdee_sync_state == 'error'"/>
+                <field name="kingdee_number" optional="hide"/>
             </xpath>
         </field>
     </record>
@@ -157,6 +226,9 @@
         <field name="model">purchase.request</field>
         <field name="inherit_id" ref="purchase_request.view_purchase_request_search"/>
         <field name="arch" type="xml">
+            <xpath expr="//search/field[@name='name']" position="after">
+                <field name="kingdee_sync_state"/>
+            </xpath>
             <xpath expr="//search" position="inside">
                 <filter name="kingdee_pending" string="Kingdee Pending"
                         domain="[('kingdee_sync_state', 'in', ('not_synced', 'error', 'modified'))]"/>
@@ -226,16 +298,72 @@
         </field>
     </record>
 
+    <record id="purchase_order_kpis_tree_kingdee" model="ir.ui.view">
+        <field name="name">purchase.order.kpis.list.kingdee</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_kpis_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <field name="kingdee_sync_state" widget="badge" optional="show"
+                       decoration-success="kingdee_sync_state == 'audited'"
+                       decoration-warning="kingdee_sync_state in ['saved', 'submitted', 'modified']"
+                       decoration-muted="kingdee_sync_state == 'cancelled'"
+                       decoration-danger="kingdee_sync_state == 'error'"/>
+                <field name="kingdee_number" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="purchase_order_base_tree_kingdee" model="ir.ui.view">
+        <field name="name">purchase.order.base.list.kingdee</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <field name="kingdee_sync_state" widget="badge" optional="show"
+                       decoration-success="kingdee_sync_state == 'audited'"
+                       decoration-warning="kingdee_sync_state in ['saved', 'submitted', 'modified']"
+                       decoration-muted="kingdee_sync_state == 'cancelled'"
+                       decoration-danger="kingdee_sync_state == 'error'"/>
+                <field name="kingdee_number" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
     <record id="purchase_order_search_kingdee" model="ir.ui.view">
         <field name="name">purchase.order.search.kingdee</field>
         <field name="model">purchase.order</field>
         <field name="inherit_id" ref="purchase.purchase_order_view_search"/>
         <field name="arch" type="xml">
+            <xpath expr="//search/field[@name='name']" position="after">
+                <field name="kingdee_sync_state"/>
+            </xpath>
             <xpath expr="//search" position="inside">
                 <filter name="kingdee_pending" string="Kingdee Pending"
                         domain="[('kingdee_sync_state', 'in', ('not_synced', 'error', 'modified'))]"/>
                 <filter name="kingdee_failed" string="Kingdee Failed"
                         domain="[('kingdee_sync_state', '=', 'error')]"/>
+                <filter name="kingdee_audited" string="In Kingdee"
+                        domain="[('kingdee_sync_state', '=', 'audited')]"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="purchase_order_filter_kingdee" model="ir.ui.view">
+        <field name="name">purchase.order.rfq.search.kingdee</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.view_purchase_order_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search/field[@name='name']" position="after">
+                <field name="kingdee_sync_state"/>
+            </xpath>
+            <xpath expr="//search" position="inside">
+                <filter name="kingdee_pending" string="Kingdee Pending"
+                        domain="[('kingdee_sync_state', 'in', ('not_synced', 'error', 'modified'))]"/>
+                <filter name="kingdee_failed" string="Kingdee Failed"
+                        domain="[('kingdee_sync_state', '=', 'error')]"/>
+                <filter name="kingdee_audited" string="In Kingdee"
+                        domain="[('kingdee_sync_state', '=', 'audited')]"/>
             </xpath>
         </field>
     </record>
@@ -259,6 +387,9 @@
                             <field name="kingdee_pushed_at"/>
                             <field name="kingdee_verified_at"/>
                             <field name="kingdee_skip_push"/>
+                            <field name="sn_closed"/>
+                            <field name="sn_closed_date" invisible="not sn_closed"/>
+                            <field name="sn_closed_by_id" invisible="not sn_closed"/>
                         </group>
                         <group string="Diagnostics">
                             <field name="kingdee_push_attempts"/>
@@ -273,7 +404,7 @@
                                 string="Check Readiness" class="btn-secondary"/>
                         <button name="action_kingdee_push" type="object"
                                 string="Push to Kingdee" class="btn-primary"
-                                invisible="state not in ['sale', 'done']"/>
+                                invisible="state not in ['sale', 'done'] or sn_closed"/>
                         <field name="has_contract_attachment" invisible="1"/>
                         <button name="action_kingdee_sync_attachments" type="object"
                                 string="Sync Attachments" class="btn-secondary"
@@ -290,7 +421,7 @@
     <record id="view_order_tree_kingdee" model="ir.ui.view">
         <field name="name">sale.order.list.kingdee</field>
         <field name="model">sale.order</field>
-        <field name="inherit_id" ref="sale.view_order_tree"/>
+        <field name="inherit_id" ref="sale.sale_order_tree"/>
         <field name="arch" type="xml">
             <xpath expr="//list" position="inside">
                 <field name="kingdee_sync_state" widget="badge" optional="show"
@@ -308,11 +439,16 @@
         <field name="model">sale.order</field>
         <field name="inherit_id" ref="sale.view_sales_order_filter"/>
         <field name="arch" type="xml">
+            <xpath expr="//search/field[@name='name']" position="after">
+                <field name="kingdee_sync_state"/>
+            </xpath>
             <xpath expr="//search" position="inside">
                 <filter name="kingdee_pending" string="Kingdee Pending"
                         domain="[('kingdee_sync_state', 'in', ('not_synced', 'error', 'modified'))]"/>
                 <filter name="kingdee_failed" string="Kingdee Failed"
                         domain="[('kingdee_sync_state', '=', 'error')]"/>
+                <filter name="kingdee_audited" string="In Kingdee"
+                        domain="[('kingdee_sync_state', '=', 'audited')]"/>
             </xpath>
         </field>
     </record>
@@ -397,11 +533,52 @@
         <field name="model">mrp.production</field>
         <field name="inherit_id" ref="mrp.view_mrp_production_filter"/>
         <field name="arch" type="xml">
+            <xpath expr="//search/field[@name='name']" position="after">
+                <field name="kingdee_sync_state"/>
+            </xpath>
             <xpath expr="//search" position="inside">
                 <filter name="kingdee_pending" string="Kingdee Pending"
                         domain="[('kingdee_sync_state', 'in', ('not_synced', 'error', 'modified'))]"/>
                 <filter name="kingdee_failed" string="Kingdee Failed"
                         domain="[('kingdee_sync_state', '=', 'error')]"/>
+                <filter name="kingdee_audited" string="In Kingdee"
+                        domain="[('kingdee_sync_state', '=', 'audited')]"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Shopfloor work reports -->
+    <record id="mes_work_report_list_kingdee" model="ir.ui.view">
+        <field name="name">mes.work.report.list.kingdee</field>
+        <field name="model">mes.work.report</field>
+        <field name="inherit_id" ref="mes_core.mes_work_report_view_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <field name="kingdee_sync_state" widget="badge" optional="show"
+                       decoration-success="kingdee_sync_state == 'audited'"
+                       decoration-warning="kingdee_sync_state in ['saved', 'submitted', 'modified']"
+                       decoration-muted="kingdee_sync_state == 'cancelled'"
+                       decoration-danger="kingdee_sync_state == 'error'"/>
+                <field name="kingdee_number" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="mes_work_report_search_kingdee" model="ir.ui.view">
+        <field name="name">mes.work.report.search.kingdee</field>
+        <field name="model">mes.work.report</field>
+        <field name="inherit_id" ref="mes_core.mes_work_report_view_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search/field[@name='name']" position="after">
+                <field name="kingdee_sync_state"/>
+            </xpath>
+            <xpath expr="//search" position="inside">
+                <filter name="kingdee_pending" string="Kingdee Pending"
+                        domain="[('kingdee_sync_state', 'in', ('not_synced', 'error', 'modified'))]"/>
+                <filter name="kingdee_failed" string="Kingdee Failed"
+                        domain="[('kingdee_sync_state', '=', 'error')]"/>
+                <filter name="kingdee_audited" string="In Kingdee"
+                        domain="[('kingdee_sync_state', '=', 'audited')]"/>
             </xpath>
         </field>
     </record>

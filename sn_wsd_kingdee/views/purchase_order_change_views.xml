@@ -164,6 +164,7 @@
                     <field name="order_id"/>
                     <field name="partner_id"/>
                     <field name="change_reason"/>
+                    <field name="kingdee_sync_state"/>
                     <filter name="filter_draft" string="Draft"
                             domain="[('state', '=', 'draft')]"/>
                     <filter name="filter_submitted" string="Submitted"
@@ -173,6 +174,13 @@
                     <separator/>
                     <filter name="filter_origin" string="Open"
                             domain="[('state', 'in', ('draft', 'submitted', 'approved'))]"/>
+                    <separator/>
+                    <filter name="kingdee_pending" string="Kingdee Pending"
+                            domain="[('kingdee_sync_state', 'in', ('not_synced', 'error', 'modified'))]"/>
+                    <filter name="kingdee_failed" string="Kingdee Failed"
+                            domain="[('kingdee_sync_state', '=', 'error')]"/>
+                    <filter name="kingdee_audited" string="In Kingdee"
+                            domain="[('kingdee_sync_state', '=', 'audited')]"/>
                     <separator/>
                     <filter name="filter_company" string="My Company"
                             domain="[('company_id', '=', current_company_id)]"

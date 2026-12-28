@@ -18,7 +18,7 @@ import logging
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
-from .kingdee_sync_mixin import CLIENT_MODEL, KINGDEE_PENDING_STATES
+from .kingdee_sync_mixin import KINGDEE_PENDING_STATES
 
 _logger = logging.getLogger(__name__)
 
@@ -239,6 +239,15 @@ class SnWsdKingdeeSyncTarget(models.Model):
     def _kingdee_run_target(self, dry_run=False):
         """Dispatch to the method the target's model exposes for this object."""
         self.ensure_one()
+        account = self.env["sn.wsd.kingdee.account"].sudo()._for_company(self.env.company)
+        if account and not account.sync_enabled:
+            raise UserError(_(
+                "Synchronization is disabled for the Kingdee account "
+                "%(account)s of company %(company)s. Enable it in Settings > "
+                "Kingdee > Accounts before synchronizing.",
+                account=account.display_name,
+                company=self.env.company.name,
+            ))
         method_name = SYNC_METHODS.get(
             (self.direction, self.form_id, self.model_name))
         if not method_name:
@@ -277,8 +286,8 @@ class SnWsdKingdeeSyncTarget(models.Model):
         role of the row picks the records and the object they are sent to, so the
         vendor row of the console retries the vendors and not the customers.
         """
-        client = self.env[CLIENT_MODEL]
-        if not client.is_enabled():
+        accounts = self.env["sn.wsd.kingdee.account"].sudo()
+        if not accounts._any_sync_enabled():
             return 0
         now = fields.Datetime.now()
         total = 0
@@ -292,14 +301,21 @@ class SnWsdKingdeeSyncTarget(models.Model):
             if "kingdee_sync_state" not in model._fields:
                 continue
             state_field = model._kingdee_field("state", target.form_id)
+            domain = model._kingdee_target_domain(target.form_id) + [
+                (state_field, "in", KINGDEE_PENDING_STATES),
+                ("kingdee_auto_push_attempts", ">", 0),
+                ("kingdee_auto_push_retry_at", "<=", now),
+            ]
+            disabled = accounts._sync_disabled_company_ids()
+            if disabled and "company_id" in model._fields:
+                domain = ["|", ("company_id", "=", False),
+                          ("company_id", "not in", list(disabled))] + domain
             records = model.with_context(
                 kingdee_form_id=target.form_id).search(
-                model._kingdee_target_domain(target.form_id) + [
-                    (state_field, "in", KINGDEE_PENDING_STATES),
-                    ("kingdee_auto_push_attempts", ">", 0),
-                    ("kingdee_auto_push_retry_at", "<=", now),
-                ], limit=target.sync_limit or 50,
+                domain, limit=target.sync_limit or 50,
                 order="kingdee_auto_push_retry_at, id")
+            records = records.filtered(
+                lambda record: not record._kingdee_sync_disabled())
             if not records:
                 continue
             if hasattr(model, "_kingdee_roles"):

@@ -108,8 +108,20 @@ class SnDeliveryNotice(models.Model):
         for notice in self:
             notice.picking_ids = notice.line_ids.picking_id
 
+    def _sn_check_closed_orders(self):
+        """Refuse a notice whose order has been closed in the meantime."""
+        self.ensure_one()
+        orders = self.line_ids.sale_line_id.order_id.filtered('sn_closed')
+        if orders:
+            raise UserError(_(
+                'The order %(order)s is closed: a delivery notice cannot be '
+                'confirmed or validated.',
+                order=orders[:1].name,
+            ))
+
     def _sn_check_before_confirm(self):
         super()._sn_check_before_confirm()
+        self._sn_check_closed_orders()
         lines = self.line_ids
         cancelled_lines = lines.filtered(
             lambda line: line.move_id.state == 'cancel')
@@ -142,6 +154,7 @@ class SnDeliveryNotice(models.Model):
 
     def _sn_check_validate(self):
         super()._sn_check_validate()
+        self._sn_check_closed_orders()
         for line in self.line_ids:
             move = line.move_id
             if not move or move.state == 'cancel':

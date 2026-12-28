@@ -2503,6 +2503,12 @@ msgid "Kingdee Currency Name"
 msgstr "金蝶币别名称"
 
 #. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_product__kingdee_default_route_number
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_template__kingdee_default_route_number
+msgid "Kingdee Default Route"
+msgstr "金蝶默认工艺路线"
+
+#. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_res_partner__kingdee_sales_dept_name
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_res_users__kingdee_sales_dept_name
 msgid "Kingdee Department Name"
@@ -2678,6 +2684,12 @@ msgstr "金蝶物料分组"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_template__kingdee_erp_cls_id
 msgid "Kingdee Material Type"
 msgstr "金蝶物料属性"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_product__kingdee_suite
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_template__kingdee_suite
+msgid "Kingdee Kit"
+msgstr "金蝶套件"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_payment_term__kingdee_sync_message
@@ -3194,6 +3206,17 @@ msgid ""
 msgstr "该物料的金蝶物料属性编码（FErpClsID），如 2=自制、3=委外（账套实测值）；留空时取设置中的默认值。"
 
 #. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_product_product__kingdee_suite
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_product_template__kingdee_suite
+msgid ""
+"Kingdee kit flag (FSuite): 1 yes, 0 no. Follows a kit (phantom) BoM of "
+"the product so the account skips that level; read from Kingdee so a push "
+"keeps the value the account holds."
+msgstr ""
+"金蝶套件标记（FSuite）：1=是、0=否。随产品的套件（虚拟件）BOM 同步，让金蝶跳过该层级；从金蝶读取，"
+"推送时保留账套值。"
+
+#. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_sync_target__form_id
 msgid ""
 "Kingdee object of the business object, e.g. BD_MATERIAL. Together with the "
@@ -3445,6 +3468,11 @@ msgstr "行数"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_bom_line__x_line_no
 msgid "Line No."
 msgstr "序号"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_bom_line__kingdee_is_skip
+msgid "Skip Level in Kingdee"
+msgstr "金蝶跳层"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_mrp_production__kingdee_skip_push
@@ -4508,6 +4536,17 @@ msgid ""
 msgstr "组件在列表中的位置，按账套返回的顺序。"
 
 #. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_mrp_bom_line__kingdee_is_skip
+msgid ""
+"Kingdee level skip of this component line (FISSkip): the bill of the "
+"component is expanded instead of the component being planned or issued. "
+"A kit (phantom) component is sent with it regardless; the value read "
+"from Kingdee is kept so a push sends it back unchanged."
+msgstr ""
+"该组件行的金蝶跳层标记（FISSkip）：展开组件的下级 BOM，而不是计划或领用组件本身。套件（虚拟件）"
+"子项始终会带此标记；从金蝶读取的值会保留并原值回传。"
+
+#. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_account__default_customer_prefix
 msgid "Prefix given to the number of a new customer of this account, e.g. 09."
 msgstr "本账套新建客户编号使用的前缀，例如 09。"
@@ -4714,6 +4753,15 @@ msgstr "计价单位"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_kingdee_account_form
 msgid "Process Routes"
 msgstr "工艺路线"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_product_product__kingdee_default_route_number
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_product_template__kingdee_default_route_number
+msgid ""
+"Process route number the account holds as the default route of this "
+"material (BD_MATERIAL.FDefaultRouting). The Odoo default MES route is "
+"resolved from this number, not inferred from a route's material."
+msgstr "金蝶账套中该物料的默认工艺路线编号（BD_MATERIAL.FDefaultRouting）。Odoo 默认 MES 工艺路线由该编号解析，而不是根据路线所属物料推断。"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model,name:sn_wsd_kingdee.model_product_template
@@ -12651,11 +12699,13 @@ msgstr "重新审核"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mes_route__kingdee_forbid_status__a
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_template__kingdee_suite__0
 msgid "No"
 msgstr "否"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mes_route__kingdee_forbid_status__b
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_template__kingdee_suite__1
 msgid "Yes"
 msgstr "是"
 
@@ -12722,3 +12772,76 @@ msgstr "已禁用"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_mes_route_detail_search_kingdee
 msgid "Enabled"
 msgstr "已启用"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/sale_order.py:0
+msgid "Reopened in Kingdee."
+msgstr "已在金蝶反关闭。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/sale_order.py:0
+msgid "The order %(order)s is voided in Kingdee: it cannot be closed."
+msgstr "订单%(order)s在金蝶已作废，不能关闭。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/sale_order.py:0
+msgid "The order %(order)s is closed: reopen it before pushing it to Kingdee."
+msgstr "订单%(order)s已关闭，请先整单反关闭再推送金蝶。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_account__sync_enabled
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_kingdee_account_form
+msgid "Synchronization Enabled"
+msgstr "启用同步"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_account__sync_enabled
+msgid ""
+"Global switch of this Kingdee account. Off closes every synchronization "
+"with the account for its companies: no automatic push, no scheduled retry, "
+"no manual push, refresh, import or numbering read. Historical links and "
+"documents are kept."
+msgstr ""
+"该金蝶账套的全局开关。关闭后将停止该账套所绑定公司的全部同步：不自动推送、"
+"不定时重试、不手工推送/刷新/导入、不读取金蝶流水号；历史关联与单据保留。"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_kingdee_account_form
+msgid ""
+"Synchronization is disabled for this account. No push, import, numbering "
+"read or scheduled retry runs for its companies."
+msgstr "该账套已关闭同步：绑定公司不会推送、导入、读取金蝶流水号，也不会执行定时重试。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_account.py:0
+#: code:addons/sn_wsd_kingdee/models/kingdee_sync_target.py:0
+msgid ""
+"Synchronization is disabled for the Kingdee account %(account)s of company "
+"%(company)s. Enable it in Settings > Kingdee > Accounts before "
+"synchronizing."
+msgstr ""
+"金蝶账套 %(account)s（公司：%(company)s）已关闭同步，请先在“设置 > 金蝶 > 账套”中启用后再同步。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
+#: code:addons/sn_wsd_kingdee/models/kingdee_sync_mixin.py:0
+#: code:addons/sn_wsd_kingdee/models/process_route.py:0
+#: code:addons/sn_wsd_kingdee/models/purchase_price_adjust.py:0
+#: code:addons/sn_wsd_kingdee/models/purchase_price_list.py:0
+msgid ""
+"Synchronization is disabled for the Kingdee account of %(company)s. Enable "
+"it in Settings > Kingdee > Accounts before synchronizing."
+msgstr "公司 %(company)s 的金蝶账套已关闭同步，请先在“设置 > 金蝶 > 账套”中启用后再同步。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_price_adjust.py:0
+msgid ""
+"The prices were applied. Synchronization is disabled for the Kingdee "
+"account of %(company)s, so nothing was pushed."
+msgstr "价格已生效。公司 %(company)s 的金蝶账套已关闭同步，未推送到金蝶。"

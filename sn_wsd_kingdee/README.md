@@ -46,11 +46,13 @@
   BOM 在 Odoo 被存档（人工存档，或 ECO 升版时废弃旧版本）后，金蝶侧走 `Forbid` 操作把该版本置为禁用
   （`FForbidStatus`），取消存档再 `Enable` 反禁用。禁用状态与单据状态（`FDocumentStatus`）相互独立，
   所以表单单独显示“金蝶已禁用”，列表的“金蝶状态”在禁用后依旧是“已审核”；也可在 Kingdee 页签手动禁用/反禁用
-- 物料清单的**物料属性**与 Odoo 的 BOM 类型双向对应：金蝶 BOM 页签显示的「物料属性」来自父项物料
-  `BD_MATERIAL.FErpClsID`（`ENG_BOM` 本身没有该字段）。入站按 `FErpClsID` 置 `type`：
-  `3 委外 → subcontract（分包）`、`2 自制 → normal（制造该产品）`，套件（`phantom`）保持不变；
-  出站修改 BOM 类型时同步更新父项产品的 `kingdee_erp_cls_id` 并推送物料；
-  `FBOMUSE`（BOM用途）另存 `kingdee_bom_use`，入站读取、出站原值回传，避免把「通用」覆盖成默认值
+- 物料清单的**物料属性 / 套件 / 跳层**与 Odoo 的 BOM 类型双向对应：金蝶 BOM 页签显示的「物料属性」来自父项物料
+  `BD_MATERIAL.FErpClsID`，套件标记来自 `BD_MATERIAL.FSuite`（`1=是 / 0=否`），子项跳层来自 `ENG_BOM.FTreeEntity.FISSkip`。
+  入站优先按 `FSuite=1 → phantom`，否则 `FErpClsID 3 委外 → subcontract（分包（委外））`、
+  `2 自制 → normal（制造该产品）`；出站修改 BOM 类型时同步更新父项产品（`phantom → FSuite=1`、
+  `subcontract → FErpClsID=3 且 FSuite=0`、`normal → FErpClsID=2 且 FSuite=0`）并推送物料；
+  套件 BOM 的子项指向套件时，子项行带 `FISSkip=True`（跳层），已从金蝶读到的跳层值保存在物料清单行的
+  `kingdee_is_skip` 并原值回传。`FBOMUSE`（BOM用途）另存 `kingdee_bom_use`，入站读取、出站原值回传，避免把「通用」覆盖成默认值
 - 子项用量按**分子 / 分母**成对同步：Odoo 的 `qty_numerator` / `qty_denominator` 与金蝶的
   `FNUMERATOR` / `FDENOMINATOR` 一一对应，**不约分也不折算成小数**——改分子只动分子、改分母只动分母；
   入站同样照搬账套的分子分母（分母为 0、非整数或超过 20000 时才回退为“用量 / 1”）
@@ -334,6 +336,11 @@ systemctl start odoo19
   共享（`company_id` 为空）的记录默认也不参与匹配，只有客户（`res.partner`）例外。
 - 新物料的号段分配（`_kingdee_allocate_number()`）按公司计数并加公司维度的锁，
   两个公司各自的流水互不影响。
+- 账套行的 **Synchronization Enabled**（`sync_enabled`，默认开启）是**该账套的总开关**，
+  只影响该账套绑定的公司：关闭后自动推送、定时重试、附件上传、手工推送/刷新、同步控制台、
+  库存对比、单据编号读取金蝶最大流水号以及联系人/供应商编号读取金蝶编码等全部停止，
+  业务单据和主数据仍可正常保存在 Odoo（状态保持 `Not Synchronized`）。历史金蝶单号与同步日志保留；
+  重新开启后按既有重试/推送规则恢复。设置路径：`设置 → Kingdee → 账套`（列表与表单均显示该开关）。
 
 ### 6）物料对账（Audit / Reconcile）
 

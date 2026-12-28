@@ -4,7 +4,7 @@
         <field name="name">sn.wsd.kingdee.account.list</field>
         <field name="model">sn.wsd.kingdee.account</field>
         <field name="arch" type="xml">
-            <list>
+            <list decoration-muted="not sync_enabled">
                 <field name="sequence" widget="handle"/>
                 <field name="code"/>
                 <field name="name"/>
@@ -12,6 +12,7 @@
                 <field name="acct_id"/>
                 <field name="create_org_number" string="Organization"/>
                 <field name="is_test"/>
+                <field name="sync_enabled" optional="show"/>
                 <field name="auto_push_bills"/>
                 <field name="company_ids" widget="many2many_tags"/>
             </list>
@@ -26,6 +27,10 @@
                 <sheet>
                     <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger"
                             invisible="active"/>
+                    <div class="alert alert-warning" role="alert" invisible="sync_enabled">
+                        Synchronization is disabled for this account. No push, import,
+                        numbering read or scheduled retry runs for its companies.
+                    </div>
                     <div class="oe_title">
                         <h1><field name="name" placeholder="e.g. ZNDB Production"/></h1>
                     </div>
@@ -33,6 +38,7 @@
                         <group string="Identity">
                             <field name="code"/>
                             <field name="is_test"/>
+                            <field name="sync_enabled"/>
                             <field name="active" invisible="1"/>
                             <field name="company_ids" widget="many2many_tags"
                                    help="Empty: the account serves every company."/>

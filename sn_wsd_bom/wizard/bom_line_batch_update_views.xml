@@ -14,6 +14,11 @@
                     <field name="line_ids" widget="many2many_tags" readonly="1"
                            invisible="1"/>
                 </group>
+                <group string="Component">
+                    <field name="update_component"/>
+                    <field name="component_id" readonly="not update_component"
+                           options="{'no_create': True}"/>
+                </group>
                 <group string="Usage">
                     <field name="update_usage"/>
                     <field name="qty_numerator" readonly="not update_usage"
