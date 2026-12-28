@@ -169,6 +169,11 @@ msgid "Inspection Batch No."
 msgstr "检验批号"
 
 #. module: sn_wsd_iqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.qms_inspection_view_form_sn_iqc
+msgid "Inspection Files"
+msgstr "检验文件"
+
+#. module: sn_wsd_iqc
 #: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_sample_value__line_id
 #: model:ir.model.fields,field_description:sn_wsd_iqc.field_sn_wsd_iqc_measure_wizard__line_id
 msgid "Inspection Item"
@@ -1186,6 +1191,14 @@ msgid ""
 "Upload a readable, unencrypted agency certificate PDF with at least one "
 "page."
 msgstr "请上传可读取、未加密且至少包含一页的代理证 PDF。"
+
+#. module: sn_wsd_iqc
+#. odoo-python
+#: code:addons/sn_wsd_iqc/models/qms_inspection.py:0
+msgid ""
+"Upload a readable, unencrypted inspection report PDF with at least one "
+"page."
+msgstr "请上传可读取、未加密且至少包含一页的检验报告 PDF。"
 
 #. module: sn_wsd_iqc
 #. odoo-python

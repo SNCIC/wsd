@@ -158,6 +158,19 @@ class QmsInspection(models.Model):
         string='Agency Certificate Filename', copy=False,
     )
 
+    def _sn_iqc_check_pdf_readable(self, value, message):
+        self.ensure_one()
+        try:
+            content = base64.b64decode(value)
+            reader = PdfFileReader(io.BytesIO(content), strict=False)
+            if reader.isEncrypted or not reader.numPages:
+                raise ValueError('Encrypted or empty PDF')
+            for page in reader.pages:
+                page.get_contents()
+        except (binascii.Error, PdfReadError, ValueError, TypeError,
+                NotImplementedError, KeyError) as error:
+            raise ValidationError(message) from error
+
     @api.constrains('sn_iqc_agency_certificate', 'sn_iqc_agency_certificate_filename')
     def _check_sn_iqc_agency_certificate(self):
         for inspection in self:
@@ -166,18 +179,10 @@ class QmsInspection(models.Model):
             name = inspection.sn_iqc_agency_certificate_filename or ''
             if name and not name.lower().endswith(REPORT_FILE_SUFFIX):
                 raise ValidationError(_('The agency certificate must be a PDF file.'))
-            try:
-                content = base64.b64decode(inspection.sn_iqc_agency_certificate)
-                reader = PdfFileReader(io.BytesIO(content), strict=False)
-                if reader.isEncrypted or not reader.numPages:
-                    raise ValueError('Encrypted or empty PDF')
-                for page in reader.pages:
-                    page.get_contents()
-            except (binascii.Error, PdfReadError, ValueError, TypeError,
-                    NotImplementedError, KeyError) as error:
-                raise ValidationError(_(
-                    'Upload a readable, unencrypted agency certificate PDF with at least one page.'
-                )) from error
+            inspection._sn_iqc_check_pdf_readable(
+                inspection.sn_iqc_agency_certificate,
+                _('Upload a readable, unencrypted agency certificate PDF with at least one page.'),
+            )
 
     @api.depends('sn_iqc_sample_ids.result', 'sn_iqc_sample_ids.qty')
     def _compute_sn_iqc_sample_counts(self):
@@ -219,12 +224,18 @@ class QmsInspection(models.Model):
                 if measured and size else 0.0
             )
 
-    @api.constrains('sn_iqc_report_filename')
-    def _check_sn_iqc_report_filename(self):
+    @api.constrains('sn_iqc_report_file', 'sn_iqc_report_filename')
+    def _check_sn_iqc_report_file(self):
         for inspection in self:
             name = (inspection.sn_iqc_report_filename or '').strip()
             if name and not name.lower().endswith(REPORT_FILE_SUFFIX):
                 raise ValidationError(_('The inspection report must be a PDF file.'))
+            if not inspection.sn_iqc_report_file:
+                continue
+            inspection._sn_iqc_check_pdf_readable(
+                inspection.sn_iqc_report_file,
+                _('Upload a readable, unencrypted inspection report PDF with at least one page.'),
+            )
 
     # ------------------------------------------------------------------
     # Filling the inspection from its spec and sampling matrix
