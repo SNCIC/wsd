@@ -354,24 +354,6 @@ class MrpBomLine(models.Model):
             "target": "current",
         }
 
-    def action_new_bom(self):
-        """Open a new bill of materials from the flat list."""
-        return {
-            "type": "ir.actions.act_window",
-            "name": _("Bill of Materials"),
-            "res_model": "mrp.bom",
-            "view_mode": "form",
-            "views": [(False, "form")],
-            "target": "current",
-        }
-
-    def action_open_bom_list(self):
-        """Open the BOM header list, with its kanban and form views."""
-        action = self.env["ir.actions.actions"]._for_xml_id(
-            "sn_wsd_plm.mrp_bom_action_kanban")
-        action["target"] = "current"
-        return action
-
     def action_export_xlsx(self):
         """Download the BOM detail rows matching the current search."""
         domain = self.env.context.get('active_domain')

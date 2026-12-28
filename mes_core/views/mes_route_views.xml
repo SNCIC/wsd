@@ -1,44 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <record id="mes_route_view_search" model="ir.ui.view">
-        <field name="name">mes.route.search</field>
-        <field name="model">mes.route</field>
-        <field name="arch" type="xml">
-            <search string="Search MES Routes">
-                <field name="code"/>
-                <field name="name"/>
-                <field name="mo_id"/>
-                <filter name="standard_routes" string="Standard Routes" domain="[('is_mo_override', '=', False)]"/>
-                <filter name="mo_overrides" string="MO Overrides" domain="[('is_mo_override', '=', True)]"/>
-                <separator/>
-                <filter name="active_routes" string="Active" domain="[('state', '=', 'active')]"/>
-                <filter name="draft_routes" string="Draft" domain="[('state', '=', 'draft')]"/>
-            </search>
-        </field>
-    </record>
-
-    <record id="mes_route_view_list" model="ir.ui.view">
-        <field name="name">mes.route.list</field>
-        <field name="model">mes.route</field>
-        <field name="arch" type="xml">
-            <list string="MES Routes">
-                <field name="code"/>
-                <field name="name"/>
-                <field name="version"/>
-                <field name="mo_id" optional="hide"/>
-                <field name="default_track_mode"/>
-                <field name="date_start" optional="hide"/>
-                <field name="date_end" optional="hide"/>
-                <field name="state" widget="badge"
-                       decoration-info="state == 'draft'"
-                       decoration-success="state == 'active'"
-                       decoration-muted="state == 'obsolete'"/>
-                <button name="action_open_dag_designer" string="Visual Designer" type="object" class="btn-link"/>
-                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
-            </list>
-        </field>
-    </record>
-
     <record id="mes_route_view_form" model="ir.ui.view">
         <field name="name">mes.route.form</field>
         <field name="model">mes.route</field>
@@ -148,13 +109,6 @@
         </field>
     </record>
 
-    <record id="mes_route_action" model="ir.actions.act_window">
-        <field name="name">All Routes</field>
-        <field name="res_model">mes.route</field>
-        <field name="view_mode">list,form</field>
-        <field name="search_view_id" ref="mes_route_view_search"/>
-        <field name="context">{'search_default_standard_routes': 1}</field>
-    </record>
     <!-- Retire the routes ticked in the list in one go. -->
     <record id="action_server_mes_route_set_obsolete" model="ir.actions.server">
         <field name="name">Set Obsolete</field>

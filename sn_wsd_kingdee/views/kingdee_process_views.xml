@@ -162,23 +162,6 @@
         </field>
     </record>
 
-    <record id="view_mes_route_list_kingdee" model="ir.ui.view">
-        <field name="name">mes.route.list.inherit.sn.wsd.kingdee</field>
-        <field name="model">mes.route</field>
-        <field name="inherit_id" ref="mes_core.mes_route_view_list"/>
-        <field name="arch" type="xml">
-            <xpath expr="//list/field[@name='code']" position="after">
-                <field name="kingdee_material_code" optional="show"/>
-                <field name="kingdee_material_name" optional="show"/>
-                <field name="kingdee_material_spec" optional="show"/>
-                <field name="kingdee_material_count" optional="hide"/>
-                <field name="kingdee_sync_state" optional="show"/>
-                <field name="kingdee_dirty" optional="hide"/>
-                <field name="x_flow_text" optional="show"/>
-            </xpath>
-        </field>
-    </record>
-
     <record id="view_mes_route_detail_list_kingdee" model="ir.ui.view">
         <field name="name">mes.route.node.route.detail.list.inherit.sn.wsd.kingdee</field>
         <field name="model">mes.route.node</field>
@@ -261,19 +244,6 @@
                     <field name="route_group_category_id" string="Route Group"
                            icon="fa-th-list" enable_counters="1" limit="0"/>
                 </searchpanel>
-            </xpath>
-        </field>
-    </record>
-
-    <record id="view_mes_route_search_kingdee" model="ir.ui.view">
-        <field name="name">mes.route.search.inherit.sn.wsd.kingdee</field>
-        <field name="model">mes.route</field>
-        <field name="inherit_id" ref="mes_core.mes_route_view_search"/>
-        <field name="arch" type="xml">
-            <xpath expr="//search" position="inside">
-                <field name="kingdee_material_code"/>
-                <field name="kingdee_material_name"/>
-                <field name="kingdee_material_spec"/>
             </xpath>
         </field>
     </record>
