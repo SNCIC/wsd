@@ -491,16 +491,18 @@ class PurchaseRequest(models.Model):
             return False
         map_row = self._kingdee_bill_map()
         number = self._kingdee_number()
-        if self._kingdee_requisition_has_downstream(client, number):
-            # The account refuses the un-audit of a requisition with downstream
-            # documents. A late split order cannot rewrite the source anymore:
-            # keep the existing copy and let the conversion use its current
-            # values; the target order is aligned again when it is saved.
+        downstream = self._kingdee_requisition_has_downstream(client, number)
+        if downstream:
+            # The account refuses UnAudit once a downstream document exists,
+            # but an audited requisition still accepts Save: align the
+            # remaining entries in place so entries of several requisitions
+            # convert into one purchase order with the same supplier and date.
             _logger.info(
-                "Kingdee requisition %s has downstream documents; skipping the "
-                "conversion alignment of %s", number, self.display_name)
-            return False
-        self._kingdee_prepare_existing_document(client, map_row, number)
+                "Kingdee requisition %s has downstream documents; aligning "
+                "the remaining entries of %s in place",
+                number, self.display_name)
+        else:
+            self._kingdee_prepare_existing_document(client, map_row, number)
         # Un-auditing can renumber the entries as well: read them again so the
         # Save payload carries the ids the account holds right now.
         fresh = client.get_response_data(client.view(
@@ -513,8 +515,24 @@ class PurchaseRequest(models.Model):
             self.line_ids.invalidate_recordset(["kingdee_entry_id"])
         model = self.with_context(
             sn_kingdee_conversion_lines=overrides)._kingdee_bill_payload(client)
-        client.save(map_row.form_id, model, res_record=self)
-        state, message = self._kingdee_submit_audit(client, map_row, number)
+        try:
+            client.save(map_row.form_id, model, res_record=self)
+        except UserError as error:
+            if not downstream:
+                raise
+            # The account refused the in-place alignment: keep the audited
+            # requisition as it is and let the conversion use its values.
+            _logger.warning(
+                "Kingdee requisition %s has downstream documents and refused "
+                "aligning its remaining entries: %s", number, error)
+            return False
+        if downstream:
+            state = "audited"
+            message = _(
+                "Aligned the remaining entries in Kingdee: downstream documents "
+                "already exist, so the requisition stays audited.")
+        else:
+            state, message = self._kingdee_submit_audit(client, map_row, number)
         refreshed = client.get_response_data(client.view(
             REQUISITION_FORM_ID,
             number=number,
