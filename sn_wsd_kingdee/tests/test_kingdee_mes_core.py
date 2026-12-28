@@ -346,3 +346,16 @@ class TestKingdeeMesCore(TransactionCase):
         })
         keys = list(row)
         self.assertGreater(keys.index("FStockLocId"), keys.index("FStockId"))
+
+    def test_narrow_save_keeps_mapping_interaction_options(self):
+        """Creator/approver backfill Save keeps the mapping interaction flags."""
+        options = self.env["sale.order"]._kingdee_merge_narrow_save_options(
+            {"InterationFlags": "SAL_CHECKPRICESOURCEFB;SAL_DOWNPRICECHECK",
+             "IgnoreInterationFlag": "true"},
+            ["FApproverId"],
+        )
+        self.assertEqual(options["InterationFlags"],
+                         "SAL_CHECKPRICESOURCEFB;SAL_DOWNPRICECHECK")
+        self.assertEqual(options["IgnoreInterationFlag"], "true")
+        self.assertFalse(options["IsDeleteEntry"])
+        self.assertEqual(options["NeedUpDateFields"], ["FApproverId"])

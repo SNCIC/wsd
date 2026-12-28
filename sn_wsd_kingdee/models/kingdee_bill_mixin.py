@@ -840,6 +840,26 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
             "current": current or _("empty"),
         })
 
+    @staticmethod
+    def _kingdee_merge_narrow_save_options(save_options, fields_to_update):
+        """Merge the mapping options with the fields of a narrow Save."""
+        options = dict(save_options or {})
+        options.update(IsDeleteEntry="False",
+                       NeedUpDateFields=list(fields_to_update or []))
+        return options
+
+    def _kingdee_narrow_save_options(self, fields_to_update):
+        """Options of a narrow Save (creator / approver backfill).
+
+        The mapping options are kept: they carry the account's interaction
+        confirmations (e.g. ``SAL_CHECKPRICESOURCEFB`` for the sales price
+        source check) which a Save on an audited order still requires.
+        """
+        self.ensure_one()
+        map_row = self._kingdee_bill_map()
+        return self._kingdee_merge_narrow_save_options(
+            map_row.save_options, fields_to_update)
+
     def _kingdee_ensure_approver(self, client, form_id, master_id, number=None,
                                  approver_ref=None):
         """Write FApproverId when the business object kept the session user.
@@ -868,10 +888,10 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         expected = str(approver_ref.get("FUserId") or "").strip()
         if self._kingdee_document_approver_id(data) == expected:
             return True
+        options = self._kingdee_narrow_save_options(["FApproverId"])
         client.save(
             form_id, {"FID": int(master_id), "FApproverId": approver_ref},
-            res_record=self, IsDeleteEntry="False",
-            NeedUpDateFields=["FApproverId"])
+            res_record=self, **options)
         data = client.get_response_data(client.view(
             form_id, record_id=master_id, res_record=self))
         self._kingdee_check_approver_applied(data, approver_ref, number)
@@ -905,19 +925,16 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         if self._kingdee_document_creator_id(data) == expected:
             return False
         payload = {"FID": int(master_id), "FCreatorId": creator_ref}
+        options = self._kingdee_narrow_save_options(["FCreatorId"])
         try:
-            client.save(
-                form_id, payload, res_record=self, IsDeleteEntry="False",
-                NeedUpDateFields=["FCreatorId"])
+            client.save(form_id, payload, res_record=self, **options)
         except UserError:
             status = str(data.get("DocumentStatus") or "").strip()
             if status not in ("B", "C") or not number:
                 raise
             client.bill_action(
                 "UnAudit", form_id, numbers=[number], res_record=self)
-            client.save(
-                form_id, payload, res_record=self, IsDeleteEntry="False",
-                NeedUpDateFields=["FCreatorId"])
+            client.save(form_id, payload, res_record=self, **options)
         readback = client.get_response_data(client.view(
             form_id, record_id=master_id, res_record=self))
         self._kingdee_check_creator_applied(readback, creator_ref, number)

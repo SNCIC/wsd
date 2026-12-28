@@ -260,7 +260,8 @@ Expense Payables。明细嵌套实体为 `FEntityDetail`（View 回读为 `AP_PA
 （`Role Account`），未单独映射时使用账套上的默认岗位账号 `Role Creator Kingdee User ID`。映射与默认岗位账号都
 缺失时推送前直接报错，不再静默回落成登录用户郑庆云。Push 转换生成的收料通知单、采购入库单、来料检验单、
 发货通知单，以及关联生产类的转换单据，在转换后由对齐 Save/`_kingdee_claim_creator()` 补写 `FCreatorId` /
-`FApproverId` 并回读校验。采购入库单的分录仓位维度由 `StockLocId_Id` 经 `_kingdee_stock_location_refs()` /
+`FApproverId` 并回读校验（创建人/审核人回填的窄范围 Save 会合并映射行 `save_options`，例如销售订单的
+`InterationFlags=SAL_CHECKPRICESOURCEFB;SAL_DOWNPRICECHECK`、`IgnoreInterationFlag=true`，以免对已审核单据再次保存时被价格来源检查等交互提示拦住）。采购入库单的分录仓位维度由 `StockLocId_Id` 经 `_kingdee_stock_location_refs()` /
 `_kingdee_stock_location_value()` 展开为 `FSTOCKLOCID__FF…` 动态字段（字段名大写，与元数据 Key 一致）发送。
 更新分录时 `FStockLocId` 必须排在 `FStockId` 之后发送（且仓库未变时不重发 `FStockId`）：金蝶按字段顺序模拟录单，
 写入仓库会触发仓库值更新清空仓位，仓位在前会被校验为「仓位维度不能为空」；`_kingdee_location_after_warehouse()` 负责保证顺序。
