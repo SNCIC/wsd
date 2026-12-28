@@ -67,3 +67,15 @@ access_eam_oee_downtime_manager,eam.oee.downtime equipment manager,model_eam_oee
 access_eam_oee_batch_wizard_user,eam.oee.batch.wizard user,model_eam_oee_batch_wizard,mes_core.mes_core_group_user,1,1,1,1
 access_eam_oee_batch_line_user,eam.oee.batch.line user,model_eam_oee_batch_line,mes_core.mes_core_group_user,1,1,1,1
 access_eam_oee_import_wizard_user,eam.oee.import.wizard user,model_eam_oee_import_wizard,mes_core.mes_core_group_user,1,1,1,1
+access_eam_pm_template_user,eam.pm.template user,model_eam_pm_template,mes_core.mes_core_group_user,1,0,0,0
+access_eam_pm_template_manager,eam.pm.template manager,model_eam_pm_template,mes_core.mes_core_group_manager,1,1,1,1
+access_eam_pm_template_maint,eam.pm.template maint,model_eam_pm_template,maintenance.group_equipment_manager,1,1,1,1
+access_eam_pm_template_item_user,eam.pm.template.item user,model_eam_pm_template_item,mes_core.mes_core_group_user,1,0,0,0
+access_eam_pm_template_item_manager,eam.pm.template.item manager,model_eam_pm_template_item,mes_core.mes_core_group_manager,1,1,1,1
+access_eam_pm_template_item_maint,eam.pm.template.item maint,model_eam_pm_template_item,maintenance.group_equipment_manager,1,1,1,1
+access_eam_pm_plan_item_user,eam.pm.plan.item user,model_eam_pm_plan_item,mes_core.mes_core_group_user,1,0,0,0
+access_eam_pm_plan_item_manager,eam.pm.plan.item manager,model_eam_pm_plan_item,mes_core.mes_core_group_manager,1,1,1,1
+access_eam_pm_plan_item_maint,eam.pm.plan.item maint,model_eam_pm_plan_item,maintenance.group_equipment_manager,1,1,1,1
+access_eam_pm_line_user,eam.pm.line user,model_eam_pm_line,mes_core.mes_core_group_user,1,1,1,0
+access_eam_pm_line_manager,eam.pm.line manager,model_eam_pm_line,mes_core.mes_core_group_manager,1,1,1,1
+access_eam_pm_line_maint,eam.pm.line maint,model_eam_pm_line,maintenance.group_equipment_manager,1,1,1,1

@@ -149,4 +149,10 @@
               parent="mes_core.mes_core_menu_config_rules"
               action="eam_daily_check_template_action"
               sequence="30"/>
+
+    <menuitem id="mes_eam_menu_pm_template"
+              name="PM Item Templates"
+              parent="mes_core.mes_core_menu_config_rules"
+              action="eam_pm_template_action"
+              sequence="35"/>
 </odoo>

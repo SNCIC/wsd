@@ -47,6 +47,23 @@
                         </list>
                     </field>
                 </page>
+                <page string="PM Items" name="pm_items">
+                    <field name="pm_item_ids" readonly="done or archive">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="name"/>
+                            <field name="standard_desc"/>
+                            <field name="value_type"/>
+                            <field name="min_val"/>
+                            <field name="max_val"/>
+                            <field name="measured_val"/>
+                            <field name="uom"/>
+                            <field name="result"/>
+                            <field name="is_mandatory"/>
+                            <field name="note"/>
+                        </list>
+                    </field>
+                </page>
             </xpath>
         </field>
     </record>
