@@ -3067,6 +3067,118 @@ msgid "Kingdee Workshops"
 msgstr "金蝶车间编码"
 
 #. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_product__kingdee_batch_managed
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_template__kingdee_batch_managed
+msgid "Kingdee Batch Management"
+msgstr "金蝶启用批号管理"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_product__kingdee_stock_place_id
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_template__kingdee_stock_place_id
+msgid "Kingdee Bin"
+msgstr "金蝶仓位"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_product__kingdee_stock_number
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_template__kingdee_stock_number
+msgid "Kingdee Warehouse"
+msgstr "金蝶仓库"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_product__kingdee_stock_name
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_template__kingdee_stock_name
+msgid "Kingdee Warehouse Name"
+msgstr "金蝶仓库名称"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_product_product__kingdee_stock_number
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_product_template__kingdee_stock_number
+msgid ""
+"BD_STOCK number of the default warehouse of the material (FStockId), e.g. "
+"02.01. Read from Kingdee. A new material needs one before it can be pushed; "
+"an empty value of an existing material leaves its warehouse untouched in "
+"Kingdee."
+msgstr "物料的默认仓库 BD_STOCK 编码（FStockId），如 02.01。由金蝶读取。新建物料推送前必须填写；已有物料留空时不会改动其在金蝶的仓库。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_product_product__kingdee_stock_place_id
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_product_template__kingdee_stock_place_id
+msgid ""
+"Internal id of the default bin of the material (FStockPlaceId, a "
+"BD_FLEXVALUESDETAIL id). Read from Kingdee; leave it empty to use the "
+"default bin of the Kingdee warehouse when the material is pushed. A bin is "
+"only written for a warehouse that manages bins."
+msgstr "物料默认仓位的内码（FStockPlaceId，BD_FLEXVALUESDETAIL 内码）。由金蝶读取；留空时推送物料取金蝶仓库的默认仓位。仅对启用仓位管理的仓库写入仓位。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_product_product__kingdee_stock_name
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_product_template__kingdee_stock_name
+msgid ""
+"Name the account gives to the warehouse above (FStockId), so the screen "
+"shows the code and what it stands for. Read from Kingdee."
+msgstr "账套给上述仓库（FStockId）的名称，便于界面同时显示编码与含义。由金蝶读取。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_product_product__kingdee_batch_managed
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_product_template__kingdee_batch_managed
+msgid ""
+"Whether the account manages batches for the material (FIsBatchManage). Read "
+"from Kingdee. A new material pushed from here takes whether Odoo traces it "
+"by lot or serial; an existing material keeps the flag the account holds."
+msgstr "账套是否对该物料启用批号管理（FIsBatchManage）。由金蝶读取。从此处新建并推送的物料按 Odoo 是否按批次/序列号追溯取值；已有物料保留账套当前的开关。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_product_product__kingdee_workshop_number
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_product_template__kingdee_workshop_number
+msgid ""
+"Production workshop of the material in the account (FWorkShopId, a "
+"BD_Department number such as ZN0305). Read from Kingdee; a new material "
+"without one takes the workshop of its bill of materials."
+msgstr "物料在金蝶的生产车间（FWorkShopId，部门编码，如 ZN0305）。由金蝶读取；新建物料未填写时取物料清单的生产车间。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/product_template.py:0
+msgid "Kingdee did not find the warehouse %s."
+msgstr "金蝶未找到仓库 %s。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/product_template.py:0
+msgid ""
+"Please fill in the Kingdee warehouse (Kingdee tab) of %s before pushing it "
+"to Kingdee."
+msgstr "请先在 %s 的金蝶页签填写金蝶仓库，再推送金蝶。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/product_template.py:0
+msgid ""
+"The Kingdee bin %(bin)s of %(product)s has no bin dimension: refresh the "
+"material from Kingdee or clear the bin."
+msgstr "物料 %(product)s 的金蝶仓位 %(bin)s 没有仓位维度：请从金蝶刷新物料或清空仓位。"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.product_template_form_view_kingdee
+msgid "Defaults to the warehouse bin"
+msgstr "默认取仓库的默认仓位"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.product_template_form_view_kingdee
+msgid "Warehousing"
+msgstr "仓储"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.product_template_form_view_kingdee
+msgid "e.g. 02.01"
+msgstr "如 02.01"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.product_template_form_view_kingdee
+msgid "e.g. ZN0304"
+msgstr "如 ZN0304"
+
+#. module: sn_wsd_kingdee
 #. odoo-python
 #: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
 msgid ""

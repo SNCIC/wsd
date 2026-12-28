@@ -7,7 +7,13 @@ import logging
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
-from .kingdee_client import MATERIAL_FORM_ID, KingdeeAuthenticationError
+from .kingdee_client import (
+    MATERIAL_FORM_ID,
+    STOCK_FLEX_DIMENSIONS,
+    STOCK_FLEX_FORM_ID,
+    STOCK_FORM_ID,
+    KingdeeAuthenticationError,
+)
 from .kingdee_sync_mixin import KINGDEE_PENDING_STATES, KINGDEE_SYNCED_STATES
 from .product_category import KINGDEE_INVENTORY_CATEGORY_SELECTION
 
@@ -61,6 +67,8 @@ MATERIAL_FIELD_ENTITY = {
     "FSNManageType": "SubHeadEntity1",
     "FSNGenerateTime": "SubHeadEntity1",
     "FStoreUnitID": "SubHeadEntity1",
+    "FStockId": "SubHeadEntity1",
+    "FIsBatchManage": "SubHeadEntity1",
     "FSaleUnitId": "SubHeadEntity2",
     "FSalePriceUnitId": "SubHeadEntity2",
     "FQuotaType": "SubHeadEntity3",
@@ -81,6 +89,7 @@ MATERIAL_FIELD_ENTITY = {
     "FBackFlushType": "SubHeadEntity5",
     "FFirstQCControlType": "SubHeadEntity6",
     "FDefaultRouting": "SubHeadEntity5",
+    "FWorkShopId": "SubHeadEntity5",
     # 品牌 of the 零售特性 block, a reference to the account brand master.
     "FComBrandId_CMK": "FSubHeadEntity",
 }
@@ -109,6 +118,10 @@ KINGDEE_MATERIAL_FIELDS = (
     "FMaterialGroup.FName",
     "FBaseUnitId.FNumber",
     "FBaseUnitId.FName",
+    "FStockId.FNumber",
+    "FStockId.FName",
+    "FStockPlaceId",
+    "FIsBatchManage",
     "FWorkShopId.FNumber",
     "FWorkShopId.FName",
     "FDefaultRouting.FNumber",
@@ -138,6 +151,10 @@ KINGDEE_MATERIAL_VIEW_KEYS = {
     "FMaterialGroup.FName": "MaterialGroup.Name",
     "FBaseUnitId.FNumber": "BaseUnitId.Number",
     "FBaseUnitId.FName": "BaseUnitId.Name",
+    "FStockId.FNumber": "StockId.Number",
+    "FStockId.FName": "StockId.Name",
+    "FStockPlaceId": "StockPlaceId.Id",
+    "FIsBatchManage": "IsBatchManage",
     "FWorkShopId.FNumber": "WorkShopId.Number",
     "FWorkShopId.FName": "WorkShopId.Name",
     "FDefaultRouting.FNumber": "DefaultRouting.Number",
@@ -167,11 +184,10 @@ KINGDEE_MATERIAL_VALUE_MAP = {
 }
 
 # Values every imported material gets on top of the mapping: the catalogue is
-# inventory managed and traced by lot. Kingdee's 启用批号管理 (FIsBatchManage) is
-# True on every material of this account (2000 of 2000 sampled on 2026-10-13) and
-# the whole Odoo catalogue is is_storable / tracking=lot, so the import follows it
-# instead of leaving Odoo's default (not storable, no tracking, which is also what
-# silently blocks lot traceability).
+# inventory managed and traced by lot. The account keeps its own batch management
+# flag (FIsBatchManage) per material, which is stored on ``kingdee_batch_managed``;
+# a new material pushed from here takes whether Odoo traces it by lot or serial,
+# so a lot traced in Odoo never lands unmanaged in the account.
 KINGDEE_MATERIAL_IMPORT_VALUES = {
     "is_storable": True,
     "tracking": "lot",
@@ -308,10 +324,37 @@ class ProductTemplate(models.Model):
         help="Name the account gives to the unit (BD_UNIT), so the screen shows the code "
              "and what it stands for. Read from Kingdee.",
     )
+    kingdee_stock_number = fields.Char(
+        string="Kingdee Warehouse", copy=False,
+        help="BD_STOCK number of the default warehouse of the material (FStockId), "
+             "e.g. 02.01. Read from Kingdee. A new material needs one before it can be "
+             "pushed; an empty value of an existing material leaves its warehouse "
+             "untouched in Kingdee.",
+    )
+    kingdee_stock_name = fields.Char(
+        string="Kingdee Warehouse Name", copy=False, readonly=True,
+        help="Name the account gives to the warehouse above (FStockId), so the screen "
+             "shows the code and what it stands for. Read from Kingdee.",
+    )
+    kingdee_stock_place_id = fields.Char(
+        string="Kingdee Bin", copy=False,
+        help="Internal id of the default bin of the material (FStockPlaceId, a "
+             "BD_FLEXVALUESDETAIL id). Read from Kingdee; leave it empty to use the "
+             "default bin of the Kingdee warehouse when the material is pushed. A bin "
+             "is only written for a warehouse that manages bins.",
+    )
+    kingdee_batch_managed = fields.Boolean(
+        string="Kingdee Batch Management", copy=False, readonly=True,
+        help="Whether the account manages batches for the material (FIsBatchManage). "
+             "Read from Kingdee. A new material pushed from here takes whether Odoo "
+             "traces it by lot or serial; an existing material keeps the flag the "
+             "account holds.",
+    )
     kingdee_workshop_number = fields.Char(
-        string="Kingdee Workshop", copy=False, readonly=True,
+        string="Kingdee Workshop", copy=False,
         help="Production workshop of the material in the account (FWorkShopId, a "
-             "BD_Department number such as ZN0305). Read from Kingdee.",
+             "BD_Department number such as ZN0305). Read from Kingdee; a new material "
+             "without one takes the workshop of its bill of materials.",
     )
     kingdee_workshop_name = fields.Char(
         string="Kingdee Workshop Name", copy=False, readonly=True,
@@ -442,6 +485,206 @@ class ProductTemplate(models.Model):
         return (self.categ_id._kingdee_effective_category_number()
                 if self.categ_id else "")
 
+    def _kingdee_material_existing(self):
+        """Whether the account already holds this material.
+
+        A Kingdee number or internal id means a Save updates a material the account
+        knows; anything else is a creation, which is where the defaults of Odoo are
+        written to the material.
+        """
+        self.ensure_one()
+        return bool((self.kingdee_number or "").strip()
+                    or (self.kingdee_master_id or "").strip())
+
+    @staticmethod
+    def _kingdee_material_bool(value):
+        """Boolean of a Kingdee flag, in either the query or the View shape."""
+        if isinstance(value, bool):
+            return value
+        return str(value or "").strip().lower() in ("1", "true", "b", "yes")
+
+    @staticmethod
+    def _kingdee_flex_reference(value):
+        """Positive flex id of a Kingdee value, ``0`` when empty or not an id."""
+        try:
+            number = int(str(value or "").strip())
+        except (TypeError, ValueError):
+            return 0
+        return number if number > 0 else 0
+
+    def _kingdee_material_batch_managed(self):
+        """Whether a material created here manages batches in Kingdee.
+
+        Odoo traces a material by lot or serial while the account keeps batches on
+        its own flag: a new material takes the Odoo tracking so the lots sent by
+        the documents are accepted. An existing material is never switched here:
+        the account owns its flag once it has stock or transactions.
+        """
+        self.ensure_one()
+        return self.tracking in ("lot", "serial")
+
+    def _kingdee_bom_workshop_number(self):
+        """Kingdee workshop (BD_Department number) of the product's bills.
+
+        A workshop is mapped on ``sn.mrp.workshop.kingdee_department_number`` and
+        named on the bill of materials. The workshop is only derived when the bills
+        agree on one; several different workshops leave the field to the user.
+        """
+        self.ensure_one()
+        boms = self.env["mrp.bom"].sudo().with_context(active_test=False).search([
+            ("product_tmpl_id", "=", self.id),
+            ("type", "!=", "phantom"),
+        ])
+        numbers = set()
+        for bom in boms:
+            workshop = bom.x_workshop_id
+            number = ((workshop.kingdee_department_number or "").strip()
+                      if workshop else "")
+            if number:
+                numbers.add(number)
+        if len(numbers) == 1:
+            return next(iter(numbers))
+        if numbers:
+            return ""
+        picking_numbers = set()
+        for bom in boms:
+            if bom.picking_type_id:
+                picking_numbers |= (
+                    self.env["stock.picking.type"]._kingdee_workshop_numbers(
+                        bom.picking_type_id))
+        if len(picking_numbers) == 1:
+            return next(iter(picking_numbers))
+        return ""
+
+    def _kingdee_material_workshop_number(self):
+        """Workshop written on the material (``FWorkShopId``).
+
+        The value of the material wins (read from Kingdee, or picked here). A new
+        material without one takes the workshop of its bill of materials; an
+        existing material without one is left as the account holds it.
+        """
+        self.ensure_one()
+        number = (self.kingdee_workshop_number or "").strip()
+        if number:
+            return number
+        if self._kingdee_material_existing():
+            return ""
+        return self._kingdee_bom_workshop_number()
+
+    @api.model
+    def _kingdee_stock_place_parts(self, client, flex_id):
+        """Bin dimension values of a ``BD_FLEXVALUESDETAIL`` id.
+
+        The account identifies a bin by one flex value id while a Save payload
+        names its dimensions (``FSTOCKPLACEID__FF100012: {"FNumber": "A000"}``).
+        The dimensions come from ``STOCK_FLEX_DIMENSIONS``, the set of the account.
+        """
+        number = self._kingdee_flex_reference(flex_id)
+        if not number:
+            return {}
+        keys = "FID," + ",".join("%s.FNumber" % dim for dim in STOCK_FLEX_DIMENSIONS)
+        parts = {}
+        for row in client.iter_bill_query(
+                STOCK_FLEX_FORM_ID, keys,
+                filter_string="FID in (%s)" % number, page_size=1):
+            try:
+                row_id = int(row.get("FID"))
+            except (TypeError, ValueError):
+                continue
+            if row_id != number:
+                continue
+            for dim in STOCK_FLEX_DIMENSIONS:
+                value = str(row.get("%s.FNumber" % dim) or "").strip()
+                if value:
+                    parts[dim] = {"FNumber": value}
+            break
+        return parts
+
+    @api.model
+    def _kingdee_warehouse_place_parts(self, client, warehouse_number):
+        """Default bin dimensions of a Kingdee warehouse, empty without bins.
+
+        When the warehouse enables bin management the default bin
+        (``F_QNBG_Flex``, the account's warehouse default bin) is used; without
+        one the placeholder ``A000`` (or the first bin of the dimension) is taken,
+        the bin the existing documents of the account carry. A warehouse that
+        does not manage bins returns nothing.
+        """
+        data = client.get_response_data(client.view(
+            STOCK_FORM_ID, number=warehouse_number))
+        if not data.get("Id"):
+            raise UserError(_(
+                "Kingdee did not find the warehouse %s.") % warehouse_number)
+        if not data.get("IsOpenLocation"):
+            return {}
+        default_id = data.get("F_QNBG_Flex_Id") or (
+            data.get("F_QNBG_Flex") or {}).get("Id")
+        parts = self._kingdee_stock_place_parts(client, default_id)
+        if parts:
+            return parts
+        parts = {}
+        for item in data.get("StockFlexItem") or []:
+            flex = item.get("FlexId") or {}
+            try:
+                flex_id = int(flex.get("Id") or 0)
+            except (TypeError, ValueError):
+                flex_id = 0
+            if flex_id <= 0:
+                continue
+            numbers = []
+            for detail in item.get("StockFlexDetail") or []:
+                number = str(
+                    (detail.get("FlexEntryId") or {}).get("Number") or "").strip()
+                if number:
+                    numbers.append(number)
+            if not numbers:
+                continue
+            value = "A000" if "A000" in numbers else numbers[0]
+            parts["FF%06d" % flex_id] = {"FNumber": value}
+        return parts
+
+    def _kingdee_material_place_fields(self, client, warehouse_number):
+        """Save keys of the material bin (``FStockPlaceId``), empty when none.
+
+        A bin read from Kingdee is sent back as its dimension values; a new
+        material without one takes the default bin of its warehouse when the
+        warehouse manages bins. The caller must put ``FStockId`` before these keys:
+        writing the warehouse clears the bin in the account.
+        """
+        self.ensure_one()
+        place = (self.kingdee_stock_place_id or "").strip()
+        if place:
+            parts = self._kingdee_stock_place_parts(client, place)
+            if not parts:
+                raise UserError(_(
+                    "The Kingdee bin %(bin)s of %(product)s has no bin dimension: "
+                    "refresh the material from Kingdee or clear the bin.",
+                ) % {"bin": place, "product": self.display_name})
+        elif not warehouse_number:
+            return {}
+        else:
+            parts = self._kingdee_warehouse_place_parts(client, warehouse_number)
+        if not parts:
+            return {}
+        return {
+            "FSTOCKPLACEID__%s" % dim: value for dim, value in parts.items()
+        }
+
+    def _kingdee_check_ready(self):
+        """Refuse a new material without its default warehouse.
+
+        Kingdee defaults the warehouse of several documents from the material
+        (``FStockId``); pushing a material without one leaves those documents
+        without a warehouse and, in a warehouse that manages bins, without a bin.
+        """
+        super()._kingdee_check_ready()
+        self.ensure_one()
+        if (not self._kingdee_material_existing()
+                and not (self.kingdee_stock_number or "").strip()):
+            raise UserError(_(
+                "Please fill in the Kingdee warehouse (Kingdee tab) of %s before "
+                "pushing it to Kingdee.") % self.display_name)
+
     def _kingdee_payload(self, client):
         """Return the material Save payload.
 
@@ -458,8 +701,7 @@ class ProductTemplate(models.Model):
         """
         self.ensure_one()
         number = self._kingdee_save_target_number()
-        master_id = (self.kingdee_master_id or "").strip()
-        existing = bool((self.kingdee_number or "").strip() or master_id)
+        existing = self._kingdee_material_existing()
         # Kingdee requires the unit fields on a new material: they are what links it
         # to BD_UNIT. The same unit is applied to the base, store, purchase and
         # sale fields unless the product overrides it.
@@ -567,6 +809,24 @@ class ProductTemplate(models.Model):
             else:
                 values["FImgStorageType"] = "A"
                 values["FImage1"] = image
+        # Warehouse, bin and batch flag: the material defaults the account uses to
+        # fill FStockId, FStockPlaceId and the batch flag of its documents. A new
+        # material takes its warehouse, the default bin of that warehouse (when
+        # bins are managed) and whether Odoo traces it by lot; an existing material
+        # sends back what it holds, and its batch flag is never switched from here.
+        # The warehouse key must precede the bin keys: writing the warehouse clears
+        # the bin in the account.
+        stock_number = (self.kingdee_stock_number or "").strip()
+        if stock_number:
+            values["FStockId"] = {"FNumber": stock_number}
+        values.update(self._kingdee_material_place_fields(client, stock_number))
+        if not existing:
+            values["FIsBatchManage"] = self._kingdee_material_batch_managed()
+        # Production workshop: the workshop of the material, from the material
+        # itself or the workshop of its bill of materials for a new one.
+        workshop_number = self._kingdee_material_workshop_number()
+        if workshop_number:
+            values["FWorkShopId"] = {"FNumber": workshop_number}
         master_id = (self.kingdee_master_id or "").strip()
         if master_id.isdigit():
             # An update is matched by the internal id of the account; sending only
@@ -575,6 +835,8 @@ class ProductTemplate(models.Model):
         payload = {}
         for field, value in values.items():
             entity = MATERIAL_FIELD_ENTITY.get(field)
+            if not entity and field.startswith("FSTOCKPLACEID__"):
+                entity = "SubHeadEntity1"
             if entity:
                 payload.setdefault(entity, {})[field] = value
             else:
@@ -748,6 +1010,22 @@ class ProductTemplate(models.Model):
         route_number = (data.get("FDefaultRouting.FNumber") or "").strip()
         if "kingdee_default_route_number" in self._fields:
             values["kingdee_default_route_number"] = route_number or False
+        # Material defaults of the warehouse, the bin, the batch flag and the
+        # workshop: the account is their master, so an empty value clears the
+        # local copy instead of keeping a stale number a later push would send
+        # back to the account.
+        values["kingdee_stock_number"] = (
+            (data.get("FStockId.FNumber") or "").strip() or False)
+        values["kingdee_stock_name"] = (
+            (data.get("FStockId.FName") or "").strip() or False)
+        place_id = self._kingdee_flex_reference(data.get("FStockPlaceId"))
+        values["kingdee_stock_place_id"] = str(place_id) if place_id else False
+        values["kingdee_batch_managed"] = self._kingdee_material_bool(
+            data.get("FIsBatchManage"))
+        values["kingdee_workshop_number"] = (
+            (data.get("FWorkShopId.FNumber") or "").strip() or False)
+        values["kingdee_workshop_name"] = (
+            (data.get("FWorkShopId.FName") or "").strip() or False)
         suite = data.get("FSuite")
         if suite not in (None, False, ""):
             values["kingdee_suite"] = (
@@ -1169,7 +1447,9 @@ class ProductTemplate(models.Model):
                 "kingdee_material_group", "kingdee_unit_number", "kingdee_erp_cls_id",
                 "kingdee_suite",
                 "kingdee_category_number", "material_specification", "brand_id",
-                "mnemonic_code", "image_1920", "weight", "mes_default_route_id")
+                "mnemonic_code", "image_1920", "weight", "mes_default_route_id",
+                "kingdee_stock_number", "kingdee_stock_place_id",
+                "kingdee_workshop_number")
 
     def _kingdee_apply_payload(self, payload):
         """Keep the values the run sent when the record left them empty.
@@ -1211,6 +1491,15 @@ class ProductTemplate(models.Model):
             name = (payload.get("FName") or "").strip()
             if name:
                 values["kingdee_name"] = name
+        stock_number = sent("FStockId")
+        if stock_number and not (self.kingdee_stock_number or "").strip():
+            values["kingdee_stock_number"] = stock_number
+        workshop_number = sent("FWorkShopId")
+        if workshop_number and not (self.kingdee_workshop_number or "").strip():
+            values["kingdee_workshop_number"] = workshop_number
+        batch_area = payload.get("SubHeadEntity1") or {}
+        if "FIsBatchManage" in batch_area:
+            values["kingdee_batch_managed"] = bool(batch_area.get("FIsBatchManage"))
         route_number = sent("FDefaultRouting")
         if (route_number and "kingdee_default_route_number" in self._fields
                 and (self.kingdee_default_route_number or "").strip() != route_number):
@@ -1378,6 +1667,14 @@ class ProductTemplate(models.Model):
             specification_changed = any(
                 (record.material_specification or "").strip() != specification
                 for record in self)
+        if "kingdee_stock_number" in vals and "kingdee_stock_place_id" not in vals:
+            # A bin belongs to one warehouse: changing the warehouse drops the bin
+            # read from the old one so the push resolves the bin of the new one.
+            stock_number = (vals.get("kingdee_stock_number") or "").strip()
+            if any((record.kingdee_stock_number or "").strip() != stock_number
+                   for record in self):
+                vals = dict(vals)
+                vals["kingdee_stock_place_id"] = False
         if (not self.env.context.get("sn_kingdee_template_writing")
                 and {"default_code", "mes_default_route_id", "weight"} & set(vals)):
             result = super(ProductTemplate, self.with_context(
@@ -1507,7 +1804,9 @@ class ProductProduct(models.Model):
                 or self.env.context.get("sn_kingdee_syncing")):
             return result
         watched = {name: vals[name] for name in (
-            "default_code", "mes_default_route_id", "weight") if name in vals}
+            "default_code", "mes_default_route_id", "weight",
+            "kingdee_stock_number", "kingdee_stock_place_id",
+            "kingdee_workshop_number") if name in vals}
         if watched:
             for template in self.product_tmpl_id:
                 if "default_code" in watched:

@@ -23,6 +23,13 @@
   （全量清单、被引用次数与实施顺序见 `docs/基础资料同步清单.md`）
 - 物料主数据双向同步：`BD_MATERIAL` 的保存、提交、审核、反审核、查看，以及批量导入——带回**规格型号**、
   物料属性 / 类别 / 分组的**编码与其中文名**，自动落 Odoo 产品类别，并把物料置为**管理库存 + 按批次追溯**
+- 物料默认值出站：`BD_MATERIAL` 的默认仓库（`SubHeadEntity1.FStockId`）、仓位（`FStockPlaceId`，按
+  `BD_FLEXVALUESDETAIL` 维度展开为 `FSTOCKPLACEID__FF…`，并排在仓库之后发送）、启用批号管理
+  （`FIsBatchManage`）与生产车间（`SubHeadEntity5.FWorkShopId`）。新建物料推送前必须在金蝶页签填写
+  `Kingdee Warehouse`；仓位留空时启用仓位管理的仓库取仓库默认仓位（`F_QNBG_Flex`，无默认时取占位 `A000`）；
+  批号开关取 Odoo 是否按批次/序列号追溯；车间未填写时取物料清单车间映射的金蝶部门编码。已有物料只回传
+  已读到的仓库 / 仓位 / 车间，不自动切换账套的批号开关。这些字段随导入与刷新回读；修改仓库会清空本地仓位
+  以便重取；推送后仅对空字段回写实际发送的仓库 / 车间 / 批号开关
 - 物料图片出站：Odoo 主图（`image_512`）先上传到账套的**文件服务**（用账套的登录用户密码换
   `Context.UserToken` 作为上传 token），物料写入**图片(文件服务器)**
   （`FImageFileServer` + `FImgStorageType=B`）；账套没有配置登录密码时退回**图片(数据库)**

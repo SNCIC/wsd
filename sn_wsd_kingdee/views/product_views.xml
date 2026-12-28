@@ -41,6 +41,18 @@
                                            invisible="kingdee_category_number"/>
                                 </div>
                             </group>
+                            <group string="Warehousing">
+                                <label for="kingdee_stock_number"/>
+                                <div class="o_row">
+                                    <field name="kingdee_stock_number" nolabel="1"
+                                           placeholder="e.g. 02.01"/>
+                                    <field name="kingdee_stock_name" nolabel="1"
+                                           readonly="1" class="text-muted"/>
+                                </div>
+                                <field name="kingdee_stock_place_id"
+                                       placeholder="Defaults to the warehouse bin"/>
+                                <field name="kingdee_batch_managed" readonly="1"/>
+                            </group>
                             <group string="Synchronization">
                                 <field name="kingdee_sync_state"/>
                                 <field name="kingdee_forbidden"/>
@@ -52,7 +64,7 @@
                                 <label for="kingdee_workshop_number"/>
                                 <div class="o_row">
                                     <field name="kingdee_workshop_number" nolabel="1"
-                                           readonly="1"/>
+                                           placeholder="e.g. ZN0304"/>
                                     <field name="kingdee_workshop_name" nolabel="1"
                                            readonly="1" class="text-muted"/>
                                 </div>
