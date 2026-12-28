@@ -1,3 +1,7 @@
+import hashlib
+import logging
+from pathlib import Path
+
 from odoo import api, fields, models
 
 from .bom_change_log import (
@@ -7,6 +11,27 @@ from .bom_change_log import (
     prepare_bom_delete,
     prepare_bom_update,
 )
+
+_logger = logging.getLogger(__name__)
+
+# The field selection labels of this module are reflected into the database as
+# source strings when any module extending the model is upgraded, which drops
+# their translations. The PO file is reloaded after such a registry change so
+# the Chinese labels of the BoM type stay translated.
+_TRANSLATION_SIGNATURE_PARAM = 'sn_wsd_bom.zh_translation_signature'
+_PO_SIGNATURE_FILE = Path(__file__).resolve().parent.parent / 'i18n' / 'zh_CN.po'
+
+
+def _translation_signature(env):
+    digest = hashlib.sha256()
+    try:
+        digest.update(_PO_SIGNATURE_FILE.read_bytes())
+    except OSError:
+        pass
+    env.cr.execute("SELECT count(*), max(write_date) FROM ir_module_module")
+    count, write_date = env.cr.fetchone()
+    digest.update(('%s|%s' % (count, write_date)).encode())
+    return digest.hexdigest()
 
 
 class MrpBom(models.Model):
@@ -85,6 +110,25 @@ class MrpBom(models.Model):
                 for line in lines
                 if line.product_id.default_code
             ) or False
+
+    def _register_hook(self):
+        result = super()._register_hook()
+        try:
+            env = self.env
+            params = env['ir.config_parameter'].sudo()
+            signature = _translation_signature(env)
+            if params.get_param(_TRANSLATION_SIGNATURE_PARAM) != signature:
+                langs = [
+                    code for code, _name in env['res.lang'].get_installed()
+                    if code != 'en_US'
+                ]
+                if langs:
+                    env['ir.module.module'].sudo()._load_module_terms(
+                        ['sn_wsd_bom'], langs, overwrite=True)
+                params.set_param(_TRANSLATION_SIGNATURE_PARAM, signature)
+        except Exception:  # noqa: BLE001 - never keep the registry from loading
+            _logger.exception("Could not reload the BOM translations")
+        return result
 
     @api.model_create_multi
     def create(self, vals_list):
