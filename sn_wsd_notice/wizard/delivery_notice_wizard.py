@@ -59,6 +59,7 @@ class SnDeliveryNoticeWizard(models.TransientModel):
         skipped = []
         claimed_moves = self.env['sn.delivery.notice.line'].sudo().search([
             ('notice_id.state', 'in', ('draft', 'confirmed')),
+            ('quantity', '>', 0),
         ]).move_id
         for sale_line in sale_lines:
             if sale_line.state != 'sale':

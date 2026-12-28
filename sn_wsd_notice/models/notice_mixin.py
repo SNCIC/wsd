@@ -177,7 +177,8 @@ class SnNoticeMixin(models.AbstractModel):
         self.ensure_one()
         for picking in pickings:
             lines = self._sn_get_notice_lines().filtered(
-                lambda line: line.picking_id == picking)
+                lambda line: line.picking_id == picking
+                and line.quantity > 0)
             notice_moves = lines.move_id
             (picking.move_ids - notice_moves).write({'picked': False})
             for line in lines:

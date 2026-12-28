@@ -184,6 +184,9 @@ class SnDeliveryNotice(models.Model):
         to be validated.
         """
         super()._sn_confirm()
+        zero_lines = self.line_ids.filtered(lambda line: line.quantity <= 0)
+        if zero_lines:
+            zero_lines.unlink()
         self._sn_split_partial_deliveries(self.line_ids)
 
     @api.model
