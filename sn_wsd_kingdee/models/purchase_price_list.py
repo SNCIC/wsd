@@ -909,7 +909,8 @@ class SnPurchasePriceList(models.Model):
         supplier for a catalogue the account already holds.
         """
         records = self.search(
-            [("kingdee_sync_state", "in", KINGDEE_PENDING_STATES)],
+            [("kingdee_sync_state", "in", KINGDEE_PENDING_STATES)]
+            + self._kingdee_company_domain(),
             limit=limit or PUSH_BATCH_LIMIT, order="id")
         records = records.filtered(lambda record: record._sn_all_entries_approved())
         if dry_run:

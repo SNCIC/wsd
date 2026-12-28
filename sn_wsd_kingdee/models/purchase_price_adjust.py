@@ -369,7 +369,7 @@ class SnPurchasePriceAdjust(models.Model):
         records = self.search([
             ("state", "=", "effective"),
             ("kingdee_sync_state", "in", KINGDEE_PENDING_STATES),
-        ], limit=limit or PUSH_BATCH_LIMIT, order="id")
+        ] + self._kingdee_company_domain(), limit=limit or PUSH_BATCH_LIMIT, order="id")
         if dry_run:
             return self._kingdee_notify(_("Kingdee"), _(
                 "Preview push to Kingdee: %s adjustment(s) to send.") % len(records))
