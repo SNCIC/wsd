@@ -1,5 +1,5 @@
 from odoo import _, api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 from odoo.tools import formatLang
 from odoo.tools.misc import get_lang
 
@@ -42,6 +42,30 @@ class SaleOrder(models.Model):
         string='Asset Number',
         copy=False,
         help='Asset number the customer assigned to the ordered equipment.',
+    )
+
+    # Whole-order closure: the customer abandons the order while the documents
+    # already produced (deliveries, invoices) stay in place. It mirrors the
+    # whole-order close of the Kingdee sales order, where the document stays
+    # audited and readable but no downstream document can be created any more.
+    sn_closed = fields.Boolean(
+        string='Order Closed',
+        copy=False,
+        readonly=True,
+        tracking=True,
+        help='The whole order is closed: the remaining deliveries are cancelled '
+             'and no delivery notice can be created for the order any more.',
+    )
+    sn_closed_date = fields.Datetime(
+        string='Closed on',
+        copy=False,
+        readonly=True,
+    )
+    sn_closed_by_id = fields.Many2one(
+        comodel_name='res.users',
+        string='Closed by',
+        copy=False,
+        readonly=True,
     )
 
     # ------------------------------------------------------------------
@@ -183,6 +207,98 @@ class SaleOrder(models.Model):
                 lines='\n'.join(lines.mapped('display_name')),
             )
         return False
+
+    # ------------------------------------------------------------------
+    # Whole-order closure
+    # ------------------------------------------------------------------
+    def _sn_check_close_order(self):
+        """Hook for the modules that refuse the closure of an order."""
+        self.ensure_one()
+
+    def _sn_check_closed_order(self):
+        """Raise when one of the orders is closed."""
+        closed = self.filtered('sn_closed')
+        if closed:
+            raise UserError(_(
+                'The order %(order)s is closed: its lines cannot be changed.',
+                order=closed[:1].display_name,
+            ))
+
+    def _sn_get_open_delivery_pickings(self):
+        """Outgoing transfers of the order still waiting to be shipped."""
+        self.ensure_one()
+        return self.picking_ids.filtered(
+            lambda picking: picking.picking_type_id.code == 'outgoing'
+            and picking.state not in ('done', 'cancel'))
+
+    def action_sn_close_order(self):
+        """Close the whole order, cancelling what is still to be shipped.
+
+        The order keeps its confirmed state and the deliveries already done:
+        only the remaining delivery demand is cancelled and the order is marked
+        closed, which stops any further delivery notice (and closes the copy in
+        Kingdee when the order was pushed there).
+        """
+        for order in self:
+            if order.sn_closed:
+                raise UserError(_(
+                    'The order %(order)s is already closed.',
+                    order=order.display_name,
+                ))
+            if order.state != 'sale':
+                raise UserError(_(
+                    'Only a confirmed order can be closed: %(order)s is '
+                    '%(state)s.',
+                    order=order.display_name,
+                    state=order.state,
+                ))
+            order._sn_check_close_order()
+            pickings = order._sn_get_open_delivery_pickings()
+            if pickings:
+                pickings.action_cancel()
+            order.write({
+                'sn_closed': True,
+                'sn_closed_date': fields.Datetime.now(),
+                'sn_closed_by_id': self.env.user.id,
+            })
+        return True
+
+    def action_sn_reopen_order(self):
+        """Reopen a closed order so its remaining delivery can be handled again."""
+        for order in self:
+            if not order.sn_closed:
+                raise UserError(_(
+                    'The order %(order)s is not closed.',
+                    order=order.display_name,
+                ))
+            order.write({
+                'sn_closed': False,
+                'sn_closed_date': False,
+                'sn_closed_by_id': False,
+            })
+        return True
+
+    def action_cancel(self):
+        """A closed order has to be reopened before it can be cancelled."""
+        closed = self.filtered('sn_closed')
+        if closed:
+            raise UserError(_(
+                'The closed order %(order)s must be reopened before it can be '
+                'cancelled.',
+                order=closed[:1].display_name,
+            ))
+        return super().action_cancel()
+
+    def action_draft(self):
+        """A closed order has to be reopened before it can be reset to draft."""
+        closed = self.filtered('sn_closed')
+        if closed:
+            raise UserError(_(
+                'The closed order %(order)s must be reopened before it can be '
+                'reset to draft.',
+                order=closed[:1].display_name,
+            ))
+        return super().action_draft()
 
     # ------------------------------------------------------------------
     # Actions

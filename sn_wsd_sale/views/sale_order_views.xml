@@ -244,4 +244,30 @@
             </xpath>
         </field>
     </record>
+
+    <!-- Whole-order closure: the header carries the two buttons that close and
+         reopen the order. The closed date and user are shown next to the order
+         reference once the order is closed. -->
+    <record id="view_sale_order_form_close_buttons" model="ir.ui.view">
+        <field name="name">sale.order.form.close.buttons</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="priority">97</field>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_sn_close_order" type="object"
+                        string="Close Entire Order" class="btn-secondary"
+                        invisible="state != 'sale' or sn_closed"
+                        confirm="Closing the order cancels the remaining deliveries and blocks any further delivery notice. Continue?"/>
+                <button name="action_sn_reopen_order" type="object"
+                        string="Reopen Entire Order" class="btn-secondary"
+                        invisible="not sn_closed"/>
+            </xpath>
+            <xpath expr="//field[@name='sn_summary']" position="after">
+                <field name="sn_closed" invisible="1"/>
+                <field name="sn_closed_date" readonly="1" invisible="not sn_closed"/>
+                <field name="sn_closed_by_id" readonly="1" invisible="not sn_closed"/>
+            </xpath>
+        </field>
+    </record>
 </odoo>

@@ -259,6 +259,9 @@
                             <field name="kingdee_pushed_at"/>
                             <field name="kingdee_verified_at"/>
                             <field name="kingdee_skip_push"/>
+                            <field name="sn_closed"/>
+                            <field name="sn_closed_date" invisible="not sn_closed"/>
+                            <field name="sn_closed_by_id" invisible="not sn_closed"/>
                         </group>
                         <group string="Diagnostics">
                             <field name="kingdee_push_attempts"/>
@@ -273,7 +276,7 @@
                                 string="Check Readiness" class="btn-secondary"/>
                         <button name="action_kingdee_push" type="object"
                                 string="Push to Kingdee" class="btn-primary"
-                                invisible="state not in ['sale', 'done']"/>
+                                invisible="state not in ['sale', 'done'] or sn_closed"/>
                         <field name="has_contract_attachment" invisible="1"/>
                         <button name="action_kingdee_sync_attachments" type="object"
                                 string="Sync Attachments" class="btn-secondary"

@@ -12722,3 +12722,21 @@ msgstr "已禁用"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_mes_route_detail_search_kingdee
 msgid "Enabled"
 msgstr "已启用"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/sale_order.py:0
+msgid "Reopened in Kingdee."
+msgstr "已在金蝶反关闭。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/sale_order.py:0
+msgid "The order %(order)s is voided in Kingdee: it cannot be closed."
+msgstr "订单%(order)s在金蝶已作废，不能关闭。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/sale_order.py:0
+msgid "The order %(order)s is closed: reopen it before pushing it to Kingdee."
+msgstr "订单%(order)s已关闭，请先整单反关闭再推送金蝶。"

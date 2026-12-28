@@ -117,6 +117,14 @@ WORKFLOW_ERRORS = ("工作流", "workflow instance")
 # workflow refusal cannot fall back to closing the document there.
 NO_BILL_CLOSE_FORMS = ("PUR_ReceiveBill", "QM_InspectBill", "STK_InStock")
 
+# Whole-document close operations published by the account. Most documents use
+# BillClose / BillUnClose, the sales order publishes them under the YL prefix
+# (YLBillClose / YLUnBillClose): calling BillClose on SAL_SaleOrder is refused by
+# the account with "no such interface" (S00225, 2026-12-28).
+BILL_CLOSE_OPERATIONS = {
+    "SAL_SaleOrder": ("YLBillClose", "YLUnBillClose"),
+}
+
 # Unit prices are derived from the rounded amounts of a line while Kingdee derives
 # its own price from the tax included price: rounding an amount to cents moves the
 # derived price by up to half a cent per unit (23 / 1.13 = 20.353982 where
@@ -1944,6 +1952,26 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         action = (self._kingdee_bill_map().cancel_action or "cancel").strip()
         return action if action in CANCEL_ACTIONS else "cancel"
 
+    def _kingdee_close_operation(self, form_id):
+        """Operation closing the whole document of ``form_id`` in Kingdee."""
+        return BILL_CLOSE_OPERATIONS.get(form_id, ("BillClose", "BillUnClose"))[0]
+
+    def _kingdee_unclose_operation(self, form_id):
+        """Operation reopening a closed document of ``form_id`` in Kingdee."""
+        return BILL_CLOSE_OPERATIONS.get(form_id, ("BillClose", "BillUnClose"))[1]
+
+    def _kingdee_set_closed(self, client, map_row, number, closed=True):
+        """Close or reopen the whole document in Kingdee (business operation).
+
+        The operation code depends on the form (see ``BILL_CLOSE_OPERATIONS``);
+        it runs through ``ExcuteOperation`` like the other business operations.
+        """
+        self.ensure_one()
+        operation = (self._kingdee_close_operation(map_row.form_id) if closed
+                     else self._kingdee_unclose_operation(map_row.form_id))
+        return client.execute_operation(
+            map_row.form_id, operation, numbers=[number], res_record=self)
+
     def _kingdee_void_document(self):
         """Make the account match the cancellation of this document.
 
@@ -1980,7 +2008,7 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
                 client.bill_action("Delete", map_row.form_id, numbers=[number], res_record=self)
                 message = _("Deleted in Kingdee.")
             elif action == "close":
-                client.bill_action("BillClose", map_row.form_id, numbers=[number], res_record=self)
+                self._kingdee_set_closed(client, map_row, number, closed=True)
                 message = _("Closed in Kingdee.")
             else:
                 self._kingdee_void_bill(client, map_row, number, status)
@@ -1994,7 +2022,7 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
             # The account holds the document audited inside an approval workflow:
             # it will neither reverse it nor delete it through the API. Closing it
             # is the strongest state the API can reach, and it is reversible.
-            client.bill_action("BillClose", map_row.form_id, numbers=[number], res_record=self)
+            self._kingdee_set_closed(client, map_row, number, closed=True)
             message = _(
                 "Closed in Kingdee: the account refuses to void or delete a document "
                 "bound to an approval workflow (%(error)s).",
@@ -2098,8 +2126,7 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
                 client.bill_action(
                     "Uncancel", map_row.form_id, numbers=[number], res_record=self)
             if state.get("closed") and map_row.form_id not in NO_BILL_CLOSE_FORMS:
-                client.bill_action(
-                    "BillUnClose", map_row.form_id, numbers=[number], res_record=self)
+                self._kingdee_set_closed(client, map_row, number, closed=False)
         except UserError as error:
             raise UserError(_(
                 "Kingdee cannot reopen %(number)s: %(error)s",

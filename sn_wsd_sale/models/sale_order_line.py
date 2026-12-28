@@ -1,4 +1,13 @@
-from odoo import api, fields, models
+# Core fields of an order line whose change would alter what the customer
+# ordered: a closed order keeps its lines locked.
+CLOSED_ORDER_LINE_FIELDS = (
+    'product_id', 'product_template_id', 'product_uom_qty', 'product_uom_id',
+    'price_unit', 'discount', 'tax_ids', 'name', 'sequence', 'display_type',
+    'sn_delivery_date', 'note',
+)
+
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError
 
 
 class SaleOrderLine(models.Model):
@@ -105,3 +114,28 @@ class SaleOrderLine(models.Model):
         if not self.pricelist_item_id:
             return 0.0
         return super()._get_display_price_ignore_combo()
+
+    def _sn_check_closed_order(self):
+        """Refuse a change of the lines of a closed order."""
+        orders = self.mapped('order_id').filtered('sn_closed')
+        if orders:
+            raise UserError(_(
+                'The order %(order)s is closed: its lines cannot be changed.',
+                order=orders[:1].display_name,
+            ))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        order_ids = [vals.get('order_id') for vals in vals_list if vals.get('order_id')]
+        if order_ids:
+            self.env['sale.order'].browse(order_ids)._sn_check_closed_order()
+        return super().create(vals_list)
+
+    def write(self, vals):
+        if any(field in vals for field in CLOSED_ORDER_LINE_FIELDS):
+            self._sn_check_closed_order()
+        return super().write(vals)
+
+    def unlink(self):
+        self._sn_check_closed_order()
+        return super().unlink()

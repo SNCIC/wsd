@@ -65,7 +65,7 @@ class SaleOrderLine(models.Model):
 
     @api.depends('state', 'product_uom_qty', 'qty_delivered', 'is_storable',
                  'move_ids.state', 'move_ids.product_uom_qty',
-                 'move_ids.picking_id',
+                 'move_ids.picking_id', 'order_id.sn_closed',
                  'sn_notice_line_ids.notice_state', 'sn_notice_line_ids.move_id',
                  'sn_notice_line_ids.quantity')
     def _compute_sn_notice_pending(self):
@@ -80,7 +80,8 @@ class SaleOrderLine(models.Model):
         stays pending so the notice wizard can rebuild its delivery move.
         """
         for line in self:
-            if line.state != 'sale' or not line.is_storable:
+            if (line.state != 'sale' or not line.is_storable
+                    or line.order_id.sn_closed):
                 line.sn_notice_pending = False
                 continue
             claimed = line.sn_notice_line_ids.sudo().filtered(
@@ -122,7 +123,7 @@ class SaleOrderLine(models.Model):
         for line in self:
             if (line.state != 'sale' or line.display_type
                     or not line.product_id or not line.is_storable
-                    or line.order_id.locked):
+                    or line.order_id.locked or line.order_id.sn_closed):
                 continue
             rounding = line.product_uom_id.rounding or 0.01
             if float_compare(line.qty_to_deliver, 0.0,
@@ -147,6 +148,13 @@ class SaleOrderLine(models.Model):
         """Open the wizard creating a delivery notice from the selection."""
         if not self:
             raise UserError(_('Select at least one order line first.'))
+        closed = self.order_id.filtered('sn_closed')
+        if closed:
+            raise UserError(_(
+                'The order %(order)s is closed: no delivery notice can be '
+                'created.',
+                order=closed[:1].name,
+            ))
         self._sn_ensure_delivery_moves()
         return {
             'type': 'ir.actions.act_window',

@@ -1747,3 +1747,29 @@ msgstr "审核："
 #: code:addons/sn_wsd_notice/report/delivery_notice_prn.py:0
 msgid "Sales Delivery"
 msgstr "销售出库单"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/models/sale_order.py:0
+msgid "Cancel the open delivery notices of %(order)s before closing it: %(notices)s."
+msgstr "关闭订单%(order)s前请先取消其未完成的发货通知：%(notices)s。"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/models/sale_order.py:0
+#: code:addons/sn_wsd_notice/models/sale_order_line.py:0
+#: code:addons/sn_wsd_notice/wizard/delivery_notice_wizard.py:0
+msgid "The order %(order)s is closed: no delivery notice can be created."
+msgstr "订单%(order)s已关闭，不能创建发货通知。"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/wizard/delivery_notice_wizard.py:0
+msgid "%(line)s: the order is closed."
+msgstr "%(line)s：订单已关闭。"
+
+#. module: sn_wsd_notice
+#. odoo-python
+#: code:addons/sn_wsd_notice/models/delivery_notice.py:0
+msgid "The order %(order)s is closed: a delivery notice cannot be confirmed or validated."
+msgstr "订单%(order)s已关闭，发货通知不能下发仓库或验证。"
