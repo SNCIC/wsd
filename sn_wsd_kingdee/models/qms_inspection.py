@@ -40,6 +40,14 @@ class QmsInspection(models.Model):
 
     _kingdee_bill_kind_default = "inspection"
 
+    # One account inspection can carry the lines of several materials of the
+    # same receive notice, each line inspected by its own Odoo record: the
+    # number is unique per receive entry, not per document.
+    _kingdee_number_unique = models.Constraint(
+        "UNIQUE(kingdee_number, kingdee_source_entry_id)",
+        "The Kingdee number of an inspection must be unique per receive entry.",
+    )
+
     kingdee_source_entry_id = fields.Integer(
         string="Kingdee Receive Entry", copy=False, readonly=True,
         help="Internal id of the PUR_ReceiveBill entry this inspection was "
