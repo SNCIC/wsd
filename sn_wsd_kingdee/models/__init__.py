@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 
 from . import kingdee_sync_log
+from . import res_company
 from . import kingdee_client
 from . import kingdee_sync_mixin
 from . import kingdee_account
@@ -36,6 +37,7 @@ from . import purchase_order
 from . import expense_payable
 from . import purchase_price_list
 from . import purchase_price_adjust
+from . import purchase_order_change
 from . import product_supplierinfo
 from . import sale_order
 from . import sn_delivery_notice

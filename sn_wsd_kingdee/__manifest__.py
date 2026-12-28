@@ -65,6 +65,7 @@
         "views/kingdee_push_daily_views.xml",
         "views/kingdee_inventory_compare_views.xml",
         "views/purchase_price_views.xml",
+        "views/purchase_order_change_views.xml",
         "views/menu.xml",
     ],
     "installable": True,

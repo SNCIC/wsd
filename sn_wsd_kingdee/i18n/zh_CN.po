@@ -11765,3 +11765,709 @@ msgstr "打印费用单（大，针打）"
 #: model:ir.actions.server,name:sn_wsd_kingdee.action_print_expense_payable_prn_small
 msgid "Print Expense Sheets, Small (ESC/P)"
 msgstr "打印费用单（小，针打）"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "%s cannot be deleted: only a draft change order can be deleted."
+msgstr "%s 无法删除：只有草稿状态的变更单可以删除。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "%s cannot be made effective from this status."
+msgstr "%s 当前状态无法生效。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "%s does not change anything: edit a line, delete a line or add a line."
+msgstr "%s 没有任何变更：请修改一行、删除一行或新增一行。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "%s has no Kingdee change order."
+msgstr "%s 没有金蝶变更单。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "%s has no line change to send to Kingdee."
+msgstr "%s 没有可发送到金蝶的行变更。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "%s is effective: it cannot be cancelled anymore."
+msgstr "%s 已生效，不能再作废。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "%s is not a draft."
+msgstr "%s 不是草稿。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "%s is not submitted."
+msgstr "%s 尚未提交。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "%s must be approved before it can be made effective."
+msgstr "%s 必须先审核通过才能生效。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "%s must be effective before it is pushed to Kingdee."
+msgstr "%s 必须先生效才能推送到金蝶。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "A purchase order change order can only be edited while it is a draft."
+msgstr "采购订单变更单只能在草稿状态下编辑。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "Approved; it waits for a Purchase Manager to make it effective."
+msgstr "已审核，等待采购经理执行生效。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "Cannot find the Kingdee entries of purchase order line %(line)s (%(product)s): refresh the order from Kingdee before changing it."
+msgstr "找不到采购订单行 %(line)s（%(product)s）对应的金蝶分录：请先从金蝶刷新订单再变更。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "Cannot find the Kingdee entries of purchase order line %(line)s (%(product)s): refresh the order from Kingdee before deleting it."
+msgstr "找不到采购订单行 %(line)s（%(product)s）对应的金蝶分录：请先从金蝶刷新订单再删除。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.ui.menu,name:sn_wsd_kingdee.menu_sn_purchase_order_change
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_order_change_form
+msgid "Change Orders"
+msgstr "变更单"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "Change order %(name)s made purchase order %(order)s effective at version %(version)s."
+msgstr "变更单 %(name)s 已使采购订单 %(order)s 生效，版本号 %(version)s。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "Change order %s is voided in Kingdee: it cannot be pushed anymore."
+msgstr "变更单 %s 在金蝶已作废，不能再推送。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "Change order cancelled."
+msgstr "变更单已作废。"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_purchase_order_form_po_change
+msgid "Changes"
+msgstr "变更"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_purchase_order__sn_change_version
+msgid "Change Version"
+msgstr "变更版本"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_purchase_order__sn_change_version
+msgid "Version of the order in Kingdee: 000 on a new order, then 001, 002... after each effective change order (FVersionNo)."
+msgstr "订单在金蝶中的版本：新订单为 000，每次变更单生效后递增为 001、002……（FVersionNo）。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_purchase_order__sn_change_count
+msgid "Change Order Count"
+msgstr "变更单数量"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_purchase_order__sn_open_change_count
+msgid "Open Change Orders"
+msgstr "未完成变更单"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_purchase_order__sn_po_change_enabled
+msgid "Change Orders Enabled"
+msgstr "启用变更单"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_purchase_order__sn_po_change_locked
+msgid "Change Order Locked"
+msgstr "变更单锁定"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_purchase_order__sn_last_change_date
+msgid "Last Change Date"
+msgstr "最近变更日期"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_purchase_order__sn_last_changer_id
+msgid "Last Changer"
+msgstr "最近变更人"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_purchase_order__sn_last_change_reason
+msgid "Last Change Reason"
+msgstr "最近变更原因"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_purchase_order_line__sn_kingdee_entry_ids
+msgid "Kingdee Entry IDs"
+msgstr "金蝶分录内码"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_purchase_order_line__sn_kingdee_entry_ids
+msgid "Internal ids of the Kingdee purchase order entries this line is converted into, comma separated (empty until the order is read back from Kingdee). The change order sends them as PKIDX."
+msgstr "本行转换成的金蝶采购订单分录内码，多个以逗号分隔（订单从金蝶回读前为空）。变更单以 PKIDX 发送这些内码。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_order_change__name
+msgid "Change Number"
+msgstr "变更单编号"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_order_change__name
+msgid "Change order number: the Kingdee purchase order number followed by _V001, _V002... (FBillNo)."
+msgstr "变更单编号：金蝶采购订单编号后加 _V001、_V002……（FBillNo）。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_order_change__order_name
+msgid "Original Order Number"
+msgstr "原订单编号"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_order_change__change_reason
+msgid "Change Reason"
+msgstr "变更原因"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_order_change__change_reason
+msgid "Why the order changes (FChangeReason); mandatory in Kingdee too."
+msgstr "订单变更的原因（FChangeReason）；金蝶也要求必录。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_order_change__version_no
+msgid "Version"
+msgstr "版本"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_order_change__version_no
+msgid "Version the order reaches when the change becomes effective (001, 002...)."
+msgstr "变更生效后订单到达的版本（001、002……）。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_order_change__base_version_no
+msgid "Base Version"
+msgstr "基础版本"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_order_change__base_version_no
+msgid "Version of the purchase order the change was prepared on. The push refuses the change when the order in Kingdee moved to another version in the meantime."
+msgstr "变更所基于的采购订单版本。若金蝶中的订单在此期间已变为其他版本，推送将拒绝该变更。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_order_change__changed_line_count
+msgid "Changed Line Count"
+msgstr "变更行数"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_order_change__requested_by
+msgid "Requested By"
+msgstr "发起人"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_order_change__submitted_by
+msgid "Submitted By"
+msgstr "提交人"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_order_change__submitted_at
+msgid "Submitted At"
+msgstr "提交时间"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_order_change__effective_at
+msgid "Effective At"
+msgstr "生效时间"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_order_change__kingdee_required
+msgid "Kingdee Change Required"
+msgstr "需要金蝶变更"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_order_change__kingdee_required
+msgid "Whether the change was sent to Kingdee as PUR_POXChange."
+msgstr "该变更是否已作为 PUR_POXChange 发送到金蝶。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_order_change_line__change_id
+msgid "Change Order"
+msgstr "变更单"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_order_change_line__order_line_id
+msgid "Original Order Line"
+msgstr "原订单行"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_order_change_line__new_order_line_id
+msgid "Created Order Line"
+msgstr "创建的订单行"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_order_change_line__is_new_line
+msgid "New Line"
+msgstr "新增行"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_order_change_line__is_deleted
+msgid "Mark an existing line to be deleted by the change order."
+msgstr "勾选后将通过变更单删除该现有行。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_order_change_line__change_type
+msgid "Change Type"
+msgstr "变更类型"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_order_change_line__old_product_id
+msgid "Old Product"
+msgstr "原产品"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_order_change_line__old_name
+msgid "Old Description"
+msgstr "原描述"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_order_change_line__old_product_qty
+msgid "Old Quantity"
+msgstr "原数量"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_order_change_line__old_product_uom_id
+msgid "Old Unit"
+msgstr "原单位"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_order_change_line__old_price_unit
+msgid "Old Unit Price"
+msgstr "原单价"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_order_change_line__old_price_unit_tax_included
+msgid "Old Tax Included Unit Price"
+msgstr "原含税单价"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_order_change_line__old_price_unit_tax_excluded
+msgid "Old Untaxed Unit Price"
+msgstr "原不含税单价"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_order_change_line__old_tax_ids
+msgid "Old Taxes"
+msgstr "原税率"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_order_change_line__old_discount
+msgid "Old Discount (%)"
+msgstr "原折扣(%)"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_order_change_line__old_date_planned
+msgid "Old Expected Arrival"
+msgstr "原预计到货"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_order_change_line__name
+msgid "Description"
+msgstr "描述"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_order_change_line__price_unit_tax_included
+msgid "Tax Included Unit Price"
+msgstr "含税单价"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_order_change_line__price_unit_tax_excluded
+msgid "Untaxed Unit Price"
+msgstr "不含税单价"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_order_change_line__tax_ids
+msgid "Taxes"
+msgstr "税率"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_purchase_order_change_line__date_planned
+msgid "Expected Arrival"
+msgstr "预计到货"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_res_company__sn_po_change_enabled
+msgid "Purchase Order Change Orders"
+msgstr "采购订单变更单"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_res_company__sn_po_change_enabled
+msgid "When enabled, the fields Kingdee lets change only through a change order can no longer be edited directly on a confirmed purchase order that exists in Kingdee: the buyer requests a change and makes it effective through a change order, which is synchronized to Kingdee as PUR_POXChange."
+msgstr "启用后，金蝶仅允许通过变更单修改的字段不能再在已确认且存在于金蝶的采购订单上直接编辑：采购员需发起变更单并使其生效，变更单将同步到金蝶（PUR_POXChange）。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_res_company__sn_po_change_manual_effect
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.res_config_settings_view_form_kingdee
+msgid "Make Purchase Order Changes Effective Manually"
+msgstr "手动使采购订单变更生效"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_res_company__sn_po_change_manual_effect
+msgid "When enabled, an approved purchase order change waits in the Approved state until a purchase manager makes it effective. Off reproduces the account default: approval makes the change effective directly."
+msgstr "启用后，已审核的采购订单变更会停留在“已审核”状态，等待采购经理执行生效。关闭时与账套默认一致：审核即生效。"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.res_config_settings_view_form_kingdee
+msgid "Confirmed purchase orders that exist in Kingdee can only be changed through a change order (PUR_POXChange in Kingdee); the fields the change order controls are locked on the order."
+msgstr "已确认且存在于金蝶的采购订单只能通过变更单修改（金蝶为 PUR_POXChange）；变更单控制的字段在订单上被锁定。"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.res_config_settings_view_form_kingdee
+msgid "Make Changes Effective Manually"
+msgstr "手动使变更生效"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.res_config_settings_view_form_kingdee
+msgid "Off: approving a change order makes it effective and synchronizes it to Kingdee directly. On: an approved change waits for a Purchase Manager to click Make Effective."
+msgstr "关闭：审核变更单后即生效并同步到金蝶。开启：审核后的变更等待采购经理点击“生效”。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "Enter the reason of the purchase order change."
+msgstr "请输入采购订单变更原因。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "Kingdee did not make change order %(number)s effective (document status %(status)s, active %(active)s)."
+msgstr "金蝶未使变更单 %(number)s 生效（单据状态 %(status)s，生效状态 %(active)s）。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "Kingdee does not hold change order %s."
+msgstr "金蝶中不存在变更单 %s。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "Kingdee does not hold purchase order %s: push it before changing it."
+msgstr "金蝶中不存在采购订单 %s：请先推送再变更。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "Kingdee purchase order %(order)s is at version %(live)s after making change order %(change)s effective, expected %(expected)s."
+msgstr "变更单 %(change)s 生效后，金蝶采购订单 %(order)s 的版本为 %(live)s，预期为 %(expected)s。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "Kingdee purchase order %(order)s is at version %(live)s but change order %(change)s was prepared on version %(base)s: refresh the order and request a new change order."
+msgstr "金蝶采购订单 %(order)s 当前版本为 %(live)s，但变更单 %(change)s 是基于版本 %(base)s 创建的：请刷新订单并重新发起变更单。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "Line %(line)s has completed stock moves: it cannot be deleted by a change order."
+msgstr "行 %(line)s 已完成库存移动，不能通过变更单删除。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "Line %(line)s has received quantity %(received)s: it cannot be deleted by a change order."
+msgstr "行 %(line)s 已收货数量 %(received)s，不能通过变更单删除。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "Line %(line)s is already billed: its price, tax or discount cannot be changed by a change order. Issue a credit note first."
+msgstr "行 %(line)s 已开票：不能通过变更单修改其单价、税率或折扣，请先开具贷项通知单。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "Line %(line)s is billed: it cannot be deleted by a change order."
+msgstr "行 %(line)s 已开票，不能通过变更单删除。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "Line %(line)s is referenced by a vendor bill: it cannot be deleted by a change order."
+msgstr "行 %(line)s 已被供应商账单引用，不能通过变更单删除。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "Line %(line)s: the new quantity %(qty)s is below the billed quantity %(billed)s."
+msgstr "行 %(line)s：新数量 %(qty)s 小于已开票数量 %(billed)s。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "Line %(line)s: the new quantity %(qty)s is below the received quantity %(received)s."
+msgstr "行 %(line)s：新数量 %(qty)s 小于已收货数量 %(received)s。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "Line %s has no original purchase order line anymore."
+msgstr "行 %s 已没有对应的原采购订单行。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "Line %s has no original purchase order line to delete."
+msgstr "行 %s 没有可删除的原采购订单行。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "Line %s needs a product and a unit."
+msgstr "行 %s 需要产品和单位。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "Line %s needs an expected arrival date."
+msgstr "行 %s 需要预计到货日期。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "Lines can only be added to a draft change order."
+msgstr "只能在草稿状态的变更单中添加行。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "Lines can only be deleted while the change order is a draft."
+msgstr "只有当变更单为草稿时才能删除行。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "Lines can only be edited while the change order is a draft."
+msgstr "只有当变更单为草稿时才能编辑行。"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_order_change_form
+msgid "Make Effective"
+msgstr "生效"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "Only a Purchase Manager can approve a purchase order change order."
+msgstr "只有采购经理可以审核采购订单变更单。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "Only a confirmed purchase order can be changed: %s is %s."
+msgstr "只有已确认的采购订单可以变更：%s 当前为 %s。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "Product %s belongs to another company."
+msgstr "产品 %s 属于其他公司。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "Purchase Order Change"
+msgstr "采购订单变更单"
+
+#. module: sn_wsd_kingdee
+#: model:ir.actions.act_window,name:sn_wsd_kingdee.action_sn_purchase_order_change
+msgid "Purchase Order Changes"
+msgstr "采购订单变更单"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "Purchase order %(order)s already has an open change order: %(changes)s."
+msgstr "采购订单 %(order)s 已有未完成的变更单：%(changes)s。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "Purchase order %(order)s already has change orders: its number cannot be changed anymore."
+msgstr "采购订单 %(order)s 已有变更单，不能再修改订单编号。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "Purchase order %(order)s is confirmed and exists in Kingdee: %(fields)s can only be changed through a purchase order change order. Use Request Change on the order."
+msgstr "采购订单 %(order)s 已确认且已存在于金蝶：%(fields)s 只能通过采购订单变更单修改，请在订单上使用“发起变更”。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "Purchase order %(order)s is confirmed and exists in Kingdee: its lines cannot be edited directly (%(fields)s). Use Request Change to create a purchase order change order."
+msgstr "采购订单 %(order)s 已确认且已存在于金蝶：不能直接编辑其明细行（%(fields)s），请使用“发起变更”创建采购订单变更单。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "Purchase order %(order)s is voided in Kingdee (%(number)s): it cannot be changed."
+msgstr "采购订单 %(order)s 在金蝶已作废（%(number)s），不能变更。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "Purchase order %s already has another open change order."
+msgstr "采购订单 %s 已有另一张未完成的变更单。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "Purchase order %s is confirmed and exists in Kingdee: add its lines through a purchase order change order."
+msgstr "采购订单 %s 已确认且已存在于金蝶：请通过采购订单变更单添加行。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "Purchase order %s is confirmed and exists in Kingdee: delete its lines through a purchase order change order."
+msgstr "采购订单 %s 已确认且已存在于金蝶：请通过采购订单变更单删除行。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "Purchase order %s is locked: unlock it before making the change effective."
+msgstr "采购订单 %s 已锁定：请先解锁再使变更生效。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "Purchase order %s is not confirmed anymore: the change cannot be made effective."
+msgstr "采购订单 %s 已不再是已确认状态，变更无法生效。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "Purchase order %s must exist in Kingdee before it can be changed: push it first, or edit it while it is not in the account."
+msgstr "采购订单 %s 必须先存在于金蝶才能变更：请先推送，或在未进入金蝶前直接编辑。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "Purchase order %s must exist in Kingdee before it can be changed: push it first."
+msgstr "采购订单 %s 必须先存在于金蝶才能变更：请先推送。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "Purchase order line %(line)s changed after change order %(change)s was prepared: cancel this change order and request a new one."
+msgstr "采购订单行 %(line)s 在变更单 %(change)s 创建后已发生变化：请作废本变更单并重新发起。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "Refreshed from Kingdee: document status %(status)s, active %(active)s."
+msgstr "已从金蝶刷新：单据状态 %(status)s，生效状态 %(active)s。"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_purchase_order_form_po_change
+msgid "Request Change"
+msgstr "发起变更"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "Saved, audited and made effective in Kingdee."
+msgstr "已在金蝶保存、审核并生效。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "Select a purchase order to open a change order: use Request Change on a confirmed purchase order."
+msgstr "请选择要变更的采购订单：在已确认的采购订单上使用“发起变更”。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "Submitted for approval."
+msgstr "已提交审核。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "The Kingdee integration is not configured: change order %s cannot be synchronized."
+msgstr "未配置金蝶集成：变更单 %s 无法同步。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "The new quantity of line %s must be greater than zero; delete the line instead."
+msgstr "行 %s 的新数量必须大于零；如需取消请删除该行。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "The original line of %s no longer exists."
+msgstr "%s 对应的原订单行已不存在。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "The product and unit of an existing line cannot be changed: delete the line and add a new one."
+msgstr "现有行的产品和单位不能修改：请删除该行并新增一行。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "The quantity of line %s must be greater than zero."
+msgstr "行 %s 的数量必须大于零。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+msgid "Unlock purchase order %s before requesting a change."
+msgstr "采购订单 %s 已锁定，请先解锁再发起变更。"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_order_change_form
+msgid "Why the purchase order changes"
+msgstr "采购订单变更原因"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_order_change__order_name
+msgid "Number of the purchase order when the change was requested."
+msgstr "发起变更时的采购订单编号。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_res_config_settings__sn_po_change_enabled
+msgid "Require confirmed purchase orders to be changed through a change order instead of editing their lines directly."
+msgstr "要求已确认的采购订单通过变更单修改，不能直接编辑明细行。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_res_config_settings__sn_po_change_manual_effect
+msgid "Approval of a change order no longer makes it effective directly."
+msgstr "审核变更单后不再直接生效。"

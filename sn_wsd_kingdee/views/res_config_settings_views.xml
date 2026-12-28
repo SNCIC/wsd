@@ -155,6 +155,19 @@
                                 <field name="kingdee_enabled"/>
                             </setting>
                         </block>
+
+                        <block title="Purchase Order Change" name="sn_wsd_kingdee_po_change">
+                            <setting id="sn_wsd_kingdee_po_change_enabled_setting"
+                                     string="Purchase Order Change Orders"
+                                     help="Confirmed purchase orders that exist in Kingdee can only be changed through a change order (PUR_POXChange in Kingdee); the fields the change order controls are locked on the order.">
+                                <field name="sn_po_change_enabled"/>
+                            </setting>
+                            <setting id="sn_wsd_kingdee_po_change_manual_effect_setting"
+                                     string="Make Changes Effective Manually"
+                                     help="Off: approving a change order makes it effective and synchronizes it to Kingdee directly. On: an approved change waits for a Purchase Manager to click Make Effective.">
+                                <field name="sn_po_change_manual_effect"/>
+                            </setting>
+                        </block>
                     </app>
                 </xpath>
             </field>

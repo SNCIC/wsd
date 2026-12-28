@@ -138,6 +138,17 @@ class ResConfigSettings(models.TransientModel):
         help="Kingdee department number (BD_Department) this account requires on a "
              "customer (FSALDEPTID). Each partner can override it.",
     )
+    sn_po_change_enabled = fields.Boolean(
+        string="Purchase Order Change Orders",
+        related="company_id.sn_po_change_enabled", readonly=False,
+        help="Require confirmed purchase orders to be changed through a change "
+             "order instead of editing their lines directly.",
+    )
+    sn_po_change_manual_effect = fields.Boolean(
+        string="Make Purchase Order Changes Effective Manually",
+        related="company_id.sn_po_change_manual_effect", readonly=False,
+        help="Approval of a change order no longer makes it effective directly.",
+    )
 
     def _kingdee_settings_config(self):
         """Return the credentials currently typed in the settings form."""
