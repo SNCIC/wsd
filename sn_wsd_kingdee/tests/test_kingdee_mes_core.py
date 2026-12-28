@@ -7,7 +7,8 @@ The module must install and run on the lean MES core alone: the legacy
 route of the account is mirrored onto ``mes.route``: its operation lines become
 ``mes.route.node`` chained by ``mes.route.edge``, the piece unit price is
 written directly on ``piece_unit_price`` and the material binding lands on
-``mes.route.product_ids`` / ``product.mes_default_route_id``.
+``mes.route.product_ids``. The material default route mirrors the account's
+``BD_MATERIAL.FDefaultRouting`` (not the route's ``FMATERIALID``).
 """
 
 import ast
@@ -204,6 +205,10 @@ class TestKingdeeMesCore(TransactionCase):
             "name": "Kingdee Mirror Product",
             "default_code": "DWG-KD-001",
         })
+        # The material declares RT000001 as its default route in the account.
+        product.product_tmpl_id.with_context(sn_kingdee_syncing=True).write({
+            "kingdee_default_route_number": "RT000001",
+        })
         rows = self._rows(
             {},
             {"FOperNumber": "20", "FProcessId.FNumber": "PRC000002",
@@ -271,6 +276,7 @@ class TestKingdeeMesCore(TransactionCase):
         route3, created3 = self._mirror(self._header(), rows, product)
         self.assertFalse(created3)
         self.assertNotEqual(route3, route)
+        self.assertEqual(route3.code, route.code)
         self.assertEqual(route3.state, "active")
         self.assertEqual(len(route3.node_ids), 3)
         self.assertEqual(
@@ -279,6 +285,95 @@ class TestKingdeeMesCore(TransactionCase):
         self.assertEqual(route.state, "obsolete")
         self.assertEqual(product.mes_default_route_id, route3)
         self.assertIn(product, route3.product_ids)
+
+    def test_material_default_route_follows_kingdee_material(self):
+        """The material default route comes from FDefaultRouting, not FMATERIALID."""
+        Route = self.env["mes.route"]
+        route = Route.create({
+            "name": "Kingdee Default Route",
+            "code": "RT-DEF-001",
+            "state": "active",
+            "company_id": self.env.company.id,
+        })
+        product = self.env["product.product"].create({
+            "name": "Kingdee Mirror Product",
+            "default_code": "DWG-KD-001",
+        })
+        # A route with this material only makes the product applicable; it does
+        # not become its default route.
+        other_product = self.env["product.product"].create({
+            "name": "Kingdee Other Material",
+            "default_code": "DWG-KD-002",
+        })
+        rows = self._rows(
+            {},
+            {"FOperNumber": "20", "FProcessId.FNumber": "PRC000002",
+             "FProcessId.FName": "Reflow", "F_GYGX_Price": "0.08"},
+        )
+        mirror_route, _created = self._mirror(
+            self._header(FNumber="RT-DEF-002",
+                         **{"FMATERIALID.FNumber": "DWG-KD-002"}),
+            rows, other_product)
+        self.assertIn(other_product, mirror_route.product_ids)
+        self.assertFalse(other_product.mes_default_route_id)
+
+        Material = self.env["product.template"].with_context(sn_kingdee_syncing=True)
+        row = {
+            "FNumber": "DWG-KD-001",
+            "FName": "Kingdee Mirror Product",
+            "FDocumentStatus": "C",
+            "FForbidStatus": "A",
+            "FDefaultRouting.FNumber": "RT-DEF-001",
+        }
+        outcome = Material._kingdee_import_row(
+            row, update_existing=True, create_missing=False,
+        )
+        self.assertEqual(outcome, "updated")
+        self.assertEqual(product.mes_default_route_id, route)
+        self.assertEqual(
+            product.product_tmpl_id.kingdee_default_route_number, "RT-DEF-001")
+
+        # Creating a new material from the account resolves the same way.
+        created = Material._kingdee_import_row(
+            dict(row, FNumber="DWG-KD-NEW", FName="Kingdee New Material"),
+            update_existing=False, create_missing=True,
+        )
+        self.assertEqual(created, "created")
+        new_product = Material.search([
+            ("default_code", "=", "DWG-KD-NEW"),
+        ], limit=1)
+        self.assertTrue(new_product)
+        self.assertEqual(new_product.mes_default_route_id, route)
+        self.assertEqual(new_product.kingdee_default_route_number, "RT-DEF-001")
+
+        # The View answer resolves through MaterialProduce.DefaultRouting.Number.
+        flat = Material._kingdee_data_from_view({
+            "Number": "DWG-KD-001",
+            "Name": "Kingdee Mirror Product",
+            "DocumentStatus": "C",
+            "ForbidStatus": "A",
+            "MaterialProduce": [{"DefaultRouting": {"Number": "RT-DEF-001"}}],
+        }, form_id="BD_MATERIAL")
+        self.assertEqual(flat.get("FDefaultRouting.FNumber"), "RT-DEF-001")
+
+        # Clearing the field in the account clears the Odoo default too.
+        Material._kingdee_import_row(
+            dict(row, **{"FDefaultRouting.FNumber": ""}),
+            update_existing=True, create_missing=False,
+        )
+        self.assertFalse(product.mes_default_route_id)
+        self.assertFalse(product.product_tmpl_id.kingdee_default_route_number)
+
+        # A route number not mirrored here is kept for traceability and does not
+        # leave an unrelated default route behind.
+        Material._kingdee_import_row(
+            dict(row, **{"FDefaultRouting.FNumber": "RT-NOT-MIRRORED"}),
+            update_existing=True, create_missing=False,
+        )
+        self.assertFalse(product.mes_default_route_id)
+        self.assertEqual(
+            product.product_tmpl_id.kingdee_default_route_number,
+            "RT-NOT-MIRRORED")
 
     def test_eng_route_price_node_matching(self):
         """The price import finds the node of a route operation, suffix included."""

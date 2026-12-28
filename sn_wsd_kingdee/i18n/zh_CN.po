@@ -2503,6 +2503,12 @@ msgid "Kingdee Currency Name"
 msgstr "金蝶币别名称"
 
 #. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_product__kingdee_default_route_number
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_template__kingdee_default_route_number
+msgid "Kingdee Default Route"
+msgstr "金蝶默认工艺路线"
+
+#. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_res_partner__kingdee_sales_dept_name
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_res_users__kingdee_sales_dept_name
 msgid "Kingdee Department Name"
@@ -4747,6 +4753,15 @@ msgstr "计价单位"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_kingdee_account_form
 msgid "Process Routes"
 msgstr "工艺路线"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_product_product__kingdee_default_route_number
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_product_template__kingdee_default_route_number
+msgid ""
+"Process route number the account holds as the default route of this "
+"material (BD_MATERIAL.FDefaultRouting). The Odoo default MES route is "
+"resolved from this number, not inferred from a route's material."
+msgstr "金蝶账套中该物料的默认工艺路线编号（BD_MATERIAL.FDefaultRouting）。Odoo 默认 MES 工艺路线由该编号解析，而不是根据路线所属物料推断。"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model,name:sn_wsd_kingdee.model_product_template

@@ -111,6 +111,7 @@ KINGDEE_MATERIAL_FIELDS = (
     "FBaseUnitId.FName",
     "FWorkShopId.FNumber",
     "FWorkShopId.FName",
+    "FDefaultRouting.FNumber",
     "FGROSSWEIGHT",
     "FNETWEIGHT",
 )
@@ -139,6 +140,7 @@ KINGDEE_MATERIAL_VIEW_KEYS = {
     "FBaseUnitId.FName": "BaseUnitId.Name",
     "FWorkShopId.FNumber": "WorkShopId.Number",
     "FWorkShopId.FName": "WorkShopId.Name",
+    "FDefaultRouting.FNumber": "DefaultRouting.Number",
     "FGROSSWEIGHT": "GROSSWEIGHT",
     "FNETWEIGHT": "NETWEIGHT",
 }
@@ -315,6 +317,12 @@ class ProductTemplate(models.Model):
         string="Kingdee Workshop Name", copy=False, readonly=True,
         help="Name the account gives to the workshop above, so the screen shows the "
              "code and what it stands for. Read from Kingdee.",
+    )
+    kingdee_default_route_number = fields.Char(
+        string="Kingdee Default Route", copy=False, readonly=True,
+        help="Process route number the account holds as the default route of this "
+             "material (BD_MATERIAL.FDefaultRouting). The Odoo default MES route is "
+             "resolved from this number, not inferred from a route's material.",
     )
     sn_operation_type_id = fields.Many2one(
         "stock.picking.type",
@@ -737,6 +745,9 @@ class ProductTemplate(models.Model):
             # A material read from the account of a company belongs to that company:
             # two accounts hold two independent catalogues.
             values["company_id"] = self.env.company.id
+        route_number = (data.get("FDefaultRouting.FNumber") or "").strip()
+        if "kingdee_default_route_number" in self._fields:
+            values["kingdee_default_route_number"] = route_number or False
         suite = data.get("FSuite")
         if suite not in (None, False, ""):
             values["kingdee_suite"] = (
@@ -757,6 +768,30 @@ class ProductTemplate(models.Model):
         if category and not self.categ_id:
             values["categ_id"] = category.id
         return values
+
+    @api.model
+    def _kingdee_default_route(self, route_number):
+        """Resolve a Kingdee default route number to an active standard route.
+
+        The account keeps the default route on the material (FDefaultRouting) and
+        it may be a generic route or a route of another material, so the number is
+        the authoritative link. A route not mirrored here yet, or not active, leaves
+        the Odoo default empty instead of guessing one from the route's material.
+        """
+        number = (route_number or "").strip()
+        if not number:
+            return self.env["mes.route"].browse()
+        Route = self.env["mes.route"].sudo()
+        company = self.company_id if self else self.env.company
+        domain = [
+            ("code", "=", number),
+            ("is_mo_override", "=", False),
+            ("state", "=", "active"),
+        ]
+        route = Route.search(domain + [("company_id", "=", company.id)], limit=1)
+        if not route:
+            route = Route.search(domain + [("company_id", "=", False)], limit=1)
+        return route
 
     @api.model
     def _kingdee_category(self, group_number, group_name=None):
@@ -845,6 +880,7 @@ class ProductTemplate(models.Model):
         ("kingdee_unit_number", "FBaseUnitId.FNumber"),
         ("kingdee_erp_cls_id", "FErpClsID"),
         ("kingdee_suite", "FSuite"),
+        ("kingdee_default_route_number", "FDefaultRouting.FNumber"),
     )
 
     @api.model
@@ -1175,6 +1211,10 @@ class ProductTemplate(models.Model):
             name = (payload.get("FName") or "").strip()
             if name:
                 values["kingdee_name"] = name
+        route_number = sent("FDefaultRouting")
+        if (route_number and "kingdee_default_route_number" in self._fields
+                and (self.kingdee_default_route_number or "").strip() != route_number):
+            values["kingdee_default_route_number"] = route_number
         number = (self.default_code or "").strip()
         parts = number.split(".")
         if (len(parts) == 4 and parts[3][:1].isdigit()
@@ -1221,6 +1261,14 @@ class ProductTemplate(models.Model):
     def _kingdee_import_done(self, data, form_id=None):
         """Keep a pending specification marked for its push after a read-back."""
         result = super()._kingdee_import_done(data, form_id=form_id)
+        if self and "mes_default_route_id" in self._fields:
+            route_number = (data.get("FDefaultRouting.FNumber") or "").strip()
+            route = self._kingdee_default_route(route_number)
+            for variant in self.product_variant_ids:
+                if variant.mes_default_route_id != route:
+                    variant.with_context(sn_kingdee_syncing=True).write({
+                        "mes_default_route_id": route.id or False,
+                    })
         if self and self.kingdee_specification_pending:
             self.with_context(sn_kingdee_syncing=True).write({
                 "kingdee_sync_state": "modified",
