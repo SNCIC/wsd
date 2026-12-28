@@ -155,6 +155,15 @@
                        decoration-warning="mes_picking_status == 'partial'"
                        decoration-success="mes_picking_status == 'done'"/>
             </field>
+            <!-- Icon-only columns (activity exception, delay-alert popover):
+                 mostly empty, they read as stray blank columns next to the
+                 picking status. Keep them out of the default layout. -->
+            <field name="activity_exception_decoration" position="attributes">
+                <attribute name="column_invisible">True</attribute>
+            </field>
+            <field name="json_popover" position="attributes">
+                <attribute name="column_invisible">True</attribute>
+            </field>
             <!-- Planned start (renamed) + manually maintained planned finish next to it.
                  Native date_finished keeps its neutral "End" label: expected finish
                  before completion, actual finish (stamped by button_mark_done) after. -->
