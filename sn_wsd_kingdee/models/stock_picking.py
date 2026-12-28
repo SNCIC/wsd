@@ -2174,9 +2174,9 @@ class StockPicking(models.Model):
                             ("FBaseUnitID", "BaseUnitID"),
                             ("FPriceUnitID", "PriceUnitID"),
                             ("FRemainInStockUnitId", "RemainInStockUnitId")):
-                        number = self._kd_ref_number(entry.get(view_key))
-                        if number:
-                            values[save_key] = self._kd_ref(number)
+                        unit_number = self._kd_ref_number(entry.get(view_key))
+                        if unit_number:
+                            values[save_key] = self._kd_ref(unit_number)
                     account = self._kd_account()
                     owner_type = (
                         entry.get("OWNERTYPEID")
@@ -2239,6 +2239,11 @@ class StockPicking(models.Model):
                         stock_location_value=base_location_value)
                     needs_save = True
                 save_entries.append(values)
+        status = str(data.get("DocumentStatus") or "").strip()
+        if status in ("B", "C") and not needs_save:
+            # The account copy already carries this transfer's lines, batches
+            # and warehouse: keep it (the approver is corrected after audit).
+            return data
         creator_ref = self._kd_creator_ref()
         creator_mismatch = bool(creator_ref) and (
             self._kingdee_document_creator_id(data)
