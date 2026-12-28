@@ -166,10 +166,15 @@
                     <field name="name"/>
                     <field name="partner_id"/>
                     <field name="kingdee_number"/>
+                    <field name="kingdee_sync_state"/>
                     <filter name="filter_waiting_approval" string="Waiting for Approval"
                             domain="[('sn_approval_requested', '=', True), ('line_ids.sn_approved', '=', False)]"/>
                     <filter name="filter_not_synced" string="Not in Kingdee"
                             domain="[('kingdee_sync_state', 'in', ('not_synced', 'error'))]"/>
+                    <filter name="kingdee_failed" string="Kingdee Failed"
+                            domain="[('kingdee_sync_state', '=', 'error')]"/>
+                    <filter name="kingdee_audited" string="In Kingdee"
+                            domain="[('kingdee_sync_state', '=', 'audited')]"/>
                     <separator/>
                     <filter name="filter_company" string="My Company"
                             domain="[('company_id', '=', allowed_company_ids[0])]"/>
@@ -357,6 +362,7 @@
                     <field name="description"/>
                     <field name="line_ids" string="Product"
                            filter_domain="[('line_ids.product_tmpl_id', 'ilike', self)]"/>
+                    <field name="kingdee_sync_state"/>
                     <filter name="filter_draft" string="Draft"
                             domain="[('state', '=', 'draft')]"/>
                     <filter name="filter_effective" string="Effective"
@@ -364,6 +370,10 @@
                     <separator/>
                     <filter name="filter_not_synced" string="Not in Kingdee"
                             domain="[('kingdee_sync_state', 'in', ('not_synced', 'error'))]"/>
+                    <filter name="kingdee_failed" string="Kingdee Failed"
+                            domain="[('kingdee_sync_state', '=', 'error')]"/>
+                    <filter name="kingdee_audited" string="In Kingdee"
+                            domain="[('kingdee_sync_state', '=', 'audited')]"/>
                     <separator/>
                     <filter name="filter_company" string="My Company"
                             domain="[('company_id', '=', allowed_company_ids[0])]"/>
