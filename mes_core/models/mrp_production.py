@@ -99,6 +99,20 @@ class MrpProduction(models.Model):
              'sn_pass / lot_pass nodes are pass-log aggregates and are already '
              'covered by the done units, so they never enter the chain part.',
     )
+    mes_picking_status = fields.Selection(
+        selection=[
+            ('pending', 'Not Picked'),
+            ('partial', 'Partially Picked'),
+            ('done', 'Fully Picked'),
+        ],
+        string='Picking Status',
+        compute='_compute_mes_picking_status',
+        help='Material picking progress of the order: issued qty per component '
+             'is the validated quantity of its Pick Components supply moves '
+             '(two/three-step routes) plus the component move\'s own posted '
+             'quantity (one-step routes / MO close). Reservations never count. '
+             'Orders without components count as fully picked.',
+    )
     mes_planned_date_finished = fields.Datetime(
         string='Planned Finish',
         copy=False,
@@ -312,6 +326,52 @@ class MrpProduction(models.Model):
             mo.mes_done_unit_count = dones.get(mo.id, 0)
             mo.mes_scrapped_unit_count = scraps.get(mo.id, 0)
             mo.mes_output_qty = outputs.get(mo.id, 0.0) + mo._mes_get_batch_report_output_qty()
+
+    def _compute_mes_picking_status(self):
+        # Batched on purpose: two search_read calls for the whole recordset
+        # instead of lazily loading move_raw_ids per order on large views.
+        moves = self.env['stock.move'].search_read(
+            [('raw_material_production_id', 'in', self.ids), ('state', '!=', 'cancel')],
+            ['raw_material_production_id', 'product_id', 'quantity', 'product_uom_qty', 'product_uom', 'picked'],
+        )
+        # Issued qty per (MO, product) = validated (done) qty of the Pick
+        # Components supply moves (two/three-step routes; the mts_else_mto
+        # supply moves are NOT chained via move_orig_ids, they carry
+        # mes_supply_production_id) plus the raw move's own posted qty
+        # (one-step routes / MO close). In Odoo 19 stock.move.quantity is the
+        # reserved-OR-done qty; a mere reservation never counts as picked.
+        issued = {}
+        supplies = self.env['stock.move'].search_read(
+            [('mes_supply_production_id', 'in', self.ids), ('state', '=', 'done')],
+            ['mes_supply_production_id', 'product_id', 'quantity'],
+        )
+        for supply in supplies:
+            key = (supply['mes_supply_production_id'][0], supply['product_id'][0])
+            issued[key] = issued.get(key, 0.0) + supply['quantity']
+        # status per MO: True while every component is fully issued, True once
+        # any component has been issued; no raw move means no components.
+        fully_map = {}
+        picked_map = {}
+        uoms = self.env['uom.uom'].browse({m['product_uom'][0] for m in moves if m['product_uom']})
+        rounding_map = {u.id: u.rounding for u in uoms}
+        for move in moves:
+            mo_id = move['raw_material_production_id'][0]
+            rounding = rounding_map.get(move['product_uom'][0], 0.001)
+            done_qty = issued.get((mo_id, move['product_id'][0]), 0.0) + (
+                move['quantity'] if move['picked'] else 0.0)
+            fully_map[mo_id] = fully_map.get(mo_id, True) and float_compare(
+                done_qty, move['product_uom_qty'], precision_rounding=rounding) >= 0
+            picked_map[mo_id] = picked_map.get(mo_id, False) or float_compare(
+                done_qty, 0.0, precision_rounding=rounding) > 0
+        for mo in self:
+            if mo.id not in fully_map:
+                mo.mes_picking_status = 'done'
+            elif fully_map[mo.id]:
+                mo.mes_picking_status = 'done'
+            elif picked_map[mo.id]:
+                mo.mes_picking_status = 'partial'
+            else:
+                mo.mes_picking_status = 'pending'
 
     def _mes_upstream_batch_nodes(self, node, terminal=True):
         """Batch nodes reported upstream of ``node`` on 'pass' edges.

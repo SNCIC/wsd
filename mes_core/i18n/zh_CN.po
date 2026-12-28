@@ -1715,6 +1715,38 @@ msgstr ""
 "lot_pass 节点上的报工是过站记录的聚合，其产出已计入完工单位，不重复进入报工链部分。"
 
 #. module: mes_core
+#: model:ir.model.fields.selection,name:mes_core.selection__mrp_production__mes_picking_status__pending
+msgid "Not Picked"
+msgstr "未领料"
+
+#. module: mes_core
+#: model:ir.model.fields.selection,name:mes_core.selection__mrp_production__mes_picking_status__partial
+msgid "Partially Picked"
+msgstr "部分领料"
+
+#. module: mes_core
+#: model:ir.model.fields.selection,name:mes_core.selection__mrp_production__mes_picking_status__done
+msgid "Fully Picked"
+msgstr "领料完成"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mrp_production__mes_picking_status
+msgid "Picking Status"
+msgstr "领料状态"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mrp_production__mes_picking_status
+msgid ""
+"Material picking progress of the order: issued qty per component is the "
+"validated quantity of its Pick Components supply moves (two/three-step "
+"routes) plus the component move's own posted quantity (one-step routes / MO "
+"close). Reservations never count. Orders without components count as fully "
+"picked."
+msgstr ""
+"订单的领料进度：每个组件的已领数量 = 其领料调拨（Pick "
+"Components）已验证数量（两/三步路线），加上组件移动自身已过账数量（单步路线/订单关结）。仅预留不算已领。无组件的订单视为领料完成。"
+
+#. module: mes_core
 #. odoo-javascript
 #: code:addons/mes_core/static/src/pda_workbench/pda_workbench.xml:0
 msgid "MES PDA"
