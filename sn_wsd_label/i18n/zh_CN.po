@@ -144,12 +144,14 @@ msgid "Field"
 msgstr "字段"
 
 #. module: sn_wsd_label
+#. odoo-javascript
 #: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_element__x
 #: code:addons/sn_wsd_label/static/src/label_designer/label_designer.xml:0
 msgid "X"
 msgstr "X 坐标"
 
 #. module: sn_wsd_label
+#. odoo-javascript
 #: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_element__y
 #: code:addons/sn_wsd_label/static/src/label_designer/label_designer.xml:0
 msgid "Y"
@@ -456,6 +458,7 @@ msgid "Company"
 msgstr "公司"
 
 #. module: sn_wsd_label
+#. odoo-python
 #: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_print_wizard__template_id
 #: code:addons/sn_wsd_label/models/label_template.py:0
 #: model:ir.model,name:sn_wsd_label.model_sn_label_template

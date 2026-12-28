@@ -907,6 +907,7 @@ msgid "Product Map Count"
 msgstr "产品映射数量"
 
 #. module: sn_wsd_inter_company
+#. odoo-python
 #: model:ir.actions.act_window,name:sn_wsd_inter_company.action_sn_intercompany_product_map
 #: model:ir.ui.menu,name:sn_wsd_inter_company.menu_sn_intercompany_product_map
 #: model_terms:ir.ui.view,arch_db:sn_wsd_inter_company.view_sn_intercompany_agreement_form

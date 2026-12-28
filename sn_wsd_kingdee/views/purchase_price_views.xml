@@ -172,8 +172,7 @@
                             domain="[('kingdee_sync_state', 'in', ('not_synced', 'error'))]"/>
                     <separator/>
                     <filter name="filter_company" string="My Company"
-                            domain="[('company_id', '=', current_company_id)]"
-                            groups="base.group_multi_company"/>
+                            domain="[('company_id', '=', allowed_company_ids[0])]"/>
                     <group>
                         <filter name="group_partner" string="Vendor"
                                 context="{'group_by': 'partner_id'}"/>
@@ -189,6 +188,7 @@
             <field name="res_model">sn.purchase.price.list</field>
             <field name="view_mode">list,form</field>
             <field name="search_view_id" ref="view_sn_purchase_price_list_search"/>
+            <field name="context">{'search_default_filter_company': 1}</field>
             <field name="help" type="html">
                 <p class="o_view_nocontent_smiling_face">
                     Record the prices a supplier quotes for its materials
@@ -364,6 +364,9 @@
                     <separator/>
                     <filter name="filter_not_synced" string="Not in Kingdee"
                             domain="[('kingdee_sync_state', 'in', ('not_synced', 'error'))]"/>
+                    <separator/>
+                    <filter name="filter_company" string="My Company"
+                            domain="[('company_id', '=', allowed_company_ids[0])]"/>
                     <group>
                         <filter name="group_reason" string="Reason"
                                 context="{'group_by': 'reason'}"/>
@@ -379,6 +382,7 @@
             <field name="res_model">sn.purchase.price.adjust</field>
             <field name="view_mode">list,form</field>
             <field name="search_view_id" ref="view_sn_purchase_price_adjust_search"/>
+            <field name="context">{'search_default_filter_company': 1}</field>
             <field name="help" type="html">
                 <p class="o_view_nocontent_smiling_face">
                     Change the prices of a supplier

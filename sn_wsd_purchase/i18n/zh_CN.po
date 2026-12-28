@@ -578,6 +578,7 @@ msgid "Billing Status"
 msgstr "开票状态"
 
 #. module: sn_wsd_purchase
+#. odoo-python
 #: model:ir.model.fields,field_description:sn_wsd_purchase.field_stock_move__sn_bill_names
 #: model_terms:ir.ui.view,arch_db:sn_wsd_purchase.view_stock_picking_form_vendor_billing
 #: model:ir.model.fields,field_description:sn_wsd_purchase.field_stock_picking__sn_bill_ids
@@ -610,6 +611,7 @@ msgid "Vendor Bill Count"
 msgstr "账单数量"
 
 #. module: sn_wsd_purchase
+#. odoo-python
 #: model:ir.model.fields,field_description:sn_wsd_purchase.field_account_move__sn_picking_ids
 #: model_terms:ir.ui.view,arch_db:sn_wsd_purchase.view_move_form_vendor_billing
 #: model:ir.model.fields,field_description:sn_wsd_purchase.field_sn_vendor_bill_wizard__picking_ids
@@ -625,6 +627,7 @@ msgid "Receipt Count"
 msgstr "入库单数量"
 
 #. module: sn_wsd_purchase
+#. odoo-python
 #: model:ir.model.fields,field_description:sn_wsd_purchase.field_account_move__sn_purchase_request_ids
 #: model_terms:ir.ui.view,arch_db:sn_wsd_purchase.view_move_form_vendor_billing
 #: model:ir.model.fields,field_description:sn_wsd_purchase.field_account_move_line__sn_purchase_request_names
@@ -740,6 +743,7 @@ msgid "Subtotal"
 msgstr "小计"
 
 #. module: sn_wsd_purchase
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:sn_wsd_purchase.view_stock_picking_form_vendor_billing
 #: model_terms:ir.ui.view,arch_db:sn_wsd_purchase.view_sn_vendor_bill_wizard_form
 #: model_terms:ir.ui.view,arch_db:sn_wsd_purchase.view_sn_stock_move_billable_list
@@ -2561,3 +2565,15 @@ msgstr "标准退料单"
 #: code:addons/sn_wsd_purchase/report/vendor_return_prn.py:0
 msgid "Reviewer:"
 msgstr "审核人："
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/models/purchase_order.py:0
+msgid "Only purchase users can change the number of a confirmed order."
+msgstr "只有采购用户才能修改已确认订单的编号。"
+
+#. module: sn_wsd_purchase
+#. odoo-python
+#: code:addons/sn_wsd_purchase/wizard/sn_purchase_order_rename.py:0
+msgid "Only purchase users can change an order number."
+msgstr "只有采购用户才能修改订单编号。"

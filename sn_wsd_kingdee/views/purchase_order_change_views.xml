@@ -1,0 +1,347 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Purchase order change orders (PUR_POXChange). The document lives in the
+        Purchase application: the buyer opens it from Request Change on a
+        confirmed purchase order, edits the snapshot lines, submits it and a
+        Purchase Manager approves it (and makes it effective). The lines are
+        copied from the order when the document is created; only the lines whose
+        change_type is A (add), B (modify) or C (delete) are sent to Kingdee.
+    -->
+    <data>
+        <record id="view_sn_purchase_order_change_list" model="ir.ui.view">
+            <field name="name">sn.purchase.order.change.list</field>
+            <field name="model">sn.purchase.order.change</field>
+            <field name="arch" type="xml">
+                <list string="Purchase Order Changes">
+                    <field name="name"/>
+                    <field name="order_id"/>
+                    <field name="partner_id"/>
+                    <field name="date"/>
+                    <field name="change_reason"/>
+                    <field name="version_no"/>
+                    <field name="state" widget="badge"
+                           decoration-info="state in ('draft', 'submitted', 'approved')"
+                           decoration-success="state == 'effective'"
+                           decoration-muted="state == 'cancel'"/>
+                    <field name="kingdee_sync_state" widget="badge"
+                           decoration-success="kingdee_sync_state == 'audited'"
+                           decoration-warning="kingdee_sync_state in ('saved', 'submitted')"
+                           decoration-danger="kingdee_sync_state == 'error'"
+                           optional="show"/>
+                    <field name="company_id" groups="base.group_multi_company"
+                           optional="show"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_sn_purchase_order_change_form" model="ir.ui.view">
+            <field name="name">sn.purchase.order.change.form</field>
+            <field name="model">sn.purchase.order.change</field>
+            <field name="arch" type="xml">
+                <form string="Purchase Order Change">
+                    <header>
+                        <button name="action_submit" type="object"
+                                string="Submit" class="btn-primary"
+                                invisible="state != 'draft'"/>
+                        <button name="action_approve" type="object"
+                                string="Approve" class="btn-primary"
+                                groups="purchase.group_purchase_manager"
+                                invisible="state != 'submitted'"/>
+                        <button name="action_make_effective" type="object"
+                                string="Make Effective" class="btn-primary"
+                                groups="purchase.group_purchase_manager"
+                                invisible="state != 'approved'"/>
+                        <button name="action_cancel" type="object"
+                                string="Cancel"
+                                invisible="state not in ('draft', 'submitted', 'approved')"/>
+                        <button name="action_kingdee_push" type="object"
+                                string="Push to Kingdee"
+                                invisible="state != 'effective' or not kingdee_required or kingdee_sync_state not in ('not_synced', 'error', 'modified')"/>
+                        <button name="action_kingdee_pull" type="object"
+                                string="Refresh from Kingdee"
+                                invisible="state != 'effective' or not kingdee_required"/>
+                        <field name="state" widget="statusbar"
+                               statusbar_visible="draft,submitted,effective"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_title">
+                            <h1>
+                                <field name="name" readonly="1"/>
+                            </h1>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="order_id" readonly="1"/>
+                                <field name="order_name" readonly="1"/>
+                                <field name="partner_id" readonly="1"/>
+                                <field name="date" readonly="state != 'draft'"/>
+                                <field name="change_reason" readonly="state != 'draft'"
+                                       placeholder="Why the purchase order changes"/>
+                            </group>
+                            <group>
+                                <field name="company_id" groups="base.group_multi_company"
+                                       readonly="1"/>
+                                <field name="version_no" readonly="1"/>
+                                <field name="base_version_no" readonly="1"/>
+                                <field name="requested_by" readonly="1"/>
+                                <field name="submitted_by" readonly="1"
+                                       invisible="not submitted_by"/>
+                                <field name="submitted_at" readonly="1"
+                                       invisible="not submitted_at"/>
+                                <field name="approver_id" readonly="1"
+                                       invisible="not approver_id"/>
+                                <field name="approved_at" readonly="1"
+                                       invisible="not approved_at"/>
+                                <field name="effective_at" readonly="1"
+                                       invisible="not effective_at"/>
+                                <field name="kingdee_number" readonly="1"
+                                       invisible="not kingdee_number"/>
+                                <field name="kingdee_required" readonly="1"
+                                       invisible="state != 'effective'"/>
+                                <field name="kingdee_sync_state" widget="badge"
+                                       decoration-success="kingdee_sync_state == 'audited'"
+                                       decoration-warning="kingdee_sync_state in ('saved', 'submitted')"
+                                       decoration-danger="kingdee_sync_state == 'error'"
+                                       invisible="state != 'effective'"/>
+                                <field name="kingdee_sync_message" readonly="1"
+                                       invisible="not kingdee_sync_message"/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="Lines" name="lines">
+                                <field name="line_ids" readonly="state != 'draft'">
+                                    <list editable="bottom" decoration-danger="change_type == 'C'"
+                                          decoration-success="change_type == 'A'"
+                                          decoration-warning="change_type == 'B'">
+                                        <field name="change_type" widget="badge"
+                                               decoration-success="change_type == 'A'"
+                                               decoration-warning="change_type == 'B'"
+                                               decoration-danger="change_type == 'C'"/>
+                                        <field name="is_new_line" column_invisible="True"/>
+                                        <field name="order_line_id" column_invisible="True"/>
+                                        <field name="product_id"
+                                               readonly="not is_new_line"
+                                               required="is_new_line and not is_deleted"
+                                               options="{'show_label_warning': True}"/>
+                                        <field name="name" optional="hide"/>
+                                        <field name="old_product_qty" readonly="1" optional="show"/>
+                                        <field name="product_qty"
+                                               required="is_new_line and not is_deleted"/>
+                                        <field name="product_uom_id" groups="uom.group_uom"
+                                               readonly="not is_new_line"
+                                               required="is_new_line and not is_deleted"/>
+                                        <field name="old_price_unit_tax_included" readonly="1"
+                                               optional="hide"/>
+                                        <field name="price_unit_tax_included"/>
+                                        <field name="price_unit_tax_excluded"/>
+                                        <field name="price_unit" optional="hide"/>
+                                        <field name="tax_ids" widget="many2many_tax_tags"
+                                               optional="show"/>
+                                        <field name="discount" optional="hide"/>
+                                        <field name="old_date_planned" readonly="1" optional="hide"/>
+                                        <field name="date_planned"/>
+                                        <field name="old_tax_ids" widget="many2many_tags"
+                                               readonly="1" optional="hide"/>
+                                        <field name="is_deleted" readonly="is_new_line"
+                                               optional="show"/>
+                                    </list>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_sn_purchase_order_change_search" model="ir.ui.view">
+            <field name="name">sn.purchase.order.change.search</field>
+            <field name="model">sn.purchase.order.change</field>
+            <field name="arch" type="xml">
+                <search string="Purchase Order Changes">
+                    <field name="name"/>
+                    <field name="order_id"/>
+                    <field name="partner_id"/>
+                    <field name="change_reason"/>
+                    <filter name="filter_draft" string="Draft"
+                            domain="[('state', '=', 'draft')]"/>
+                    <filter name="filter_submitted" string="Submitted"
+                            domain="[('state', '=', 'submitted')]"/>
+                    <filter name="filter_effective" string="Effective"
+                            domain="[('state', '=', 'effective')]"/>
+                    <separator/>
+                    <filter name="filter_origin" string="Open"
+                            domain="[('state', 'in', ('draft', 'submitted', 'approved'))]"/>
+                    <separator/>
+                    <filter name="filter_company" string="My Company"
+                            domain="[('company_id', '=', current_company_id)]"
+                            groups="base.group_multi_company"/>
+                    <group>
+                        <filter name="group_state" string="Status"
+                                context="{'group_by': 'state'}"/>
+                        <filter name="group_order" string="Purchase Order"
+                                context="{'group_by': 'order_id'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <record id="action_sn_purchase_order_change" model="ir.actions.act_window">
+            <field name="name">Purchase Order Changes</field>
+            <field name="res_model">sn.purchase.order.change</field>
+            <field name="view_mode">list,form</field>
+            <field name="search_view_id" ref="view_sn_purchase_order_change_search"/>
+            <field name="context">{'search_default_filter_company': 1}</field>
+        </record>
+
+        <menuitem id="menu_sn_purchase_order_change"
+                  name="Purchase Order Changes"
+                  parent="purchase.menu_procurement_management"
+                  action="action_sn_purchase_order_change"
+                  sequence="7"
+                  groups="purchase.group_purchase_user"/>
+
+        <!-- ============================================================
+             Purchase order form: Request Change, history and locking
+             ============================================================ -->
+        <record id="view_purchase_order_form_po_change" model="ir.ui.view">
+            <field name="name">purchase.order.form.po.change</field>
+            <field name="model">purchase.order</field>
+            <field name="priority">95</field>
+            <field name="inherit_id" ref="purchase.purchase_order_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//header/field[@name='locked']" position="after">
+                    <field name="sn_po_change_enabled" invisible="1"/>
+                    <field name="sn_open_change_count" invisible="1"/>
+                    <field name="sn_po_change_locked" invisible="1"/>
+                    <field name="sn_change_count" invisible="1"/>
+                </xpath>
+                <xpath expr="//header/button[@name='button_cancel']" position="after">
+                    <button name="action_sn_create_change" type="object"
+                            string="Request Change" class="btn-primary"
+                            invisible="state != 'purchase' or locked or not sn_po_change_enabled or sn_open_change_count &gt; 0"/>
+                </xpath>
+                <xpath expr="//div[@name='button_box']" position="inside">
+                    <button type="object" name="action_sn_view_changes"
+                            class="oe_stat_button" icon="fa-exchange"
+                            invisible="sn_change_count == 0">
+                        <field name="sn_change_count" widget="statinfo"
+                               string="Changes"/>
+                    </button>
+                </xpath>
+                <xpath expr="//group[@name='other_info']/field[@name='origin']" position="after">
+                    <field name="sn_change_version" readonly="1"
+                           invisible="sn_change_version == '000' or not sn_change_version"/>
+                    <field name="sn_last_changer_id" readonly="1"
+                           invisible="not sn_last_changer_id"/>
+                    <field name="sn_last_change_date" readonly="1"
+                           invisible="not sn_last_change_date"/>
+                    <field name="sn_last_change_reason" readonly="1"
+                           invisible="not sn_last_change_reason"/>
+                </xpath>
+                <xpath expr="//group[@name='invoice_info']/field[@name='payment_term_id']" position="attributes">
+                    <attribute name="readonly">invoice_status == 'invoiced' or locked or sn_po_change_locked</attribute>
+                </xpath>
+                <xpath expr="//group[@name='invoice_info']/field[@name='fiscal_position_id']" position="attributes">
+                    <attribute name="readonly">invoice_status == 'invoiced' or locked or sn_po_change_locked</attribute>
+                </xpath>
+                <xpath expr="//group[@name='other_info']/field[@name='user_id']" position="attributes">
+                    <attribute name="readonly">sn_po_change_locked</attribute>
+                </xpath>
+                <xpath expr="//field[@name='contract_number']" position="attributes">
+                    <attribute name="readonly">sn_po_change_locked</attribute>
+                </xpath>
+                <xpath expr="//page[@name='purchase_delivery_invoice']" position="after">
+                    <page string="Change Orders" name="change_orders">
+                        <field name="sn_change_ids" readonly="1">
+                            <list>
+                                <field name="name"/>
+                                <field name="version_no"/>
+                                <field name="date"/>
+                                <field name="change_reason"/>
+                                <field name="state" widget="badge"
+                                       decoration-info="state in ('draft', 'submitted', 'approved')"
+                                       decoration-success="state == 'effective'"
+                                       decoration-muted="state == 'cancel'"/>
+                                <field name="kingdee_sync_state" widget="badge"
+                                       decoration-success="kingdee_sync_state == 'audited'"
+                                       decoration-warning="kingdee_sync_state in ('saved', 'submitted')"
+                                       decoration-danger="kingdee_sync_state == 'error'"/>
+                                <field name="company_id" groups="base.group_multi_company"
+                                       optional="hide"/>
+                            </list>
+                        </field>
+                    </page>
+                </xpath>
+                <!-- Lock the line values the change order controls. -->
+                <xpath expr="//field[@name='order_line']/list/field[@name='product_qty']" position="attributes">
+                    <attribute name="readonly">sn_change_locked</attribute>
+                </xpath>
+                <xpath expr="//field[@name='order_line']/list/field[@name='price_unit']" position="attributes">
+                    <attribute name="readonly">qty_invoiced != 0 or sn_change_locked</attribute>
+                </xpath>
+                <xpath expr="//field[@name='order_line']/list/field[@name='price_unit_tax_included']" position="attributes">
+                    <attribute name="readonly">qty_invoiced != 0 or sn_weight_pricing or sn_change_locked</attribute>
+                </xpath>
+                <xpath expr="//field[@name='order_line']/list/field[@name='price_unit_tax_excluded']" position="attributes">
+                    <attribute name="readonly">qty_invoiced != 0 or sn_weight_pricing or sn_change_locked</attribute>
+                </xpath>
+                <xpath expr="//field[@name='order_line']/list/field[@name='tax_ids']" position="attributes">
+                    <attribute name="readonly">is_downpayment or sn_change_locked</attribute>
+                </xpath>
+                <xpath expr="//field[@name='order_line']/list/field[@name='discount']" position="attributes">
+                    <attribute name="readonly">qty_invoiced != 0 or sn_change_locked</attribute>
+                </xpath>
+                <xpath expr="//field[@name='order_line']/list/field[@name='date_planned']" position="attributes">
+                    <attribute name="readonly">is_downpayment or sn_change_locked</attribute>
+                </xpath>
+                <xpath expr="//field[@name='order_line']/list/field[@name='sn_weight_pricing']" position="attributes">
+                    <attribute name="readonly">qty_invoiced != 0 or sn_change_locked</attribute>
+                </xpath>
+                <xpath expr="//field[@name='order_line']/list/field[@name='sn_weight']" position="attributes">
+                    <attribute name="readonly">not sn_weight_pricing or qty_invoiced != 0 or sn_change_locked</attribute>
+                </xpath>
+                <xpath expr="//field[@name='order_line']/list/field[@name='sn_weight_price_tax_included']" position="attributes">
+                    <attribute name="readonly">not sn_weight_pricing or qty_invoiced != 0 or sn_change_locked</attribute>
+                </xpath>
+                <xpath expr="//field[@name='order_line']/list/field[@name='sn_weight_price_tax_excluded']" position="attributes">
+                    <attribute name="readonly">not sn_weight_pricing or qty_invoiced != 0 or sn_change_locked</attribute>
+                </xpath>
+                <xpath expr="//field[@name='order_line']/form//field[@name='product_qty']" position="attributes">
+                    <attribute name="readonly">sn_change_locked</attribute>
+                </xpath>
+                <xpath expr="//field[@name='order_line']/form//field[@name='price_unit']" position="attributes">
+                    <attribute name="readonly">qty_invoiced != 0 or sn_change_locked</attribute>
+                </xpath>
+                <xpath expr="//field[@name='order_line']/form//field[@name='price_unit_tax_included']" position="attributes">
+                    <attribute name="readonly">qty_invoiced != 0 or sn_weight_pricing or sn_change_locked</attribute>
+                </xpath>
+                <xpath expr="//field[@name='order_line']/form//field[@name='price_unit_tax_excluded']" position="attributes">
+                    <attribute name="readonly">qty_invoiced != 0 or sn_weight_pricing or sn_change_locked</attribute>
+                </xpath>
+                <xpath expr="//field[@name='order_line']/form//field[@name='discount']" position="attributes">
+                    <attribute name="readonly">qty_invoiced != 0 or sn_change_locked</attribute>
+                </xpath>
+                <xpath expr="//field[@name='order_line']/form//field[@name='tax_ids']" position="attributes">
+                    <attribute name="readonly">is_downpayment or sn_change_locked</attribute>
+                </xpath>
+                <xpath expr="//field[@name='order_line']/form//field[@name='date_planned']" position="attributes">
+                    <attribute name="readonly">is_downpayment or sn_change_locked</attribute>
+                </xpath>
+                <xpath expr="//field[@name='order_line']/form//field[@name='sn_weight_pricing']" position="attributes">
+                    <attribute name="readonly">qty_invoiced != 0 or sn_change_locked</attribute>
+                </xpath>
+                <xpath expr="//field[@name='order_line']/form//field[@name='sn_weight']" position="attributes">
+                    <attribute name="readonly">qty_invoiced != 0 or sn_change_locked</attribute>
+                </xpath>
+                <xpath expr="//field[@name='order_line']/form//field[@name='sn_weight_price_tax_included']" position="attributes">
+                    <attribute name="readonly">qty_invoiced != 0 or sn_change_locked</attribute>
+                </xpath>
+                <xpath expr="//field[@name='order_line']/form//field[@name='sn_weight_price_tax_excluded']" position="attributes">
+                    <attribute name="readonly">qty_invoiced != 0 or sn_change_locked</attribute>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

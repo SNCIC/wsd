@@ -17,31 +17,37 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/eam_oee.py:0
 msgid "%(created)s created, %(skipped)s skipped, %(failed)s failed."
 msgstr "%(created)s 条已创建，%(skipped)s 条跳过，%(failed)s 条失败。"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/eam_oee.py:0
 msgid "%(created)s record(s) created, %(skipped)s skipped."
 msgstr "已创建 %(created)s 条记录，跳过 %(skipped)s 条。"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/eam_location.py:0
 msgid "%(parent)s / %(own)s"
 msgstr "%(parent)s / %(own)s"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/eam_document.py:0
 msgid "%s document(s) synced."
 msgstr "已同步 %s 个文档。"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/eam_oee.py:0
 msgid "%s: invalid date"
 msgstr "%s：日期无效"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/eam_oee.py:0
 msgid "%s: unknown equipment code"
 msgstr "%s：设备编码不存在"
@@ -127,6 +133,7 @@ msgid "<strong>Team</strong>"
 msgstr "<strong>班组</strong>"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/eam_knowledge.py:0
 msgid ""
 "A fault case requires the fault phenomenon, the fault cause and the "
@@ -144,6 +151,7 @@ msgid "A manufacturer with this name already exists for the company."
 msgstr "该公司已存在同名制造商。"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/eam_knowledge.py:0
 msgid "A standard operating procedure requires at least one step."
 msgstr "标准作业程序至少需要一步。"
@@ -219,6 +227,7 @@ msgid "All Day"
 msgstr "全天"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/eam_knowledge.py:0
 msgid "An FAQ requires an answer."
 msgstr "FAQ 必须填写答案。"
@@ -305,6 +314,7 @@ msgid "Auto Log OEE Downtime"
 msgstr "自动记录 OEE 停机"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/eam_pm_plan.py:0
 msgid "Auto-triggered PM (%s)."
 msgstr "自动触发预防性维护（%s）。"
@@ -355,6 +365,7 @@ msgid "Bound Work Center"
 msgstr "绑定工作中心"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/maintenance_equipment.py:0
 msgid "Breakdown: %s"
 msgstr "设备故障：%s"
@@ -389,6 +400,7 @@ msgid "Calendar Cycle"
 msgstr "日历周期"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/eam_pm_plan.py:0
 msgid "Calendar PM interval (days) must be positive."
 msgstr "日历预防性维护周期（天）必须为正数。"
@@ -399,6 +411,7 @@ msgid "Calendar Trigger"
 msgstr "日历触发"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/eam_pm_plan.py:0
 msgid "Calendar due %(due)s"
 msgstr "日历到期日期 %(due)s"
@@ -456,6 +469,7 @@ msgid "Calibration Plans"
 msgstr "校准计划"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/maintenance_equipment.py:0
 #: model:ir.actions.act_window,name:mes_eam.eam_calibration_record_action
 #: model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__calibration_ids
@@ -513,6 +527,7 @@ msgid "Calibration Warning Days"
 msgstr "校准预警天数"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/maintenance_equipment.py:0
 msgid "Calibration expired"
 msgstr "校准已过期"
@@ -619,6 +634,7 @@ msgid "Child Locations"
 msgstr "下级位置"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/eam_oee.py:0
 msgid "Choose the CSV file to import first."
 msgstr "请先选择要导入的 CSV 文件。"
@@ -759,6 +775,7 @@ msgid "Counter Interval"
 msgstr "计数器周期"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/eam_pm_plan.py:0
 msgid "Counter PM interval must be positive."
 msgstr "计数器预防性维护周期必须为正数。"
@@ -786,6 +803,7 @@ msgid ""
 msgstr "每次单品通过绑定工作中心时自动累加的计数值。"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/eam_pm_plan.py:0
 msgid "Counter threshold %(cur)s / %(thr)s"
 msgstr "计数器阈值 %(cur)s / %(thr)s"
@@ -941,6 +959,7 @@ msgid "Daily Check Templates"
 msgstr "日常点检模板"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/maintenance_equipment.py:0
 #: model:ir.actions.act_window,name:mes_eam.eam_daily_check_action
 #: model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__daily_check_ids
@@ -957,6 +976,7 @@ msgid "Daily Checks Count"
 msgstr "日常点检数"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/maintenance_equipment.py:0
 msgid ""
 "Daily check required: equipment %(name)s has not passed the %(shift)s shift "
@@ -1069,6 +1089,7 @@ msgid "Document Name"
 msgstr "文档名称"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/eam_document.py:0
 msgid "Document Sync"
 msgstr "文档同步"
@@ -1143,6 +1164,7 @@ msgid "Downtime Reason"
 msgstr "停机原因"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/mes_downtime_log.py:0
 msgid "Downtime end time cannot be earlier than start time."
 msgstr "停机结束时间不能早于开始时间。"
@@ -1271,16 +1293,19 @@ msgid "End Time"
 msgstr "结束时间"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/eam_plan.py:0
 msgid "Enter the calibration and next due dates first."
 msgstr "请先填写校准日期和下次到期日期。"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/eam_plan.py:0
 msgid "Enter the calibration certificate number first."
 msgstr "请先填写校准证书编号。"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/eam_location.py:0
 #: model:ir.model.fields,field_description:mes_eam.field_eam_cal_plan__equipment_id
 #: model:ir.model.fields,field_description:mes_eam.field_eam_cal_task__equipment_id
@@ -1303,6 +1328,7 @@ msgid "Equipment"
 msgstr "设备"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/maintenance_equipment.py:0
 msgid ""
 "Equipment %(name)s is locked due to expired calibration (due %(due)s). "
@@ -1310,21 +1336,25 @@ msgid ""
 msgstr "设备 %(name)s 因计量校准过期（到期日 %(due)s）已被锁定，请先完成重新校准后再操作。"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/maintenance_equipment.py:0
 msgid "Equipment %s is currently under breakdown repair."
 msgstr "设备 %s 当前正在故障维修中。"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/maintenance_equipment.py:0
 msgid "Equipment %s is currently under preventive maintenance."
 msgstr "设备 %s 当前正在执行预防性维护（PM）。"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/maintenance_equipment.py:0
 msgid "Equipment %s is locked due to overdue preventive maintenance (PM)."
 msgstr "设备 %s 因预防性维护（PM）超期已被锁定。"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/maintenance_equipment.py:0
 msgid "Equipment %s is scrapped and cannot be used."
 msgstr "设备 %s 已报废，无法使用。"
@@ -1390,6 +1420,7 @@ msgid "Equipment Document Type"
 msgstr "设备文档类型"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/maintenance_equipment.py:0
 #: model:ir.actions.act_window,name:mes_eam.eam_equipment_document_action
 #: model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__document_ids
@@ -1489,6 +1520,7 @@ msgid ""
 msgstr "拟参与国网投标的设备：下方国网信息为投标文件上使用的名称与型号。"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/maintenance_equipment.py:0
 msgid "Equipment scrapped"
 msgstr "设备已报废"
@@ -1803,6 +1835,7 @@ msgid "Interval (Days)"
 msgstr "周期（天）"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/eam_plan.py:0
 msgid "Invalid time format: %s. Expected HH:MM (00:00-23:59)."
 msgstr "时间格式无效：%s。应为 HH:MM（00:00-23:59）。"
@@ -2153,6 +2186,7 @@ msgid "Mandatory"
 msgstr "必检"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/eam_daily_check.py:0
 msgid "Mandatory check item \"%(item)s\" on %(check)s has not been completed."
 msgstr "点检单 %(check)s 上的必检项目“%(item)s”尚未完成。"
@@ -2273,6 +2307,7 @@ msgid "Metrology Instrument"
 msgstr "计量器具"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/maintenance_equipment.py:0
 msgid ""
 "Metrology instrument %(name)s calibration expired on %(due)s and is now "
@@ -2293,6 +2328,7 @@ msgid "Min Value"
 msgstr "最小值"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/eam_daily_check.py:0
 msgid "Min value cannot be greater than max value on item %s."
 msgstr "项目 %s 的最小值不能大于最大值。"
@@ -2313,12 +2349,14 @@ msgid "Monthly"
 msgstr "每月"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/maintenance_equipment.py:0
 #: model:ir.model.fields.selection,name:mes_eam.selection__maintenance_equipment__cal_status__not_applicable
 msgid "N/A"
 msgstr "不适用"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/eam_calibration.py:0
 #: code:addons/mes_eam/models/eam_daily_check.py:0
 msgid "New"
@@ -2346,6 +2384,7 @@ msgid "Next PM Due Date"
 msgstr "下次 PM 到期日"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/eam_calibration.py:0
 msgid "Next calibration due date must be after calibration date."
 msgstr "下次校准到期日必须晚于本次校准日期。"
@@ -2365,11 +2404,13 @@ msgid "No aging data yet"
 msgstr "暂无老化数据"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/eam_plan.py:0
 msgid "No check template for the equipment category."
 msgstr "该设备类别没有点检模板。"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/maintenance_request.py:0
 msgid "No pending spare parts to issue on request %s."
 msgstr "维护请求 %s 没有待领用的备件。"
@@ -2380,6 +2421,7 @@ msgid "No reflow data yet"
 msgstr "暂无回流焊数据"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/maintenance_request.py:0
 msgid "No warehouse configured for company %s."
 msgstr "公司 %s 未配置仓库。"
@@ -2458,6 +2500,7 @@ msgid "OEE Analysis"
 msgstr "OEE 分析"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/eam_oee.py:0
 #: model:ir.actions.act_window,name:mes_eam.eam_oee_batch_wizard_action
 #: model:ir.model,name:mes_eam.model_eam_oee_batch_wizard
@@ -2477,6 +2520,7 @@ msgid "OEE Downtime Log"
 msgstr "OEE 停机日志"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/eam_oee.py:0
 #: model:ir.actions.act_window,name:mes_eam.eam_oee_import_wizard_action
 #: model:ir.model,name:mes_eam.model_eam_oee_import_wizard
@@ -2520,6 +2564,7 @@ msgid "One line summary"
 msgstr "一行摘要"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/eam_plan.py:0
 msgid "Only a pending task can be registered."
 msgstr "只有待处理的任务可以登记。"
@@ -2617,6 +2662,7 @@ msgid "PM Plan Name"
 msgstr "PM 计划名称"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/maintenance_equipment.py:0
 #: model:ir.actions.act_window,name:mes_eam.eam_pm_plan_action
 #: model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__pm_plan_ids
@@ -2633,6 +2679,7 @@ msgid "PM Plans Count"
 msgstr "PM 计划数"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/maintenance_equipment.py:0
 msgid "PM overdue"
 msgstr "PM 已超期"
@@ -3068,11 +3115,13 @@ msgid "Source Location"
 msgstr "源库位"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/eam_document.py:0
 msgid "Source and target equipment must differ."
 msgstr "源设备与目标设备不能相同。"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/eam_document.py:0
 msgid "Source equipment has no document to sync."
 msgstr "源设备没有可同步的文档。"
@@ -3123,6 +3172,7 @@ msgid "Spare Part"
 msgstr "备件"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/maintenance_request.py:0
 #: model:ir.model.fields,field_description:mes_eam.field_maintenance_request__spare_picking_ids
 msgid "Spare Part Transfers"
@@ -3141,6 +3191,7 @@ msgid "Spare Transfers Count"
 msgstr "备件调拨次数"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/eam_spare_part.py:0
 msgid "Spare part quantity must be greater than zero."
 msgstr "备件数量必须大于零。"
@@ -3312,6 +3363,7 @@ msgid "Sync Mode"
 msgstr "同步方式"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/eam_document.py:0
 msgid "Synced by %(user)s on %(date)s from equipment %(source)s"
 msgstr "%(user)s 于 %(date)s 从设备 %(source)s 同步"
@@ -3374,11 +3426,13 @@ msgid ""
 msgstr "生成日常点检单时套用的模板；默认取同设备类别的模板。"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/eam_oee.py:0
 msgid "The CSV header must contain at least equipment_code and date."
 msgstr "CSV 表头至少需要包含 equipment_code 和 date。"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/eam_plan.py:0
 msgid "The advance days cannot be negative."
 msgstr "提前天数不能为负数。"
@@ -3389,11 +3443,13 @@ msgid "The calibration task is generated this many days before falling due."
 msgstr "到期前多少天生成校准任务。"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/eam_plan.py:0
 msgid "The custom cycle must be at least 1 day."
 msgstr "自定义周期至少为 1 天。"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/eam_plan.py:0
 msgid "The cycle must be at least 1 month."
 msgstr "周期至少为 1 个月。"
@@ -3462,11 +3518,13 @@ msgid "Under Repair"
 msgstr "维修中"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/maintenance_equipment.py:0
 msgid "Under breakdown repair"
 msgstr "故障维修中"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/maintenance_equipment.py:0
 msgid "Under preventive maintenance"
 msgstr "预防性维护中"
@@ -3662,11 +3720,13 @@ msgid "Zones"
 msgstr "温区数据"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/eam_pm_plan.py:0
 msgid "[PM] %(plan)s - %(eq)s"
 msgstr "[PM] %(plan)s - %(eq)s"
 
 #. module: mes_eam
+#. odoo-python
 #: code:addons/mes_eam/models/maintenance_equipment.py:0
 msgid "current"
 msgstr "当前"

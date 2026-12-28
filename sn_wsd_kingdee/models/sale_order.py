@@ -98,6 +98,13 @@ class SaleOrder(models.Model):
         self.ensure_one()
         return [self.create_uid, self.user_id]
 
+    def _kd_approver_is_required(self):
+        return True
+
+    def _kd_approver_candidates(self):
+        self.ensure_one()
+        return self._kd_creator_candidates()
+
     def _kingdee_bill_qty_amount(self):
         self.ensure_one()
         quantity = sum(self.order_line.mapped("product_uom_qty"))
@@ -116,10 +123,6 @@ class SaleOrder(models.Model):
         date = getattr(line, "sn_delivery_date", False) or self.commitment_date \
             or self.date_order
         return date
-
-    def _kingdee_note_trace(self):
-        """The account note is the summary only: never the integration trace."""
-        return False
 
     def _kingdee_salesman_number(self):
         """BD_Saler number of the salesman of the order.

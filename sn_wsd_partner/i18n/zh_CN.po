@@ -112,6 +112,7 @@ msgid "The group code must be unique."
 msgstr "分组编码必须唯一。"
 
 #. module: sn_wsd_partner
+#. odoo-python
 #: code:addons/sn_wsd_partner/models/sn_wsd_supplier_group.py:0
 msgid ""
 "Supplier groups support one level of sub-groups only: %s already sits under "

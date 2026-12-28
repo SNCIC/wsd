@@ -40,6 +40,7 @@ from datetime import date
 from odoo import SUPERUSER_ID, _, api, fields, models
 from odoo.exceptions import UserError
 
+from .kingdee_client import ROUTE_OPT_CTRL_CODE_SELECTION
 from .kingdee_sync_mixin import CLIENT_MODEL, KINGDEE_PENDING_STATES
 
 _logger = logging.getLogger(__name__)
@@ -60,6 +61,12 @@ KINGDEE_ROUTE_HEADER_FIELDS = (
     "FForbidStatus",
     "FEFFECTDATE",
     "FExpireDate",
+    "FRouteGroupId.FNumber",
+    "FRouteGroupId.FName",
+    "FUnitID.FNumber",
+    "FUnitID.FName",
+    "FMaterialGroupId.FName",
+    "F_QNBG_Combo",
     "FID",
 )
 
@@ -72,6 +79,7 @@ KINGDEE_ROUTE_ENTRY_FIELDS = (
     "FNumber",
     "FSeqType",
     "FSeqNumber",
+    "FSeqName",
     "FOperNumber",
     "FProcessId.FNumber",
     "FProcessId.FName",
@@ -79,7 +87,50 @@ KINGDEE_ROUTE_ENTRY_FIELDS = (
     "F_GYGX_Price",
     "FWorkCenterId.FNumber",
     "FOptCtrlCodeId.FNumber",
+    "FDepartmentId.FNumber",
+    "FDepartmentId.FName",
+    "FActivity1Id.FNumber",
+    "FActivity1Id.FName",
+    "FActivity1Qty",
+    "FActivity1UnitID.FNumber",
+    "FActivity1UnitID.FName",
+    "FActivity2Id.FNumber",
+    "FActivity2Id.FName",
+    "FActivity2Qty",
+    "FActivity2UnitID.FNumber",
+    "FActivity2UnitID.FName",
+    "FOperUnitID.FNumber",
+    "FOperUnitID.FName",
 )
+
+# Selections of the Kingdee route list columns. The values and labels are the
+# account ones (ENG_Route metadata), translated in the Chinese PO file.
+KINGDEE_PROCESS_TYPE_SELECTION = [
+    ("M", "Material Route"),
+    ("G", "Material Group Type"),
+    ("C", "Generic Operation Set"),
+]
+KINGDEE_DOCUMENT_STATUS_SELECTION = [
+    ("Z", "Temporary"),
+    ("A", "Created"),
+    ("B", "Under Review"),
+    ("C", "Audited Route"),
+    ("D", "Re-audited"),
+]
+KINGDEE_FORBID_STATUS_SELECTION = [
+    ("A", "No"),
+    ("B", "Yes"),
+]
+KINGDEE_REVIEW_STATE_SELECTION = [
+    ("0", "All"),
+    ("1", "Reviewed"),
+    ("2", "Not Reviewed"),
+]
+KINGDEE_SEQ_TYPE_SELECTION = [
+    ("M", "Main Sequence"),
+    ("A", "Alternate Sequence"),
+    ("P", "Parallel Sequence"),
+]
 
 # Main sequence (FSeqType): alternate and parallel sequences are not part of the
 # linear flow the account runs and are left out.
@@ -193,6 +244,121 @@ class MesRoute(models.Model):
                 ("product_ids.material_specification", operator, value),
                 ("product_record_ids.material_specification", operator, value)]
 
+    @api.model
+    def _kingdee_route_group_category(self, code, company=None):
+        """Mirrored material group category of an account route group number."""
+        code = (code or "").strip()
+        if not code:
+            return self.env["product.category"]
+        Category = self.env["product.category"].sudo()
+        domain = [("kingdee_group_number", "=", code)]
+        if company:
+            domain += [("company_id", "in", [False, company.id])]
+        category = Category.search(domain, limit=1)
+        if not category:
+            name_domain = [("name", "=like", code + "(%")]
+            if company:
+                name_domain += [("company_id", "in", [False, company.id])]
+            category = Category.search(name_domain, limit=1)
+        return category
+
+    @api.model
+    def _kingdee_route_header_display_values(self, header, company=None,
+                                             product=None):
+        """List columns of the account route header, ready to write."""
+        header = header or {}
+        group_code = (header.get("FRouteGroupId.FNumber") or "").strip()
+        category = self._kingdee_route_group_category(group_code, company)
+        if not category and product:
+            category = product.categ_id
+        process_type = (header.get("FProcessType") or "").strip()
+        document_status = (header.get("FDocumentStatus") or "").strip()
+        forbid_status = (header.get("FForbidStatus") or "").strip()
+        review_state = (header.get("F_QNBG_Combo") or "").strip()
+        return {
+            "kingdee_process_type": process_type
+            if process_type in dict(KINGDEE_PROCESS_TYPE_SELECTION) else False,
+            "kingdee_document_status": document_status
+            if document_status in dict(KINGDEE_DOCUMENT_STATUS_SELECTION) else False,
+            "kingdee_forbid_status": forbid_status
+            if forbid_status in dict(KINGDEE_FORBID_STATUS_SELECTION) else False,
+            "kingdee_forbidden": forbid_status == "B",
+            "kingdee_route_group_code": group_code or False,
+            "kingdee_route_group": (
+                header.get("FRouteGroupId.FName") or "").strip() or False,
+            "kingdee_route_group_category_id": category.id or False,
+            "kingdee_unit": (header.get("FUnitID.FName") or "").strip() or False,
+            "kingdee_material_group": (
+                header.get("FMaterialGroupId.FName") or "").strip() or False,
+            "kingdee_review_state": review_state
+            if review_state in dict(KINGDEE_REVIEW_STATE_SELECTION) else False,
+        }
+
+    # Kingdee list columns read from the route header: they mirror the account
+    # values so the flat route list reads like the Kingdee outline list.
+    kingdee_process_type = fields.Selection(
+        KINGDEE_PROCESS_TYPE_SELECTION,
+        string="Process Type",
+        copy=False,
+        readonly=True,
+        help="Process type of the account route (FProcessType): material, "
+             "material group or generic operation set.",
+    )
+    kingdee_document_status = fields.Selection(
+        KINGDEE_DOCUMENT_STATUS_SELECTION,
+        string="Document Status",
+        copy=False,
+        readonly=True,
+        help="Document status of the account route (FDocumentStatus).",
+    )
+    kingdee_forbid_status = fields.Selection(
+        KINGDEE_FORBID_STATUS_SELECTION,
+        string="Disabled Status",
+        copy=False,
+        readonly=True,
+        help="Disable status of the account route (FForbidStatus).",
+    )
+    kingdee_route_group_code = fields.Char(
+        string="Route Group Code",
+        copy=False,
+        readonly=True,
+        help="Group number of the account route (FRouteGroupId.FNumber).",
+    )
+    kingdee_route_group = fields.Char(
+        string="Route Group",
+        copy=False,
+        readonly=True,
+        help="Group name of the account route (FRouteGroupId.FName).",
+    )
+    kingdee_route_group_category_id = fields.Many2one(
+        "product.category",
+        string="Route Group Category",
+        ondelete="set null",
+        copy=False,
+        readonly=True,
+        help="Mirrored material group category of the route group, used by the "
+             "route list group tree.",
+    )
+    kingdee_unit = fields.Char(
+        string="Route Unit",
+        copy=False,
+        readonly=True,
+        help="Unit name of the account route (FUnitID.FName).",
+    )
+    kingdee_material_group = fields.Char(
+        string="Route Material Group",
+        copy=False,
+        readonly=True,
+        help="Material group name of the account route (FMaterialGroupId.FName).",
+    )
+    kingdee_review_state = fields.Selection(
+        KINGDEE_REVIEW_STATE_SELECTION,
+        string="Review Status",
+        copy=False,
+        readonly=True,
+        help="Review status of the account route (F_QNBG_Combo).",
+    )
+
     x_flow_text = fields.Char(
         string="Flow", compute="_compute_x_flow_text",
         help="Operations of the route, in order, as the list shows them.")
@@ -296,8 +462,7 @@ class MesRoute(models.Model):
             return {}
         rows = list(client.iter_bill_query(
             ROUTE_FORM_ID,
-            "FNumber,FMATERIALID.FNumber,FProcessType,FUnitID.FNumber,"
-            "FName,FDocumentStatus,FEFFECTDATE,FExpireDate,FID",
+            ",".join(KINGDEE_ROUTE_HEADER_FIELDS),
             filter_string="FNumber = '%s'" % number.replace("'", "''"),
             page_size=1))
         return rows[0] if rows else {}
@@ -432,9 +597,7 @@ class MesRoute(models.Model):
             return []
         rows = list(client.iter_bill_query(
             ROUTE_FORM_ID,
-            "FNumber,FSeqType,FProcessId.FNumber,FProcessId.FName,FOperNumber,"
-            "FOperDescription,F_GYGX_Price,FWorkCenterId.FNumber,"
-            "FOptCtrlCodeId.FNumber",
+            ",".join(KINGDEE_ROUTE_ENTRY_FIELDS),
             filter_string="FNumber = '%s'" % number.replace("'", "''"),
             page_size=200))
         lines = self._kingdee_route_lines(rows)
@@ -554,14 +717,19 @@ class MesRoute(models.Model):
             "operation.") % {
                 "route": self.display_name, "lines": "\n".join(missing)})
 
-    def _kingdee_expected_control_code(self, client, existing_code=""):
+    def _kingdee_expected_control_code(self, client, existing_code="", node=None):
         """Control code to write on a pushed route line.
 
-        An explicitly configured account/Settings value overrides every line.
-        While no explicit value is configured, an existing Kingdee line keeps
-        the code it already holds and a new line takes the integration default
-        (OCC000003, Inspection Exempt + Report + Rework).
+        The code set on the operation node wins; otherwise an explicitly
+        configured account/Settings value overrides every line. While neither
+        is set, an existing Kingdee line keeps the code it already holds and a
+        new line takes the integration default (OCC000003, Inspection Exempt +
+        Report + Rework).
         """
+        if node is not None:
+            node_code = (node.kingdee_opt_ctrl_code or "").strip()
+            if node_code and node_code != "account":
+                return node_code
         explicit = client.get_configured_setting("route_opt_ctrl_code")
         if explicit:
             return explicit
@@ -592,7 +760,7 @@ class MesRoute(models.Model):
                     self.display_name))
             workcenter = self._kingdee_node_workcenter(node, workcenters)[0]
             control_code = self._kingdee_expected_control_code(
-                client, (control_codes or {}).get(code, ""))
+                client, (control_codes or {}).get(code, ""), node)
             lines.append({
                 "FProcessId": {"FNumber": code},
                 "FWorkCenterId": {"FNumber": workcenter},
@@ -798,7 +966,7 @@ class MesRoute(models.Model):
                 return False
             existing_code = (entry.get("control_code") or "").strip()
             expected_code = self._kingdee_expected_control_code(
-                client, existing_code)
+                client, existing_code, node)
             if expected_code != existing_code:
                 return False
             expected_workcenter, _reason = self._kingdee_node_workcenter(node)
@@ -1002,6 +1170,11 @@ class MesRoute(models.Model):
                 "date_start": record._kingdee_route_date(header.get("FEFFECTDATE")),
                 "date_end": record._kingdee_route_date(header.get("FExpireDate")),
             })
+            record.with_context(sn_kingdee_syncing=True).write(
+                record._kingdee_route_header_display_values(
+                    header,
+                    company=record.company_id,
+                    product=record.product_ids[:1] or None))
 
         return self._kingdee_run(_("Refresh from Kingdee"), worker)
 
@@ -1011,6 +1184,12 @@ class MesRoute(models.Model):
             state, message, number=number, master_id=master_id, name=name)
         self.with_context(sn_kingdee_syncing=True).write({"kingdee_dirty": False})
         return result
+
+    def _kingdee_mark_visibility(self, forbidden, by_archive=False):
+        super()._kingdee_mark_visibility(forbidden, by_archive=by_archive)
+        self.with_context(sn_kingdee_syncing=True).write({
+            "kingdee_forbid_status": "B" if forbidden else "A",
+        })
 
     def _kingdee_route_watched(self, vals):
         """Fields whose change makes the route pending again."""
@@ -1090,6 +1269,7 @@ class MesRoute(models.Model):
         if siblings:
             siblings.with_context(sn_kingdee_syncing=True).write({
                 "kingdee_forbidden": forbidden,
+                "kingdee_forbid_status": "B" if forbidden else "A",
                 "kingdee_forbidden_by_archive": bool(by_archive) and forbidden,
             })
         return current != forbidden
@@ -1716,9 +1896,63 @@ class MesRoute(models.Model):
                 "workcenter": (row.get("FWorkCenterId.FNumber") or "").strip(),
                 "control_code": (
                     row.get("FOptCtrlCodeId.FNumber") or "").strip(),
+                "seq_number": (row.get("FSeqNumber") or "").strip(),
+                "seq_name": (row.get("FSeqName") or "").strip(),
+                "seq_type": sequence_type,
+                "department_number": (
+                    row.get("FDepartmentId.FNumber") or "").strip(),
+                "department": (row.get("FDepartmentId.FName") or "").strip(),
+                "oper_unit": (row.get("FOperUnitID.FName") or "").strip(),
+                "activity1_name": (
+                    row.get("FActivity1Id.FName") or "").strip(),
+                "activity1_qty": self._kingdee_route_float(
+                    row.get("FActivity1Qty")),
+                "activity1_unit": (
+                    row.get("FActivity1UnitID.FName") or "").strip(),
+                "activity2_name": (
+                    row.get("FActivity2Id.FName") or "").strip(),
+                "activity2_qty": self._kingdee_route_float(
+                    row.get("FActivity2Qty")),
+                "activity2_unit": (
+                    row.get("FActivity2UnitID.FName") or "").strip(),
             })
         lines.sort(key=lambda line: line["position"])
         return lines
+
+    @api.model
+    def _kingdee_route_float(self, value):
+        try:
+            return float(value or 0.0)
+        except (TypeError, ValueError):
+            return 0.0
+
+    @api.model
+    def _kingdee_route_line_node_values(self, line):
+        """Kingdee list columns stored on the node of one operation line."""
+        seq_type = (line.get("seq_type") or "").strip()
+        return {
+            "kingdee_seq_number": (line.get("seq_number") or "").strip() or False,
+            "kingdee_seq_name": (line.get("seq_name") or "").strip() or False,
+            "kingdee_seq_type": seq_type
+            if seq_type in dict(KINGDEE_SEQ_TYPE_SELECTION) else False,
+            "kingdee_department_number": (
+                line.get("department_number") or "").strip() or False,
+            "kingdee_department": (
+                line.get("department") or "").strip() or False,
+            "kingdee_description": (
+                line.get("description") or "").strip() or False,
+            "kingdee_oper_unit": (line.get("oper_unit") or "").strip() or False,
+            "kingdee_activity1_name": (
+                line.get("activity1_name") or "").strip() or False,
+            "kingdee_activity1_qty": line.get("activity1_qty") or 0.0,
+            "kingdee_activity1_unit": (
+                line.get("activity1_unit") or "").strip() or False,
+            "kingdee_activity2_name": (
+                line.get("activity2_name") or "").strip() or False,
+            "kingdee_activity2_qty": line.get("activity2_qty") or 0.0,
+            "kingdee_activity2_unit": (
+                line.get("activity2_unit") or "").strip() or False,
+        }
 
     @api.model
     def _kingdee_route_operations(self, lines, summary, dry_run):
@@ -1783,6 +2017,8 @@ class MesRoute(models.Model):
             "date_start": self._kingdee_route_date(header.get("FEFFECTDATE")),
             "date_end": self._kingdee_route_date(header.get("FExpireDate")),
         }
+        sync_values.update(self._kingdee_route_header_display_values(
+            header, company=company, product=product))
         if not route:
             route = self._kingdee_route_create(
                 number, name, lines, operations, product, company,
@@ -1881,6 +2117,7 @@ class MesRoute(models.Model):
                 "sequence": (index + 1) * 10,
                 "name": line["name"] or node.name,
             }
+            values.update(self._kingdee_route_line_node_values(line))
             if line["price"] > 0.0:
                 # Zero is the absence of a price in the account, not a price of
                 # zero: a rate a human maintains here is never erased by the
@@ -1949,6 +2186,7 @@ class MesRoute(models.Model):
                 "name": line["name"] or operation.name or line["code"],
                 "piece_unit_price": line["price"] or 0.0,
             })
+            values.update(self._kingdee_route_line_node_values(line))
             nodes |= Node.create(values)
         previous = Node
         for node in nodes.sorted(key=lambda item: (item.sequence, item.id)):
@@ -2074,13 +2312,126 @@ class MesRouteNode(models.Model):
         string="Disabled in Kingdee",
         readonly=True,
     )
+    kingdee_opt_ctrl_code = fields.Selection(
+        [("account", "Use Account Default")] + ROUTE_OPT_CTRL_CODE_SELECTION,
+        string="Process Control Code",
+        default="account",
+        help="Control code (FOptCtrlCodeId) written on this operation when the "
+             "route is pushed to Kingdee. Use Account Default takes the code "
+             "configured on the Kingdee account or in Settings, or keeps the "
+             "code Kingdee already holds for the line.",
+    )
+
+    # Kingdee list columns of the operation line itself.
+    kingdee_seq_number = fields.Char(
+        string="Sequence No.", copy=False, readonly=True,
+        help="Sequence number of the account route line (FSeqNumber).")
+    kingdee_seq_name = fields.Char(
+        string="Sequence Name", copy=False, readonly=True,
+        help="Sequence name of the account route line (FSeqName).")
+    kingdee_seq_type = fields.Selection(
+        KINGDEE_SEQ_TYPE_SELECTION,
+        string="Sequence Type",
+        copy=False,
+        readonly=True,
+        help="Sequence type of the account route line (FSeqType).",
+    )
+    kingdee_department_number = fields.Char(
+        string="Processing Department Code", copy=False, readonly=True,
+        help="Processing department number of the account operation line "
+             "(FDepartmentId.FNumber).")
+    kingdee_department = fields.Char(
+        string="Processing Department", copy=False, readonly=True,
+        help="Processing department name of the account operation line "
+             "(FDepartmentId.FName).")
+    kingdee_description = fields.Char(
+        string="Operation Description", copy=False, readonly=True,
+        help="Operation description of the account operation line "
+             "(FOperDescription).")
+    kingdee_oper_unit = fields.Char(
+        string="Operation Unit", copy=False, readonly=True,
+        help="Operation unit of the account operation line (FOperUnitID.FName).")
+    kingdee_activity1_name = fields.Char(
+        string="Activity 1 Name", copy=False, readonly=True,
+        help="First activity of the account operation line (FActivity1Id.FName).")
+    kingdee_activity1_qty = fields.Float(
+        string="Activity 1 Qty", copy=False, readonly=True,
+        help="First activity quantity of the account operation line "
+             "(FActivity1Qty).")
+    kingdee_activity1_unit = fields.Char(
+        string="Activity 1 Unit", copy=False, readonly=True,
+        help="First activity unit of the account operation line "
+             "(FActivity1UnitID.FName).")
+    kingdee_activity2_name = fields.Char(
+        string="Activity 2 Name", copy=False, readonly=True,
+        help="Second activity of the account operation line "
+             "(FActivity2Id.FName).")
+    kingdee_activity2_qty = fields.Float(
+        string="Activity 2 Qty", copy=False, readonly=True,
+        help="Second activity quantity of the account operation line "
+             "(FActivity2Qty).")
+    kingdee_activity2_unit = fields.Char(
+        string="Activity 2 Unit", copy=False, readonly=True,
+        help="Second activity unit of the account operation line "
+             "(FActivity2UnitID.FName).")
+
+    # Route header columns carried on every node line of the flat route list.
+    route_document_status = fields.Selection(
+        related="route_id.kingdee_document_status",
+        string="Document Status",
+        store=True,
+        readonly=True,
+    )
+    route_forbid_status = fields.Selection(
+        related="route_id.kingdee_forbid_status",
+        string="Disabled Status",
+        store=True,
+        readonly=True,
+    )
+    route_process_type = fields.Selection(
+        related="route_id.kingdee_process_type",
+        string="Process Type",
+        store=True,
+        readonly=True,
+    )
+    route_group = fields.Char(
+        related="route_id.kingdee_route_group",
+        string="Route Group",
+        store=True,
+        readonly=True,
+    )
+    route_group_category_id = fields.Many2one(
+        related="route_id.kingdee_route_group_category_id",
+        string="Route Group Category",
+        store=True,
+        readonly=True,
+    )
+    route_unit = fields.Char(
+        related="route_id.kingdee_unit",
+        string="Route Unit",
+        store=True,
+        readonly=True,
+    )
+    route_material_group = fields.Char(
+        related="route_id.kingdee_material_group",
+        string="Route Material Group",
+        store=True,
+        readonly=True,
+    )
+    route_review_state = fields.Selection(
+        related="route_id.kingdee_review_state",
+        string="Review Status",
+        store=True,
+        readonly=True,
+    )
 
     def write(self, vals):
         result = super().write(vals)
         if (not self.env.context.get("sn_kingdee_syncing")
-                and "piece_unit_price" in vals):
-            # A price changed here has to reach the account: the route it belongs
-            # to is marked as pending, the way a structural change is.
+                and ({"piece_unit_price", "kingdee_opt_ctrl_code"} & set(vals))):
+            # A price or control code changed here has to reach the account: the
+            # route it belongs to is marked as pending, the way a structural
+            # change is.
             routes = self.mapped("route_id").filtered(
                 lambda route: not route.is_mo_override)
             if routes:

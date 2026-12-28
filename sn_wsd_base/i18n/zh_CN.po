@@ -54,6 +54,7 @@ msgid "Image"
 msgstr "图片"
 
 #. module: sn_wsd_base
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:sn_wsd_base.view_product_template_list_image
 #: code:addons/sn_wsd_base/static/src/js/image_viewer/image_viewer_dialog.js:0
 #: code:addons/sn_wsd_base/static/src/js/image_viewer/image_viewer_field.js:0

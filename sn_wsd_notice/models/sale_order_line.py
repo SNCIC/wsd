@@ -66,7 +66,8 @@ class SaleOrderLine(models.Model):
     @api.depends('state', 'product_uom_qty', 'qty_delivered', 'is_storable',
                  'move_ids.state', 'move_ids.product_uom_qty',
                  'move_ids.picking_id',
-                 'sn_notice_line_ids.notice_state', 'sn_notice_line_ids.move_id')
+                 'sn_notice_line_ids.notice_state', 'sn_notice_line_ids.move_id',
+                 'sn_notice_line_ids.quantity')
     def _compute_sn_notice_pending(self):
         """A line is pending while a delivery is not on a notice already sent.
 
@@ -84,7 +85,8 @@ class SaleOrderLine(models.Model):
                 continue
             claimed = line.sn_notice_line_ids.sudo().filtered(
                 lambda notice_line:
-                notice_line.notice_state in SN_NOTICE_SENT_STATES).move_id
+                notice_line.notice_state in SN_NOTICE_SENT_STATES
+                and notice_line.quantity > 0).move_id
             open_moves = line.sudo()._sn_get_delivery_moves()
             if open_moves:
                 pending = bool(open_moves - claimed)

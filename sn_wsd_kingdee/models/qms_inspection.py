@@ -40,6 +40,14 @@ class QmsInspection(models.Model):
 
     _kingdee_bill_kind_default = "inspection"
 
+    # One account inspection can carry the lines of several materials of the
+    # same receive notice, each line inspected by its own Odoo record: the
+    # number is unique per receive entry, not per document.
+    _kingdee_number_unique = models.Constraint(
+        "UNIQUE(kingdee_number, kingdee_source_entry_id)",
+        "The Kingdee number of an inspection must be unique per receive entry.",
+    )
+
     kingdee_source_entry_id = fields.Integer(
         string="Kingdee Receive Entry", copy=False, readonly=True,
         help="Internal id of the PUR_ReceiveBill entry this inspection was "
@@ -57,16 +65,38 @@ class QmsInspection(models.Model):
             ))
         return "inspection"
 
+    def _kd_quality_validator_candidates(self):
+        """Validators of the quality control transfer the inspection belongs to."""
+        self.ensure_one()
+        picking = self.picking_id
+        validator_candidates = (
+            picking._kd_validated_by_candidates()
+            if picking and hasattr(picking, "_kd_validated_by_candidates")
+            else []
+        )
+        if not validator_candidates:
+            receipt = self._sn_iqc_get_receipt_picking()
+            if receipt and receipt != picking \
+                    and hasattr(receipt, "_kd_validated_by_candidates"):
+                validator_candidates = receipt._kd_validated_by_candidates()
+        return validator_candidates
+
     def _kd_creator_candidates(self):
         self.ensure_one()
-        return [self.inspector_id, self.create_uid]
+        candidates = list(self._kd_quality_validator_candidates())
+        candidates.extend([self.inspector_id, self.create_uid])
+        return candidates
+
+    def _kd_approver_is_required(self):
+        return True
+
+    def _kd_approver_candidates(self):
+        self.ensure_one()
+        return self._kd_quality_validator_candidates()
 
     def _kingdee_number(self):
         self.ensure_one()
         return (self.kingdee_number or self.code or "").strip()
-
-    def _kd_note_text(self):
-        return "Odoo %s %s" % (self._name, self.code or self.id)
 
     def _kingdee_number_document_date(self):
         self.ensure_one()
@@ -283,6 +313,49 @@ class QmsInspection(models.Model):
     # ------------------------------------------------------------------
     # Push
     # ------------------------------------------------------------------
+    def _kingdee_inspection_entry_applied(self, entry, result_code,
+                                          policy_status, use_policy, lot_qty,
+                                          qualified, unqualified):
+        """Whether the account line already carries this verdict and quantity.
+
+        One account inspection can hold the lines of several materials of the
+        same receive notice. The first Odoo inspection that converts the notice
+        audits the document with every line; a sibling inspection for another
+        line must adopt the audited document (Kingdee refuses to un-audit it
+        once the receive notice is linked to a stock-in) when its line already
+        shows the same result and use policy.
+        """
+        if not isinstance(entry, dict):
+            return False
+        if str(entry.get("InspectResult") or "").strip() != result_code:
+            return False
+        if str(entry.get("QCStatus") or "").strip() != "3":
+            return False
+
+        def same(value, expected):
+            return abs(self._kd_float(value) - expected) <= 1e-6
+
+        if not (
+                same(entry.get("InspectQty"), lot_qty)
+                and same(entry.get("BaseInspectQty"), lot_qty)
+                and same(entry.get("QualifiedQty"), qualified)
+                and same(entry.get("UnqualifiedQty"), unqualified)):
+            return False
+        policies = [
+            policy for policy in entry.get("PolicyDetail") or []
+            if isinstance(policy, dict) and policy.get("Id")
+        ]
+        if not policies:
+            return False
+        for policy in policies:
+            if str(policy.get("PolicyStatus") or "").strip() != policy_status:
+                return False
+            if str(policy.get("UsePolicy") or "").strip() != use_policy:
+                return False
+            if not same(policy.get("PolicyQty"), lot_qty):
+                return False
+        return True
+
     def _kingdee_apply_inspection(self, client, map_row, number, master_id):
         """Write the Odoo verdict, quantities and use policy on the account copy."""
         self.ensure_one()
@@ -291,11 +364,20 @@ class QmsInspection(models.Model):
         if not isinstance(entries, list):
             entries = []
         material = self._kd_product_number(self.product_id)
-        entry = next(
-            (row for row in entries
-             if isinstance(row, dict)
-             and self._kd_ref_number(row.get("MaterialId")) == material),
-            entries[0] if entries and isinstance(entries[0], dict) else None)
+        entry = None
+        if self.kingdee_source_entry_id:
+            entry = next(
+                (row for row in entries
+                 if isinstance(row, dict)
+                 and str(row.get("SrcEntryId") or "")
+                 == str(self.kingdee_source_entry_id)),
+                None)
+        if not entry:
+            entry = next(
+                (row for row in entries
+                 if isinstance(row, dict)
+                 and self._kd_ref_number(row.get("MaterialId")) == material),
+                entries[0] if entries and isinstance(entries[0], dict) else None)
         if not entry or not entry.get("Id"):
             raise UserError(_(
                 "The Kingdee inspection %s has no line for %s.",
@@ -317,6 +399,13 @@ class QmsInspection(models.Model):
         else:
             qualified = lot_qty
             unqualified = 0.0
+        status = str(data.get("DocumentStatus") or "").strip()
+        if status == "C" and self._kingdee_inspection_entry_applied(
+                entry, result_code, policy_status, use_policy, lot_qty,
+                qualified, unqualified):
+            # An already audited inspection of the same receive notice
+            # carries this line with the same verdict: adopt it as it is.
+            return data, True
         inspected_at = self.inspected_at or fields.Datetime.now()
         entity_values = {
             "FEntryID": entry.get("Id"),
@@ -379,13 +468,14 @@ class QmsInspection(models.Model):
         model = {
             "FID": data.get("Id"),
             "FDate": self._kd_date(inspected_at),
-            "FDescription": self._kd_note_text(),
             "FEntity": [entity_values],
         }
         creator_ref = self._kd_creator_ref()
         if creator_ref:
             model["FCreatorId"] = creator_ref
-        status = str(data.get("DocumentStatus") or "").strip()
+        approver_ref = self._kd_approver_ref()
+        if approver_ref:
+            model["FApproverId"] = approver_ref
         if status in ("B", "C"):
             client.bill_action(
                 "UnAudit", map_row.form_id, numbers=[number], res_record=self)
@@ -393,7 +483,8 @@ class QmsInspection(models.Model):
             map_row.form_id, model, res_record=self, IsDeleteEntry="False")
         data = self._kingdee_view_inspection(client, master_id, number)
         self._kingdee_check_creator_applied(data, creator_ref, number)
-        return data
+        self._kingdee_check_approver_applied(data, approver_ref, number)
+        return data, False
 
     def _kingdee_push_one(self):
         """Convert the receive notice entry, write the verdict and audit."""
@@ -432,14 +523,11 @@ class QmsInspection(models.Model):
                         client, receipt_info, source_entry_id)
                     master_id = pushed["Id"]
                     number = pushed["BillNo"]
-                self.with_context(
-                    sn_kingdee_syncing=True, sn_kingdee_skip_numbering=True,
-                ).write({
+                identity = {
                     "kingdee_number": number,
                     "kingdee_master_id": master_id,
                     "kingdee_source_entry_id": int(source_entry_id),
                     "kingdee_sync_state": "saved",
-                    "code": number,
                     "kingdee_sync_message": _(
                         "Converted from the receive notice %(notice)s: "
                         "%(number)s.",
@@ -447,8 +535,15 @@ class QmsInspection(models.Model):
                         "notice": receipt_info["number"],
                         "number": number,
                     },
-                })
-            data = self._kingdee_apply_inspection(
+                }
+                if not self.search_count([
+                        ("id", "!=", self.id),
+                        ("code", "=", number)]):
+                    identity["code"] = number
+                self.with_context(
+                    sn_kingdee_syncing=True, sn_kingdee_skip_numbering=True,
+                ).write(identity)
+            data, adopted = self._kingdee_apply_inspection(
                 client, map_row, number, master_id)
             if map_row.auto_audit:
                 status = str(data.get("DocumentStatus") or "").strip()
@@ -456,6 +551,10 @@ class QmsInspection(models.Model):
                     self._kingdee_submit_audit(client, map_row, number)
                     data = self._kingdee_view_inspection(
                         client, master_id, number)
+            if not adopted:
+                self._kingdee_ensure_approver(
+                    client, map_row.form_id, master_id, number)
+            data = self._kingdee_view_inspection(client, master_id, number)
             status = str(data.get("DocumentStatus") or "").strip()
             now = fields.Datetime.now()
             quantity, _amount = self._kingdee_bill_qty_amount()

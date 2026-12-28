@@ -123,8 +123,7 @@ class TestKingdeeDocumentNumbering(TransactionCase):
                 "CGTJ0835")
 
     def test_document_creates_follow_the_kingdee_rule(self):
-        """Sales order, price list and adjustment take the rule; a purchase order
-        keeps the Odoo sequence because the account conversion numbers it."""
+        """A purchase order, sales order, price list and adjustment take the rule."""
         numbers = {
             "PUR_PurchaseOrder": ["CGDD26120042"],
             "SAL_SaleOrder": ["XSDD26120010"],
@@ -137,8 +136,7 @@ class TestKingdeeDocumentNumbering(TransactionCase):
                 "partner_id": self.vendor.id,
                 "date_order": "2026-12-19 08:00:00",
             })
-            self.assertTrue(purchase.name.startswith("P"))
-            self.assertNotEqual(purchase.name, "CGDD26120043")
+            self.assertEqual(purchase.name, "CGDD26120043")
             sale = self.env["sale.order"].create({
                 "partner_id": self.customer.id,
                 "date_order": "2026-12-19 08:00:00",
@@ -158,6 +156,98 @@ class TestKingdeeDocumentNumbering(TransactionCase):
                 "company_id": self.company.id,
             })
             self.assertEqual(adjustment.name, "CGTJ0835")
+
+    def test_purchase_order_number_stays_and_rename_syncs_kingdee(self):
+        """The creation number survives approval and a rename is queued."""
+        numbers = {"PUR_PurchaseOrder": ["CGDD26120042"]}
+        enabled, query = self._patch_client(numbers)
+        with enabled, query:
+            purchase = self.env["purchase.order"].create({
+                "partner_id": self.vendor.id,
+                "date_order": "2026-12-19 08:00:00",
+            })
+        self.assertEqual(purchase.name, "CGDD26120043")
+        purchase.with_context(sn_kingdee_syncing=True).write({
+            "date_approve": "2027-01-05 08:00:00",
+            "state": "purchase",
+        })
+        map_row = self.env["sn.wsd.kingdee.bill.map"].search([
+            ("kind", "=", "purchase_order"),
+        ], limit=1)
+        self.assertFalse(purchase._kingdee_ensure_rule_number(map_row))
+        self.assertEqual(purchase.name, "CGDD26120043")
+
+        purchase.with_context(sn_kingdee_syncing=True).write({
+            "kingdee_number": purchase.name,
+            "kingdee_master_id": "900001",
+            "kingdee_sync_state": "audited",
+        })
+        with patch.object(type(purchase), "_kingdee_auto_push",
+                          return_value=True):
+            purchase.write({"name": "CGDD26120099"})
+        self.assertEqual(purchase.kingdee_number, "CGDD26120099")
+        self.assertEqual(purchase.kingdee_sync_state, "modified")
+
+    def test_converted_order_takes_odoo_number_as_fbillno(self):
+        """The converted target is renumbered to the Odoo number before Save."""
+        purchase = self.env["purchase.order"].create({
+            "name": "CGDD26120043",
+            "partner_id": self.vendor.id,
+            "date_order": "2026-12-19 08:00:00",
+        })
+        purchase.with_context(sn_kingdee_syncing=True).write({
+            "kingdee_number": purchase.name,
+            "kingdee_master_id": "900001",
+            "kingdee_sync_state": "error",
+        })
+        map_row = self.env["sn.wsd.kingdee.bill.map"].search([
+            ("kind", "=", "purchase_order"),
+        ], limit=1)
+
+        class FakeClient:
+            def __init__(self):
+                self.stored = "CGDD26120042"
+                self.actions = []
+                self.saved = []
+
+            def bill_state(self, form_id, number, record_id=None):
+                return {
+                    "id": "900001", "number": self.stored, "status": "C",
+                    "cancelled": False, "closed": False,
+                }
+
+            def bill_action(self, api_name, form_id, numbers=None,
+                            res_record=None, **kwargs):
+                self.actions.append((api_name, list(numbers or [])))
+
+            def save(self, form_id, model, res_record=None, **options):
+                self.saved.append((form_id, model, options))
+                if model.get("FBillNo"):
+                    self.stored = model["FBillNo"]
+                return {}
+
+            def view(self, form_id, number=None, record_id=None,
+                     res_record=None, **kwargs):
+                return {"record_id": record_id}
+
+            def get_response_data(self, answer):
+                return {
+                    "Id": "900001", "FBillNo": self.stored,
+                    "POOrderEntry": [],
+                }
+
+        client = FakeClient()
+        data = purchase._kingdee_align_target_order_number(
+            client, map_row,
+            {"Id": "900001", "FBillNo": "CGDD26120042", "POOrderEntry": []},
+            "900001")
+        self.assertEqual(client.actions,
+                         [("UnAudit", ["CGDD26120042"])])
+        self.assertEqual(client.saved[0][1],
+                         {"FID": 900001, "FBillNo": "CGDD26120043"})
+        self.assertEqual(client.saved[0][2].get("NeedUpDateFields"),
+                         ["FBillNo"])
+        self.assertEqual(data["FBillNo"], "CGDD26120043")
 
     def test_unavailable_account_aligns_on_the_next_allocation(self):
         """Without the account the counter is kept unaligned and aligned later."""

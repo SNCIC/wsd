@@ -474,19 +474,6 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
     def _kd_datetime(value):
         return value.strftime("%Y-%m-%d %H:%M:%S") if value else ""
 
-    def _kd_note_text(self):
-        """Text carrying the Odoo document in the Kingdee note field."""
-        return "Odoo %s %s" % (self._name, self.name or self.id)
-
-    def _kingdee_note_trace(self):
-        """Whether a document without a business note keeps the Odoo trace.
-
-        A document whose note is a business field of its own (the summary of a
-        sales order) returns False: an empty note stays empty instead of naming
-        the Odoo record, which the Kingdee number already identifies.
-        """
-        return True
-
     def _kd_line_unit_prices(self, line, quantity):
         """Unit prices of an order line, the way the account reads them.
 
@@ -671,15 +658,34 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         self.ensure_one()
         return [self.create_uid]
 
-    def _kd_creator_user(self, account=None):
-        """First real Odoo user among the operator candidates of the document."""
+    def _kd_approver_candidates(self):
+        """Odoo users whose Kingdee identity is the document approver."""
         self.ensure_one()
-        for user in self._kd_creator_candidates():
+        return []
+
+    def _kd_approver_is_required(self):
+        """Whether this document pushes a named approver (FApproverId)."""
+        self.ensure_one()
+        return False
+
+    def _kd_first_user(self, candidates):
+        self.ensure_one()
+        for user in candidates:
             user = (user or self.env["res.users"]).sudo()
             if not user or user.id == SUPERUSER_ID or user.share:
                 continue
             return user
         return self.env["res.users"]
+
+    def _kd_creator_user(self, account=None):
+        """First real Odoo user among the operator candidates of the document."""
+        self.ensure_one()
+        return self._kd_first_user(self._kd_creator_candidates())
+
+    def _kd_approver_user(self, account=None):
+        """First real Odoo user among the approver candidates of the document."""
+        self.ensure_one()
+        return self._kd_first_user(self._kd_approver_candidates())
 
     def _kd_creator_ref(self, account=None):
         """``FCreatorId`` of the document: the Kingdee user of its real operator.
@@ -695,12 +701,33 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         the session user when the creator is missing: ``_kingdee_bill_check_creator``
         refuses the push instead.
 
-        The modifier and the approver of a document are not settable that way, they
-        follow the session (see the SOP).
+        The modifier still follows the session; the approver is set through
+        ``_kd_approver_ref`` and written with the document Save.
         """
         self.ensure_one()
         account = account or self._kd_account()
         user = self._kd_creator_user(account)
+        if not user:
+            return False
+        return self._kd_user_ref(account, user)
+
+    def _kd_approver_role_ref(self, account=None):
+        """``{"FUserId": ...}`` of a role account used as approver fallback."""
+        return False
+
+    def _kd_approver_ref(self, account=None):
+        """``FApproverId`` of the document: the Kingdee user of its approver."""
+        self.ensure_one()
+        account = account or self._kd_account()
+        user = self._kd_approver_user(account)
+        ref = self._kd_user_ref(account, user) if user else False
+        if ref:
+            return ref
+        return self._kd_approver_role_ref(account)
+
+    def _kd_user_ref(self, account, user):
+        """``{"FUserId": ...}`` of an Odoo user on the Kingdee account."""
+        self.ensure_one()
         if not user:
             return False
         if not account:
@@ -726,22 +753,39 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         return role_name or user.display_name
 
     @staticmethod
-    def _kingdee_document_creator_id(data):
-        """FUserID of the creator read from a ``View`` (or query) result."""
+    def _kingdee_document_user_id(data, keys, suffix_keys):
+        """FUserID of a referenced user read from a ``View`` or query result."""
         data = data or {}
-        for key in ("CreatorId", "FCreatorId"):
-            value = data.get(key)
+        lower_keys = {str(key).lower(): key for key in data}
+        def actual(key):
+            found = lower_keys.get(str(key).lower())
+            return data.get(found) if found else None
+        for key in keys:
+            value = actual(key)
             if isinstance(value, dict):
-                for id_key in ("Id", "FUserId", "Id_Id"):
-                    if value.get(id_key) not in (None, "", False, 0):
-                        return str(value.get(id_key)).strip()
+                value_lower = {str(k).lower(): v for k, v in value.items()}
+                for id_key in ("id", "fuserid", "id_id"):
+                    if value_lower.get(id_key) not in (None, "", False, 0):
+                        return str(value_lower.get(id_key)).strip()
             elif value not in (None, "", False, 0):
                 return str(value).strip()
-        for key in ("CreatorId_Id", "FCreatorId_Id"):
-            value = data.get(key)
+        for key in suffix_keys:
+            value = actual(key)
             if value not in (None, "", False, 0):
                 return str(value).strip()
         return ""
+
+    @staticmethod
+    def _kingdee_document_creator_id(data):
+        """FUserID of the creator read from a ``View`` (or query) result."""
+        return SnWsdKingdeeBillMixin._kingdee_document_user_id(
+            data, ("CreatorId", "FCreatorId"), ("CreatorId_Id", "FCreatorId_Id"))
+
+    @staticmethod
+    def _kingdee_document_approver_id(data):
+        """FUserID of the approver read from a ``View`` (or query) result."""
+        return SnWsdKingdeeBillMixin._kingdee_document_user_id(
+            data, ("ApproverId", "FApproverId"), ("ApproverId_Id", "FApproverId_Id"))
 
     def _kingdee_check_creator_applied(self, data, creator_ref=None, number=None):
         """Refuse a read-back whose creator is not the operator that was sent."""
@@ -762,6 +806,83 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
             "number": number or (data or {}).get("BillNo") or "",
             "current": current or _("empty"),
         })
+
+    def _kingdee_check_approver_applied(self, data, approver_ref=None, number=None):
+        """Refuse a read-back whose approver is not the validator that was sent."""
+        self.ensure_one()
+        approver_ref = approver_ref or self._kd_approver_ref()
+        if not approver_ref:
+            return True
+        expected = str(approver_ref.get("FUserId") or "").strip()
+        current = self._kingdee_document_approver_id(data)
+        if current == expected:
+            return True
+        raise UserError(_(
+            "%(document)s: Kingdee did not keep the approver %(user)s on "
+            "%(number)s (Kingdee holds %(current)s).",
+        ) % {
+            "document": self.display_name,
+            "user": self._kd_approver_user().display_name or expected,
+            "number": number or (data or {}).get("BillNo") or "",
+            "current": current or _("empty"),
+        })
+
+    @staticmethod
+    def _kingdee_merge_narrow_save_options(save_options, fields_to_update):
+        """Merge the mapping options with the fields of a narrow Save."""
+        options = dict(save_options or {})
+        options.update(IsDeleteEntry="False",
+                       NeedUpDateFields=list(fields_to_update or []))
+        return options
+
+    def _kingdee_narrow_save_options(self, fields_to_update):
+        """Options of a narrow Save (creator / approver backfill).
+
+        The mapping options are kept: they carry the account's interaction
+        confirmations (e.g. ``SAL_CHECKPRICESOURCEFB`` for the sales price
+        source check) which a Save on an audited order still requires.
+        """
+        self.ensure_one()
+        map_row = self._kingdee_bill_map()
+        return self._kingdee_merge_narrow_save_options(
+            map_row.save_options, fields_to_update)
+
+    def _kingdee_ensure_approver(self, client, form_id, master_id, number=None,
+                                 approver_ref=None):
+        """Write FApproverId when the business object kept the session user.
+
+        Kingdee sets the approver of an Audit to the WebAPI session user; when the
+        document must name its Odoo validator instead, the approver is sent with
+        the Save and read back after the Audit. A document that still carries the
+        session user is corrected by a narrow Save on the audited document.
+        """
+        self.ensure_one()
+        approver_ref = approver_ref or self._kd_approver_ref()
+        if not approver_ref:
+            return False
+        master_id = str(master_id or "").strip()
+        if not master_id:
+            if not number:
+                return False
+            located = client.get_response_data(client.view(
+                form_id, number=number, res_record=self))
+            master_id = str(
+                located.get("Id") or located.get("FID") or "").strip()
+            if not master_id:
+                return False
+        data = client.get_response_data(client.view(
+            form_id, record_id=master_id, res_record=self))
+        expected = str(approver_ref.get("FUserId") or "").strip()
+        if self._kingdee_document_approver_id(data) == expected:
+            return True
+        options = self._kingdee_narrow_save_options(["FApproverId"])
+        client.save(
+            form_id, {"FID": int(master_id), "FApproverId": approver_ref},
+            res_record=self, **options)
+        data = client.get_response_data(client.view(
+            form_id, record_id=master_id, res_record=self))
+        self._kingdee_check_approver_applied(data, approver_ref, number)
+        return True
 
     def _kingdee_claim_creator(self, client, form_id, master_id, number=None, data=None):
         """Set the operator as creator of a document converted by Kingdee.
@@ -791,19 +912,16 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         if self._kingdee_document_creator_id(data) == expected:
             return False
         payload = {"FID": int(master_id), "FCreatorId": creator_ref}
+        options = self._kingdee_narrow_save_options(["FCreatorId"])
         try:
-            client.save(
-                form_id, payload, res_record=self, IsDeleteEntry="False",
-                NeedUpDateFields=["FCreatorId"])
+            client.save(form_id, payload, res_record=self, **options)
         except UserError:
             status = str(data.get("DocumentStatus") or "").strip()
             if status not in ("B", "C") or not number:
                 raise
             client.bill_action(
                 "UnAudit", form_id, numbers=[number], res_record=self)
-            client.save(
-                form_id, payload, res_record=self, IsDeleteEntry="False",
-                NeedUpDateFields=["FCreatorId"])
+            client.save(form_id, payload, res_record=self, **options)
         readback = client.get_response_data(client.view(
             form_id, record_id=master_id, res_record=self))
         self._kingdee_check_creator_applied(readback, creator_ref, number)
@@ -824,14 +942,11 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         master_id = (getattr(self, "kingdee_master_id", "") or "").strip()
         if master_id.isdigit():
             payload["FID"] = int(master_id)
-        note_field = (map_row.note_field or "").strip()
-        if note_field and not payload.get(note_field) and self._kingdee_note_trace():
-            # The adapter may write a business note (the summary of a sales
-            # order); only a document without one falls back to the Odoo trace.
-            payload[note_field] = self._kd_note_text()
         for key, value in (map_row.fixed_values or {}).items():
             payload.setdefault(key, value)
         self._kd_put(payload, "FCreatorId", self._kd_creator_ref())
+        if self._kd_approver_is_required():
+            self._kd_put(payload, "FApproverId", self._kd_approver_ref())
         return payload
 
     def _kingdee_bill_required_settings(self):
@@ -933,6 +1048,7 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
             raise UserError(_("%s has no quantity to push.") % self.display_name)
         self._kingdee_bill_check_materials()
         self._kingdee_bill_check_creator()
+        self._kingdee_bill_check_approver()
         return True
 
     def _kingdee_bill_check_creator(self):
@@ -948,6 +1064,30 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
             return True
         raise UserError(_(
             "%(document)s cannot be pushed to Kingdee: its operator %(user)s has no "
+            "Kingdee user mapping on account %(account)s and the account has no "
+            "role account either. Map the user or configure the role account of "
+            "the Kingdee account before pushing.",
+        ) % {
+            "document": self.display_name,
+            "user": user.display_name,
+            "account": account.display_name if account else "-",
+        })
+
+    def _kingdee_bill_check_approver(self):
+        """Refuse a document whose named approver cannot be mapped."""
+        self.ensure_one()
+        if not self._kd_approver_is_required():
+            return True
+        account = self._kd_account()
+        if self._kd_approver_ref(account):
+            return True
+        user = self._kd_approver_user(account)
+        if not user:
+            raise UserError(_(
+                "%s has no Odoo validator to name as its Kingdee approver.",
+            ) % self.display_name)
+        raise UserError(_(
+            "%(document)s cannot be pushed to Kingdee: its approver %(user)s has no "
             "Kingdee user mapping on account %(account)s and the account has no "
             "role account either. Map the user or configure the role account of "
             "the Kingdee account before pushing.",
@@ -1260,6 +1400,9 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
             if map_row.auto_audit:
                 state, message = self._kingdee_submit_audit(client, map_row, kingdee_number)
 
+        if self._kd_approver_is_required():
+            self._kingdee_ensure_approver(
+                client, map_row.form_id, master_id, kingdee_number)
         qty, amount = self._kingdee_bill_qty_amount()
         values = {
             "kingdee_number": kingdee_number,
@@ -1495,6 +1638,13 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
             status = data.get("DocumentStatus")
             if status != "C" or data.get("CancelStatus") == "B":
                 raise UserError(_("Kingdee did not confirm the document audit."))
+        if self._kd_approver_is_required():
+            self._kingdee_ensure_approver(
+                client, mapping.form_id, data.get("Id") or data.get("FID"), number)
+            data = client.get_response_data(client.view(
+                mapping.form_id, record_id=str(data.get("Id") or data.get("FID")),
+                res_record=self))
+            status = data.get("DocumentStatus")
         now = fields.Datetime.now()
         values = {
             "kingdee_number": number, "kingdee_master_id": str(data["Id"]),

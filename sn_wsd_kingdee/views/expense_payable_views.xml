@@ -46,8 +46,11 @@
                     <button name="action_kingdee_push" type="object"
                             string="Push to Kingdee" class="btn-primary"
                             invisible="state != 'confirmed'"/>
+                    <button name="action_print_expense_payable_prn_small" type="object"
+                            string="Print Expense Sheet (Small)" class="btn-secondary"
+                            invisible="state == 'cancel'"/>
                     <button name="action_print_expense_payable_prn" type="object"
-                            string="Print Expense Sheet" class="btn-secondary"
+                            string="Print Expense Sheet (Large)" class="btn-secondary"
                             invisible="state == 'cancel'"/>
                     <button name="action_cancel" type="object" string="Cancel"
                             class="btn-secondary" invisible="state == 'cancel'"/>
@@ -245,10 +248,20 @@
         </field>
     </record>
 
-    <!-- Expense sheet of the 135 mm continuous form: the button hands the
-         ESC/P stream to SNERP, which sends it to the dot-matrix RAW queue. -->
+    <!-- Expense sheet of the continuous forms (small 93 mm, three lines; large
+         135 mm, eight lines): the button hands the ESC/P stream to SNERP, which
+         sends it to the dot-matrix RAW queue. -->
+    <record id="action_print_expense_payable_prn_small" model="ir.actions.server">
+        <field name="name">Print Expense Sheets, Small (ESC/P)</field>
+        <field name="model_id" ref="model_sn_purchase_expense_payable"/>
+        <field name="binding_model_id" ref="model_sn_purchase_expense_payable"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">action = records.action_print_expense_payable_prn_small()</field>
+    </record>
+
     <record id="action_print_expense_payable_prn" model="ir.actions.server">
-        <field name="name">Print Expense Sheets (ESC/P)</field>
+        <field name="name">Print Expense Sheets, Large (ESC/P)</field>
         <field name="model_id" ref="model_sn_purchase_expense_payable"/>
         <field name="binding_model_id" ref="model_sn_purchase_expense_payable"/>
         <field name="binding_view_types">list</field>

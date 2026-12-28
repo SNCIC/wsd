@@ -92,7 +92,7 @@ kingdee_last_sync_at / kingdee_sync_message / kingdee_log_ids` 状态字段、
 | 11 | **平台版元数据 ≠ 账套元数据**：`metadata/{formId}.json` 是开放平台**登记版**。实测 `BD_Customer` 平台版只标 3 项必录，账套版**另外**标了 `FSELLER`/`FSALDEPTID`/`FTTel` | **查主索引 `fields_master.csv`（账套优先），不要只读平台版树** —— `tools/probe_form.py` 默认已改读主索引。再按第 6 步用真实 `Save` 确认「必录 ≠ 可写」，并把账套的额外要求写进 `_kingdee_check_ready()` |
 | 12 | **业务规则不在元数据里**：本账套的客户**必须先提交（Submit）再审核（Audit）**，销售部门还必须是**销售类**部门（如 `ZN0801` 销售一部，`ZN01` 总经办会被当成未填） | 第 4 步顺便读几条已有单据的真实取值；第 7 步按完整生命周期（Save→Submit→Audit→Un-audit→Delete）走一遍 |
 | 13 | **本库「录价含税」**：`res.company.account_price_include = tax_included`（两家公司都是），`purchase/sale order line.price_unit` 已经是含税价；金蝶 `FPrice` 是**不含税单价**。按不含税发给 `FPrice` 再 `×(1+税率)` 算 `FTaxPrice`，税就被算了两遍 —— 实测 P00270：落成单价 2.10、含税单价 2.373、税额 13.65（应为 12.08），`AllAmountExceptDisCount` 118.65、`BillAllAmount_LC` 106.57 与 105 自相矛盾。**另：金蝶把未传的 `FTaxPrice` 当成 0**，只在税率 > 0 时才写 `FTaxPrice`/`FEntryTaxRate` 会让无税订单行的含税单价为空/0 —— 实测 P00364：单价 0.64/1.00、价税合计 320/500 正确，含税单价为 0；P00365（13% 税）正常 | 单价一律由金额反推：`FPrice = price_subtotal / 数量`、`FTaxPrice = price_total / 数量`（`kingdee_bill_mixin._kd_line_unit_prices()`）；**税率 0 也要发送 `FEntryTaxRate = 0` 与 `FTaxPrice`**，不得放在 `if rate:` 里；回读用 `_kingdee_bill_amounts()` 比对金额，并用 `_kingdee_bill_unit_prices()` / `_kingdee_readback_unit_prices()` 比对逐行单价（`_kingdee_price_difference()`） |
-| 14 | **创建人/修改人/审核人取自 WebAPI 登录用户**。Save 只认 `"FCreatorId": {"FUserId": "<内码>"}`（传账号名会静默回落成登录用户）；修改人、审核人接口**没有**覆盖参数，由 Audit 的会话用户写入；本账套多数用户 `FUserAccount` 为空，无法「按人登录」。**不同账套的 `FUserId` 不同**（如倪泽慧1：中南 `678466` / 南锦 `627976`），且 **Push 转换生成的单据（收料通知、采购入库、来料检验、发货通知）创建人是集成会话用户**，不会自动带上 `FCreatorId` | 创建人按账套映射在 `sn.wsd.kingdee.user.map`（用户表单 Kingdee 页签 / `Kingdee → User Mapping`），`Kingdee: Map Users` 按账套自动预填登录名/姓名匹配；无金蝶账号的 Odoo 用户映射到岗位账号（`Role Account`），未单独映射时取账套上的默认岗位账号（`Role Creator Kingdee User ID`），推送前 `_kingdee_bill_check_creator()` 校验，缺失直接报错，不再回落为集成账号；转换类单据在转换后由各自对齐 Save 携带 `FCreatorId`（`_kingdee_claim_creator()` 统一处理关联生产类），并回读校验。经办人用员工类字段承载（采购员 `FPurchaserId`、仓管员 `FStockerId`、销售员 `FSalerId`）；审核人要真实人需金蝶 BOS 操作插件改 `context.UserId`，或给本人开金蝶登录账号后按人建会话 |
+| 14 | **创建人/修改人/审核人取自 WebAPI 登录用户**。Save 接受 `"FCreatorId": {"FUserId": "<内码>"}` 和 `"FApproverId": {"FUserId": "<内码>"}`（传账号名会静默回落成登录用户），修改人仍由会话写入；本账套多数用户 `FUserAccount` 为空，无法「按人登录」。**不同账套的 `FUserId` 不同**（如倪泽慧1：中南 `678466` / 南锦 `627976`），且 **Push 转换生成的单据（收料通知、采购入库、来料检验、发货通知）创建人是集成会话用户**，不会自动带上 `FCreatorId` | 创建人按账套映射在 `sn.wsd.kingdee.user.map`（用户表单 Kingdee 页签 / `Kingdee → User Mapping`），`Kingdee: Map Users` 按账套自动预填登录名/姓名匹配；无金蝶账号的 Odoo 用户映射到岗位账号（`Role Account`），未单独映射时取账套上的默认岗位账号（`Role Creator Kingdee User ID`），推送前 `_kingdee_bill_check_creator()` / `_kingdee_bill_check_approver()` 校验，缺失直接报错，不再回落为集成账号；转换类单据在转换后由各自对齐 Save 携带 `FCreatorId` / `FApproverId`，审核后再用 `_kingdee_ensure_approver()` 回读校正审核人。采购入库单仓位维度须按金蝶元数据里的动态字段键 `FSTOCKLOCID__FF…`（大写，嵌套在 `FStockLocId` 下）发送，大小写不匹配会被金蝶忽略并报仓位维度为空。经办人用员工类字段承载（采购员 `FPurchaserId`、仓管员 `FStockerId`、销售员 `FSalerId`）；审核人如仍被金蝶工作流覆盖，需 BOS 操作插件改 `context.UserId` 或按人登录会话 |
 | 15 | **两步审批的采购单不会自动推送**：`res.company.po_double_validation = two_step`（ZONE0 中南仪表）时，`button_confirm` 只把单据置为「等待批准」，自动推送按 `state == 'purchase'` 过滤，一单都不发；真正变成采购订单的是「批准」（`button_approve`）。实测 P00327：07:50 确认（倪泽慧）→ 08:21 批准（林克腾）→ 08:29 手工点同步才发出 | `purchase.order` 的 `button_confirm` **与** `button_approve` 都挂 `_kingdee_auto_push()`；延迟推送在自己的事务里再判一次待推送状态，避免一次业务事件排两次推送 |
 | 16 | **物料 `View` 的根节点是 `Number`/`Name`，不是 `FNumber`/`FName`**，引用字段嵌在 `MaterialBase`/`MaterialGroup`/`MaterialProduce` 下。按查询键直接做嵌套查找会命中 `MaterialCMK[0].FBusinessType_CMK.FNumber`（本账套为 `001`），于是「从金蝶刷新」把产品的金蝶编码改成了 `001`。实测 P00358：两行采购明细发到金蝶，第 2 行物料 `001` 不存在，金蝶只落第 1 行，接口仍返回成功；收据 `WH/IN/01188` 当时未推送，否则同样丢行 | 入站刷新前先按对象翻译键：物料用 `KINGDEE_MATERIAL_VIEW_KEYS`（`product_template.py`），客户用 `KINGDEE_VIEW_KEYS`（`res_partner.py`）；`action_kingdee_pull()` 拒绝用回读编号重命名已链接记录；产品上的 `kingdee_number` 与 `default_code` 必须一致 |
 | 17 | **`Save` 默认 `IsVerifyBaseDataField=False`，解析不了的明细行被静默丢弃**：接口返回 `IsSuccess=true`、单号与内码齐全，单据却没有那一行。只比金额的对账会把它当成"金额不一致"提示，单据仍被标成 `audited` | 推送前用一次 `FNumber in (...)` 确认物料存在（`_kingdee_verify_materials()`），离线校验物料号（`_kingdee_bill_check_materials()`），回读再比对明细行数（`_kingdee_bill_entry_count()` / `_kingdee_readback_entry_count()`）；行数不符按推送失败处理，不能标 `audited` |
@@ -246,21 +246,30 @@ Expense Payables。明细嵌套实体为 `FEntityDetail`（View 回读为 `AP_PA
 避免「推送成功但金额或单价已错」再次静默通过。
 
 **单据上的人**：创建人由 Odoo 实际操作人决定，按**金蝶账套**映射为 `FUserID` 内码后随 Save 报文发送
-（`FCreatorId`）。操作人优先取单据业务字段（采购申请 `requested_by`、采购订单 `user_id`/审核人/来源申请、
-生产订单 `user_id`、库存单据经办员工/来源单据、来料检验 `inspector_id`、发货通知来源销售订单），再回退
-`create_uid`，跳过 OdooBot。映射在 `sn.wsd.kingdee.user.map`（用户表单 Kingdee 页签或 `Kingdee → User Mapping`，
-`Kingdee: Map Users` 按账套预填）；无金蝶账号的 Odoo 用户映射到岗位账号（`Role Account`），未单独映射时
-使用账套上的默认岗位账号 `Role Creator Kingdee User ID`。映射与默认岗位账号都缺失时推送前直接报错，不再静默
-回落成登录用户郑庆云。Push 转换生成的收料通知单、采购入库单、来料检验单、发货通知单，以及关联生产类的转换
-单据，在转换后由对齐 Save/`_kingdee_claim_creator()` 补写 `FCreatorId` 并回读校验（金蝶允许对转换出的单据
-用 Save 覆盖创建人）。实测采购申请 `CGSQ26120069`（创建人管理员、`requested_by` 倪泽慧1）应按 `requested_by`
-落成创建人，`CGRK26120160`（郭艳）、`FHTZD26120181`（胡茜茜）应按各自操作人落成创建人。历史已推送单据不
-在本逻辑内回填。经办人另用员工类字段承载（采购员 `FPurchaserId`、仓管员 `FStockerId`、销售员 `FSalerId`）。
-**本账套的采购员字段不回写**：P00283 报文带了 `FPurchaserId: {FNumber: CG0005}`，单据上仍为空，账套现有
-采购订单的采购员也全空，所以手工建的采购单只靠创建人区分经办人；`FPurchaserId` 先保留，等金蝶确认该字段
-是否启用。修改人与审核人由调用会话决定，接口无法指定（见坑 14）。本公司的「审核」就是 Odoo 的**确认**动作，
-确认人记在 `purchase.order.sn_reviewer_id`（表单「审核人」，紧邻采购员）；金蝶的 `FApproverId` 仍由
-Audit 的会话用户写入，BOS 插件就绪后用它回填。
+（`FCreatorId`）；审核人通过 `FApproverId` 随 Save 发送并在审核后回读校正（`_kingdee_ensure_approver()`）。
+库存类单据按 Odoo 验证人取人：**收货单（收料通知单/送检单）**的创建人、审核人都是 Odoo 收货单验证人
+（`sn_iqc_validated_by_id`，回退 `sn_prn_validated_by_id`）；**来料检验单**的创建人、审核人取收货后质检环节
+质检单（Odoo Quality Control 调拨）的验证人（缺失时才回退上游收货单验证人）；**采购入库单**创建人取 Odoo 入库单
+验证人，审核人取上游收货单验证人；**生产领料单**创建人取 Odoo 制单人，审核人取 Odoo 验证人（即发料仓管员，
+不是创建人）；验证人在账套无自己的映射或仅映射到岗位账号时，审核人取账套上的审核岗位账号
+`Role Approver Kingdee User ID`（中南 `100094` 章金钗、南锦 `111231` 黄国祯）。采购申请、采购订单（含委外采购订单）、销售订单、发货通知单、生产订单的
+审核人与创建人一致（都按各自操作人规则取人）。其他单据的操作人优先取业务字段
+（采购申请 `requested_by`、采购订单 `user_id`/审核人/来源申请、生产订单 `user_id`、库存单据经办员工/来源单据、
+发货通知来源销售订单），再回退 `create_uid`，跳过 OdooBot。映射在 `sn.wsd.kingdee.user.map`（用户表单 Kingdee 页签
+或 `Kingdee → User Mapping`，`Kingdee: Map Users` 按账套预填）；无金蝶账号的 Odoo 用户映射到岗位账号
+（`Role Account`），未单独映射时使用账套上的默认岗位账号 `Role Creator Kingdee User ID`。映射与默认岗位账号都
+缺失时推送前直接报错，不再静默回落成登录用户郑庆云。Push 转换生成的收料通知单、采购入库单、来料检验单、
+发货通知单，以及关联生产类的转换单据，在转换后由对齐 Save/`_kingdee_claim_creator()` 补写 `FCreatorId` /
+`FApproverId` 并回读校验（创建人/审核人回填的窄范围 Save 会合并映射行 `save_options`，例如销售订单的
+`InterationFlags=SAL_CHECKPRICESOURCEFB;SAL_DOWNPRICECHECK`、`IgnoreInterationFlag=true`，以免对已审核单据再次保存时被价格来源检查等交互提示拦住）。采购入库单的分录仓位维度由 `StockLocId_Id` 经 `_kingdee_stock_location_refs()` /
+`_kingdee_stock_location_value()` 展开为 `FSTOCKLOCID__FF…` 动态字段（字段名大写，与元数据 Key 一致）发送。
+更新分录时 `FStockLocId` 必须排在 `FStockId` 之后发送（且仓库未变时不重发 `FStockId`）：金蝶按字段顺序模拟录单，
+写入仓库会触发仓库值更新清空仓位，仓位在前会被校验为「仓位维度不能为空」；`_kingdee_location_after_warehouse()` 负责保证顺序。
+历史已推送单据不在本逻辑内回填。经办人另用员工类字段承载（采购员 `FPurchaserId`、仓管员 `FStockerId`、
+销售员 `FSalerId`）。**本账套的采购员字段不回写**：P00283 报文带了 `FPurchaserId: {FNumber: CG0005}`，
+单据上仍为空，账套现有采购订单的采购员也全空，所以手工建的采购单只靠创建人区分经办人；`FPurchaserId` 先保留，
+等金蝶确认该字段是否启用。修改人仍由调用会话决定，接口无法指定（见坑 14）；本公司的「审核」就是 Odoo 的**确认**
+动作，确认人记在 `purchase.order.sn_reviewer_id`（表单「审核人」，紧邻采购员）。
 
 **三种情形会给出明确报错而不是静默失败**：单据类型未配置、生产类单据引用的 `PRD_MO` 尚未推送
 （`FMoBillNo` 必须是金蝶单号）、其他出入库没有业务类型映射（`F_QNBG_Combo` / `FBizType` 均必录）。
@@ -275,7 +284,7 @@ Audit 的会话用户写入，BOS 插件就绪后用它回填。
 
 | 层 | 行为 |
 | :--- | :--- |
-| `purchase.order` / `purchase.order.line` 的 `write` | 关注金蝶报文实际读取的字段（订单行：`product_id`、`product_qty`、`product_uom_id`、`price_unit`、`tax_ids`、`discount`、`date_planned` 等；订单头：供应商、币别、日期、公司、采购员等）；命中且订单已推送时调 `_kingdee_mark_modified()`；`qty_received`/`qty_invoiced` 等收发货字段不触发 |
+| `purchase.order` / `purchase.order.line` 的 `write` | 关注金蝶报文实际读取的字段（订单行：`product_id`、`product_qty`、`product_uom_id`、`price_unit`、`tax_ids`、`discount`、`date_planned` 等；订单头：订单编号 `name`、合同号 `contract_number`、供应商、币别、日期、公司、采购员等）；命中且订单已推送时调 `_kingdee_mark_modified()`；`qty_received`/`qty_invoiced` 等收发货字段不触发 |
 | `kingdee_sync_state = modified` | 新增的待同步状态（`Modified in Odoo`），已加入 `KINGDEE_PENDING_STATES` 与 `PUSHED_STATES`；`_kingdee_mark_modified()` 递增 `kingdee_change_seq` 并当前提交后按 `auto_push` 延迟重推；映射行/账套关闭自动推送时留在 `modified`，由人工点 **Push to Kingdee** 或控制台 **Push Pending** 发送 |
 | `_kingdee_prepare_existing_document()` | 采购单推送前读金蝶 `bill_state`：存在则先按状态处理——`FCloseStatus=B` 先 `BillUnClose`，`FDocumentStatus` 为 `B/C` 先 `UnAudit`（`D/A/Z` 不能反审核，直接 Save）；反审核失败时把已反关闭的单据重新 `BillClose` 再抛错。`CancelStatus=B`（已作废）明确报错 |
 | 回读与并发 | Save 仍带 `FID` 更新原单并重新 `Submit → Audit`；回读除行数/未税与含税金额/单价外还比对逐行 `FEntryTaxRate`；推送结束时若 `kingdee_change_seq` 已变化（推送期间又改了单据），保持 `modified` 并再排一次推送，避免把新修改误标成 `audited` |
@@ -546,6 +555,8 @@ Odoo 的取消随事务回滚 —— 宁可取消不了，也不要一边取消�
 补充约定：
 
 * 发货通知单仍由金蝶下推转换生成 `FHTZD...`；转换成功后同步写回 Odoo 的 `kingdee_number` 和 `name`。
+* **采购订单编号（2026-12-26）**：`purchase.order` 创建即按 `PUR_PurchaseOrder / CGDD01_SYS` 规则取号（`CGDD` + `YYMM` + 4 位，编号日期取 `date_order`，确认/审核日期跨月不再改号），请购转采购不再跳过取号。下推转换生成的 `PUR_PurchaseOrder` 若自身编号与 Odoo 编号不同，转换后在未审核/未关闭状态带 `FID` 执行 `Save(FBillNo=Odoo 编号)` 并回读校验，两边保持同一单号；金蝶单据类型须允许手工修改单据编号，否则推送明确报错并保留转换单号，订单编号不在推送后变更。
+* **采购订单改号与合同号同步（2026-12-26）**：采购用户（`purchase.group_purchase_user`）及采购管理员可修改已确认订单编号（**Change Number** 向导或直接修改 `name`）；已推送订单改号时同步更新 `kingdee_number`、标记 `modified`，按已推送单据更新流程先反审核/反关闭再 `Save(FID + 新 FBillNo)` 写回金蝶；`contract_number` 通过分录 `FContractNo`（合同单号）发送，修改同样触发重新推送。
 * 只对已绑定启用金蝶账套的公司生效；未配置金蝶账套的公司保留原 Odoo 序列。
 * 历史已同步到金蝶的单据不回改单号；尚未推送（或推送失败）的旧单在首次成功 Save 前会自动按新规则重新编号；旧 MES 领料/成品入库/超领/退料的 `sn.code.rule` 规则在升级 `19.0.10.44` 时归档，不再参与取号。
 * 修改规则前缀、位数或重置周期后，建议在规则表单点一次 **Sync Counters from Kingdee** 对齐现有金蝶最大号。
@@ -564,3 +575,6 @@ Odoo 的取消随事务回滚 —— 宁可取消不了，也不要一边取消�
 - **分录内码刷新（19.0.10.89）**：判断请购分录可下推数量及匹配采购订单分录前，都会从金蝶请购单回读最新分录内码并写回 `purchase.request.line.kingdee_entry_id`，避免请购单重存换号后把可用分录误判为无剩余数量。
 - **下推校验失败转草稿（19.0.10.91）**：请购单已有下游单据时不能反审核修改到货日期或缺建议供应商的分录；金蝶下推改用 `IsDraftWhenSaveFail=true`，校验失败时先生成无编号的草稿目标单，再用编号规则分配订单号，按采购订单的采购日期、计划交货日期、供应商与数量带 `FID`/`FEntryID` 保存，随后提交审核。不会为已有请购单再生成补请购单，原请购分录按实际订单数量回写。
 - **已有请购单不生成补请购单（19.0.10.92）**：采购行只要引用了已有请购单，就只从该请购单转换；若该请购单在金蝶剩余可下推数量不足或无法转换，直接报错让业务调整采购订单/请购单，不再创建补请购单。补请购单仅用于采购行完全没有请购来源的情况。
+- **已有已审核检验单的复用（19.0.10.111）**：一张金蝶检验单 `QM_InspectBill` 可包含同一收料通知单多条物料分录，而 Odoo 按物料/批次拆成多张 `qms.inspection`。后续检验单查找已有检验单时，若金蝶单据已审核且对应分录的检验结果、检验/合格/不合格数量、使用决策、处置数量已与 Odoo 一致，`_kingdee_apply_inspection()` 直接复用该单据和分录回写本地身份/状态，不再尝试 `UnAudit` 重写整张已审核检验单（金蝶会以“采购收料单接收数量将小于关联入库数量”拒绝）；不一致时才走原更新流程。
+- **金蝶备注不再写入 Odoo 追溯文本（19.0.10.110）**：所有单据同步不再把 `Odoo <model> <单号>` 写入金蝶备注/说明字段（表头 `FNote`/`FDescription`、分录 `FEntryNote`/`FNoteEntry`/`FEntrynote`）；只保留业务字段本身（销售订单摘要、请购单来源/说明、单据行备注、检验 `FMemo`、费用应付单 `FAP_Remark`、价目表/BOM 备注等），业务字段为空时不写。`_kd_note_text()` / `_kingdee_note_trace()` 及各处追溯回退已删除。
+- **多张请购单合一张采购订单与已有下游请购单的就地对齐（19.0.10.108）**：金蝶一次转换可以把多张请购单的分录合并成一张采购订单（按供应商/日期分组相同即可，已实测 `CGDD26120142` 同时关联 `CGSQ26120045` 与 `CGSQ26120070` 的分录）。已有下游采购订单的请购单虽然不能反审核，但已审核单据仍可直接 `Save` 修改剩余分录的 `FSuggestSupplierId` / `FArrivalDate`（保持已审核状态），因此 `_kingdee_align_for_conversion()` 在下游已存在时改为直接保存对齐剩余分录，不再静默跳过，避免因旧供应商/过期交期导致一次转换被拆成多张草稿采购订单而匹配失败。

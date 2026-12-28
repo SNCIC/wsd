@@ -7,7 +7,7 @@ class SnPurchaseOrderRename(models.TransientModel):
 
     The RFQ reference is edited directly on the form; this wizard exists for
     the confirmed orders, where the number is otherwise frozen: the change is
-    reserved to purchase managers and leaves a tracking entry in the chatter.
+    available to purchase users and leaves a tracking entry in the chatter.
     """
 
     _name = 'sn.purchase.order.rename'
@@ -44,9 +44,10 @@ class SnPurchaseOrderRename(models.TransientModel):
 
     def action_apply(self):
         self.ensure_one()
-        if not self.env.user.has_group('purchase.group_purchase_manager'):
+        if (not self.env.user.has_group('purchase.group_purchase_user')
+                and not self.env.user.has_group('purchase.group_purchase_manager')):
             raise AccessError(_(
-                "Only purchase managers can change an order number."))
+                "Only purchase users can change an order number."))
         order = self.order_id
         new_name = (self.new_name or '').strip()
         if not new_name:

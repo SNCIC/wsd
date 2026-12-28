@@ -434,18 +434,20 @@ class PurchaseOrder(models.Model):
                 lambda order: order.state not in ('draft', 'sent'))
             if (confirmed and not self.env.context.get('sn_purchase_release_number')
                     and not self.env.su
+                    and not self.env.user.has_group('purchase.group_purchase_user')
                     and not self.env.user.has_group('purchase.group_purchase_manager')):
                 raise AccessError(_(
-                    "Only purchase managers can change the number of a "
+                    "Only purchase users can change the number of a "
                     "confirmed order."))
         return super().write(vals)
 
     def action_sn_change_number(self):
-        """Open the renumbering wizard of the order (purchase managers only)."""
+        """Open the renumbering wizard of the order (purchase users)."""
         self.ensure_one()
-        if not self.env.user.has_group('purchase.group_purchase_manager'):
+        if (not self.env.user.has_group('purchase.group_purchase_user')
+                and not self.env.user.has_group('purchase.group_purchase_manager')):
             raise AccessError(_(
-                "Only purchase managers can change an order number."))
+                "Only purchase users can change an order number."))
         if self.locked:
             raise UserError(_(
                 "Unlock %s before changing its number.", self.display_name))

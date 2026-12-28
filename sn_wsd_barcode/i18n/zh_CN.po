@@ -1237,6 +1237,7 @@ msgid "Qty Done"
 msgstr "完成数量"
 
 #. module: sn_wsd_barcode
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:sn_wsd_barcode.scrap_product_selector
 #: model_terms:ir.ui.view,arch_db:sn_wsd_barcode.stock_move_line_product_selector
 #: code:addons/sn_wsd_barcode/static/src/components/line.xml:0

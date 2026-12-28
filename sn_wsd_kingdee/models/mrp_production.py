@@ -184,6 +184,13 @@ class MrpProduction(models.Model):
         self.ensure_one()
         return [self.create_uid, self.user_id]
 
+    def _kd_approver_is_required(self):
+        return True
+
+    def _kd_approver_candidates(self):
+        self.ensure_one()
+        return self._kd_creator_candidates()
+
     def _kingdee_subcontract_stock_number(self):
         """Kingdee warehouse receiving the finished product of the subcontract order."""
         self.ensure_one()
@@ -212,7 +219,6 @@ class MrpProduction(models.Model):
         header["FOwnerTypeId"] = self._kd_owner_type(account)
         self._kd_put(header, "FOwnerId", self._kd_ref(org))
         header["FPPBOMType"] = (map_row.production_bom_type or "1").strip()
-        self._kd_put(header, "FDescription", self._kd_note_text())
         entry = {}
         self._kd_put(entry, "FMaterialId",
                      self._kd_ref(self._kd_product_number(self.product_id)))
@@ -256,7 +262,6 @@ class MrpProduction(models.Model):
         self._kd_put(header, "FOwnerTypeId", self._kd_owner_type(account))
         self._kd_put(header, "FOwnerId", self._kd_ref(self._kd_org("create")))
         header["FPPBOMType"] = (map_row.production_bom_type or "2").strip()
-        self._kd_put(header, "FDescription", self._kd_note_text())
         entry = {}
         self._kd_put(entry, "FMaterialId",
                      self._kd_ref(self._kd_product_number(self.product_id)))

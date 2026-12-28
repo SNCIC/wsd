@@ -2957,6 +2957,7 @@ msgid "View Affected Units"
 msgstr "查看受影响单品"
 
 #. module: mes_smt
+#. odoo-python
 #: code:addons/mes_smt/models/mes_station_feed.py:0
 msgid "Affected Units for Lot %s"
 msgstr "批次 %s 的受影响单品"

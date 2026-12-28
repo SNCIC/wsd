@@ -103,6 +103,8 @@ class TestKingdeeMesCore(TransactionCase):
         self.assertIn("default_route_opt_ctrl_code", account_fields)
         self.assertIn("kingdee_route_opt_ctrl_code",
                       self.env["res.config.settings"]._fields)
+        self.assertIn("kingdee_opt_ctrl_code",
+                      self.env["mes.route.node"]._fields)
 
         class FakeClient:
             def __init__(self, explicit, default):
@@ -130,6 +132,23 @@ class TestKingdeeMesCore(TransactionCase):
         self.assertEqual(
             Route._kingdee_expected_control_code(
                 FakeClient("OCC000003", "OCC000002"), "OCC000001"),
+            "OCC000003")
+
+        class FakeNode:
+            def __init__(self, code):
+                self.kingdee_opt_ctrl_code = code
+
+        # A code set on the operation node wins over account/Settings and the
+        # code Kingdee currently holds.
+        self.assertEqual(
+            Route._kingdee_expected_control_code(
+                FakeClient("OCC000003", "OCC000003"),
+                "OCC000002", FakeNode("OCC000001")),
+            "OCC000001")
+        self.assertEqual(
+            Route._kingdee_expected_control_code(
+                FakeClient("OCC000003", "OCC000003"),
+                "OCC000002", FakeNode("account")),
             "OCC000003")
         # The inbound route line parser reads the control code of the account.
         lines = Route._kingdee_route_lines(self._rows(
@@ -316,3 +335,27 @@ class TestKingdeeMesCore(TransactionCase):
         self.assertEqual(
             self.env["mes.route"].search(
                 [("kingdee_material_code", "=", "DWG-KD-009")]), route)
+
+    def test_stock_in_bin_follows_warehouse(self):
+        """The Save row writes FStockLocId after FStockId."""
+        picking = self.env["stock.picking"]
+        row = picking._kingdee_location_after_warehouse({
+            "FEntryID": 129697,
+            "FStockLocId": {"FSTOCKLOCID__FF100012": {"FNumber": "A000"}},
+            "FStockId": {"FNumber": "02.01"},
+        })
+        keys = list(row)
+        self.assertGreater(keys.index("FStockLocId"), keys.index("FStockId"))
+
+    def test_narrow_save_keeps_mapping_interaction_options(self):
+        """Creator/approver backfill Save keeps the mapping interaction flags."""
+        options = self.env["sale.order"]._kingdee_merge_narrow_save_options(
+            {"InterationFlags": "SAL_CHECKPRICESOURCEFB;SAL_DOWNPRICECHECK",
+             "IgnoreInterationFlag": "true"},
+            ["FApproverId"],
+        )
+        self.assertEqual(options["InterationFlags"],
+                         "SAL_CHECKPRICESOURCEFB;SAL_DOWNPRICECHECK")
+        self.assertEqual(options["IgnoreInterationFlag"], "true")
+        self.assertFalse(options["IsDeleteEntry"])
+        self.assertEqual(options["NeedUpDateFields"], ["FApproverId"])

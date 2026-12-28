@@ -1440,6 +1440,7 @@ msgid "Normal"
 msgstr "正常"
 
 #. module: sn_wsd_stock
+#. odoo-python
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_lot__sn_hold_state
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_product_template__sn_hold_state
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_production_lot_form_quality_hold
@@ -3008,7 +3009,9 @@ msgstr "退回组件的制造订单。"
 
 #. module: sn_wsd_stock
 #: model:ir.model.fields,help:sn_wsd_stock.field_stock_picking__sn_return_type
-msgid "Return type written on the Kingdee production return lines: good material or material returned for an incoming defect."
+msgid ""
+"Return type written on the Kingdee production return lines: good material or"
+" material returned for an incoming defect."
 msgstr "写入金蝶生产退料单明细的退料类型：良品退料或来料不良退料。"
 
 #. module: sn_wsd_stock
@@ -3018,12 +3021,16 @@ msgstr "将组件退回仓库的员工。"
 
 #. module: sn_wsd_stock
 #: model:ir.model.fields,help:sn_wsd_stock.field_stock_picking__sn_production_return
-msgid "The transfer is a production return: components sent back from the workshop store to the warehouse stock."
+msgid ""
+"The transfer is a production return: components sent back from the workshop "
+"store to the warehouse stock."
 msgstr "该调拨为生产退料单：组件从车间库位退回仓库库存。"
 
 #. module: sn_wsd_stock
 #: model:ir.model.fields,help:sn_wsd_stock.field_stock_warehouse__sn_production_return_type_id
-msgid "Operation type of the production returns: unused components sent back from the workshop store to the stock."
+msgid ""
+"Operation type of the production returns: unused components sent back from "
+"the workshop store to the stock."
 msgstr "生产退料单的作业类型：未使用组件从车间库位退回库存。"
 
 #. module: sn_wsd_stock
@@ -3035,13 +3042,17 @@ msgstr "%(name)s 生产退料单序列"
 #. module: sn_wsd_stock
 #. odoo-python
 #: code:addons/sn_wsd_stock/models/production_return.py:0
-msgid "The manufacturing order %(order)s belongs to another company than the transfer %(document)s."
+msgid ""
+"The manufacturing order %(order)s belongs to another company than the "
+"transfer %(document)s."
 msgstr "制造订单 %(order)s 与调拨单 %(document)s 不属于同一公司。"
 
 #. module: sn_wsd_stock
 #. odoo-python
 #: code:addons/sn_wsd_stock/models/production_return.py:0
-msgid "Select the manufacturing order of the production return %s before validating it."
+msgid ""
+"Select the manufacturing order of the production return %s before validating"
+" it."
 msgstr "验证前请为生产退料单 %s 选择制造订单。"
 
 #. module: sn_wsd_stock
@@ -3077,13 +3088,16 @@ msgstr "制造订单 %s 没有拣取组件作业类型。"
 #. module: sn_wsd_stock
 #. odoo-python
 #: code:addons/sn_wsd_stock/models/production_return.py:0
-msgid "The manufacturing order %s has no completed material issue to return from."
+msgid ""
+"The manufacturing order %s has no completed material issue to return from."
 msgstr "制造订单 %s 没有已完成的领料单可供退料。"
 
 #. module: sn_wsd_stock
 #. odoo-python
 #: code:addons/sn_wsd_stock/models/production_return.py:0
-msgid "No component of the manufacturing order %s is left on the workshop side to return."
+msgid ""
+"No component of the manufacturing order %s is left on the workshop side to "
+"return."
 msgstr "制造订单 %s 没有仍留在车间侧可退回的组件。"
 
 #. module: sn_wsd_stock
@@ -3179,9 +3193,7 @@ msgstr "退料线边库位"
 #. module: sn_wsd_stock
 #: model:ir.model.fields,help:sn_wsd_stock.field_mrp_workcenter__return_location_id
 msgid ""
-"Default destination location under warehouse stock for leftover "
-"production returns (e.g. WH/Stock/SMT-LINE). Inherited upward "
-"through parent work centers when left empty."
-msgstr ""
-"生产余料退库在仓库库存下的默认目的库位（如 WH/Stock/SMT-LINE）。"
-"留空时逐级向上继承父工作中心的配置。"
+"Default destination location under warehouse stock for leftover production "
+"returns (e.g. WH/Stock/SMT-LINE). Inherited upward through parent work "
+"centers when left empty."
+msgstr "生产余料退库在仓库库存下的默认目的库位（如 WH/Stock/SMT-LINE）。留空时逐级向上继承父工作中心的配置。"

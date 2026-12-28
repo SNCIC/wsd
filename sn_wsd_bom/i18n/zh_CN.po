@@ -744,6 +744,7 @@ msgstr "损耗率"
 
 #. module: sn_wsd_bom
 #. odoo-python
+#. odoo-javascript
 #: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_line_batch_update__loss_rate
 #: model_terms:ir.ui.view,arch_db:sn_wsd_bom.report_mrp_bom_inherit_sn_wsd_bom
 #: code:addons/sn_wsd_bom/models/bom_export.py:0
@@ -1114,6 +1115,7 @@ msgid "Child Specification"
 msgstr "子项规格型号"
 
 #. module: sn_wsd_bom
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_plm_bom_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_plm_bom_search
 #: code:addons/sn_wsd_bom/models/mrp_bom_line.py:0

@@ -131,6 +131,14 @@ COMMON_CONTACT_FORM_ID = "BD_CommonContact"
 PRICE_LIST_FORM_ID = "PUR_PriceCategory"
 PRICE_ADJUST_FORM_ID = "PUR_PAT"
 
+# Purchase order new change order (PUR_POXChange): the account enabled this
+# change mode (254 audited and effective documents on 2026-12-28, no document of
+# the legacy PUR_POChange). A change is a versioned document numbered
+# ``<order number>_V001``; it carries the changed lines with their type (A add,
+# B modify, C delete) and old values, and updates the purchase order when the
+# operation ``TakeEffect`` makes it effective.
+PURCHASE_ORDER_CHANGE_FORM_ID = "PUR_POXChange"
+
 # ``FPaReason`` of an adjustment: assistant data of this account (group ``CGTJYY``),
 # read on 2026-12-08. A plain Selection on the Odoo side, because the account keeps
 # these three values as a closed list rather than as a record to create.
@@ -804,7 +812,9 @@ class SnWsdKingdeeClient(models.AbstractModel):
         ``Effectitve`` is the same kind of operation and is served the same way. The
         spelling is the one the account itself publishes in its metadata (采购调价表
         operation 生效): it is a typo of the account, and "fixing" it here would make
-        the call fail.
+        the call fail. ``TakeEffect`` is the effective operation of the purchase order
+        new change order (``PUR_POXChange``), spelled that way in the account
+        metadata.
 
         ``Cancel`` (void), ``Uncancel`` (un-void), ``BillClose`` (close the whole
         document) and ``BillUnClose`` (un-close it) are business operations of a
@@ -816,7 +826,7 @@ class SnWsdKingdeeClient(models.AbstractModel):
         audit; it is a named method of the SDK like ``UnAudit``.
         """
         if api_name not in ("Submit", "Audit", "UnAudit", "Delete", "Forbid", "Enable",
-                            "Effectitve", "Cancel", "Uncancel", "BillClose",
+                            "Effectitve", "TakeEffect", "Cancel", "Uncancel", "BillClose",
                             "BillUnClose", "CancelAssign"):
             raise ValueError("Unsupported bill action: %s" % api_name)
         payload = {
@@ -827,7 +837,7 @@ class SnWsdKingdeeClient(models.AbstractModel):
             "NetworkCtrl": "",
             "IgnoreInterationFlag": "",
         }
-        if api_name in ("Forbid", "Enable", "Effectitve"):
+        if api_name in ("Forbid", "Enable", "Effectitve", "TakeEffect"):
             payload["PkEntryIds"] = []
             return self._call(
                 api_name,

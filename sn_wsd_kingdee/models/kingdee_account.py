@@ -87,6 +87,23 @@ class SnWsdKingdeeAccount(models.Model):
     )
 
     # ------------------------------------------------------------------
+    # Approver of material issues
+    # ------------------------------------------------------------------
+    role_approver_kingdee_id = fields.Char(
+        string="Role Approver Kingdee User ID",
+        help="FUserId of the shared warehouse keeper account used as approver "
+             "of a material issue when its Odoo validator has no Kingdee user "
+             "mapping of its own on this account, or is mapped to a shared role "
+             "account. The material issue approver is its warehouse keeper, not "
+             "its creator.",
+    )
+    role_approver_name = fields.Char(
+        string="Role Approver Name",
+        help="Display name of the warehouse keeper account above, kept for "
+             "reference.",
+    )
+
+    # ------------------------------------------------------------------
     # Credentials (same five values the WebAPI login needs)
     # ------------------------------------------------------------------
     server_url = fields.Char(

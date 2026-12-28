@@ -42,11 +42,13 @@ msgid "Small Rack Locations"
 msgstr "小料架库位"
 
 #. module: sn_wsd_picklight
+#. odoo-python
 #: code:addons/sn_wsd_picklight/models/stock_move_line.py:0
 msgid "Completed or cancelled operation lines cannot be allocated."
 msgstr "已完成或已取消的操作明细无法分配库位。"
 
 #. module: sn_wsd_picklight
+#. odoo-python
 #: code:addons/sn_wsd_picklight/models/stock_move_line.py:0
 msgid "Generate internal batches before allocating rack locations: %s"
 msgstr "请先生成内部批次，再分配库位：%s"
@@ -57,11 +59,13 @@ msgid "Large Rack"
 msgstr "大料架"
 
 #. module: sn_wsd_picklight
+#. odoo-python
 #: code:addons/sn_wsd_picklight/models/stock_move_line.py:0
 msgid "No active picklight locations are configured for this rack type."
 msgstr "此料架类型尚未配置启用的电子料架库位。"
 
 #. module: sn_wsd_picklight
+#. odoo-python
 #: code:addons/sn_wsd_picklight/models/stock_move_line.py:0
 #, python-format
 msgid ""
@@ -80,6 +84,7 @@ msgid "Shelf Type"
 msgstr "料架类型"
 
 #. module: sn_wsd_picklight
+#. odoo-python
 #: code:addons/sn_wsd_picklight/models/stock_move_line.py:0
 msgid "The selected operation lines already have picklight locations."
 msgstr "所选操作明细已指定电子料架库位。"
@@ -133,6 +138,7 @@ msgid "Stop Picklight"
 msgstr "停止按灯拣选"
 
 #. module: sn_wsd_picklight
+#. odoo-python
 #: code:addons/sn_wsd_picklight/models/stock_picking.py:0
 #: model:ir.model.fields,field_description:sn_wsd_picklight.field_stock_picking__picklight_command_ids
 msgid "Picklight Commands"
@@ -551,6 +557,7 @@ msgid "No picklight location is mapped to this transfer source location."
 msgstr "该调拨单的源库位没有映射按灯库位。"
 
 #. module: sn_wsd_picklight
+#. odoo-python
 #: code:addons/sn_wsd_picklight/models/stock_move.py:0
 msgid "No picklight location is mapped to this receipt destination location."
 msgstr "该收货操作的目标库位没有映射电子料架库位。"

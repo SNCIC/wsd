@@ -74,6 +74,9 @@
         <field name="model">mes.route</field>
         <field name="inherit_id" ref="mes_core.mes_route_view_form"/>
         <field name="arch" type="xml">
+            <xpath expr="//field[@name='node_ids']/list/field[@name='piece_unit_price']" position="after">
+                <field name="kingdee_opt_ctrl_code" optional="show"/>
+            </xpath>
             <xpath expr="//notebook" position="inside">
                 <page string="Kingdee" name="kingdee">
                     <group>
@@ -181,9 +184,83 @@
         <field name="model">mes.route.node</field>
         <field name="inherit_id" ref="mes_core.view_mes_route_detail_list"/>
         <field name="arch" type="xml">
+            <xpath expr="//list/field[@name='material_specification']" position="after">
+                <field name="route_document_status" optional="show"/>
+                <field name="route_forbid_status" optional="show"/>
+                <field name="route_process_type" optional="show"/>
+                <field name="route_group" optional="show"/>
+                <field name="route_group_category_id" column_invisible="1"/>
+                <field name="route_unit" optional="show"/>
+            </xpath>
+            <xpath expr="//list/field[@name='sequence']" position="before">
+                <field name="kingdee_seq_number" optional="show"/>
+                <field name="kingdee_seq_name" optional="show"/>
+                <field name="kingdee_seq_type" optional="show"/>
+            </xpath>
+            <xpath expr="//list/field[@name='name']" position="before">
+                <field name="kingdee_department" optional="show"/>
+            </xpath>
+            <xpath expr="//list/field[@name='name']" position="after">
+                <field name="kingdee_description" optional="show"/>
+                <field name="kingdee_activity1_name" optional="show"/>
+                <field name="kingdee_activity1_qty" optional="show"/>
+                <field name="kingdee_activity1_unit" optional="show"/>
+                <field name="kingdee_activity2_name" optional="show"/>
+                <field name="kingdee_activity2_qty" optional="show"/>
+                <field name="kingdee_activity2_unit" optional="show"/>
+                <field name="kingdee_oper_unit" optional="show"/>
+                <field name="route_material_group" optional="show"/>
+            </xpath>
             <xpath expr="//list/field[@name='route_state']" position="after">
-                <field name="kingdee_sync_state" optional="show"/>
+                <field name="kingdee_sync_state" optional="hide"/>
                 <field name="kingdee_dirty" optional="hide"/>
+            </xpath>
+            <xpath expr="//list/field[@name='piece_unit_price']" position="after">
+                <field name="route_review_state" optional="show"/>
+                <field name="kingdee_opt_ctrl_code" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_mes_route_detail_search_kingdee" model="ir.ui.view">
+        <field name="name">mes.route.node.route.detail.search.inherit.sn.wsd.kingdee</field>
+        <field name="model">mes.route.node</field>
+        <field name="inherit_id" ref="mes_core.view_mes_route_detail_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <field name="route_document_status"/>
+                <field name="route_process_type"/>
+                <field name="route_group"/>
+                <field name="kingdee_department"/>
+                <separator/>
+                <filter name="kingdee_audited" string="Audited Route"
+                        domain="[('route_document_status', '=', 'C')]"/>
+                <filter name="kingdee_created" string="Created"
+                        domain="[('route_document_status', '=', 'A')]"/>
+                <filter name="kingdee_under_review" string="Under Review"
+                        domain="[('route_document_status', '=', 'B')]"/>
+                <filter name="kingdee_disabled" string="Disabled"
+                        domain="[('route_forbid_status', '=', 'B')]"/>
+                <filter name="kingdee_enabled" string="Enabled"
+                        domain="[('route_forbid_status', '=', 'A')]"/>
+                <filter name="kingdee_reviewed" string="Reviewed"
+                        domain="[('route_review_state', '=', '1')]"/>
+            </xpath>
+            <xpath expr="//search/group" position="inside">
+                <filter name="group_kingdee_process_type" string="Process Type"
+                        context="{'group_by': 'route_process_type'}"/>
+                <filter name="group_kingdee_document_status" string="Document Status"
+                        context="{'group_by': 'route_document_status'}"/>
+                <filter name="group_kingdee_route_group" string="Route Group"
+                        context="{'group_by': 'route_group_category_id'}"/>
+                <filter name="group_kingdee_department" string="Processing Department"
+                        context="{'group_by': 'kingdee_department'}"/>
+            </xpath>
+            <xpath expr="//search/group" position="after">
+                <searchpanel view_types="list">
+                    <field name="route_group_category_id" string="Route Group"
+                           icon="fa-th-list" enable_counters="1" limit="0"/>
+                </searchpanel>
             </xpath>
         </field>
     </record>
