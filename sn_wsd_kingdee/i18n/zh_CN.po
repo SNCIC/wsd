@@ -12495,3 +12495,14 @@ msgstr "采购订单变更单"
 #: model:ir.model,name:sn_wsd_kingdee.model_sn_purchase_order_change_line
 msgid "Purchase Order Change Line"
 msgstr "采购订单变更行"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_request.py:0
+msgid "Aligned the remaining entries in Kingdee: downstream documents already exist, so the requisition stays audited."
+msgstr "已在金蝶中对齐剩余分录：下游单据已存在，因此请购单保持已审核状态。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_order_change__partner_id
+msgid "You can find a vendor by its Name, TIN, Email or Internal Reference."
+msgstr "你可以通过名称、TIN、电子邮件或内部参考找到一个供应商。"
