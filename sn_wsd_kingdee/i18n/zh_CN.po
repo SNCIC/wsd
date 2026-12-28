@@ -11851,8 +11851,8 @@ msgid "Cannot find the Kingdee entries of purchase order line %(line)s (%(produc
 msgstr "找不到采购订单行 %(line)s（%(product)s）对应的金蝶分录：请先从金蝶刷新订单再删除。"
 
 #. module: sn_wsd_kingdee
-#: model:ir.ui.menu,name:sn_wsd_kingdee.menu_sn_purchase_order_change
-#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_order_change_form
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_purchase_order__sn_change_ids
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_purchase_order_form_po_change
 msgid "Change Orders"
 msgstr "变更单"
 
@@ -11906,6 +11906,7 @@ msgstr "启用变更单"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_purchase_order__sn_po_change_locked
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_purchase_order_line__sn_change_locked
 msgid "Change Order Locked"
 msgstr "变更单锁定"
 
@@ -12121,17 +12122,20 @@ msgstr "预计到货"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_res_company__sn_po_change_enabled
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_res_config_settings__sn_po_change_enabled
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.res_config_settings_view_form_kingdee
 msgid "Purchase Order Change Orders"
 msgstr "采购订单变更单"
 
 #. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_purchase_order__sn_po_change_enabled
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_res_company__sn_po_change_enabled
 msgid "When enabled, the fields Kingdee lets change only through a change order can no longer be edited directly on a confirmed purchase order that exists in Kingdee: the buyer requests a change and makes it effective through a change order, which is synchronized to Kingdee as PUR_POXChange."
 msgstr "启用后，金蝶仅允许通过变更单修改的字段不能再在已确认且存在于金蝶的采购订单上直接编辑：采购员需发起变更单并使其生效，变更单将同步到金蝶（PUR_POXChange）。"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_res_company__sn_po_change_manual_effect
-#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.res_config_settings_view_form_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_res_config_settings__sn_po_change_manual_effect
 msgid "Make Purchase Order Changes Effective Manually"
 msgstr "手动使采购订单变更生效"
 
@@ -12301,11 +12305,16 @@ msgstr "产品 %s 属于其他公司。"
 #. module: sn_wsd_kingdee
 #. odoo-python
 #: code:addons/sn_wsd_kingdee/models/purchase_order_change.py:0
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.res_config_settings_view_form_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_order_change_form
 msgid "Purchase Order Change"
 msgstr "采购订单变更单"
 
 #. module: sn_wsd_kingdee
 #: model:ir.actions.act_window,name:sn_wsd_kingdee.action_sn_purchase_order_change
+#: model:ir.ui.menu,name:sn_wsd_kingdee.menu_sn_purchase_order_change
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_order_change_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_order_change_search
 msgid "Purchase Order Changes"
 msgstr "采购订单变更单"
 
@@ -12471,3 +12480,18 @@ msgstr "要求已确认的采购订单通过变更单修改，不能直接编辑
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_res_config_settings__sn_po_change_manual_effect
 msgid "Approval of a change order no longer makes it effective directly."
 msgstr "审核变更单后不再直接生效。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.constraint,message:sn_wsd_kingdee.constraint_sn_purchase_order_change_sn_name_unique
+msgid "The change order number must be unique."
+msgstr "变更单编号必须唯一。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model,name:sn_wsd_kingdee.model_sn_purchase_order_change
+msgid "Purchase Order Change Order"
+msgstr "采购订单变更单"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model,name:sn_wsd_kingdee.model_sn_purchase_order_change_line
+msgid "Purchase Order Change Line"
+msgstr "采购订单变更行"
