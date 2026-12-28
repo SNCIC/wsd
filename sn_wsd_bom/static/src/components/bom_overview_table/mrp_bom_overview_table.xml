@@ -40,25 +40,35 @@
             <td class="text-end"/>
         </xpath>
 
-        <!-- Hierarchy number column, left of the product name. The product
-             itself is 1, its components 1.1, 1.2. Inserted last so that no
-             unnamed cell selector matches these cells. -->
+        <!-- Hierarchy number and material code columns, left of the product
+             name. The product itself is 1, its components 1.1, 1.2. -->
         <xpath expr="//th[@name='th_mrp_bom_h']" position="before">
             <th class="text-nowrap">Level</th>
-            <th>Image</th>
             <th>Material Code</th>
         </xpath>
 
         <xpath expr="//td[@name='td_mrp_bom_f']" position="before">
             <td name="td_mrp_bom_seq_f"/>
-            <td name="td_mrp_bom_image_f"/>
             <td name="td_mrp_bom_code_f"/>
         </xpath>
 
         <xpath expr="//td[@name='td_mrp_bom_b']" position="before">
             <td name="td_mrp_bom_seq_b"/>
-            <td name="td_mrp_bom_image_b"/>
             <td name="td_mrp_bom_code_b"/>
+        </xpath>
+
+        <!-- The product picture is the last column of the table, after the
+             cost and attachments columns. -->
+        <xpath expr="//thead/tr/th[last()]" position="after">
+            <th>Image</th>
+        </xpath>
+
+        <xpath expr="//tr[td[@name='td_mrp_bom_f']]/td[last()]" position="after">
+            <td name="td_mrp_bom_image_f"/>
+        </xpath>
+
+        <xpath expr="//tr[td[@name='td_mrp_bom_b']]/td[last()]" position="after">
+            <td name="td_mrp_bom_image_b"/>
         </xpath>
     </t>
 
