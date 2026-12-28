@@ -28,6 +28,15 @@ class MaintenanceRequest(models.Model):
         check_company=True,
         index='btree_not_null',
     )
+    pm_item_ids = fields.One2many(
+        'eam.pm.line',
+        'request_id',
+        string='PM Items',
+    )
+    pm_items_all_qualified = fields.Boolean(
+        string='All PM Items Qualified',
+        compute='_compute_pm_items_all_qualified',
+    )
     downtime_log_id = fields.Many2one(
         'mes.downtime.log',
         string='OEE Downtime Log',
@@ -84,6 +93,11 @@ class MaintenanceRequest(models.Model):
             else:
                 req.state = 'in_progress'
 
+    @api.depends('pm_item_ids', 'pm_item_ids.result')
+    def _compute_pm_items_all_qualified(self):
+        for req in self:
+            req.pm_items_all_qualified = all(req.pm_item_ids.mapped(lambda l: l.result == 'pass'))
+
     @api.depends('repair_start_time', 'repair_end_time', 'downtime_log_id.duration_min')
     def _compute_mttr_minutes(self):
         for req in self:
@@ -128,6 +142,19 @@ class MaintenanceRequest(models.Model):
         return requests
 
     def write(self, vals):
+        # Moving a request into a done stage requires every mandatory PM item
+        # result to be Pass first (Pending or Fail blocks completion).
+        if vals.get('stage_id'):
+            stage = self.env['maintenance.stage'].browse(vals['stage_id'])
+            if stage.done:
+                for req in self:
+                    for line in req.pm_item_ids:
+                        if line.is_mandatory and line.result != 'pass':
+                            raise UserError(_(
+                                'Mandatory PM item "%(item)s" on %(req)s is not qualified yet.',
+                                item=line.name,
+                                req=req.name,
+                            ))
         res = super().write(vals)
         # Odoo 19 expresses request closure through stage/archive instead of a
         # 'state' field: writing archive=True cancels the request, while moving
@@ -255,3 +282,64 @@ class MaintenanceRequest(models.Model):
             'view_mode': 'list,form',
             'domain': [('eam_request_id', '=', self.id)],
         }
+
+
+class EamPmLine(models.Model):
+    _name = 'eam.pm.line'
+    _description = 'EAM PM Line'
+    _order = 'sequence, id'
+
+    request_id = fields.Many2one(
+        'maintenance.request',
+        string='Maintenance Request',
+        required=True,
+        ondelete='cascade',
+        index=True,
+    )
+    sequence = fields.Integer(string='Sequence', default=10)
+    name = fields.Char(string='PM Item', required=True)
+    check_method = fields.Char(string='Check Method')
+    standard_desc = fields.Char(string='Standard / Criteria')
+    value_type = fields.Selection(
+        [
+            ('pass_fail', 'Pass / Fail'),
+            ('numeric', 'Numeric Range'),
+        ],
+        string='Input Type',
+        default='pass_fail',
+        required=True,
+    )
+    min_val = fields.Float(string='Min Value', digits=(16, 4))
+    max_val = fields.Float(string='Max Value', digits=(16, 4))
+    uom = fields.Char(string='Unit')
+    is_mandatory = fields.Boolean(string='Mandatory', default=True)
+    has_measured_val = fields.Boolean(string='Value Entered', default=False)
+    measured_val = fields.Float(string='Measured Value', digits=(16, 4))
+    result = fields.Selection(
+        [
+            ('pending', 'Pending'),
+            ('pass', 'Pass'),
+            ('fail', 'Fail'),
+        ],
+        string='Result',
+        default='pass',
+        required=True,
+        help='Defaults to Pass: operators only mark the items that fail.',
+    )
+    note = fields.Char(string='Note')
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if 'measured_val' in vals and vals['measured_val'] is not False and vals['measured_val'] is not None:
+                vals['has_measured_val'] = True
+        return super().create(vals_list)
+
+    def write(self, vals):
+        if 'measured_val' in vals and vals['measured_val'] is not False and vals['measured_val'] is not None:
+            vals = dict(vals, has_measured_val=True)
+        res = super().write(vals)
+        if 'measured_val' in vals and 'result' not in vals:
+            for line in self.filtered(lambda l: l.value_type == 'numeric' and l.has_measured_val):
+                line.result = 'pass' if line.min_val <= line.measured_val <= line.max_val else 'fail'
+        return res

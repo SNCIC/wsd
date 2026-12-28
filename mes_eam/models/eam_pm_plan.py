@@ -6,6 +6,70 @@ from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
 
+class EamPmTemplate(models.Model):
+    _name = 'eam.pm.template'
+    _description = 'EAM PM Template'
+    _order = 'name, id'
+    _check_company_auto = True
+
+    name = fields.Char(string='Template Name', required=True)
+    code = fields.Char(string='Template Code', copy=False, index='btree_not_null')
+    active = fields.Boolean(default=True)
+    equipment_category_id = fields.Many2one(
+        'maintenance.equipment.category',
+        string='Equipment Category',
+        check_company=True,
+    )
+    item_ids = fields.One2many(
+        'eam.pm.template.item',
+        'template_id',
+        string='PM Items',
+        copy=True,
+    )
+    company_id = fields.Many2one(
+        'res.company',
+        string='Company',
+        default=lambda self: self.env.company,
+    )
+
+
+class EamPmTemplateItem(models.Model):
+    _name = 'eam.pm.template.item'
+    _description = 'EAM PM Template Item'
+    _order = 'sequence, id'
+
+    template_id = fields.Many2one(
+        'eam.pm.template',
+        string='Template',
+        required=True,
+        ondelete='cascade',
+        index=True,
+    )
+    sequence = fields.Integer(string='Sequence', default=10)
+    name = fields.Char(string='PM Item', required=True)
+    check_method = fields.Char(string='Check Method')
+    standard_desc = fields.Char(string='Standard / Criteria')
+    value_type = fields.Selection(
+        [
+            ('pass_fail', 'Pass / Fail'),
+            ('numeric', 'Numeric Range'),
+        ],
+        string='Input Type',
+        default='pass_fail',
+        required=True,
+    )
+    min_val = fields.Float(string='Min Value', digits=(16, 4))
+    max_val = fields.Float(string='Max Value', digits=(16, 4))
+    uom = fields.Char(string='Unit')
+    is_mandatory = fields.Boolean(string='Mandatory', default=True)
+
+    @api.constrains('value_type', 'min_val', 'max_val')
+    def _check_numeric_range(self):
+        for item in self:
+            if item.value_type == 'numeric' and item.min_val > item.max_val:
+                raise ValidationError(_('Min value cannot be greater than max value on item %s.', item.name))
+
+
 class EamPmPlan(models.Model):
     _name = 'eam.pm.plan'
     _description = 'EAM Preventive Maintenance Plan (Calendar & Counter)'
@@ -80,6 +144,17 @@ class EamPmPlan(models.Model):
     overdue_grace_counter = fields.Float(string='Overdue Grace (Counter)', default=0.0)
 
     instruction_text = fields.Html(string='PM Instructions')
+    template_id = fields.Many2one(
+        'eam.pm.template',
+        string='PM Item Template',
+        check_company=True,
+    )
+    item_ids = fields.One2many(
+        'eam.pm.plan.item',
+        'pm_plan_id',
+        string='PM Items',
+        copy=True,
+    )
     request_ids = fields.One2many('maintenance.request', 'pm_plan_id', string='Generated PM Requests')
     last_request_id = fields.Many2one('maintenance.request', string='Latest PM Request', readonly=True)
     is_due = fields.Boolean(string='PM Due', compute='_compute_is_due')
@@ -134,6 +209,46 @@ class EamPmPlan(models.Model):
             )
             plan.is_due = bool(cal_due or cnt_due)
 
+    @api.onchange('template_id')
+    def _onchange_template_id(self):
+        """Bring template PM items into the plan lines as soon as the template is picked."""
+        self.item_ids = [
+            fields.Command.create({
+                'sequence': item.sequence,
+                'name': item.name,
+                'check_method': item.check_method,
+                'standard_desc': item.standard_desc,
+                'value_type': item.value_type,
+                'min_val': item.min_val,
+                'max_val': item.max_val,
+                'uom': item.uom,
+                'is_mandatory': item.is_mandatory,
+            })
+            for item in self.template_id.item_ids
+        ] or [(5, 0, 0)]
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        """Fill plan items from the template as a fallback when only the template is given."""
+        for vals in vals_list:
+            if not vals.get('item_ids') and vals.get('template_id'):
+                template = self.env['eam.pm.template'].browse(vals['template_id'])
+                vals['item_ids'] = [
+                    fields.Command.create({
+                        'sequence': item.sequence,
+                        'name': item.name,
+                        'check_method': item.check_method,
+                        'standard_desc': item.standard_desc,
+                        'value_type': item.value_type,
+                        'min_val': item.min_val,
+                        'max_val': item.max_val,
+                        'uom': item.uom,
+                        'is_mandatory': item.is_mandatory,
+                    })
+                    for item in template.item_ids
+                ]
+        return super().create(vals_list)
+
     def _is_overdue_for_lock(self, check_date=None):
         self.ensure_one()
         if not self.active or not self.lock_on_overdue:
@@ -179,6 +294,20 @@ class EamPmPlan(models.Model):
                         'pm_plan_id': plan.id,
                         'auto_create_downtime': False,
                         'instruction_text': plan.instruction_text,
+                        'pm_item_ids': [
+                            fields.Command.create({
+                                'sequence': i.sequence,
+                                'name': i.name,
+                                'check_method': i.check_method,
+                                'standard_desc': i.standard_desc,
+                                'value_type': i.value_type,
+                                'min_val': i.min_val,
+                                'max_val': i.max_val,
+                                'uom': i.uom,
+                                'is_mandatory': i.is_mandatory,
+                            })
+                            for i in plan.item_ids
+                        ],
                         'description': _('Auto-triggered PM (%s).', reason),
                         'company_id': plan.company_id.id,
                     }
@@ -214,3 +343,40 @@ class EamPmPlan(models.Model):
     def _cron_check_pm_plans(self):
         plans = self.search([('active', '=', True)])
         plans.action_check_and_trigger()
+
+
+class EamPmPlanItem(models.Model):
+    _name = 'eam.pm.plan.item'
+    _description = 'EAM PM Plan Item'
+    _order = 'sequence, id'
+
+    pm_plan_id = fields.Many2one(
+        'eam.pm.plan',
+        string='PM Plan',
+        required=True,
+        ondelete='cascade',
+        index=True,
+    )
+    sequence = fields.Integer(string='Sequence', default=10)
+    name = fields.Char(string='PM Item', required=True)
+    check_method = fields.Char(string='Check Method')
+    standard_desc = fields.Char(string='Standard / Criteria')
+    value_type = fields.Selection(
+        [
+            ('pass_fail', 'Pass / Fail'),
+            ('numeric', 'Numeric Range'),
+        ],
+        string='Input Type',
+        default='pass_fail',
+        required=True,
+    )
+    min_val = fields.Float(string='Min Value', digits=(16, 4))
+    max_val = fields.Float(string='Max Value', digits=(16, 4))
+    uom = fields.Char(string='Unit')
+    is_mandatory = fields.Boolean(string='Mandatory', default=True)
+
+    @api.constrains('value_type', 'min_val', 'max_val')
+    def _check_numeric_range(self):
+        for item in self:
+            if item.value_type == 'numeric' and item.min_val > item.max_val:
+                raise ValidationError(_('Min value cannot be greater than max value on item %s.', item.name))

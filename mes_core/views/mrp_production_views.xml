@@ -92,6 +92,7 @@
                         <group>
                             <field name="mes_unit_count"/>
                             <field name="mes_output_qty"/>
+                            <field name="mes_picking_status"/>
                             <field name="mes_done_unit_count"/>
                             <field name="mes_scrapped_unit_count"/>
                         </group>
@@ -147,6 +148,21 @@
             </field>
             <field name="product_qty" position="after">
                 <field name="mes_output_qty" optional="show"/>
+            </field>
+            <field name="components_availability" position="after">
+                <field name="mes_picking_status" optional="show"
+                       decoration-danger="mes_picking_status == 'pending'"
+                       decoration-warning="mes_picking_status == 'partial'"
+                       decoration-success="mes_picking_status == 'done'"/>
+            </field>
+            <!-- Icon-only columns (activity exception, delay-alert popover):
+                 mostly empty, they read as stray blank columns next to the
+                 picking status. Keep them out of the default layout. -->
+            <field name="activity_exception_decoration" position="attributes">
+                <attribute name="column_invisible">True</attribute>
+            </field>
+            <field name="json_popover" position="attributes">
+                <attribute name="column_invisible">True</attribute>
             </field>
             <!-- Planned start (renamed) + manually maintained planned finish next to it.
                  Native date_finished keeps its neutral "End" label: expected finish

@@ -19,6 +19,12 @@
             <field name="domain_force">[('company_id', 'in', company_ids)]</field>
         </record>
 
+        <record id="rule_eam_pm_template_company" model="ir.rule">
+            <field name="name">eam.pm.template multi-company</field>
+            <field name="model_id" ref="model_eam_pm_template"/>
+            <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+        </record>
+
         <record id="rule_eam_calibration_record_company" model="ir.rule">
             <field name="name">eam.calibration.record multi-company</field>
             <field name="model_id" ref="model_eam_calibration_record"/>

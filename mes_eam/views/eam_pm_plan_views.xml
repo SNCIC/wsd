@@ -35,6 +35,7 @@
                             <field name="equipment_id"/>
                             <field name="workcenter_id" readonly="1"/>
                             <field name="maintenance_team_id"/>
+                            <field name="template_id"/>
                             <field name="trigger_type"/>
                             <field name="active"/>
                         </group>
@@ -61,6 +62,21 @@
                         </group>
                     </group>
                     <notebook>
+                        <page string="PM Items" name="pm_items">
+                            <field name="item_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="check_method"/>
+                                    <field name="standard_desc"/>
+                                    <field name="value_type"/>
+                                    <field name="min_val"/>
+                                    <field name="max_val"/>
+                                    <field name="uom"/>
+                                    <field name="is_mandatory"/>
+                                </list>
+                            </field>
+                        </page>
                         <page string="Instructions" name="instructions">
                             <field name="instruction_text"/>
                         </page>
@@ -99,6 +115,75 @@
     <record id="eam_pm_plan_action" model="ir.actions.act_window">
         <field name="name">PM Plans</field>
         <field name="res_model">eam.pm.plan</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="eam_pm_template_view_list" model="ir.ui.view">
+        <field name="name">eam.pm.template.list</field>
+        <field name="model">eam.pm.template</field>
+        <field name="arch" type="xml">
+            <list string="PM Item Templates">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="equipment_category_id"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="eam_pm_template_view_form" model="ir.ui.view">
+        <field name="name">eam.pm.template.form</field>
+        <field name="model">eam.pm.template</field>
+        <field name="arch" type="xml">
+            <form string="PM Item Template">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                        </group>
+                        <group>
+                            <field name="equipment_category_id"/>
+                            <field name="active"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="PM Items" name="pm_items">
+                            <field name="item_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="check_method"/>
+                                    <field name="standard_desc"/>
+                                    <field name="value_type"/>
+                                    <field name="min_val"/>
+                                    <field name="max_val"/>
+                                    <field name="uom"/>
+                                    <field name="is_mandatory"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="eam_pm_template_view_search" model="ir.ui.view">
+        <field name="name">eam.pm.template.search</field>
+        <field name="model">eam.pm.template</field>
+        <field name="arch" type="xml">
+            <search string="PM Item Templates">
+                <field name="name"/>
+                <field name="equipment_category_id"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="eam_pm_template_action" model="ir.actions.act_window">
+        <field name="name">PM Item Templates</field>
+        <field name="res_model">eam.pm.template</field>
         <field name="view_mode">list,form</field>
     </record>
 </odoo>
