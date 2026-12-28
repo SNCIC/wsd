@@ -51,6 +51,7 @@ RETRY_DELAYS = (10, 30, 120, 360, 1440)
 # words them in Chinese; the SDK does not give a machine readable code for them.
 BENIGN_ACTION_ERRORS = (
     "已提交", "已经提交", "已审核", "已经审核", "重复提交", "重复审核",
+    "只有暂存、创建和重新审核的数据才允许提交",
     "already submitted", "already audited",
 )
 
