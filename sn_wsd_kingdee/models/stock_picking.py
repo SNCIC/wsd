@@ -31,7 +31,7 @@ import logging
 from odoo import SUPERUSER_ID, _, api, fields, models
 from odoo.exceptions import UserError
 
-from .kingdee_client import MATERIAL_FORM_ID
+from .kingdee_client import MATERIAL_FORM_ID, STOCK_FLEX_DIMENSIONS, STOCK_FLEX_FORM_ID
 from .kingdee_sync_mixin import CLIENT_MODEL, KINGDEE_SYNC_STATES
 
 _logger = logging.getLogger(__name__)
@@ -86,11 +86,6 @@ INVENTORY_QUERY_FIELDS = (
 BATCH_FORM_ID = "BD_BatchMainFile"
 BATCH_QUERY_FIELDS = "FNumber,FMaterialID.FNumber"
 MATERIAL_BATCH_QUERY_FIELDS = "FNumber,FIsBatchManage"
-STOCK_FLEX_FORM_ID = "BD_FLEXVALUESDETAIL"
-STOCK_FLEX_DIMENSIONS = (
-    "FF100002", "FF100003", "FF100009", "FF100010",
-    "FF100011", "FF100012", "FF100013", "FF100014",
-)
 SUBCONTRACT_PICK_CONVERSION_RULE = "SUB_PPBOM_Pick"
 
 # Receipt document type of a production order: an order booked by operation
@@ -1489,9 +1484,19 @@ class StockPicking(models.Model):
             number = str(row.get("FBillNo") or "").strip()
             if not master_id or not number:
                 continue
-            if self.search_count([
-                    ("id", "!=", self.id),
-                    ("kingdee_master_id", "=", master_id)]):
+            taken = self.search([
+                ("id", "!=", self.id),
+                ("kingdee_master_id", "=", master_id),
+            ])
+            same_kind = False
+            for other in taken:
+                try:
+                    if other._kingdee_bill_kind() == self._kingdee_bill_kind():
+                        same_kind = True
+                        break
+                except Exception:  # noqa: BLE001 - unrelated kind, ignore
+                    continue
+            if same_kind:
                 continue
             try:
                 data = self._kingdee_view_stock_in(client, master_id, number)
