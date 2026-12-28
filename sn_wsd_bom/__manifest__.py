@@ -1,6 +1,6 @@
 {
     'name': 'SN WSD BOM',
-    'version': '19.0.2.7.0',
+    'version': '19.0.2.8.0',
     'summary': 'BOM Excel import/export, flat BOM detail list and line batch update',
     'description': 'Import tree-structured ERP BOM Excel exports into mrp.bom through a '
                    'wizard, export the BOM details list and the BOM overview as Excel '
@@ -11,6 +11,7 @@
         'security/company_rules.xml',
         'security/ir.model.access.csv',
         'views/bom_import_views.xml',
+        'views/bom_change_log_views.xml',
         'views/mrp_bom_detail_views.xml',
         'views/mrp_bom_qty_views.xml',
         'views/mrp_bom_views.xml',

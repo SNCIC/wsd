@@ -14,6 +14,14 @@ and ``unit_weight`` the weight of one component unit, in kilograms.
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
+from .bom_change_log import (
+    log_byproduct_created,
+    log_byproduct_deleted,
+    log_byproduct_updated,
+    prepare_byproduct_delete,
+    prepare_byproduct_update,
+)
+
 
 class MrpBomByproduct(models.Model):
     _inherit = 'mrp.bom.byproduct'
@@ -93,6 +101,25 @@ class MrpBomByproduct(models.Model):
             return 0.0
         quantity = source.product_qty or 0.0
         return quantity * weight * (1.0 / (1.0 - loss_rate / 100.0) - 1.0)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        byproducts = super().create(vals_list)
+        log_byproduct_created(byproducts)
+        return byproducts
+
+    def write(self, vals):
+        prepared = prepare_byproduct_update(self, vals)
+        result = super().write(vals)
+        log_byproduct_updated(self, prepared)
+        return result
+
+    def unlink(self):
+        snapshots = prepare_byproduct_delete(self)
+        env = self.env
+        result = super().unlink()
+        log_byproduct_deleted(env, snapshots)
+        return result
 
     @api.constrains('source_bom_line_id', 'bom_id')
     def _check_source_bom_line(self):

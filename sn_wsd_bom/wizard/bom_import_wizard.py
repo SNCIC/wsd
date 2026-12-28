@@ -352,7 +352,7 @@ class BomImportWizard(models.TransientModel):
         Product = self.env['product.product'].with_context(active_test=False)
         Uom = self.env['uom.uom']
         Workshop = self.env['sn.mrp.workshop']
-        Bom = self.env['mrp.bom']
+        Bom = self.env['mrp.bom'].with_context(sn_bom_change_log_skip=True)
 
         all_codes = {c['code'] for c in candidates}
         line_codes = {ln['code'] for cand in candidates

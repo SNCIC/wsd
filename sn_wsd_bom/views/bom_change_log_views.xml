@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sn_bom_change_log_list" model="ir.ui.view">
+        <field name="name">sn.bom.change.log.list</field>
+        <field name="model">sn.bom.change.log</field>
+        <field name="arch" type="xml">
+            <list string="BOM Change Logs" create="false" delete="false"
+                  edit="false" default_order="change_time desc, id desc">
+                <field name="bom_id" column_invisible="1"/>
+                <button name="action_open_bom" type="object"
+                        icon="fa-external-link" title="Open the BOM"
+                        invisible="not bom_id"/>
+                <field name="change_time"/>
+                <field name="user_id"/>
+                <field name="bom_code"/>
+                <field name="product_code"/>
+                <field name="product_name"/>
+                <field name="bom_version" optional="hide"/>
+                <field name="action" widget="badge"
+                       decoration-success="action == 'create'"
+                       decoration-info="action == 'update'"
+                       decoration-danger="action == 'delete'"/>
+                <field name="target"/>
+                <field name="component_code" optional="show"/>
+                <field name="component_name" optional="show"/>
+                <field name="field_label" optional="show"/>
+                <field name="old_value" optional="show"/>
+                <field name="new_value" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company"
+                       optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_sn_bom_change_log_form" model="ir.ui.view">
+        <field name="name">sn.bom.change.log.form</field>
+        <field name="model">sn.bom.change.log</field>
+        <field name="arch" type="xml">
+            <form string="BOM Change Log" create="false" delete="false" edit="false">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="bom_id" readonly="1"/>
+                            <field name="bom_code"/>
+                            <field name="product_tmpl_id" readonly="1"/>
+                            <field name="product_code"/>
+                            <field name="product_name"/>
+                            <field name="bom_version"/>
+                        </group>
+                        <group>
+                            <field name="change_time"/>
+                            <field name="user_id"/>
+                            <field name="action"/>
+                            <field name="target"/>
+                            <field name="component_code" invisible="not component_code"/>
+                            <field name="component_name" invisible="not component_code"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group string="Change">
+                        <field name="field_label"/>
+                        <field name="old_value"/>
+                        <field name="new_value"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_sn_bom_change_log_search" model="ir.ui.view">
+        <field name="name">sn.bom.change.log.search</field>
+        <field name="model">sn.bom.change.log</field>
+        <field name="arch" type="xml">
+            <search string="BOM Change Logs">
+                <field name="bom_code"/>
+                <field name="product_code"/>
+                <field name="product_name"/>
+                <field name="component_code"/>
+                <field name="component_name"/>
+                <field name="field_label"/>
+                <field name="old_value"/>
+                <field name="new_value"/>
+                <field name="user_id"/>
+                <field name="bom_id"/>
+                <separator/>
+                <filter name="action_create" string="Create"
+                        domain="[('action', '=', 'create')]"/>
+                <filter name="action_update" string="Update"
+                        domain="[('action', '=', 'update')]"/>
+                <filter name="action_delete" string="Delete"
+                        domain="[('action', '=', 'delete')]"/>
+                <separator/>
+                <filter name="target_bom" string="BOM"
+                        domain="[('target', '=', 'bom')]"/>
+                <filter name="target_line" string="Component"
+                        domain="[('target', '=', 'line')]"/>
+                <filter name="target_byproduct" string="By-product"
+                        domain="[('target', '=', 'byproduct')]"/>
+                <group>
+                    <filter name="group_bom" string="BOM"
+                            context="{'group_by': 'bom_id'}"/>
+                    <filter name="group_product" string="Product"
+                            context="{'group_by': 'product_code'}"/>
+                    <filter name="group_user" string="Changed By"
+                            context="{'group_by': 'user_id'}"/>
+                    <filter name="group_action" string="Action"
+                            context="{'group_by': 'action'}"/>
+                    <filter name="group_target" string="Target"
+                            context="{'group_by': 'target'}"/>
+                    <filter name="group_time" string="Changed At"
+                            context="{'group_by': 'change_time:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_sn_bom_change_log" model="ir.actions.act_window">
+        <field name="name">BOM Change Logs</field>
+        <field name="res_model">sn.bom.change.log</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_sn_bom_change_log_search"/>
+    </record>
+
+    <menuitem id="menu_sn_bom_change_log" name="BOM Change Logs"
+              parent="mrp.menu_mrp_bom" action="action_sn_bom_change_log"
+              sequence="25" groups="mrp.group_mrp_user"/>
+
+    <record id="view_mrp_bom_form_change_log" model="ir.ui.view">
+        <field name="name">mrp.bom.form.change.log</field>
+        <field name="model">mrp.bom</field>
+        <field name="inherit_id" ref="mrp.mrp_bom_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Change Log" name="change_log">
+                    <field name="change_log_ids" readonly="1">
+                        <list create="false" delete="false"
+                              default_order="change_time desc, id desc">
+                            <field name="change_time"/>
+                            <field name="user_id"/>
+                            <field name="action" widget="badge"
+                                   decoration-success="action == 'create'"
+                                   decoration-info="action == 'update'"
+                                   decoration-danger="action == 'delete'"/>
+                            <field name="target"/>
+                            <field name="component_code" optional="show"/>
+                            <field name="component_name" optional="show"/>
+                            <field name="field_label" optional="show"/>
+                            <field name="old_value" optional="show"/>
+                            <field name="new_value" optional="show"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>
