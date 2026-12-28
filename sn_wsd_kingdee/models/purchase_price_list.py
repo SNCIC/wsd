@@ -249,6 +249,7 @@ class SnPurchasePriceList(models.Model):
             ("approved", "Approved for Kingdee"),
         ],
         string="Approval Status", compute="_compute_sn_approval_state",
+        store=True, index=True,
         help="Where the list stands before it can be synchronized with Kingdee.",
     )
 
