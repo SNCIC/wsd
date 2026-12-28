@@ -41,7 +41,6 @@ MATERIAL_PRESET_FIELDS = {
     "FBackFlushType": "1",                   # 倒冲类型
     "FFirstQCControlType": "0",              # 首检方式
     "FFeatureItem": "1",                     # 特征件
-    "FSuite": "0",                           # 套件
 }
 
 # Entity each material field belongs to, taken from the BD_MATERIAL metadata
@@ -103,6 +102,7 @@ KINGDEE_MATERIAL_FIELDS = (
     "FDocumentStatus",
     "FForbidStatus",
     "FErpClsID",
+    "FSuite",
     "FCategoryID.FNumber",
     "FCategoryID.FName",
     "FMaterialGroup.FNumber",
@@ -130,6 +130,7 @@ KINGDEE_MATERIAL_VIEW_KEYS = {
     "FDocumentStatus": "DocumentStatus",
     "FForbidStatus": "ForbidStatus",
     "FErpClsID": "ErpClsID",
+    "FSuite": "Suite",
     "FCategoryID.FNumber": "CategoryID.Number",
     "FCategoryID.FName": "CategoryID.Name",
     "FMaterialGroup.FNumber": "MaterialGroup.Number",
@@ -150,6 +151,7 @@ KINGDEE_MATERIAL_VIEW_KEYS = {
 # only when the field is there (see ``_kingdee_base_values`` in the mixin).
 KINGDEE_MATERIAL_VALUE_MAP = {
     "FErpClsID": "kingdee_erp_cls_id",
+    "FSuite": "kingdee_suite",
     "FCategoryID.FNumber": "kingdee_category_number",
     "FCategoryID.FName": "kingdee_category_name",
     "FMaterialGroup.FNumber": "kingdee_material_group",
@@ -189,6 +191,13 @@ KINGDEE_ERP_CLS_SELECTION = [
     ("11", "Expense"),
     ("12", "Model"),
     ("13", "Product Series"),
+]
+
+# Kingdee FSuite (套件): 1 yes makes the material a kit whose components are
+# planned and issued directly instead of the kit itself; 0 no.
+KINGDEE_SUITE_SELECTION = [
+    ("0", "No"),
+    ("1", "Yes"),
 ]
 
 # Number of already linked materials refreshed by the scheduled job.
@@ -267,6 +276,13 @@ class ProductTemplate(models.Model):
         string="Kingdee Material Type", copy=False,
         help="Kingdee material type (FErpClsID): 1 purchased, 2 self-made, 3 subcontract "
              "(the options of the account). The default from Settings is used when empty.",
+    )
+    kingdee_suite = fields.Selection(
+        KINGDEE_SUITE_SELECTION,
+        string="Kingdee Kit", copy=False,
+        help="Kingdee kit flag (FSuite): 1 yes, 0 no. Follows a kit (phantom) BoM of "
+             "the product so the account skips that level; read from Kingdee so a push "
+             "keeps the value the account holds.",
     )
     kingdee_category_number = fields.Selection(
         KINGDEE_INVENTORY_CATEGORY_SELECTION,
@@ -444,6 +460,9 @@ class ProductTemplate(models.Model):
         erp_cls = (self.kingdee_erp_cls_id or "").strip()
         if not erp_cls and not existing:
             erp_cls = client.get_setting("erp_cls_id")
+        suite = (self.kingdee_suite or "").strip()
+        if not suite and not existing:
+            suite = "0"
         category = self._kingdee_category_code()
         if not category and not existing:
             category = client.get_setting("category_number")
@@ -459,6 +478,8 @@ class ProductTemplate(models.Model):
         })
         if erp_cls:
             values["FErpClsID"] = erp_cls
+        if suite:
+            values["FSuite"] = suite
         if category:
             values["FCategoryID"] = {"FNumber": category}
         if unit:
@@ -716,6 +737,10 @@ class ProductTemplate(models.Model):
             # A material read from the account of a company belongs to that company:
             # two accounts hold two independent catalogues.
             values["company_id"] = self.env.company.id
+        suite = data.get("FSuite")
+        if suite not in (None, False, ""):
+            values["kingdee_suite"] = (
+                "1" if str(suite).strip().lower() in ("1", "true", "yes") else "0")
         weight = self._kingdee_material_weight(data)
         if weight:
             values["weight"] = weight
@@ -819,6 +844,7 @@ class ProductTemplate(models.Model):
         ("kingdee_category_number", "FCategoryID.FNumber"),
         ("kingdee_unit_number", "FBaseUnitId.FNumber"),
         ("kingdee_erp_cls_id", "FErpClsID"),
+        ("kingdee_suite", "FSuite"),
     )
 
     @api.model
@@ -1105,6 +1131,7 @@ class ProductTemplate(models.Model):
         """
         return ("default_code", "name", "uom_id", "categ_id",
                 "kingdee_material_group", "kingdee_unit_number", "kingdee_erp_cls_id",
+                "kingdee_suite",
                 "kingdee_category_number", "material_specification", "brand_id",
                 "mnemonic_code", "image_1920", "weight", "mes_default_route_id")
 
@@ -1136,6 +1163,7 @@ class ProductTemplate(models.Model):
                 ("FMaterialGroup", "kingdee_material_group"),
                 ("FBaseUnitId", "kingdee_unit_number"),
                 ("FErpClsID", "kingdee_erp_cls_id"),
+                ("FSuite", "kingdee_suite"),
                 ("FCategoryID", "kingdee_category_number")):
             value = sent(field)
             if not value or (self[odoo_field] or "").strip():

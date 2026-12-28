@@ -174,7 +174,7 @@
             <xpath expr="//filter[@name='advance_issue']" position="after">
                 <filter name="bom_type_normal" string="Manufacturing"
                         domain="[('bom_type', '=', 'normal')]"/>
-                <filter name="bom_type_phantom" string="Kit"
+                <filter name="bom_type_phantom" string="Kit (Skip Level)"
                         domain="[('bom_type', '=', 'phantom')]"/>
             </xpath>
             <xpath expr="//group" position="inside">

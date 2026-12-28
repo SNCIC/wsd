@@ -1,12 +1,12 @@
 {
     'name': 'SN WSD BOM',
-    'version': '19.0.2.6.0',
+    'version': '19.0.2.7.0',
     'summary': 'BOM Excel import/export, flat BOM detail list and line batch update',
     'description': 'Import tree-structured ERP BOM Excel exports into mrp.bom through a '
                    'wizard, export the BOM details list and the BOM overview as Excel '
                    'workbooks, and browse every BOM component line in a flat list where '
                    'the parent columns are printed once per BOM.',
-    'depends': ['mrp', 'mes_core', 'sn_wsd_base', 'sn_wsd_material', 'sn_wsd_plm', 'sn_wsd_cost'],
+    'depends': ['mrp', 'mrp_subcontracting', 'mes_core', 'sn_wsd_base', 'sn_wsd_material', 'sn_wsd_plm', 'sn_wsd_cost'],
     'data': [
         'security/company_rules.xml',
         'security/ir.model.access.csv',

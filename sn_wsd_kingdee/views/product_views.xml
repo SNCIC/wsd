@@ -29,6 +29,7 @@
                                 </div>
                                 <field name="kingdee_erp_cls_id"
                                        placeholder="Material type, e.g. 2"/>
+                                <field name="kingdee_suite"/>
                                 <label for="kingdee_category_number"/>
                                 <div class="o_row">
                                     <field name="kingdee_category_number" nolabel="1"/>

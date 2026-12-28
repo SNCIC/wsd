@@ -47,8 +47,11 @@ the material property of the parent material (``BD_MATERIAL.FErpClsID``) on its
 bill of materials, while ``ENG_BOM`` itself has no such field. A bill read from
 the account therefore takes its type from that property (3 outsourced ->
 subcontract, 2 self-made -> manufacturing; a kit stays a kit) and a bill pushed
-here turns its type back into the property of the parent material. The BOM use
-(``FBOMUSE``) is a value of the bill itself, so it is mirrored and pushed
+here turns its type back into the property of the parent material. The kit flag
+of the parent material (``BD_MATERIAL.FSuite``, 1 yes / 0 no) is mirrored the
+same way: a kit bill turns it on and a component whose child material is a kit
+carries the account's level skip flag (``ENG_BOM.FTreeEntity.FISSkip``). The BOM
+use (``FBOMUSE``) is a value of the bill itself, so it is mirrored and pushed
 unchanged instead of being replaced by the default.
 
 **The remarks travel with the bill.** The bill description (``FDescription``)
@@ -122,8 +125,13 @@ BOM_DEFAULTS = {
 KINGDEE_ERP_CLS_BOM_TYPE = {"2": "normal", "3": "subcontract"}
 
 # BoM type -> material property written on the parent material. A kit keeps the
-# property its product carries: this catalogue has no virtual material there.
+# property its product carries and uses the kit flag below instead.
 ODOO_BOM_TYPE_KINGDEE_ERP_CLS = {"normal": "2", "subcontract": "3"}
+
+# Material kit flag (BD_MATERIAL.FSuite) by BoM type: a kit bill marks its parent
+# material as a kit so the account expands the children (skip level) instead of
+# planning or manufacturing the kit itself; other types clear the flag.
+ODOO_BOM_TYPE_KINGDEE_SUITE = {"normal": "0", "subcontract": "0", "phantom": "1"}
 
 # BOM use (FBOMUSE) options of ENG_BOM, measured on the account 2026-12-17.
 KINGDEE_BOM_USE_SELECTION = [
@@ -135,7 +143,7 @@ KINGDEE_BOM_USE_SELECTION = [
 ]
 
 # Fallback BOM use of a bill that carries none yet, by its BoM type.
-ODOO_BOM_TYPE_KINGDEE_BOM_USE = {"normal": "2", "subcontract": "3"}
+ODOO_BOM_TYPE_KINGDEE_BOM_USE = {"normal": "2", "subcontract": "3", "phantom": "2"}
 
 
 class MrpBom(models.Model):
@@ -249,15 +257,20 @@ class MrpBom(models.Model):
     # BoM type and material property of the parent
     # ------------------------------------------------------------------
     @api.model
-    def _kingdee_bom_type(self, erp_cls_id, current=None):
-        """BoM type matching the material property of the parent material.
+    def _kingdee_bom_type(self, erp_cls_id, current=None, suite=None):
+        """BoM type matching the material property and kit flag of the parent.
 
-        The account shows ``BD_MATERIAL.FErpClsID`` (物料属性) on the bill screen:
-        3 outsourced is a subcontracting bill, 2 self-made a manufacturing one.
-        Anything else names no BoM type and keeps the current one, and a kit stays
-        a kit because this catalogue has no virtual material to mirror.
+        The account shows ``BD_MATERIAL.FErpClsID`` (物料属性) and ``FSuite``
+        (套件) on the bill screen: 3 outsourced is a subcontracting bill, 2
+        self-made a manufacturing one, and a kit flag turns the bill into a kit.
+        A kit flag explicitly cleared turns a kit back into the type of the
+        material property; missing information keeps the current type.
         """
         current = current or "normal"
+        suite = str(suite if suite is not None else "").strip().lower()
+        if suite in ("1", "true", "yes"):
+            return "phantom"
+        explicit_clear = suite in ("0", "false", "no")
         target = KINGDEE_ERP_CLS_BOM_TYPE.get((erp_cls_id or "").strip())
         if not target:
             return current
@@ -265,52 +278,63 @@ class MrpBom(models.Model):
                 self._fields["type"].selection):
             # The subcontracting module is not installed: the value cannot be stored.
             return current
-        if target == "normal" and current == "phantom":
+        if target == "normal" and current == "phantom" and not explicit_clear:
             return current
         return target
 
     def _kingdee_material_type_values(self):
-        """Pairs (product, target type) whose material property has to change.
+        """Pairs (product, values) whose material property or kit flag changes.
 
         A subcontracting bill needs an outsourced material (3); a manufacturing
         bill turns an outsourced material back to self-made (2) or fills an empty
-        one, but leaves a purchased/feature material its own property. A kit has no
-        counterpart in the account and leaves the material alone.
+        one, but leaves a purchased/feature material its own property. A kit
+        (phantom) keeps the material property and sets the kit flag (FSuite=1);
+        the other types clear that flag. The material property stays untouched
+        for a kit, since a kit material keeps the property it already carries.
         """
         pairs = []
         for bom in self:
-            target = ODOO_BOM_TYPE_KINGDEE_ERP_CLS.get(bom.type)
             product = bom.product_tmpl_id
-            if not target or not product:
+            if not product:
                 continue
-            current = (product.kingdee_erp_cls_id or "").strip()
-            if current == target:
-                continue
-            if bom.type == "normal" and current and current != "3":
-                continue
-            pairs.append((product, target))
+            values = {}
+            suite = ODOO_BOM_TYPE_KINGDEE_SUITE.get(bom.type)
+            if suite:
+                current_suite = (product.kingdee_suite or "").strip()
+                if suite == "1" and current_suite != "1":
+                    values["kingdee_suite"] = "1"
+                elif suite == "0" and current_suite == "1":
+                    values["kingdee_suite"] = "0"
+            target = ODOO_BOM_TYPE_KINGDEE_ERP_CLS.get(bom.type)
+            if target:
+                current = (product.kingdee_erp_cls_id or "").strip()
+                if current != target and not (
+                        bom.type == "normal" and current and current != "3"):
+                    values["kingdee_erp_cls_id"] = target
+            if values:
+                pairs.append((product, values))
         return pairs
 
     def _kingdee_apply_material_type(self):
         """Follow a change of the BoM type on the material of its product.
 
-        The product is written normally: ``kingdee_erp_cls_id`` is a watched field
-        of the product, so its automatic push sends the material whose property
-        the Kingdee bill screen shows.
+        The product is written normally: ``kingdee_erp_cls_id`` and
+        ``kingdee_suite`` are watched fields of the product, so its automatic push
+        sends the material whose property the Kingdee bill screen shows.
         """
-        for product, target in self._kingdee_material_type_values():
-            product.write({"kingdee_erp_cls_id": target})
+        for product, values in self._kingdee_material_type_values():
+            product.write(values)
 
     def _kingdee_push_material_type(self):
-        """Save the parent material when its property disagrees with this bill.
+        """Save the parent material when its property or kit flag disagrees.
 
-        ``ENG_BOM.Save`` has no material property field: moving it is a material
-        Save. Pushing a bill therefore saves the parent material first when its
-        type does not match the bill, so the account holds both sides agreeing.
+        ``ENG_BOM.Save`` has no material property or kit flag field: moving them is
+        a material Save. Pushing a bill therefore saves the parent material first
+        when its type does not match the bill, so the account holds both sides
+        agreeing.
         """
-        for product, target in self._kingdee_material_type_values():
-            product.with_context(sn_kingdee_syncing=True).write(
-                {"kingdee_erp_cls_id": target})
+        for product, values in self._kingdee_material_type_values():
+            product.with_context(sn_kingdee_syncing=True).write(values)
             product._kingdee_save_record()
 
     @api.onchange("product_tmpl_id")
@@ -546,11 +570,13 @@ class MrpBom(models.Model):
         """
         numerator, denominator = self._kingdee_line_fraction(line)
         remark = (line.remark or "") if "remark" in line._fields else ""
+        skip = (bool(line.kingdee_is_skip)
+                if "kingdee_is_skip" in line._fields else False)
         return ((line.product_id.default_code or "").strip(),
                 round(numerator, 6), denominator,
                 round(line.loss_rate or 0.0, 4),
                 line.product_uom_id.id,
-                remark)
+                remark, skip)
 
     @api.model
     def _kingdee_byproduct_extras_key(self, data):
@@ -612,6 +638,30 @@ class MrpBom(models.Model):
             return {"qty_numerator": numerator, "qty_denominator": denominator}
         return {"product_qty": numerator / denominator}
 
+    def _kingdee_kit_product_ids(self):
+        """Products that skip their level in Kingdee: kit products.
+
+        A product is a kit when it has an active kit (phantom) bill of materials
+        or its material carries the kit flag read from the account. The company
+        of the bill and the shared records belong to the same catalogue.
+        """
+        company_domain = [
+            "|", ("company_id", "=", self.company_id.id), ("company_id", "=", False)]
+        kits = self.env["mrp.bom"].sudo().search(
+            [("type", "=", "phantom")] + company_domain)
+        product_ids = set(kits.product_tmpl_id.ids)
+        product_ids.update(self.env["product.template"].sudo().search(
+            [("kingdee_suite", "=", "1")] + company_domain).ids)
+        return product_ids
+
+    def _kingdee_component_skip(self, line, kit_tmpl_ids=None):
+        """Whether the component skips its own level (``FISSkip``) in the account."""
+        if "kingdee_is_skip" in line._fields and line.kingdee_is_skip:
+            return True
+        if kit_tmpl_ids is None:
+            kit_tmpl_ids = self._kingdee_kit_product_ids()
+        return line.product_id.product_tmpl_id.id in kit_tmpl_ids
+
     def _kingdee_payload(self, client):
         """Return the bill of materials Save payload, header and tree in one call."""
         self.ensure_one()
@@ -621,6 +671,7 @@ class MrpBom(models.Model):
                    or ODOO_BOM_TYPE_KINGDEE_BOM_USE.get(self.type, "")
                    or client.get_setting("bom_use")
                    or BOM_DEFAULTS["bom_use"])
+        kit_tmpl_ids = self._kingdee_kit_product_ids()
         values = {
             "FCreateOrgId": {"FNumber": client.get_default_org("create")},
             "FUseOrgId": {"FNumber": client.get_default_org("use")},
@@ -634,7 +685,7 @@ class MrpBom(models.Model):
                              or BOM_DEFAULTS["bom_category"]),
             "FBILLTYPE": {"FNumber": client.get_setting("bom_bill_type")
                           or BOM_DEFAULTS["bom_bill_type"]},
-            "FTreeEntity": [self._kingdee_component(line, client)
+            "FTreeEntity": [self._kingdee_component(line, client, kit_tmpl_ids)
                             for line in self.bom_line_ids],
             "FEntryBOMCOBY": [self._kingdee_byproduct_line(byproduct, client)
                               for byproduct in self.byproduct_ids],
@@ -647,12 +698,14 @@ class MrpBom(models.Model):
             values["FDescription"] = self.remark or ""
         return values
 
-    def _kingdee_component(self, line, client):
+    def _kingdee_component(self, line, client, kit_tmpl_ids=None):
         """One row of the component tree (``FTreeEntity``).
 
         The usage is sent as the numerator / denominator pair of the bill: the
         denominator a user changed here must change there, and the numerator the
-        same way, instead of being folded into one decimal over one.
+        same way, instead of being folded into one decimal over one. The level
+        skip (``FISSkip``) is sent from the line flag or because the component is
+        a kit whose children have to be expanded in the account.
         """
         numerator, denominator = self._kingdee_line_fraction(line)
         component = {
@@ -662,6 +715,7 @@ class MrpBom(models.Model):
             "FDENOMINATOR": denominator,
             "FSCRAPRATE": line.loss_rate or 0.0,
             "FCHILDUNITID": {"FNumber": self._kingdee_component_unit(line, client)},
+            "FISSkip": self._kingdee_component_skip(line, kit_tmpl_ids),
             "FDOSAGETYPE": BOM_DEFAULTS["bom_dosage_type"],
             "FMATERIALTYPE": BOM_DEFAULTS["bom_material_type"],
             "FISSUETYPE": BOM_DEFAULTS["bom_issue_type"],
@@ -786,14 +840,14 @@ class MrpBom(models.Model):
 
         headers = list(client.iter_bill_query(
             BOM_FORM_ID,
-            "FNumber,FMATERIALID.FNumber,FMATERIALID.FErpClsID,FBOMUSE,FQty,"
-            "FUNITID.FNumber,FDocumentStatus,FForbidStatus,FID,FDescription",
+            "FNumber,FMATERIALID.FNumber,FMATERIALID.FErpClsID,FMATERIALID.FSuite,"
+            "FBOMUSE,FQty,FUNITID.FNumber,FDocumentStatus,FForbidStatus,FID,FDescription",
             filter_string=filter_string))
         components = {}
         for row in client.iter_bill_query(
                 BOM_FORM_ID,
                 "FNumber,FMATERIALIDCHILD.FNumber,FNUMERATOR,FDENOMINATOR,"
-                "FSCRAPRATE,FCHILDUNITID.FNumber,FMEMO",
+                "FSCRAPRATE,FCHILDUNITID.FNumber,FMEMO,FISSkip",
                 filter_string=component_filter):
             number = str(row.get("FNumber") or "").strip()
             child = str(row.get("FMATERIALIDCHILD.FNumber") or "").strip()
@@ -812,6 +866,8 @@ class MrpBom(models.Model):
                 "loss_rate": float(row.get("FSCRAPRATE") or 0.0),
                 "unit": str(row.get("FCHILDUNITID.FNumber") or "").strip(),
                 "remark": str(row.get("FMEMO") or ""),
+                "skip": str(row.get("FISSkip") or "").strip().lower()
+                        in ("true", "1", "yes"),
                 # The account returns its entries in its own Seq order; the bill keeps
                 # that order so the shop floor and the account read the same list.
                 "sequence": (len(lines_of_bom) + 1) * 10,
@@ -914,7 +970,8 @@ class MrpBom(models.Model):
                            denominator,
                            round(component["loss_rate"], 4),
                            child_unit.id,
-                           str(component.get("remark") or "")))
+                           str(component.get("remark") or ""),
+                           bool(component.get("skip"))))
             line_values = {
                 "product_id": child.id,
                 "loss_rate": component["loss_rate"],
@@ -923,6 +980,8 @@ class MrpBom(models.Model):
             }
             if "remark" in line_fields:
                 line_values["remark"] = str(component.get("remark") or "")
+            if "kingdee_is_skip" in line_fields:
+                line_values["kingdee_is_skip"] = bool(component.get("skip"))
             line_values.update(
                 self._kingdee_line_fraction_values(numerator, denominator))
             lines.append(Command.create(line_values))
@@ -971,11 +1030,13 @@ class MrpBom(models.Model):
             summary_archived = True
         else:
             summary_archived = False
-        # The material property of the parent (BD_MATERIAL.FErpClsID) is what the
-        # bill screen of the account shows as 物料属性; mirror it on the BoM type.
+        # The material property (BD_MATERIAL.FErpClsID) and kit flag (FSuite) of
+        # the parent are what the bill screen of the account shows; mirror them on
+        # the BoM type.
         values["type"] = self._kingdee_bom_type(
             str(header.get("FMATERIALID.FErpClsID") or "").strip(),
-            bom.type if bom else "normal")
+            bom.type if bom else "normal",
+            str(header.get("FMATERIALID.FSuite") or "").strip())
         stamp = {
             "code": number,
             "kingdee_number": number,
@@ -1155,6 +1216,12 @@ class MrpBomLine(models.Model):
     x_line_no = fields.Integer(
         string="Line No.", compute="_compute_x_line_no", store=True,
         help="Position of the component in the list, in the order the account returns it.")
+    kingdee_is_skip = fields.Boolean(
+        string="Skip Level in Kingdee", copy=False,
+        help="Kingdee level skip of this component line (FISSkip): the bill of the "
+             "component is expanded instead of the component being planned or issued. "
+             "A kit (phantom) component is sent with it regardless; the value read "
+             "from Kingdee is kept so a push sends it back unchanged.")
     # Kingdee columns of the parent bill on the component lines, so the flat
     # PLM Bill of Materials list keeps the fields of the BOM list.
     kingdee_sync_state = fields.Selection(

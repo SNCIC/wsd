@@ -4,6 +4,13 @@ from odoo import api, fields, models
 class MrpBom(models.Model):
     _inherit = 'mrp.bom'
 
+    # BOM type labels shown on the form, list and PLM lists: the standard labels
+    # do not say what the type does in the account, so they name the behaviour.
+    type = fields.Selection(selection_add=[
+        ('phantom', 'Kit (Skip Level)'),
+        ('subcontract', 'Subcontracting (Outsourced)'),
+    ])
+
     # Workshop of the BOM, formerly provided by sn_wsd_mrp: the ERP import
     # writes it and the BOM detail list shows it on the component lines.
     x_workshop_id = fields.Many2one(

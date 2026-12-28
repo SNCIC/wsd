@@ -1150,6 +1150,18 @@ msgid "Kit"
 msgstr "套件"
 
 #. module: sn_wsd_bom
+#: model:ir.model.fields.selection,name:sn_wsd_bom.selection__mrp_bom__type__phantom
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_mrp_bom_filter_bom_type_labels
+#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_plm_bom_search
+msgid "Kit (Skip Level)"
+msgstr "套件（跳层）"
+
+#. module: sn_wsd_bom
+#: model:ir.model.fields.selection,name:sn_wsd_bom.selection__mrp_bom__type__subcontract
+msgid "Subcontracting (Outsourced)"
+msgstr "分包（委外）"
+
+#. module: sn_wsd_bom
 #: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__bom_type
 #: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_plm_bom_search
 msgid "BoM Type"

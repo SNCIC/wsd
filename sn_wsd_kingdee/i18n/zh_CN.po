@@ -2680,6 +2680,12 @@ msgid "Kingdee Material Type"
 msgstr "金蝶物料属性"
 
 #. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_product__kingdee_suite
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_template__kingdee_suite
+msgid "Kingdee Kit"
+msgstr "金蝶套件"
+
+#. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_account_payment_term__kingdee_sync_message
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_hr_department__kingdee_sync_message
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_hr_employee__kingdee_sync_message
@@ -3194,6 +3200,17 @@ msgid ""
 msgstr "该物料的金蝶物料属性编码（FErpClsID），如 2=自制、3=委外（账套实测值）；留空时取设置中的默认值。"
 
 #. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_product_product__kingdee_suite
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_product_template__kingdee_suite
+msgid ""
+"Kingdee kit flag (FSuite): 1 yes, 0 no. Follows a kit (phantom) BoM of "
+"the product so the account skips that level; read from Kingdee so a push "
+"keeps the value the account holds."
+msgstr ""
+"金蝶套件标记（FSuite）：1=是、0=否。随产品的套件（虚拟件）BOM 同步，让金蝶跳过该层级；从金蝶读取，"
+"推送时保留账套值。"
+
+#. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_sync_target__form_id
 msgid ""
 "Kingdee object of the business object, e.g. BD_MATERIAL. Together with the "
@@ -3445,6 +3462,11 @@ msgstr "行数"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_bom_line__x_line_no
 msgid "Line No."
 msgstr "序号"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mrp_bom_line__kingdee_is_skip
+msgid "Skip Level in Kingdee"
+msgstr "金蝶跳层"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_mrp_production__kingdee_skip_push
@@ -4506,6 +4528,17 @@ msgstr "拣货类型"
 msgid ""
 "Position of the component in the list, in the order the account returns it."
 msgstr "组件在列表中的位置，按账套返回的顺序。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_mrp_bom_line__kingdee_is_skip
+msgid ""
+"Kingdee level skip of this component line (FISSkip): the bill of the "
+"component is expanded instead of the component being planned or issued. "
+"A kit (phantom) component is sent with it regardless; the value read "
+"from Kingdee is kept so a push sends it back unchanged."
+msgstr ""
+"该组件行的金蝶跳层标记（FISSkip）：展开组件的下级 BOM，而不是计划或领用组件本身。套件（虚拟件）"
+"子项始终会带此标记；从金蝶读取的值会保留并原值回传。"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_account__default_customer_prefix
@@ -12651,11 +12684,13 @@ msgstr "重新审核"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mes_route__kingdee_forbid_status__a
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_template__kingdee_suite__0
 msgid "No"
 msgstr "否"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mes_route__kingdee_forbid_status__b
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__product_template__kingdee_suite__1
 msgid "Yes"
 msgstr "是"
 
