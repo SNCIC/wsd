@@ -533,6 +533,12 @@ class PurchaseRequest(models.Model):
                 "already exist, so the requisition stays audited.")
         else:
             state, message = self._kingdee_submit_audit(client, map_row, number)
+        if self._kd_approver_is_required():
+            # Auditing with the WebAPI session user replaces FApproverId with
+            # that session user; restore the operator (same as creator) on the
+            # re-audited requisition.
+            self._kingdee_ensure_approver(
+                client, map_row.form_id, self.kingdee_master_id, number)
         refreshed = client.get_response_data(client.view(
             REQUISITION_FORM_ID,
             number=number,
