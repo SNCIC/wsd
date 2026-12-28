@@ -15,6 +15,17 @@ class SaleOrderLine(models.Model):
 
     _inherit = 'sale.order.line'
 
+    # Standard field of sale_stock. It is only computed there, without being
+    # stored: the column filter of the order details list filters and groups
+    # the columns server side, which is possible only on stored fields. The
+    # field keeps the standard computation, it is only stored so that the
+    # filter button is offered on the To Deliver column of the detail list.
+    qty_to_deliver = fields.Float(
+        compute='_compute_qty_to_deliver',
+        store=True,
+        digits='Product Unit',
+    )
+
     product_code = fields.Char(
         string='Material Code',
         compute='_compute_product_code',
