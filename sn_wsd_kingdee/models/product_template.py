@@ -1410,13 +1410,18 @@ class ProductTemplate(models.Model):
     @api.model
     def _cron_kingdee_pull_materials(self):
         """Refresh the materials already linked to Kingdee, oldest sync first."""
-        client = self.env["sn.wsd.kingdee.client"]
-        if not client.is_enabled():
+        if not self.env["sn.wsd.kingdee.account"].sudo()._any_sync_enabled():
             _logger.info("Kingdee material refresh skipped: the integration is disabled.")
             return False
+        domain = [
+            ("kingdee_number", "!=", False),
+            ("kingdee_specification_pending", "=", False),
+        ]
+        disabled = self.env["sn.wsd.kingdee.account"].sudo()._sync_disabled_company_ids()
+        if disabled:
+            domain.append(("company_id", "not in", list(disabled)))
         products = self.search(
-            [("kingdee_number", "!=", False),
-             ("kingdee_specification_pending", "=", False)],
+            domain,
             limit=CRON_BATCH_SIZE,
             order="kingdee_last_sync_at asc, id asc",
         )

@@ -20,7 +20,7 @@ working after the upgrade.
 """
 
 from odoo import _, api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 
 from .kingdee_client import ROUTE_OPT_CTRL_CODE_SELECTION
 
@@ -57,6 +57,14 @@ class SnWsdKingdeeAccount(models.Model):
     )
     sequence = fields.Integer(default=10)
     active = fields.Boolean(default=True)
+    sync_enabled = fields.Boolean(
+        string="Synchronization Enabled",
+        default=True,
+        help="Global switch of this Kingdee account. Off closes every "
+             "synchronization with the account for its companies: no automatic "
+             "push, no scheduled retry, no manual push, refresh, import or "
+             "numbering read. Historical links and documents are kept.",
+    )
     is_test = fields.Boolean(
         string="Test Account",
         help="Marks the account used to prove a document before it reaches the "
@@ -336,6 +344,14 @@ class SnWsdKingdeeAccount(models.Model):
         """
         account = self._for_company(company)
         if account:
+            if not account.sync_enabled:
+                raise UserError(_(
+                    "Synchronization is disabled for the Kingdee account "
+                    "%(account)s of company %(company)s. Enable it in Settings > "
+                    "Kingdee > Accounts before synchronizing.",
+                    account=account.display_name,
+                    company=company.name,
+                ))
             return account
         if not self.search_count([("active", "=", True)]):
             return self.browse()
@@ -348,6 +364,33 @@ class SnWsdKingdeeAccount(models.Model):
             company=company.name,
             accounts=", ".join(bound.mapped("code")),
         ))
+
+    @api.model
+    def _sync_disabled_for_company(self, company=None):
+        """Whether the Kingdee account of ``company`` is closed to synchronization.
+
+        A company without an account row keeps the legacy system-parameter behavior
+        and is not considered disabled here.
+        """
+        company = company or self.env.company
+        account = self.sudo()._for_company(company)
+        return bool(account and not account.sync_enabled)
+
+    @api.model
+    def _sync_disabled_company_ids(self):
+        """Companies whose account has synchronization turned off."""
+        return set(self.sudo().search([
+            ("active", "=", True), ("sync_enabled", "=", False),
+        ]).mapped("company_ids").ids)
+
+    @api.model
+    def _any_sync_enabled(self):
+        """Whether at least one account (or the legacy parameters) may synchronize."""
+        accounts = self.sudo().search([("active", "=", True)])
+        if accounts:
+            return any(accounts.mapped("sync_enabled"))
+        return bool(self.env["ir.config_parameter"].sudo().get_param(
+            "sn_wsd_kingdee.enabled"))
 
     @api.model
     def _production(self):

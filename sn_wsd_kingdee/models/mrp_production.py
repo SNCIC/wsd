@@ -938,7 +938,7 @@ class MrpProduction(models.Model):
         """Push the MO-specific route as soon as the order forks it."""
         result = super().action_customize_mes_route()
         route = self.mes_route_id
-        if route and route.is_mo_override:
+        if route and route.is_mo_override and not route._kingdee_sync_disabled():
             try:
                 route._kingdee_save_mo_override()
             except Exception as error:  # noqa: BLE001 - the designer must still open

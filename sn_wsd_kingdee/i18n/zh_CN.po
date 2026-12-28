@@ -12775,3 +12775,58 @@ msgstr "订单%(order)s在金蝶已作废，不能关闭。"
 #: code:addons/sn_wsd_kingdee/models/sale_order.py:0
 msgid "The order %(order)s is closed: reopen it before pushing it to Kingdee."
 msgstr "订单%(order)s已关闭，请先整单反关闭再推送金蝶。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_account__sync_enabled
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_kingdee_account_form
+msgid "Synchronization Enabled"
+msgstr "启用同步"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_account__sync_enabled
+msgid ""
+"Global switch of this Kingdee account. Off closes every synchronization "
+"with the account for its companies: no automatic push, no scheduled retry, "
+"no manual push, refresh, import or numbering read. Historical links and "
+"documents are kept."
+msgstr ""
+"该金蝶账套的全局开关。关闭后将停止该账套所绑定公司的全部同步：不自动推送、"
+"不定时重试、不手工推送/刷新/导入、不读取金蝶流水号；历史关联与单据保留。"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_kingdee_account_form
+msgid ""
+"Synchronization is disabled for this account. No push, import, numbering "
+"read or scheduled retry runs for its companies."
+msgstr "该账套已关闭同步：绑定公司不会推送、导入、读取金蝶流水号，也不会执行定时重试。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_account.py:0
+#: code:addons/sn_wsd_kingdee/models/kingdee_sync_target.py:0
+msgid ""
+"Synchronization is disabled for the Kingdee account %(account)s of company "
+"%(company)s. Enable it in Settings > Kingdee > Accounts before "
+"synchronizing."
+msgstr ""
+"金蝶账套 %(account)s（公司：%(company)s）已关闭同步，请先在“设置 > 金蝶 > 账套”中启用后再同步。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/kingdee_bill_mixin.py:0
+#: code:addons/sn_wsd_kingdee/models/kingdee_sync_mixin.py:0
+#: code:addons/sn_wsd_kingdee/models/process_route.py:0
+#: code:addons/sn_wsd_kingdee/models/purchase_price_adjust.py:0
+#: code:addons/sn_wsd_kingdee/models/purchase_price_list.py:0
+msgid ""
+"Synchronization is disabled for the Kingdee account of %(company)s. Enable "
+"it in Settings > Kingdee > Accounts before synchronizing."
+msgstr "公司 %(company)s 的金蝶账套已关闭同步，请先在“设置 > 金蝶 > 账套”中启用后再同步。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/purchase_price_adjust.py:0
+msgid ""
+"The prices were applied. Synchronization is disabled for the Kingdee "
+"account of %(company)s, so nothing was pushed."
+msgstr "价格已生效。公司 %(company)s 的金蝶账套已关闭同步，未推送到金蝶。"

@@ -1278,7 +1278,8 @@ class MesRoute(models.Model):
         """Align the disable state of the account once the transaction commits."""
         routes = self.filtered(
             lambda route: not route.is_mo_override and (route.code or "").strip()
-            and route.code.startswith("RT"))
+            and route.code.startswith("RT")
+            and not route._kingdee_sync_disabled())
         if not routes:
             return False
         ids = routes.ids
@@ -1374,6 +1375,13 @@ class MesRoute(models.Model):
                 "%s is not a manufacturing order route.") % self.display_name)
         route = self.with_company(self.company_id)
         client = self.env[CLIENT_MODEL].with_company(route.company_id)
+        if route._kingdee_sync_disabled():
+            raise UserError(_(
+                "Synchronization is disabled for the Kingdee account of "
+                "%(company)s. Enable it in Settings > Kingdee > Accounts before "
+                "synchronizing.",
+                company=route.company_id.display_name,
+            ))
         if not client.is_enabled():
             raise UserError(_(
                 "The Kingdee account of %s is not enabled.") % route.company_id.display_name)

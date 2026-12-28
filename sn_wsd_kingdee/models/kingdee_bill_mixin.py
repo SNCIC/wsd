@@ -1249,6 +1249,13 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         the failed call through its own cursor.
         """
         summary = {"success": 0, "failed": 0, "details": []}
+        disabled = self.filtered(lambda record: record._kingdee_sync_disabled())
+        if disabled:
+            raise UserError(_(
+                "Synchronization is disabled for the Kingdee account of %(company)s. "
+                "Enable it in Settings > Kingdee > Accounts before synchronizing.",
+                company=disabled[0]._kingdee_company().display_name,
+            ))
         for record in self:
             try:
                 with self.env.cr.savepoint():
@@ -1302,6 +1309,12 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
     def _kingdee_push_one(self):
         """Save, submit, audit and verify one document."""
         self.ensure_one()
+        if self._kingdee_sync_disabled():
+            raise UserError(_(
+                "Synchronization is disabled for the Kingdee account of %(company)s. "
+                "Enable it in Settings > Kingdee > Accounts before synchronizing.",
+                company=self._kingdee_company().display_name,
+            ))
         if self._kingdee_is_cancelled():
             raise UserError(_(
                 "%s is cancelled: a cancelled document is not pushed to Kingdee.",
@@ -1774,7 +1787,8 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         summary = {"synced": 0, "failed": 0, "errors": []}
         try:
             if (self._kingdee_is_cancelled()
-                    or getattr(self, "kingdee_skip_push", False)):
+                    or getattr(self, "kingdee_skip_push", False)
+                    or self._kingdee_sync_disabled()):
                 return summary
             master_id = str(
                 master_id or getattr(self, "kingdee_master_id", "") or "").strip()
@@ -1895,6 +1909,7 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         records = self.filtered(
             lambda record: not record._kingdee_is_cancelled()
             and not getattr(record, "kingdee_skip_push", False)
+            and not record._kingdee_sync_disabled()
             and str(getattr(record, "kingdee_master_id", "") or "").strip())
         if not records:
             return False
@@ -2153,7 +2168,8 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         records = self.filtered(
             lambda record: record.kingdee_sync_state in KINGDEE_PENDING_STATES
             and not record._kingdee_is_cancelled()
-            and not record.kingdee_skip_push)
+            and not record.kingdee_skip_push
+            and not record._kingdee_sync_disabled())
         if not records:
             return False
         model_name = self._name
@@ -2171,7 +2187,8 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
                     pending = env[model_name].browse(ids).filtered(
                         lambda record: record.kingdee_sync_state in KINGDEE_PENDING_STATES
                         and not record._kingdee_is_cancelled()
-                        and not record.kingdee_skip_push)
+                        and not record.kingdee_skip_push
+                        and not record._kingdee_sync_disabled())
                     if not pending:
                         return
                     pending._kingdee_push_records()
@@ -2204,7 +2221,9 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         flight then does not mark it synchronized) and schedules the deferred push
         under the same switches as a first push.
         """
-        records = self.filtered(lambda record: record._kingdee_can_mark_modified())
+        records = self.filtered(
+            lambda record: record._kingdee_can_mark_modified()
+            and not record._kingdee_sync_disabled())
         if not records:
             return False
         body = message or _("Changed in Odoo: waiting to update Kingdee.")
@@ -2236,6 +2255,8 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
             for record in self:
                 if record.kingdee_skip_push:
                     continue
+                if record._kingdee_sync_disabled():
+                    continue
                 try:
                     map_row = record._kingdee_bill_map()
                 except UserError:
@@ -2243,7 +2264,7 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
                 account = record._kd_account()
                 if not map_row.auto_push:
                     continue
-                if account and not account.auto_push_bills:
+                if account and (not account.auto_push_bills or not account.sync_enabled):
                     continue
                 records |= record
             return records._kingdee_defer_push()
@@ -2262,7 +2283,8 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         if self.env.context.get("sn_kingdee_skip_cancel"):
             return False
         records = self.filtered(
-            lambda record: record.kingdee_sync_state in PUSHED_STATES)
+            lambda record: record.kingdee_sync_state in PUSHED_STATES
+            and not record._kingdee_sync_disabled())
         for record in records:
             try:
                 map_row = record._kingdee_bill_map()
@@ -2278,6 +2300,8 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
         if self.env.context.get("sn_kingdee_skip_cancel"):
             return False
         for record in self:
+            if record._kingdee_sync_disabled():
+                continue
             try:
                 map_row = record._kingdee_bill_map()
             except UserError:
@@ -2290,6 +2314,15 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
     def action_kingdee_check(self):
         """Report what a push would do, calling nothing (button of the form)."""
         self.ensure_one()
+        if self._kingdee_sync_disabled():
+            return self._kingdee_notify(
+                _("Kingdee"),
+                _("Synchronization is disabled for the Kingdee account of "
+                  "%(company)s. Enable it in Settings > Kingdee > Accounts before "
+                  "synchronizing.",
+                  company=self._kingdee_company().display_name),
+                kind="warning", sticky=True,
+            )
         try:
             self._kingdee_bill_check_ready()
         except UserError as err:

@@ -969,6 +969,14 @@ class SnPurchasePriceList(models.Model):
         makes the re-save of an entry from the standard Vendor Pricelists screen
         work.
         """
+        disabled = self.filtered(lambda record: record._kingdee_sync_disabled())
+        if disabled:
+            raise UserError(_(
+                "Synchronization is disabled for the Kingdee account of "
+                "%(company)s. Enable it in Settings > Kingdee > Accounts before "
+                "synchronizing.",
+                company=disabled[0]._kingdee_company().display_name,
+            ))
         if self.env[CLIENT_MODEL].is_enabled():
             self._kingdee_ensure_suppliers()
         result = super().action_kingdee_save()

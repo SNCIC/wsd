@@ -66,6 +66,8 @@ class SnWsdKingdeeAttachment(models.Model):
     @api.model
     def _cron_push_pending_attachments(self, limit=200):
         """Retry the attachments of pushed documents that have not been sent yet."""
+        if not self.env["sn.wsd.kingdee.account"].sudo()._any_sync_enabled():
+            return True
         now = fields.Datetime.now()
         rows = self.search([
             ("state", "in", ("pending", "error")),
@@ -82,6 +84,9 @@ class SnWsdKingdeeAttachment(models.Model):
                 continue
             record = model.browse(row.res_id).exists()
             if not record:
+                continue
+            if self.env["sn.wsd.kingdee.account"].sudo()._sync_disabled_for_company(
+                    row.company_id) or record._kingdee_sync_disabled():
                 continue
             try:
                 record._kingdee_sync_attachments(retry_only=True)

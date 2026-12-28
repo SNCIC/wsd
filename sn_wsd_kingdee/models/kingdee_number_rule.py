@@ -328,7 +328,9 @@ class SnWsdKingdeeNumberRule(models.Model):
             or not counter.last_kingdee_sync)
         kingdee_max = 0
         synced = bool(counter and counter.synced)
-        if need_sync:
+        sync_disabled = self.env["sn.wsd.kingdee.account"].sudo(
+        )._sync_disabled_for_company(company)
+        if need_sync and not sync_disabled:
             try:
                 kingdee_max = self._sn_kingdee_max_serial(
                     company, date_part, period_key)
@@ -429,6 +431,9 @@ class SnWsdKingdeeNumberRule(models.Model):
             if self.company_id and company.id != self.company_id.id:
                 continue
             if not self._sn_company_has_account(company):
+                continue
+            if self.env["sn.wsd.kingdee.account"].sudo(
+                    )._sync_disabled_for_company(company):
                 continue
             date_part, period_key = self._sn_number_parts(
                 company, document_date=today, create_date=fields.Datetime.now())
