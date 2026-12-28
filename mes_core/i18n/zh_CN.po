@@ -6899,3 +6899,18 @@ msgstr ""
 #: model:ir.model.constraint,message:mes_core.constraint_mes_node_rate_factor_non_negative
 msgid "The pay ratio cannot be negative (0 = not maintained)."
 msgstr "工序计薪比例不能为负（0 = 未维护）。"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.view_mes_route_detail_list
+msgid "Operation"
+msgstr "作业"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.view_mes_route_detail_list
+msgid "Operation No."
+msgstr "工序号"
+
+#. module: mes_core
+#: model_terms:ir.ui.view,arch_db:mes_core.view_mes_route_detail_list
+msgid "Operation Unit Price"
+msgstr "工序单价"

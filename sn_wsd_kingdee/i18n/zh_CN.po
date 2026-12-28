@@ -12506,3 +12506,219 @@ msgstr "已在金蝶中对齐剩余分录：下游单据已存在，因此请购
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_order_change__partner_id
 msgid "You can find a vendor by its Name, TIN, Email or Internal Reference."
 msgstr "你可以通过名称、TIN、电子邮件或内部参考找到一个供应商。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route__kingdee_process_type
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route_node__route_process_type
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_mes_route_detail_search_kingdee
+msgid "Process Type"
+msgstr "工艺类型"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route__kingdee_document_status
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route_node__route_document_status
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_mes_route_detail_search_kingdee
+msgid "Document Status"
+msgstr "数据状态"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route__kingdee_forbid_status
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route_node__route_forbid_status
+msgid "Disabled Status"
+msgstr "禁用状态"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route__kingdee_route_group_code
+msgid "Route Group Code"
+msgstr "工艺路线分组编码"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route__kingdee_route_group
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route_node__route_group
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_mes_route_detail_search_kingdee
+msgid "Route Group"
+msgstr "工艺路线分组"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route__kingdee_route_group_category_id
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route_node__route_group_category_id
+msgid "Route Group Category"
+msgstr "工艺路线分组分类"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route__kingdee_review_state
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route_node__route_review_state
+msgid "Review Status"
+msgstr "复核状态"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route_node__kingdee_seq_number
+msgid "Sequence No."
+msgstr "序号"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route_node__kingdee_seq_name
+msgid "Sequence Name"
+msgstr "序列名称"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route_node__kingdee_seq_type
+msgid "Sequence Type"
+msgstr "序列类型"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route_node__kingdee_department_number
+msgid "Processing Department Code"
+msgstr "加工车间编码"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route_node__kingdee_department
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_mes_route_detail_search_kingdee
+msgid "Processing Department"
+msgstr "加工车间"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route_node__kingdee_description
+msgid "Operation Description"
+msgstr "工序说明"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route_node__kingdee_oper_unit
+msgid "Operation Unit"
+msgstr "工序单位"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route_node__kingdee_activity1_name
+msgid "Activity 1 Name"
+msgstr "活动一名称"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route_node__kingdee_activity1_qty
+msgid "Activity 1 Qty"
+msgstr "活动一数量"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route_node__kingdee_activity1_unit
+msgid "Activity 1 Unit"
+msgstr "活动一单位"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route_node__kingdee_activity2_name
+msgid "Activity 2 Name"
+msgstr "活动二名称"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route_node__kingdee_activity2_qty
+msgid "Activity 2 Qty"
+msgstr "活动二数量"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route_node__kingdee_activity2_unit
+msgid "Activity 2 Unit"
+msgstr "活动二单位"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mes_route__kingdee_process_type__g
+msgid "Material Group Type"
+msgstr "物料组"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mes_route__kingdee_process_type__c
+msgid "Generic Operation Set"
+msgstr "通用工序集"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mes_route__kingdee_document_status__z
+msgid "Temporary"
+msgstr "暂存"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mes_route__kingdee_document_status__a
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_mes_route_detail_search_kingdee
+msgid "Created"
+msgstr "创建"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mes_route__kingdee_document_status__b
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_mes_route_detail_search_kingdee
+msgid "Under Review"
+msgstr "审核中"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mes_route__kingdee_document_status__d
+msgid "Re-audited"
+msgstr "重新审核"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mes_route__kingdee_forbid_status__a
+msgid "No"
+msgstr "否"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mes_route__kingdee_forbid_status__b
+msgid "Yes"
+msgstr "是"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mes_route__kingdee_process_type__m
+msgid "Material Route"
+msgstr "物料"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mes_route__kingdee_document_status__c
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_mes_route_detail_search_kingdee
+msgid "Audited Route"
+msgstr "已审核"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route__kingdee_unit
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route_node__route_unit
+msgid "Route Unit"
+msgstr "单位"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route__kingdee_material_group
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_mes_route_node__route_material_group
+msgid "Route Material Group"
+msgstr "物料分组"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mes_route__kingdee_review_state__0
+msgid "All"
+msgstr "全部"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mes_route__kingdee_review_state__1
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_mes_route_detail_search_kingdee
+msgid "Reviewed"
+msgstr "已复核"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mes_route__kingdee_review_state__2
+msgid "Not Reviewed"
+msgstr "未复核"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mes_route_node__kingdee_seq_type__m
+msgid "Main Sequence"
+msgstr "主干序列"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mes_route_node__kingdee_seq_type__a
+msgid "Alternate Sequence"
+msgstr "替代序列"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__mes_route_node__kingdee_seq_type__p
+msgid "Parallel Sequence"
+msgstr "并行序列"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_mes_route_detail_search_kingdee
+msgid "Disabled"
+msgstr "已禁用"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_mes_route_detail_search_kingdee
+msgid "Enabled"
+msgstr "已启用"

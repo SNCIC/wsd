@@ -32,15 +32,15 @@
                 <field name="material_code"/>
                 <field name="material_name"/>
                 <field name="material_specification"/>
-                <field name="route_state" widget="badge"
+                <field name="route_state" widget="badge" optional="hide"
                        decoration-info="route_state == 'draft'"
                        decoration-success="route_state == 'active'"
                        decoration-muted="route_state == 'obsolete'"/>
-                <field name="sequence" string="Process No."/>
-                <field name="name" string="Process Name"/>
+                <field name="sequence" string="Operation No."/>
+                <field name="name" string="Operation"/>
                 <field name="workcenter_ids" widget="many2many_tags"
-                       string="Work Center"/>
-                <field name="piece_unit_price" string="Process Unit Price"/>
+                       string="Work Center" optional="hide"/>
+                <field name="piece_unit_price" string="Operation Unit Price"/>
                 <field name="route_version" optional="hide"/>
                 <field name="route_track_mode" optional="hide"/>
                 <field name="route_date_start" optional="hide"/>
@@ -126,6 +126,9 @@
                 'material_specification', 'route_state', 'route_track_mode',
                 'route_date_start', 'route_date_end', 'product_ids',
                 'route_mo_id', 'company_id', 'kingdee_sync_state',
-                'kingdee_dirty']}</field>
+                'kingdee_dirty', 'route_document_status',
+                'route_forbid_status', 'route_process_type', 'route_group',
+                'route_unit', 'route_material_group',
+                'route_review_state']}</field>
     </record>
 </odoo>
