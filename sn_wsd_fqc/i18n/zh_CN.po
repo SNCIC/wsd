@@ -208,11 +208,6 @@ msgid "上传并解析"
 msgstr "上传并解析"
 
 #. module: sn_wsd_fqc
-#: model_terms:ir.ui.view,arch_db:sn_wsd_fqc.qms_inspection_view_form_fqc
-msgid "上传检定记录"
-msgstr "上传检定记录"
-
-#. module: sn_wsd_fqc
 #: model_terms:ir.ui.view,arch_db:sn_wsd_fqc.report_fqc_verification_document
 msgid "受检"
 msgstr "受检"
@@ -269,3 +264,8 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sn_wsd_fqc.report_fqc_verification_document
 msgid "；检验员："
 msgstr "；检验员："
+
+#. module: sn_wsd_fqc
+#: model_terms:ir.ui.view,arch_db:sn_wsd_fqc.qms_inspection_view_form_fqc
+msgid "检定记录文件"
+msgstr "检定记录文件"

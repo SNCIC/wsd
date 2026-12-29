@@ -2,7 +2,7 @@
 
 {
     'name': 'SN WSD Base',
-    'version': '19.0.1.3.2',
+    'version': '19.0.1.3.3',
     'summary': 'Hierarchical search panels and product image viewer',
     'category': 'Inventory/Inventory',
     'depends': ['product', 'stock', 'sale'],

@@ -140,11 +140,13 @@ msgstr "删除"
 
 #. module: sn_wsd_base
 #: model:ir.model.fields,field_description:sn_wsd_base.field_stock_location__display_name
+#: model:ir.model.fields,field_description:sn_wsd_base.field_ir_cron__display_name
 msgid "Display Name"
 msgstr "显示名称"
 
 #. module: sn_wsd_base
 #: model:ir.model.fields,field_description:sn_wsd_base.field_stock_location__id
+#: model:ir.model.fields,field_description:sn_wsd_base.field_ir_cron__id
 msgid "ID"
 msgstr "ID"
 
@@ -158,3 +160,8 @@ msgstr "库存位置"
 #: code:addons/sn_wsd_base/static/src/js/image_viewer/image_viewer_dialog.xml:0
 msgid "Zoom"
 msgstr "缩放"
+
+#. module: sn_wsd_base
+#: model:ir.model,name:sn_wsd_base.model_ir_cron
+msgid "Scheduled Actions"
+msgstr "计划行动"

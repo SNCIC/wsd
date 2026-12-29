@@ -1099,19 +1099,6 @@ msgstr "请先将 %s 退回草稿再修改其编号。"
 
 #. module: sn_wsd_purchase
 #. odoo-python
-#: code:addons/sn_wsd_purchase/models/purchase_order.py:0
-#: code:addons/sn_wsd_purchase/wizard/sn_purchase_order_rename.py:0
-msgid "Only purchase managers can change an order number."
-msgstr "只有采购经理可以修改订单编号。"
-
-#. module: sn_wsd_purchase
-#. odoo-python
-#: code:addons/sn_wsd_purchase/models/purchase_order.py:0
-msgid "Only purchase managers can change the number of a confirmed order."
-msgstr "只有采购经理可以修改已确认订单的编号。"
-
-#. module: sn_wsd_purchase
-#. odoo-python
 #: code:addons/sn_wsd_purchase/wizard/sn_purchase_order_rename.py:0
 msgid "The new number cannot be empty."
 msgstr "新编号不能为空。"
@@ -2575,5 +2562,6 @@ msgstr "只有采购用户才能修改已确认订单的编号。"
 #. module: sn_wsd_purchase
 #. odoo-python
 #: code:addons/sn_wsd_purchase/wizard/sn_purchase_order_rename.py:0
+#: code:addons/sn_wsd_purchase/models/purchase_order.py:0
 msgid "Only purchase users can change an order number."
 msgstr "只有采购用户才能修改订单编号。"
