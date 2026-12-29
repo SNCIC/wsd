@@ -189,8 +189,9 @@ class SaleOrder(models.Model):
                 quantity=quantity,
                 uom_id=product.uom_id,
             )
+            # 20.0: _select_seller returns the seller info dict.
             if seller:
-                price = seller.price
+                price = seller['price']
         elif agreement:
             price = agreement._price_for(product, price, company, ratio, factor)
         return {
