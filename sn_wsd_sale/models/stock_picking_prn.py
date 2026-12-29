@@ -73,7 +73,7 @@ class StockPicking(models.Model):
                                  or move.product_id.name or ''),
                 'material_specification':
                     move.product_id.material_specification or '',
-                'uom': move.product_uom.name or '',
+                'uom': move.uom_id.name or '',
                 'quantity': self._sn_prn_number(
                     self._sn_get_sales_delivery_prn_quantity(move)),
                 'note': (sale_line.note if sale_line else '') or '',
