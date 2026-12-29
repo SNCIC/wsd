@@ -270,8 +270,8 @@ class SaleOrder(models.Model):
                     "sent %(sent)s, Kingdee holds %(held)s."
                 ) % {
                     "line": index,
-                    "sent": "yes" if sent else "no",
-                    "held": "yes" if held else "no",
+                    "sent": _("Yes") if sent else _("No"),
+                    "held": _("Yes") if held else _("No"),
                 }
         return ""
 
