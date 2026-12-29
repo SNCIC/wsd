@@ -27,7 +27,7 @@
     }
 
     .o_list_layout_item {
-        .fa-check {
+        [data-icon='check'] {
             color: var(--o-primary, #714b67);
         }
 
@@ -37,16 +37,16 @@
         }
 
         .o_list_layout_item_actions {
-            .fa {
+            .oi {
                 opacity: 0.45;
                 transition: opacity 100ms ease;
             }
 
-            .fa:hover {
+            .oi:hover {
                 opacity: 1;
             }
 
-            .fa-trash-o:hover {
+            [data-icon='delete']:not(.oi-filled):hover {
                 color: #a24a44;
             }
         }

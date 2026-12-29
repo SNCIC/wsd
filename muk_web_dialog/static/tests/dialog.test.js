@@ -33,13 +33,13 @@ test('dialog size toggle switches between fullscreen and initial size', async ()
         expect('.o_dialog').toHaveCount(1);
         expect('.o_dialog .mk_btn_dialog_size').toHaveCount(1);
         expect('.o_dialog .modal-fs').toHaveCount(1);
-        expect('.o_dialog .mk_btn_dialog_size i.fa-compress').toHaveCount(1);
+        expect('.o_dialog .mk_btn_dialog_size i[data-icon="close_fullscreen"]').toHaveCount(1);
         await contains('.o_dialog .mk_btn_dialog_size').click();
         expect('.o_dialog .modal-lg').toHaveCount(1);
-        expect('.o_dialog .mk_btn_dialog_size i.fa-expand').toHaveCount(1);
+        expect('.o_dialog .mk_btn_dialog_size i[data-icon="expand_content"]').toHaveCount(1);
         await contains('.o_dialog .mk_btn_dialog_size').click();
         expect('.o_dialog .modal-fs').toHaveCount(1);
-        expect('.o_dialog .mk_btn_dialog_size i.fa-compress').toHaveCount(1);
+        expect('.o_dialog .mk_btn_dialog_size i[data-icon="close_fullscreen"]').toHaveCount(1);
     } finally {
         session.dialog_size = realDialogSize;
     }

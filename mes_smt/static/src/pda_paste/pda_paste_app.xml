@@ -52,7 +52,7 @@
                                     class="btn btn-outline-secondary"
                                     t-att-disabled="this.state.busy"
                                     t-on-click="this.refreshData">
-                                <i class="fa fa-refresh" role="img" aria-hidden="true"/> Refresh
+                                <i class="oi" data-icon="refresh" role="img" aria-hidden="true"/> Refresh
                             </button>
                         </div>
                     </div>
@@ -64,7 +64,7 @@
                                     class="btn btn-primary o_mes_pda_btn_lg w-100"
                                     t-att-disabled="this.state.busy"
                                     t-on-click="() => this.executeAction('thaw_start')">
-                                <i class="fa fa-thermometer-half me-1" role="img" aria-hidden="true"/> Start Thaw
+                                <i class="oi me-1" data-icon="device_thermostat" role="img" aria-hidden="true"/> Start Thaw
                             </button>
                         </div>
                         <div class="col-6 col-md-4">
@@ -72,7 +72,7 @@
                                     class="btn btn-info o_mes_pda_btn_lg w-100 text-white"
                                     t-att-disabled="this.state.busy"
                                     t-on-click="() => this.executeAction('mix_start')">
-                                <i class="fa fa-cog me-1" role="img" aria-hidden="true"/> Start Mix
+                                <i class="oi oi-filled me-1" data-icon="settings" role="img" aria-hidden="true"/> Start Mix
                             </button>
                         </div>
                         <div class="col-6 col-md-4">
@@ -80,7 +80,7 @@
                                     class="btn btn-info o_mes_pda_btn_lg w-100 text-white"
                                     t-att-disabled="this.state.busy"
                                     t-on-click="() => this.executeAction('mix_end')">
-                                <i class="fa fa-check-circle me-1" role="img" aria-hidden="true"/> Finish Mix
+                                <i class="oi oi-filled me-1" data-icon="check_circle" role="img" aria-hidden="true"/> Finish Mix
                             </button>
                         </div>
                         <div class="col-6 col-md-4">
@@ -88,7 +88,7 @@
                                     class="btn btn-success o_mes_pda_btn_lg w-100"
                                     t-att-disabled="this.state.busy"
                                     t-on-click="() => this.executeAction('open_use')">
-                                <i class="fa fa-play me-1" role="img" aria-hidden="true"/> Open &amp; Load
+                                <i class="oi me-1" data-icon="play_arrow" role="img" aria-hidden="true"/> Open &amp; Load
                             </button>
                         </div>
                         <div class="col-6 col-md-4">
@@ -96,7 +96,7 @@
                                     class="btn btn-secondary o_mes_pda_btn_lg w-100"
                                     t-att-disabled="this.state.busy"
                                     t-on-click="() => this.executeAction('return_fridge')">
-                                <i class="fa fa-snowflake-o me-1" role="img" aria-hidden="true"/> Return Fridge
+                                <i class="oi me-1" data-icon="ac_unit" role="img" aria-hidden="true"/> Return Fridge
                             </button>
                         </div>
                         <div class="col-6 col-md-4">
@@ -104,7 +104,7 @@
                                     class="btn btn-danger o_mes_pda_btn_lg w-100"
                                     t-att-disabled="this.state.busy"
                                     t-on-click="() => this.executeAction('scrap')">
-                                <i class="fa fa-trash me-1" role="img" aria-hidden="true"/> Scrap
+                                <i class="oi oi-filled me-1" data-icon="delete" role="img" aria-hidden="true"/> Scrap
                             </button>
                         </div>
                     </div>

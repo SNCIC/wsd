@@ -6,7 +6,7 @@
             <div class="o_kanban_tip_filter w-100 m-0 p-5 py-3 d-flex align-items-center justify-content-center text-bg-800 text-center">
                 <span t-if="displayTransferProtip" t-out="transferTip"/>
                 <button class="o_stock_mobile_barcode btn pe-0" t-on-click="openManualBarcodeDialog">
-                    <i class="fa fa-barcode text-light" role="img"/>
+                    <i class="oi text-light" data-icon="barcode" role="img"/>
                 </button>
             </div>
         </xpath>

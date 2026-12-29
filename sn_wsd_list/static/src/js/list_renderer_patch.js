@@ -127,7 +127,7 @@ patch(ListRenderer.prototype, {
                 button.type = "button";
                 button.className = "o_column_filter_button btn btn-sm btn-link p-0";
                 button.setAttribute("aria-label", _t("Filter"));
-                button.innerHTML = '<i class="fa fa-filter"/>';
+                button.innerHTML = '<i class="oi oi-filled" data-icon="filter_alt"/>';
                 button.addEventListener("mousedown", (ev) => ev.stopPropagation());
                 button.addEventListener("pointerup", (ev) => ev.stopPropagation());
                 button.addEventListener("click", (ev) => {

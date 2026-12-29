@@ -111,7 +111,7 @@
                     <button name="action_activate" string="Activate" type="object" class="btn-primary" invisible="state != 'draft'"/>
                     <button name="action_new_version" string="New Version" type="object" class="btn-secondary" invisible="state == 'draft'"/>
                     <button name="action_set_obsolete" string="Obsolete" type="object" class="btn-secondary" invisible="state != 'active'"/>
-                    <button name="action_preview_board" string="Preview Board" type="object" class="btn-secondary" icon="fa-tv"/>
+                    <button name="action_preview_board" string="Preview Board" type="object" class="btn-secondary" icon="tv"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,active,obsolete"/>
                 </header>
                 <sheet>

@@ -29,7 +29,7 @@
                 >
                     <t t-esc="props.progressBar.value_formatted"/>
                     <t t-if="props.progressBar.warning">
-                        <i class="fa fa-exclamation-triangle" />
+                        <i class="oi" data-icon="warning" />
                     </t>
                 </span>
             </t>

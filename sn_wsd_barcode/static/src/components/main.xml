@@ -3,7 +3,7 @@
 
     <t t-name="sn_wsd_barcode.UnlinkButton">
         <button class="btn btn-danger text-uppercase o_delete" t-on-click="onClick" t-if="!props.record.isNew">
-            <i class="fa fa-trash-o"/> Delete
+            <i class="oi" data-icon="delete"/> Delete
         </button>
     </t>
 
@@ -14,12 +14,12 @@
             <div class="navbar navbar-expand p-2 m-1">
                 <nav class="navbar-nav me-auto">
                     <button t-on-click="exit" class="o_exit btn btn-secondary me-3">
-                        <i class="oi oi-chevron-left"/>
+                        <i class="oi" data-icon="chevron_backward"/>
                     </button>
                     <button class="o_title btn text-start p-0" t-on-click="toggleInformation">
                         <div t-esc="env.model.name"/>
                         <div t-if="env.model.record.partner_id" class="o_barcode_partner text-muted">
-                            <i class="fa fa-user-circle-o me-1"/>
+                            <i class="oi me-1" data-icon="account_circle"/>
                             <t t-esc="env.model.record.partner_id.display_name"/>
                         </div>
                     </button>
@@ -31,14 +31,14 @@
                                 t-att-class="cameraScannerClassState"
                                 t-att-disabled="state.cameraScannedEnabled &amp;&amp; !state.readyToToggleCamera"
                                 t-on-click="toggleCameraScanner">
-                            <i class="fa fa-barcode" role="img"/>
+                            <i class="oi" data-icon="barcode" role="img"/>
                         </button>
                         <button t-on-click="() => this.changeView('actionsView')" class="o_barcode_actions btn">
-                            <i class="fa fa-cog oi-large"/>
+                            <i class="oi oi-filled oi-large" data-icon="settings"/>
                         </button>
                     </t>
                     <button t-else="" t-on-click="() => this.toggleBarcodeLines()" class="o_close btn">
-                        <i class="oi oi-close oi-large"/>
+                        <i class="oi oi-large" data-icon="close_small"/>
                     </button>
                 </nav>
             </div>
@@ -53,10 +53,10 @@
                 <div class="o_barcode_lines_header py-3 px-1 text-bg-800">
                     <t t-set="info" t-value="env.model.barcodeInfo"/>
                     <div t-if="info.warning" class="o_barcode_pic position-relative text-center my-2">
-                        <i t-attf-class="fa fa-5x fa-{{info.icon}}"/>
+                        <i t-attf-class="oi oi-5x fa-{{info.icon}}"/>
                     </div>
                     <div name="barcode_messages" class="d-flex align-items-center justify-content-center w-100">
-                        <span t-if="!info.warning &amp;&amp; info.icon" t-attf-class="fa fa-lg fa-{{info.icon}} me-3"/>
+                        <span t-if="!info.warning &amp;&amp; info.icon" t-attf-class="oi oi-lg fa-{{info.icon}} me-3"/>
                         <span class="o_scan_message" t-attf-class="o_{{info.class}}" t-out="info.message"/>
                     </div>
                 </div>
@@ -77,7 +77,7 @@
                         t-att-class="currentLocation ? 'text-bg-400' : 'text-muted bg-secondary'"
                         t-att-data-location-id="group.location.id"
                         t-att-data-location="group.location.display_name">
-                        <i class="fa fa-map-marker me-2"/>
+                        <i class="oi me-2" data-icon="location_on"/>
                         <span class="o_location_name" t-out="group.location.display_name"/>
                     </div>
                     <!-- Barcode lines -->
@@ -128,7 +128,7 @@
                 <div class="w-100 my-2 d-flex justify-contents-center">
                     <hr class="flex-grow-1"/>
                     <span class="fs-5 fw-bold text-center text-muted mt-1 px-2">
-                        <i class="fa fa-print me-1"/>Print
+                        <i class="oi me-1" data-icon="print"/>Print
                     </span>
                     <hr class="flex-grow-1"/>
                 </div>
@@ -160,7 +160,7 @@
                 </button>
                 <button t-if="env.model.displayCancelButton" t-on-click="cancel"
                     class="o_cancel_operation w-100 fs-4 btn btn-danger mb-2 py-2">
-                    <i class="fa fa-trash me-2"/><t t-out="env.model.cancelLabel"/>
+                    <i class="oi oi-filled me-2" data-icon="delete"/><t t-out="env.model.cancelLabel"/>
                 </button>
             </div>
         </div>

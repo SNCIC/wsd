@@ -15,7 +15,7 @@
                     <button name="action_sn_refresh_latest_purchase_price"
                             string="Refresh from Purchase Orders"
                             type="object"
-                            icon="fa-refresh"
+                            icon="refresh"
                             colspan="2"/>
                 </group>
             </group>

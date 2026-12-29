@@ -20,10 +20,10 @@
             <form>
                 <header>
                     <button name="action_light_all_on" string="Turn On All Lights"
-                            type="object" class="btn-primary" icon="fa-lightbulb-o"
+                            type="object" class="btn-primary" icon="lightbulb"
                             confirm="Turn on all lights of this service configuration?"/>
                     <button name="action_light_all_off" string="Turn Off All Lights"
-                            type="object" icon="fa-toggle-off"
+                            type="object" icon="toggle_off"
                             confirm="Turn off all lights of this service configuration?"/>
                 </header>
                 <sheet>
@@ -143,9 +143,9 @@
                 <field name="is_must_collect"/>
                 <field name="active"/>
                 <button name="action_light_on" string="Light On" type="object"
-                        icon="fa-lightbulb-o" class="btn-link"/>
+                        icon="lightbulb" class="btn-link"/>
                 <button name="action_light_off" string="Light Off" type="object"
-                        icon="fa-toggle-off" class="btn-link"/>
+                        icon="toggle_off" class="btn-link"/>
             </list>
         </field>
     </record>
@@ -156,9 +156,9 @@
             <form>
                 <header>
                     <button name="action_light_on" string="Light On"
-                            type="object" class="btn-primary" icon="fa-lightbulb-o"/>
+                            type="object" class="btn-primary" icon="lightbulb"/>
                     <button name="action_light_off" string="Light Off"
-                            type="object" icon="fa-toggle-off"/>
+                            type="object" icon="toggle_off"/>
                 </header>
                 <sheet>
                     <group>

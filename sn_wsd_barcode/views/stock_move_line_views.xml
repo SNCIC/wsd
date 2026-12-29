@@ -22,7 +22,7 @@
                 <div class="col d-flex align-items-baseline">
                     <div class="flex-column lh-1">
                         <div invisible="not product_reference_code">
-                            <i class="fa fs-4 fa-tags me-1" title="Product"/>
+                            <i class="oi fs-4 me-1" data-icon="sell" title="Product"/>
                             <field name="product_reference_code"/>
                         </div>
                         <div class="fs-5">
@@ -56,7 +56,7 @@
             </div>
             <div name="location_src" class="row" groups="stock.group_stock_multi_locations" invisible="picking_code == 'incoming'">
                 <div class="text-black-50 mt-2 fs-5">
-                    <span class="fa fa-map-marker me-1"/>
+                    <span class="oi me-1" data-icon="location_on"/>
                     <label for="location_id" string="Source Location" class="p-0"/>
                 </div>
                 <field name="location_id" placeholder="Source Location"
@@ -65,7 +65,7 @@
             </div>
             <div name="location_dest" class="row" groups="stock.group_stock_multi_locations" invisible="picking_code == 'outgoing'">
                 <div class="text-black-50 mt-2 fs-5">
-                    <span class="fa fa-map-marker me-1"/>
+                    <span class="oi me-1" data-icon="location_on"/>
                     <label for="location_dest_id" string="Destination Location" class="p-0"/>
                 </div>
                 <field name="location_dest_id" placeholder="Destination Location"
@@ -74,14 +74,14 @@
             </div>
             <div name="package" class="row" groups="stock.group_tracking_lot">
                 <div  class="text-black-50 mt-2 fs-5">
-                    <span class="fa fa-archive me-1"/>
+                    <span class="oi me-1" data-icon="archive"/>
                     <label for="package_id" string="Source Package" class="p-0"/>
                 </div>
                 <field name="package_id" placeholder="Source Package"/>
             </div>
             <div name="result_package" class="row" groups="stock.group_tracking_lot">
                 <div  class="text-black-50 mt-2 fs-5">
-                    <span class="fa fa-archive me-1"/>
+                    <span class="oi me-1" data-icon="archive"/>
                     <label for="result_package_id" string="Destination Package" class="p-0"/>
                 </div>
                 <field name="result_package_id" placeholder="Destination Package"
@@ -89,14 +89,14 @@
             </div>
             <div name="outermost_package" class="row" groups="stock.group_tracking_lot">
                 <div  class="text-black-50 mt-2 fs-5">
-                    <span class="fa fa-archive me-1"/>
+                    <span class="oi me-1" data-icon="archive"/>
                     <label for="outermost_result_package_id" string="Destination Container Package" class="p-0"/>
                 </div>
                 <field name="outermost_result_package_id" placeholder="Destination Container Package"/>
             </div>
             <div name="owner" class="row" groups="stock.group_tracking_owner">
                 <div  class="text-black-50 mt-2 fs-5">
-                    <span class="fa fa-user me-1"/>
+                    <span class="oi oi-filled me-1" data-icon="person"/>
                     <label for="owner_id" string="Owner" class="p-0"/>
                 </div>
                 <field name="owner_id" placeholder="Owner"/>
@@ -104,7 +104,7 @@
             <div name="tracking_number" class="row" groups="stock.group_production_lot"
                  invisible="hide_lot_name and hide_lot">
                 <div class="text-black-50 mt-2 fs-5">
-                    <span class="fa fa-barcode me-1"/>
+                    <span class="oi me-1" data-icon="barcode"/>
                     <label for="lot_name" string="Serial/Lot Number" class="p-0" invisible="hide_lot_name"/>
                     <label for="lot_id" string="Serial/Lot Number" class="p-0" invisible="hide_lot"/>
                 </div>
@@ -115,7 +115,7 @@
             <div name="properties" class="row" groups="stock.group_production_lot"
                 invisible="tracking == 'none' or not lot_id">
                 <div class="text-black-50 mt-2 fs-5">
-                    <span class="fa fa-puzzle-piece me-1"/>
+                    <span class="oi me-1" data-icon="extension"/>
                     <label for="lot_properties" string="Properties" class="p-0"/>
                 </div>
                 <field name="lot_properties" widget="properties" readonly="1"/>
@@ -193,10 +193,10 @@
                         <field name="lot_id"/>
                     </div>
                     <div class="mb4" invisible="not package_id" groups="stock.group_tracking_lot">
-                        <i class="fa fa-lg fa-archive me-2" title="Package"/><field name="package_id" context="{'show_src_package': True}"/>
+                        <i class="oi oi-lg me-2" data-icon="archive" title="Package"/><field name="package_id" context="{'show_src_package': True}"/>
                     </div>
                     <div class="mb4" invisible="not owner_id" groups="stock.group_tracking_owner">
-                        <i class="fa fa-lg fa-user-o me-2" title="Owner"/><field name="owner_id"/>
+                        <i class="oi oi-lg me-2" data-icon="person" title="Owner"/><field name="owner_id"/>
                     </div>
                 </t>
             </templates>

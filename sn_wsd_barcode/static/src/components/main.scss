@@ -35,7 +35,7 @@
             align-items: center;
             flex: 1 1 60%;
             max-width: 200px;
-            .fa-exclamation-triangle {
+            [data-icon='warning'] {
                 opacity: 0.8;
             }
         }

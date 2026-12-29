@@ -40,10 +40,10 @@
                 <sheet>
                     <div class="oe_button_box" name="button_box">
                         <button name="action_open_source" type="object"
-                                class="oe_stat_button" icon="fa-file-text-o"
+                                class="oe_stat_button" icon="article"
                                 string="Source Document"/>
                         <button name="action_open_target" type="object"
-                                class="oe_stat_button" icon="fa-file-text"
+                                class="oe_stat_button" icon="article" icon_class="oi-filled"
                                 string="Counterpart Document"/>
                     </div>
                     <div class="oe_title">

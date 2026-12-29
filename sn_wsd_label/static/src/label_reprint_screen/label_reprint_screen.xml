@@ -7,7 +7,7 @@
             <!-- 上下文栏：屏名 + 双 Tab 切换（无码查盘 / 打印日志） -->
             <header class="o_sn_label_reprint_contextbar">
                 <div class="o_sn_label_reprint_contextbar_top">
-                    <i class="fa fa-print me-2"/>
+                    <i class="oi me-2" data-icon="print"/>
                     <div class="o_sn_label_reprint_title" t-out="title"/>
                 </div>
                 <nav class="o_sn_label_reprint_tabs" role="tablist">
@@ -17,7 +17,7 @@
                             t-att-aria-selected="state.activeTab === 'lookup' ? 'true' : 'false'"
                             t-on-click="() => this.switchTab('lookup')"
                             t-att-disabled="busy ? 'disabled' : null">
-                        <i class="fa fa-search me-1"/>
+                        <i class="oi me-1" data-icon="search"/>
                         <span t-out="tabLookupLabel"/>
                     </button>
                     <button type="button" role="tab"
@@ -26,7 +26,7 @@
                             t-att-aria-selected="state.activeTab === 'logs' ? 'true' : 'false'"
                             t-on-click="() => this.switchTab('logs')"
                             t-att-disabled="busy ? 'disabled' : null">
-                        <i class="fa fa-history me-1"/>
+                        <i class="oi me-1" data-icon="history"/>
                         <span t-out="tabLogsLabel"/>
                     </button>
                 </nav>
@@ -73,7 +73,7 @@
                                         t-att-disabled="busy ? 'disabled' : null">
                                     <div class="o_sn_label_reprint_line_top">
                                         <i t-if="line.lot_id === state.selectedLotId"
-                                           class="fa fa-check-circle o_sn_label_reprint_line_check"/>
+                                           class="oi oi-filled o_sn_label_reprint_line_check" data-icon="check_circle"/>
                                         <span class="o_sn_label_reprint_lot_name" t-out="line.lot_name"/>
                                         <span t-if="line.print_count"
                                               class="badge o_sn_label_reprint_printed_badge"

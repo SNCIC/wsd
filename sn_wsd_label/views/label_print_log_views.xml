@@ -7,7 +7,7 @@
             <list string="Print Logs">
                 <header>
                     <button name="action_reprint" type="object" string="Reprint"
-                            icon="fa-print"/>
+                            icon="print"/>
                 </header>
                 <field name="create_date"/>
                 <field name="template_id"/>
@@ -32,7 +32,7 @@
             <form string="Print Log">
                 <header>
                     <button name="action_reprint" type="object" string="Reprint with Current Data"
-                            icon="fa-print"/>
+                            icon="print"/>
                 </header>
                 <group>
                     <group>

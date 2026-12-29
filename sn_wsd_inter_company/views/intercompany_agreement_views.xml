@@ -41,15 +41,15 @@
                 <sheet>
                     <div class="oe_button_box" name="button_box">
                         <button name="action_view_sync_log" type="object"
-                                class="oe_stat_button" icon="fa-history">
+                                class="oe_stat_button" icon="history">
                             <field name="sync_log_count" widget="statinfo" string="Logs"/>
                         </button>
                         <button name="action_view_issues" type="object"
-                                class="oe_stat_button" icon="fa-exclamation-triangle">
+                                class="oe_stat_button" icon="warning">
                             <field name="open_issue_count" widget="statinfo" string="Issues"/>
                         </button>
                         <button name="action_view_product_map" type="object"
-                                class="oe_stat_button" icon="fa-exchange">
+                                class="oe_stat_button" icon="swap_horiz">
                             <field name="product_map_count" widget="statinfo" string="Mappings"/>
                         </button>
                     </div>

@@ -69,7 +69,7 @@
                                                 name="action_kingdee_test_connection"
                                                 string="Test Connection"
                                                 class="btn-primary"
-                                                icon="oi-arrow-right"/>
+                                                icon="east"/>
                                         <button type="object"
                                                 name="action_kingdee_clear_cache"
                                                 string="Clear Cached Sessions"

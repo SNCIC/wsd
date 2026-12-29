@@ -117,31 +117,31 @@
                     <div class="oe_button_box" name="button_box">
                         <button class="oe_stat_button" type="object"
                                 name="action_view_purchase_requests"
-                                icon="fa-file-text-o" invisible="not purchase_request_count">
+                                icon="article" invisible="not purchase_request_count">
                             <field name="purchase_request_count" widget="statinfo" string="Requisitions"/>
                         </button>
                         <button class="oe_stat_button" type="object"
                                 name="action_view_purchase_orders"
-                                icon="fa-shopping-cart" invisible="not purchase_order_count">
+                                icon="shopping_cart" invisible="not purchase_order_count">
                             <field name="purchase_order_count" widget="statinfo" string="Purchase Orders"/>
                         </button>
                         <button class="oe_stat_button" type="object"
                                 name="action_view_productions"
-                                icon="fa-cogs" invisible="not production_count">
+                                icon="settings_applications" invisible="not production_count">
                             <field name="production_count" widget="statinfo" string="Production Orders"/>
                         </button>
                         <button class="oe_stat_button" type="object"
                                 name="action_view_intercompany_orders"
-                                icon="fa-exchange" invisible="not intercompany_order_count">
+                                icon="swap_horiz" invisible="not intercompany_order_count">
                             <field name="intercompany_order_count" widget="statinfo" string="Intercompany Orders"/>
                         </button>
                         <button class="oe_stat_button" type="object"
                                 name="action_view_child_plans"
-                                icon="fa-sitemap" invisible="not child_plan_count">
+                                icon="account_tree" invisible="not child_plan_count">
                             <field name="child_plan_count" widget="statinfo" string="Child Plans"/>
                         </button>
                         <button class="oe_stat_button" type="object"
-                                name="action_view_stock_build" icon="fa-cube"
+                                name="action_view_stock_build" icon="deployed_code"
                                 string="Stock Build" invisible="not stock_build_id"/>
                     </div>
                     <div class="oe_title">

@@ -12,7 +12,7 @@
             </xpath>
             <xpath expr="//div[@name='button_box']" position="inside">
                 <button name="action_view_sn_toll_orders" type="object"
-                        class="oe_stat_button" icon="fa-industry"
+                        class="oe_stat_button" icon="factory"
                         invisible="sn_toll_order_count == 0">
                     <field name="sn_toll_order_count" widget="statinfo"
                            string="Toll Orders"/>

@@ -107,7 +107,7 @@ $o-sn-label-pda-bar-btn: rgba(255, 255, 255, 0.14);
         min-height: 52px;
         padding: 10px 14px;
 
-        .fa-check-circle {
+        [data-icon='check_circle'].oi-filled {
             color: #16a34a;
         }
 

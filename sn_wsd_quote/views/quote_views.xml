@@ -51,7 +51,7 @@
                     <button name="action_reset" string="Reset to Draft"
                             type="object" invisible="state == 'draft'"/>
                     <button name="%(action_report_sn_quote)d" string="Cost Sheet"
-                            type="action" icon="fa-print"/>
+                            type="action" icon="print"/>
                     <field name="state" widget="statusbar"
                            statusbar_visible="draft,confirmed,sent,won"/>
                 </header>

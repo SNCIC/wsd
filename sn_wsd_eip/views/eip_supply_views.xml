@@ -39,7 +39,7 @@
                 <sheet>
                     <div class="oe_button_box" name="button_box">
                         <button class="oe_stat_button" type="object"
-                                name="action_view_eip_logs" icon="fa-list"
+                                name="action_view_eip_logs" icon="format_list_bulleted"
                                 invisible="eip_log_count == 0">
                             <field name="eip_log_count" widget="statinfo" string="Push Logs"/>
                         </button>

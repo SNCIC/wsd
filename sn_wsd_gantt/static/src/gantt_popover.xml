@@ -8,7 +8,7 @@
                     <t t-esc="props.title" />
                 </h4>
                 <span class="ms-4 mt-1 me-2 cursor-pointer" t-on-click.stop="props.close">
-                    <i class="fa fa-close" />
+                    <i class="oi" data-icon="close" />
                 </span>
             </div>
             <div class="popover-body">
@@ -33,7 +33,7 @@
                     </t>
                 </div>
                 <span t-if="!displayPopoverHeader" class="p-3 pt-0 mt-1 ms-auto cursor-pointer" t-on-click.stop="props.close">
-                    <i class="fa fa-close" />
+                    <i class="oi" data-icon="close" />
                 </span>
             </div>
         </div>

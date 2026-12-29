@@ -257,7 +257,7 @@
             <xpath expr="//search/group" position="after">
                 <searchpanel view_types="list">
                     <field name="route_group_category_id" string="Route Group"
-                           icon="fa-th-list" enable_counters="1" limit="0"/>
+                           icon="view_list" enable_counters="1" limit="0"/>
                 </searchpanel>
             </xpath>
         </field>

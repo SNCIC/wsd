@@ -363,7 +363,7 @@ registry.category("mes_pda_apps").add("scan_pass", {
     sequence: 10,
     title: _t("Scan Pass"),
     subtitle: _t("SN / Panel pass & NG recording"),
-    icon: "fa-barcode",
+    icon: "barcode",
     accent: "primary",
     Component: MesPdaScanApp,
 });

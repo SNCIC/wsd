@@ -14,9 +14,9 @@
                   default_order="route_code, route_version, route_id, sequence, id">
                 <field name="route_id" column_invisible="1"/>
                 <button name="action_open_route" type="object"
-                        icon="fa-external-link" title="Open the Route"/>
+                        icon="open_in_new" title="Open the Route"/>
                 <button name="action_duplicate_route" type="object"
-                        icon="fa-clone" string="Duplicate" title="Duplicate Route"
+                        icon="content_copy" string="Duplicate" title="Duplicate Route"
                         invisible="route_is_mo_override"/>
                 <field name="route_is_mo_override" column_invisible="1"/>
                 <field name="route_code"/>

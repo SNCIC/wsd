@@ -5,7 +5,7 @@
             <div class="o_mes_andon_board_header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
                 <div>
                     <h2 class="mb-0 fw-bold">
-                        <i class="fa fa-television me-2" role="img" aria-hidden="true"/>
+                        <i class="oi me-2" data-icon="tv" role="img" aria-hidden="true"/>
                         MES Shopfloor Operations &amp; Quality Board
                     </h2>
                     <div class="o_mes_andon_board_meta small mt-1">
@@ -37,7 +37,7 @@
                             class="btn btn-sm btn-primary"
                             t-att-disabled="this.state.loading"
                             t-on-click="this.refreshBoard">
-                        <i class="fa fa-refresh me-1" role="img" aria-hidden="true"/>
+                        <i class="oi me-1" data-icon="refresh" role="img" aria-hidden="true"/>
                         Refresh
                     </button>
                     <button type="button"
@@ -108,7 +108,7 @@
                 <div class="col-lg-7 d-flex flex-column overflow-hidden">
                     <div class="o_mes_andon_board_panel rounded p-3 flex-grow-1 overflow-auto">
                         <h5 class="fw-bold mb-3">
-                            <i class="fa fa-industry me-2" role="img" aria-hidden="true"/>
+                            <i class="oi me-2" data-icon="factory" role="img" aria-hidden="true"/>
                             Lines &amp; Stations Status
                         </h5>
                         <table class="table table-dark table-sm align-middle mb-0">
@@ -172,7 +172,7 @@
                 <div class="col-lg-5 d-flex flex-column gap-3 overflow-hidden">
                     <div class="o_mes_andon_board_panel rounded p-3 overflow-auto o_mes_andon_board_alerts_box">
                         <h5 class="fw-bold mb-3">
-                            <i class="fa fa-bell me-2 text-danger" role="img" aria-hidden="true"/>
+                            <i class="oi oi-filled me-2 text-danger" data-icon="notifications" role="img" aria-hidden="true"/>
                             Active Andon Alerts
                         </h5>
                         <div t-if="!this.state.activeAlerts.length" class="o_mes_andon_board_meta py-2">
@@ -200,7 +200,7 @@
 
                     <div class="o_mes_andon_board_panel rounded p-3 flex-grow-1 overflow-auto">
                         <h5 class="fw-bold mb-3">
-                            <i class="fa fa-microchip me-2 text-info" role="img" aria-hidden="true"/>
+                            <i class="oi me-2 text-info" data-icon="memory" role="img" aria-hidden="true"/>
                             IoT Edge Device Heartbeats
                         </h5>
                         <div class="row g-2">

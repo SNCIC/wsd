@@ -232,7 +232,7 @@
                 </xpath>
                 <xpath expr="//div[@name='button_box']" position="inside">
                     <button type="object" name="action_sn_view_changes"
-                            class="oe_stat_button" icon="fa-exchange"
+                            class="oe_stat_button" icon="swap_horiz"
                             invisible="sn_change_count == 0">
                         <field name="sn_change_count" widget="statinfo"
                                string="Changes"/>

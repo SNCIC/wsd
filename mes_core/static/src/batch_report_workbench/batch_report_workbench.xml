@@ -3,7 +3,7 @@
     <t t-name="mes_core.BatchReportWorkbench">
         <div class="o_mes_core_batch_workbench p-4">
             <h2 class="mb-3 fw-bold">
-                <i class="fa fa-clipboard me-2" role="img" aria-hidden="true"/>
+                <i class="oi me-2" data-icon="assignment" role="img" aria-hidden="true"/>
                 MES Batch Work Report Console
             </h2>
 

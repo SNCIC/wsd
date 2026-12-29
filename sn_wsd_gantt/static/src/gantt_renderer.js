@@ -1523,13 +1523,13 @@ export class GanttRenderer extends Component {
         const messages = this.getUndoAfterDragMessages(dragAction);
         this.closeNotificationFn?.();
         this.closeNotificationFn = this.notificationService.add(
-            markup`<i class="fa fa-fw fa-check"></i><span class="ms-1">${messages.success}</span>`,
+            markup`<i class="oi oi-fw" data-icon="check"></i><span class="ms-1">${messages.success}</span>`,
             {
                 type: "success",
                 buttons: [
                     {
                         name: "Undo",
-                        icon: "fa-undo",
+                        icon: "undo",
                         onClick: async () => await this.undoDragDropAction(resId, dragAction, fallbackData, messages)
                     },
                 ],
@@ -1553,12 +1553,12 @@ export class GanttRenderer extends Component {
         this.closeNotificationFn?.();
         if (result) {
             this.closeNotificationFn = this.notificationService.add(
-                markup`<i class="fa fa-fw fa-check"></i><span class="ms-1">${messages.undo}</span>`,
+                markup`<i class="oi oi-fw" data-icon="check"></i><span class="ms-1">${messages.undo}</span>`,
                 { type: "success" }
             );
         } else {
             this.closeNotificationFn = this.notificationService.add(
-                markup`<i class="fa fa-fw fa-check"></i><span class="ms-1">${messages.failure}</span>`,
+                markup`<i class="oi oi-fw" data-icon="check"></i><span class="ms-1">${messages.failure}</span>`,
                 { type: "danger" }
             );
         }
@@ -3496,7 +3496,7 @@ export class GanttRenderer extends Component {
             );
         }
         this.closeNotificationFn?.();
-        const icon = isWarning ? "fa-warning" : "fa-check";
+        const icon = isWarning ? "warning" : "check";
         this.closeNotificationFn = this.notificationService.add(
             markup`<i class="fa ${icon}"></i><span class="ms-1">${result["message"]}</span>`,
             {
@@ -3508,7 +3508,7 @@ export class GanttRenderer extends Component {
                         : [
                               {
                                   name: "Undo",
-                                  icon: "fa-undo",
+                                  icon: "undo",
                                   onClick: async () => {
                                       const ids = Object.keys(result["old_vals_per_pill_id"]).map(
                                           Number

@@ -7,7 +7,7 @@
         <field name="arch" type="xml">
             <xpath expr="//search" position="inside">
                 <searchpanel>
-                    <field name="categ_id" string="Categories" icon="fa-th-list" enable_counters="1" limit="0"/>
+                    <field name="categ_id" string="Categories" icon="view_list" enable_counters="1" limit="0"/>
                 </searchpanel>
             </xpath>
         </field>
@@ -20,7 +20,7 @@
         <field name="arch" type="xml">
             <xpath expr="//search" position="inside">
                 <searchpanel>
-                    <field name="parent_id" string="Categories" icon="fa-th-list" enable_counters="1" limit="0"/>
+                    <field name="parent_id" string="Categories" icon="view_list" enable_counters="1" limit="0"/>
                 </searchpanel>
             </xpath>
         </field>
@@ -34,7 +34,7 @@
             <xpath expr="//search" position="inside">
                 <field name="sn_storage_area_id" string="Storage Area"/>
                 <searchpanel>
-                    <field name="warehouse_id" string="Warehouses" icon="fa-building" enable_counters="1"/>
+                    <field name="warehouse_id" string="Warehouses" icon="business" enable_counters="1"/>
                     <field name="sn_storage_area_id" string="Storage Areas" icon="fa-warehouse" enable_counters="1" limit="0" hierarchize="0"/>
                 </searchpanel>
             </xpath>

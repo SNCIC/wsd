@@ -435,7 +435,7 @@ patch(ListRenderer.prototype, {
         });
         if (layout.manageable) {
             const share = document.createElement("i");
-            share.className = `fa fa-fw ${layout.shared ? "fa-lock" : "fa-share-alt"}`;
+            share.className = `fa fa-fw ${layout.shared ? "lock" : "share"}`;
             share.setAttribute(
                 "title",
                 layout.shared ? _t("Make private") : _t("Share with everyone")

@@ -92,7 +92,7 @@
             </xpath>
             <xpath expr="//div[@name='button_box']" position="inside">
                 <button name="%(action_sn_partner_bank_accounts)d" type="action"
-                        class="oe_stat_button" icon="fa-bank"
+                        class="oe_stat_button" icon="account_balance"
                         groups="sn_wsd_partner.group_supplier_finance_editor"
                         invisible="supplier_rank == 0 and commercial_partner_id.supplier_rank == 0">
                     <field name="bank_account_count" widget="statinfo" string="Bank Accounts"/>

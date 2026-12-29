@@ -31,7 +31,7 @@ export class MesPdaWorkbench extends Component {
                 sequence: def.sequence ?? 50,
                 title: def.title || id,
                 subtitle: def.subtitle || "",
-                icon: def.icon === undefined ? "fa-mobile" : (def.icon || ""),
+                icon: def.icon === undefined ? "smartphone" : (def.icon || ""),
                 accent: def.accent || "primary",
                 Component: def.Component,
             }))

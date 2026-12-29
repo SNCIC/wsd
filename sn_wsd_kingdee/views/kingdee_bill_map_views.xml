@@ -17,10 +17,10 @@
                 <field name="pending_count"/>
                 <field name="failed_count"/>
                 <button name="action_push_pending" type="object" string="Push Pending"
-                        icon="fa-cloud-upload" class="btn-link"
+                        icon="cloud_upload" class="btn-link"
                         invisible="not pending_count"/>
                 <button name="action_open_documents" type="object" string="Documents"
-                        icon="fa-list" class="btn-link"/>
+                        icon="format_list_bulleted" class="btn-link"/>
                 <field name="active" column_invisible="1"/>
             </list>
         </field>

@@ -92,13 +92,13 @@ $o-barcode-completed-color: #befdcc;
             animation-name: o-barcode-btn-click;
         }
 
-        &.o_unpack .fa-stack {
+        &.o_unpack .oi-stack {
             // Arbitrary values to create a "custom" fa-icon
-            .fa-dropbox {
+            [data-icon='oi_dropbox'] {
                 top: 3px;
             }
 
-            .fa-arrow-up {
+            [data-icon='arrow_upward'] {
                 font-size: .625rem;
                 bottom: 10px;
             }

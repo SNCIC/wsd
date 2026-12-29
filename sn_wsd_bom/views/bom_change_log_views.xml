@@ -8,7 +8,7 @@
                   edit="false" default_order="change_time desc, id desc">
                 <field name="bom_id" column_invisible="1"/>
                 <button name="action_open_bom" type="object"
-                        icon="fa-external-link" title="Open the BOM"
+                        icon="open_in_new" title="Open the BOM"
                         invisible="not bom_id"/>
                 <field name="change_time"/>
                 <field name="user_id"/>

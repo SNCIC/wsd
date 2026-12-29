@@ -36,7 +36,7 @@
 // Tweak general value contextually.
 // Target barcode native views + any barcode's kanbanView.
 .o_web_client:has(.o_barcode_client_action, .o_sn_wsd_barcode_list_kanban_view, .o_sn_wsd_barcode_operations_kanban_view, .o_sn_wsd_barcode_main_menu) {
-    .o_stock_mobile_barcode .fa {
+    .o_stock_mobile_barcode .oi {
         --s: 7px; /* the size on the corner */
         --t: 1px;  /* the thickness of the border */
         --g: 5px; /* the gap between the border and image */

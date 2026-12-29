@@ -45,7 +45,7 @@
                             <field name="sample_value" placeholder="raw value to try"/>
                             <button name="action_test_transform" type="object"
                                     string="Trial" class="btn-primary"
-                                    icon="fa-play"/>
+                                    icon="play_arrow"/>
                         </group>
                     </group>
                 </sheet>

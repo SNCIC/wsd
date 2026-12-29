@@ -21,7 +21,7 @@
                 <button name="action_open_iqc_inspections"
                         type="object"
                         class="oe_stat_button"
-                        icon="fa-check-square-o"
+                        icon="check_box"
                         invisible="sn_iqc_inspection_count == 0">
                     <field name="sn_iqc_inspection_count" string="IQC" widget="statinfo"/>
                 </button>
@@ -34,7 +34,7 @@
                 <button name="action_create_iqc_inspection"
                         type="object"
                         string="IQC"
-                        icon="fa-flask"
+                        icon="science"
                         column_invisible="not parent.sn_iqc_control_picking"/>
             </xpath>
             <xpath expr="//sheet" position="inside">

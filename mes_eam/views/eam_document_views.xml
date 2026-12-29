@@ -67,7 +67,7 @@
                 <field name="archived_by" optional="hide"/>
                 <field name="archived_at" optional="show"/>
                 <field name="note" optional="hide"/>
-                <button name="action_download" type="object" icon="fa-download" title="Download"/>
+                <button name="action_download" type="object" icon="download" title="Download"/>
             </list>
         </field>
     </record>

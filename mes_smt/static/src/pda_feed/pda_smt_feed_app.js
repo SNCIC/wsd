@@ -291,7 +291,7 @@ registry.category("mes_pda_apps").add("smt_feed", {
     sequence: 20,
     title: _t("SMT / DIP Load"),
     subtitle: _t("Feeder poka-yoke, MSD check & unload"),
-    icon: "fa-microchip",
+    icon: "memory",
     accent: "success",
     Component: MesPdaSmtFeedApp,
 });

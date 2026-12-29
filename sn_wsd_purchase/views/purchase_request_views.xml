@@ -87,10 +87,10 @@
                 <field name="sn_business_close_qty" optional="hide"/>
             </xpath>
             <xpath expr="//field[@name='line_ids']/list/button[@name='action_show_details']" position="before">
-                <button name="action_sn_close_business" type="object" icon="fa-ban"
+                <button name="action_sn_close_business" type="object" icon="block"
                         title="Close Business" groups="purchase.group_purchase_user"
                         invisible="sn_business_closed or cancelled or request_state not in ['approved', 'in_progress']"/>
-                <button name="action_sn_reopen_business" type="object" icon="fa-undo"
+                <button name="action_sn_reopen_business" type="object" icon="undo"
                         title="Reopen Business" groups="purchase.group_purchase_user"
                         invisible="not sn_business_closed"/>
             </xpath>

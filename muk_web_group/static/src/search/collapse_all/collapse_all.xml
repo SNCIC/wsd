@@ -6,7 +6,7 @@
             class="'mk_collapse_all_menu'" 
             onSelected.bind="onCollapseButtonClicked"
         >
-            <i class="fa fa-fw fa-compress me-1"/>Collapse All
+            <i class="oi oi-fw me-1" data-icon="close_fullscreen"/>Collapse All
         </DropdownItem>
     </t>
 

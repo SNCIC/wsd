@@ -75,7 +75,7 @@
             </xpath>
             <xpath expr="//field[@name='line_ids']/list/field[@name='note']" position="after">
                 <button name="action_open_measure_wizard" type="object" string="Measure"
-                        icon="fa-flask"
+                        icon="science"
                         invisible="inspection_id.stage != 'iqc' or inspection_id.state == 'done'"/>
             </xpath>
             <xpath expr="//notebook/page[@name='targets']" position="after">

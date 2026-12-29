@@ -18,7 +18,7 @@
                 <div class="o_sn_iv_toolbar d-flex align-items-center justify-content-center gap-1 w-100">
                     <button type="button" class="btn btn-link px-2" aria-label="Zoom out"
                             t-att-title="labels.zoomOut" t-on-click="onZoomOut">
-                        <i class="oi oi-minus"/>
+                        <i class="oi" data-icon="remove"/>
                     </button>
                     <span class="o_sn_iv_percent small text-nowrap" t-esc="zoomPercent + ' %'"/>
                     <input type="range" class="form-range o_sn_iv_range" min="20" max="400"
@@ -26,7 +26,7 @@
                            t-on-input="onScaleInput"/>
                     <button type="button" class="btn btn-link px-2" aria-label="Zoom in"
                             t-att-title="labels.zoomIn" t-on-click="onZoomIn">
-                        <i class="oi oi-plus"/>
+                        <i class="oi" data-icon="add"/>
                     </button>
                     <span class="o_sn_iv_separator"/>
                     <button type="button" class="btn btn-link px-2" aria-label="Reset"
@@ -41,7 +41,7 @@
                     <a class="btn btn-link px-2" aria-label="Download"
                        t-att-title="labels.download" t-att-href="props.url"
                        t-att-download="props.filename">
-                        <i class="oi oi-arrow-down"/>
+                        <i class="oi" data-icon="south"/>
                     </a>
                 </div>
             </t>

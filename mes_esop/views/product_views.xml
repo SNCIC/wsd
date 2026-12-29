@@ -9,7 +9,7 @@
                 <button name="action_view_mes_esops"
                         type="object"
                         class="oe_stat_button"
-                        icon="fa-book"
+                        icon="book"
                         groups="mes_core.mes_core_group_user">
                     <field name="mes_esop_count" widget="statinfo" string="ESOPs"/>
                 </button>
@@ -26,7 +26,7 @@
                 <button name="action_view_mes_esops"
                         type="object"
                         class="oe_stat_button"
-                        icon="fa-book"
+                        icon="book"
                         groups="mes_core.mes_core_group_user">
                     <field name="mes_esop_count" widget="statinfo" string="ESOPs"/>
                 </button>

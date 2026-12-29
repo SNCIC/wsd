@@ -23,23 +23,23 @@
                 </div>
                 <div class="content-group">
                     <div class="mt8">
-                        <button class="btn-link" type="action" string="Configure Product Barcodes" name="%(sn_wsd_barcode.product_action_barcodes)d" icon="oi-arrow-right"/>
+                        <button class="btn-link" type="action" string="Configure Product Barcodes" name="%(sn_wsd_barcode.product_action_barcodes)d" icon="east"/>
                     </div>
                 </div>
                 <div>
                     <a href="/sn_wsd_barcode/print_inventory_commands?barcode_type=barcode_commands_and_operation_types" class="oe_link" target="_blank">
-                        <i class="fa fa-print"/> Print barcode commands and operation types
+                        <i class="oi" data-icon="print"/> Print barcode commands and operation types
                     </a>
                 </div>
                 <div groups="stock.group_stock_multi_locations">
                     <a href="/sn_wsd_barcode/print_inventory_commands?barcode_type=locations" class="oe_link" target="_blank">
-                        <i class="fa fa-print"/> Print storage locations
+                        <i class="oi" data-icon="print"/> Print storage locations
                     </a>
                 </div>
                 <field name="sn_wsd_barcode_demo_active" invisible="1"/>
                 <div invisible="not sn_wsd_barcode_demo_active">
                     <a href="/sn_wsd_barcode/static/img/barcodes_demo.pdf" class="oe_link" target="_blank">
-                        <i class="fa fa-print"/> Print barcode demo sheet
+                        <i class="oi" data-icon="print"/> Print barcode demo sheet
                     </a>
                 </div>
             </xpath>

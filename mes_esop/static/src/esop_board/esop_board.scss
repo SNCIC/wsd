@@ -26,7 +26,7 @@
 }
 
 .o_esop_board_station {
-    .fa-industry {
+    [data-icon='factory'] {
         color: #22d3ee;
         font-size: 1.4rem;
     }
@@ -176,7 +176,7 @@
     color: #64748b;
 }
 
-.o_esop_board_main .fa-file-o {
+.o_esop_board_main [data-icon='description']:not(.oi-filled) {
     font-size: 5rem;
     color: #2b3b55;
 }
@@ -223,7 +223,7 @@
     font-size: 1.3rem;
     font-weight: 600;
 
-    .fa-picture-o {
+    [data-icon='image'] {
         font-size: 4rem;
     }
 }
@@ -302,7 +302,7 @@
     letter-spacing: 0.16em;
     white-space: nowrap;
 
-    .fa-exclamation-triangle {
+    [data-icon='warning'] {
         margin-right: 0.5rem;
         font-size: 1.6rem;
     }
@@ -423,7 +423,7 @@
     color: #64748b;
     font-size: 0.95rem;
 
-    > div:first-child .fa-book {
+    > div:first-child [data-icon='book'] {
         color: #22d3ee;
     }
 

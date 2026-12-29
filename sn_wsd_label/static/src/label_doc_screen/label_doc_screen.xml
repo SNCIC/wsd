@@ -7,7 +7,7 @@
             <!-- 上下文栏：屏名 -->
             <header class="o_sn_label_doc_contextbar">
                 <div class="o_sn_label_doc_contextbar_top">
-                    <i class="fa fa-barcode me-2"/>
+                    <i class="oi me-2" data-icon="barcode"/>
                     <div class="o_sn_label_doc_title" t-out="title"/>
                 </div>
             </header>

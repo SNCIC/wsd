@@ -50,7 +50,7 @@
                            t-att-placeholder="labels.search"
                            t-model="state.search"
                            t-on-input="(ev) => this.onSearchInput(ev)"/>
-                    <i class="fa fa-search"/>
+                    <i class="oi" data-icon="search"/>
                 </div>
                 <div t-if="state.search.trim() and !state.selected.length and !state.empty and !state.nonEmpty"
                      class="o_column_filter_hint">
@@ -82,7 +82,7 @@
                         <t t-esc="labels.noResults"/>
                     </div>
                     <div t-if="state.loading" class="o_column_filter_loading">
-                        <i class="fa fa-spinner fa-spin"/>
+                        <i class="oi oi-spin" data-icon="progress_activity"/>
                     </div>
                     <button t-if="state.hasMore and !state.loading"
                             class="btn btn-link btn-sm o_column_filter_load_more"

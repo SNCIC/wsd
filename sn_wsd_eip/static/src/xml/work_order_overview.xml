@@ -394,7 +394,7 @@
                                                 <button t-if="row.missing" type="button"
                                                         class="btn btn-sm btn-link py-0 px-1"
                                                         t-on-click="() => this.toggleGapExpanded(row.code)">
-                                                    <span t-att-class="state.gap.expanded[row.code] ? 'oi oi-chevron-down' : 'oi oi-chevron-right'"
+                                                    <span t-att-data-icon="state.gap.expanded[row.code] ? 'keyboard_arrow_down' : 'chevron_forward'"
                                                           aria-hidden="true"/>
                                                 </button>
                                             </td>

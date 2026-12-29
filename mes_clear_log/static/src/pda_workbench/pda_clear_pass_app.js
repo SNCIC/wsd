@@ -175,7 +175,7 @@ registry.category("mes_pda_apps").add("clear_pass", {
     sequence: 80,
     title: _t("Clear Pass Records"),
     subtitle: _t("Wipe station execution traces for re-test"),
-    icon: "fa-eraser",
+    icon: "ink_eraser",
     accent: "danger",
     Component: MesPdaClearPassApp,
 });

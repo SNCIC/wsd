@@ -324,7 +324,7 @@ registry.category("mes_pda_apps").add("solder_paste", {
     sequence: 25,
     title: _t("Solder Paste"),
     subtitle: _t("Thaw, mix, open/load, fridge & scrap"),
-    icon: "fa-flask",
+    icon: "science",
     accent: "warning",
     Component: MesPdaPasteApp,
 });

@@ -149,7 +149,7 @@ export class ScanWorkbenchEsopPanel extends Component {
 
 registry.category("mes_scan_workbench_panels").add("mes_esop", {
     sequence: 10,
-    icon: "fa-book",
+    icon: "book",
     toggleLabel: "查看 SOP",
     Component: ScanWorkbenchEsopPanel,
 });

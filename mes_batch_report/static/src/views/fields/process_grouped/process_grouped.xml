@@ -20,7 +20,7 @@
                     t-att-aria-expanded="processGroup.folded ? 'false' : 'true'"
                     t-on-keydown.stop="(ev) => this.onGroupKeydown(ev, processGroup.key)">
                     <div class="d-flex align-items-center">
-                        <span t-attf-class="o_group_caret fa fa-fw {{ processGroup.folded ? 'fa-caret-right' : 'fa-caret-down' }} me-1"/>
+                        <span t-attf-class="oi oi-fw o_group_caret {{ processGroup.folded ? '' : '' }} me-1" t-attf-data-icon="{{ processGroup.folded ? 'arrow_right' : 'arrow_drop_down' }}"/>
                         <t t-esc="processGroup.label"/>
                         <span class="text-muted fw-normal ms-2">(<t t-esc="processGroup.count"/>)</span>
                     </div>

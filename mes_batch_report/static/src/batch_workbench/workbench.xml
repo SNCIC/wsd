@@ -61,7 +61,7 @@
                         </div>
                     </div>
                     <div t-if="state.loading and !state.noMos" class="text-center py-5">
-                        <i class="fa fa-circle-o-notch fa-spin fa-2x text-muted" role="img" aria-label="加载中"/>
+                        <i class="oi oi-spin oi-2x text-muted" data-icon="autorenew" role="img" aria-label="加载中"/>
                     </div>
                     <div t-else="" t-if="!state.noMos">
                         <div t-if="!state.lines.length" class="alert alert-warning">
@@ -118,7 +118,7 @@
                                             </tr>
                                             <tr t-if="lineError(line)" class="o_wb_error_row" t-on-click="() => this.selectLine(line)">
                                                 <td colspan="9" class="text-danger small ps-4">
-                                                    <i class="fa fa-exclamation-triangle me-1" role="img" aria-hidden="true"/>
+                                                    <i class="oi me-1" data-icon="warning" role="img" aria-hidden="true"/>
                                                     <t t-out="line.mo_name + ' · ' + line.node_name + ': ' + lineError(line)"/>
                                                 </td>
                                             </tr>

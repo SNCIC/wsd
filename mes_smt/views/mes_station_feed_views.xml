@@ -22,7 +22,7 @@
                 <field name="is_active" widget="boolean_toggle" readonly="1"/>
                 <field name="operator_id" optional="hide"/>
                 <button name="action_view_affected_units" type="object" string="Affected Units"
-                        icon="fa-crosshairs"/>
+                        icon="my_location"/>
             </list>
         </field>
     </record>
@@ -38,7 +38,7 @@
                     <button name="action_open_pda_feed" string="Scan Load (PDA)" type="object"
                             class="btn-secondary"/>
                     <button name="action_view_affected_units" string="View Affected Units" type="object"
-                            class="btn-secondary" icon="fa-crosshairs"/>
+                            class="btn-secondary" icon="my_location"/>
                 </header>
                 <sheet>
                     <group>
@@ -111,7 +111,7 @@
                         string="View Station Feeds"
                         type="object"
                         class="btn-secondary"
-                        icon="fa-cubes"/>
+                        icon="inventory_2"/>
             </xpath>
         </field>
     </record>
@@ -134,7 +134,7 @@
                 <field name="is_active" widget="boolean_toggle" readonly="1" optional="hide"/>
                 <field name="operator_id" optional="hide"/>
                 <button name="action_view_affected_units" type="object" string="Affected Units"
-                        icon="fa-crosshairs"/>
+                        icon="my_location"/>
             </list>
         </field>
     </record>

@@ -7,7 +7,7 @@
             <!-- 上下文带：屏名 -->
             <header class="o_sn_label_pda_contextbar">
                 <div class="o_sn_label_pda_contextbar_top">
-                    <i class="fa fa-print me-2"/>
+                    <i class="oi me-2" data-icon="print"/>
                     <div class="o_sn_label_pda_title" t-out="title"/>
                 </div>
             </header>
@@ -53,7 +53,7 @@
                 </div>
 
                 <div t-if="state.record" class="o_sn_label_pda_record">
-                    <i class="fa fa-check-circle me-2"/>
+                    <i class="oi oi-filled me-2" data-icon="check_circle"/>
                     <span class="o_sn_label_pda_record_name" t-out="state.record.display_name"/>
                 </div>
 

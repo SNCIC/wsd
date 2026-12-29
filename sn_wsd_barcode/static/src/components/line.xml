@@ -34,7 +34,7 @@
                     t-on-click="() => this.props.editLine(this.line)"
                     t-attf-class="btn-{{isSelected || isComplete ? 'light' : 'secondary'}}"
                     t-att-disabled="!this.env.model.lineCanBeEdited(line)">
-                <i class="fa fa-lg fa-pencil" role="img"/>
+                <i class="oi oi-lg oi-filled" data-icon="edit" role="img"/>
             </button>
         </div>
     </t>
@@ -75,7 +75,7 @@
 
             <button t-if="isSelected &amp;&amp; env.model.toggleAsCounted" t-on-click="toggleAsCounted"
                     t-attf-class="o_line_button btn btn-{{quantityIsSet ? 'warning o_unset' : 'danger o_count_zero'}}">
-                <span t-if="quantityIsSet" class="fa fa-lg fa-question"/>
+                <span t-if="quantityIsSet" class="oi oi-lg" data-icon="question_mark"/>
                 <span t-else="">0</span>
             </button>
             <input t-if="isSelected &amp;&amp; !isPackage &amp;&amp; this.env.model.lineCanBeEdited(line)"
@@ -92,20 +92,20 @@
                     t-on-click="delete"
                     t-att-disabled="!this.env.model.lineCanBeEdited(line)"
                     class="o_line_button o_delete_line btn btn-danger">
-                <span class="fa fa-lg fa-trash"/>
+                <span class="oi oi-lg oi-filled" data-icon="delete"/>
             </button>
             <button t-if="displayCompletePackageButton" name="completePackageButton"
                     t-on-click="() => this.completePackage()"
                     t-att-disabled="!this.env.model.lineCanBeEdited(line)"
                     t-attf-class="o_line_button btn btn-{{isComplete ? 'success' : 'light'}}">
-                <span class="fa f-lg fa-check"/>
+                <span class="oi f-lg" data-icon="check"/>
             </button>
         </div>
     </t>
 
     <t t-name="sn_wsd_barcode.LineOwner">
         <div t-if="line.owner_id">
-            <i class="fa fa-fw fa-user-o"/>
+            <i class="oi oi-fw" data-icon="person"/>
             <small class="o_line_owner" t-esc="line.owner_id.display_name"/>
         </div>
     </t>
@@ -113,14 +113,14 @@
     <t t-name="sn_wsd_barcode.LineLot">
         <div t-if="isTracked" class="o_line_tracking_number d-flex justify-content-between align-items-center">
             <div name="lot">
-                <i class="fa fa-fw fa-barcode" t-attf-class="{{nextExpected === 'lot' ? 'o_next_expected' : ''}}"/>
+                <i class="oi oi-fw" data-icon="barcode" t-attf-class="{{nextExpected === 'lot' ? 'o_next_expected' : ''}}"/>
                 <span class="o_line_lot_name ms-1" t-esc="lotName"/>
             </div>
             <div t-if="props.subline" class="mb-1">
                 <button t-if="!displayToggleBtn" class="o_line_button o_edit btn btn-secondary ms-2"
                         t-on-click="() => this.props.editLine(this.line)"
                         t-att-disabled="!this.env.model.lineCanBeEdited(line)">
-                    <i class="fa fa-lg fa-pencil"/>
+                    <i class="oi oi-lg oi-filled" data-icon="edit"/>
                 </button>
             </div>
         </div>
@@ -130,7 +130,7 @@
         <div name="destination_location" t-if="displayDestinationLocation"
              title="Destination Location" class="text-muted"
              t-att-class="line.location_dest_id.usage != 'internal' ? 'text-danger' : ''">
-            <i class="fa fa-fw fa-sign-in"/>
+            <i class="oi oi-fw" data-icon="login"/>
             <span class="o_line_destination_location fst-italic">
                 <t t-esc="destinationLocationPath"/>
                 <i t-esc="line.location_dest_id.name"
@@ -155,9 +155,9 @@
                 <t t-call="sn_wsd_barcode.LineDestinationLocation"/>
                 <t t-call="sn_wsd_barcode.LineQuantity"/>
                 <div t-if="line.package_id || line.result_package_id" name="package">
-                    <i class="fa fa-fw fa-archive"/>
+                    <i class="oi oi-fw" data-icon="archive"/>
                     <span t-if="line.package_id" class="package" t-esc="packageLabel"/>
-                    <i t-if="displayResultPackage" class="fa fa-long-arrow-right mx-1"/>
+                    <i t-if="displayResultPackage" class="oi mx-1" data-icon="east"/>
                     <span t-if="line.result_package_id" class="result-package" t-esc="resultPackageLabel"/>
                 </div>
             </div>

@@ -140,7 +140,7 @@
             <xpath expr="//widget[@name='import_lots']" position="after">
                 <button name="action_print_issue_material_labels" type="object"
                         string="Print Issue Material Labels" class="btn btn-link"
-                        icon="fa-print"
+                        icon="print"
                         invisible="not x_issue_label_available"/>
             </xpath>
         </field>

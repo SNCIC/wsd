@@ -87,12 +87,12 @@
                 >
                     <t t-if="column.isFolded">
                         <div class="o_gantt_header_cell_title gap-1">
-                            <i class="fa fa-caret-left"/><i class="fa fa-caret-right"/>
+                            <i class="oi" data-icon="arrow_left"/><i class="oi" data-icon="arrow_right"/>
                         </div>
                     </t>
                     <t t-else="">
                         <div class="o_gantt_fold_icons gap-1">
-                            <i class="fa fa-caret-right"/><i class="fa fa-caret-left"/>
+                            <i class="oi" data-icon="arrow_right"/><i class="oi" data-icon="arrow_left"/>
                         </div>
                         <div class="o_gantt_header_cell_title" t-if="'colHeaderFormatter' in model.metaData.scale">
                             <t t-esc="model.metaData.scale.colHeaderFormatter(column.start, env)"/>
@@ -147,7 +147,7 @@
                 t-att-style="getRowTitleStyle(row)"
                 t-att-title="row.name or ''"
             >
-                <i t-if="row.isGroup" t-attf-class="o_group_caret fa fa-fw me-1 fa-caret-{{ model.isClosed(row.id) ? 'right' : 'down' }}" />
+                <i t-if="row.isGroup" t-attf-class="oi oi-fw o_group_caret me-1 fa-caret-{{ model.isClosed(row.id) ? 'right' : 'down' }}" />
                 <span t-if="row.thumbnailUrl and row.resId"
                     class="o_gantt_row_thumbnail_wrapper"
                     t-att-class="{ 'me-1' : row.isGroup }"
@@ -205,7 +205,7 @@
                     t-attf-style="width:{{ pill._progress }}%;"
                 />
                 <span class="o_gantt_pill_title text-truncate mx-1"><t t-esc="pill.displayName"/></span>
-                <div t-if="pill.disableDrag" class="o_gantt_lock fa fa-lock ms-auto me-2" />
+                <div t-if="pill.disableDrag" class="oi o_gantt_lock ms-auto me-2" data-icon="lock" />
             </div>
             <t t-if="renderConnectors" t-call="{{ constructor.connectorCreatorTemplate }}">
                 <t t-set="alignment" t-value="getConnectorCreatorAlignment('bottom')" />

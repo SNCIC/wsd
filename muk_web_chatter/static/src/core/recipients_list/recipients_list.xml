@@ -5,7 +5,7 @@
     <t t-name="muk_web_chatter.BaseRecipientsList">
         <div class="d-flex py-1 ps-3">
             <span class="flex-shrink-0 text-end text-muted fw-bold px-2" style="width:46px">
-                <i class="fa fa-user" aria-hidden="true"/>
+                <i class="oi oi-filled" data-icon="person" aria-hidden="true"/>
             </span>
             <span 
                 class="d-flex flex-wrap flex-grow-1 align-items-center gap-1 mx-1 text-truncate small" 
@@ -19,7 +19,7 @@
                     type="button"
                     t-on-click="onClickMore"
                 >
-                    <i class="fa fa-caret-down"/>
+                    <i class="oi" data-icon="arrow_drop_down"/>
                 </button>
             </span>
         </div>

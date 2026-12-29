@@ -14,7 +14,7 @@
                     <div class="mt8">
                         <button name="sn_wsd_planning.action_sn_planning_location_scheme"
                                 type="action" string="Location Schemes"
-                                icon="oi-arrow-right" class="btn-link"/>
+                                icon="east" class="btn-link"/>
                     </div>
                 </setting>
             </xpath>

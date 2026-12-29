@@ -24,7 +24,7 @@
                 <button name="action_view_picklight_commands"
                         type="object"
                         class="oe_stat_button"
-                        icon="fa-lightbulb-o"
+                        icon="lightbulb"
                         invisible="picklight_command_count == 0">
                     <field name="picklight_command_count" widget="statinfo" string="Picklight"/>
                 </button>

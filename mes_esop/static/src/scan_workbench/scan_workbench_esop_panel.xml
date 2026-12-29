@@ -7,7 +7,7 @@
              class="o_mes_scan_esop flex-grow-1">
             <t t-if="this.state.esopData" t-call="mes_esop.ScanWorkbenchEsop"/>
             <div t-else="" class="o_mes_esop_panel d-flex flex-column h-100 align-items-center justify-content-center text-muted gap-2">
-                <i class="fa fa-spinner fa-spin fa-2x" role="img" aria-hidden="true"/>
+                <i class="oi oi-spin oi-2x" data-icon="progress_activity" role="img" aria-hidden="true"/>
                 <div>Loading ESOP...</div>
             </div>
         </div>
@@ -23,7 +23,7 @@
             <div class="o_mes_esop_panel_header d-flex align-items-start justify-content-between gap-2 p-2 border-bottom flex-shrink-0">
                 <div class="flex-grow-1 min-w-0">
                     <div class="d-flex flex-wrap align-items-center gap-1">
-                        <i class="fa fa-book text-primary" role="img" aria-hidden="true"/>
+                        <i class="oi text-primary" data-icon="book" role="img" aria-hidden="true"/>
                         <span class="fw-bold fs-5 text-truncate" t-out="this.state.esopData.name || '作业指导书 (ESOP)'"/>
                         <span t-if="this.state.esopData.version" class="badge text-bg-primary">
                             v<t t-out="this.state.esopData.version"/>
@@ -33,14 +33,14 @@
                     </div>
                     <div class="small text-muted mt-1 d-flex flex-wrap gap-2">
                         <span t-if="this.state.esopData.product_name">
-                            <i class="fa fa-cube me-1" role="img" aria-hidden="true"/>
+                            <i class="oi me-1" data-icon="deployed_code" role="img" aria-hidden="true"/>
                             <t t-out="this.state.esopData.product_name"/>
                         </span>
                         <span t-if="this.state.esopData.material_specification">
                             <t t-out="this.state.esopData.material_specification"/>
                         </span>
                         <span t-if="this.state.esopData.operation_name">
-                            <i class="fa fa-cogs me-1" role="img" aria-hidden="true"/>
+                            <i class="oi me-1" data-icon="settings_applications" role="img" aria-hidden="true"/>
                             <t t-out="this.state.esopData.operation_name"/>
                         </span>
                         <span t-if="this.state.esopData.effective_date">
@@ -52,26 +52,26 @@
                     <button type="button" class="btn btn-sm btn-outline-secondary"
                             t-on-click="this.toggleEsopExpanded"
                             title="Expand SOP to fullscreen">
-                        <i t-attf-class="fa {{ this.state.esopExpanded ? 'fa-compress' : 'fa-expand' }}" role="img" aria-hidden="true"/>
+                        <i t-attf-class="oi {{ this.state.esopExpanded ? '' : '' }}" role="img" aria-hidden="true" t-attf-data-icon="{{ this.state.esopExpanded ? 'close_fullscreen' : 'expand_content' }}"/>
                     </button>
                     <button type="button" t-if="!this.state.esopExpanded"
                             class="btn btn-sm btn-outline-secondary"
                             t-on-click="() => this.workbench.togglePanel()"
                             title="Hide SOP Panel">
-                        <i class="fa fa-chevron-right" role="img" aria-hidden="true"/>
+                        <i class="oi" data-icon="chevron_right" role="img" aria-hidden="true"/>
                     </button>
                 </div>
             </div>
 
             <div class="o_mes_esop_panel_body flex-grow-1 d-flex flex-column overflow-hidden position-relative p-2">
                 <div t-if="this.state.esopLoading" class="o_mes_esop_loading d-flex align-items-center justify-content-center gap-2">
-                    <i class="fa fa-spinner fa-spin" role="img" aria-hidden="true"/>
+                    <i class="oi oi-spin" data-icon="progress_activity" role="img" aria-hidden="true"/>
                     <span>Loading ESOP...</span>
                 </div>
 
                 <t t-if="this.esopView === 'empty'">
                     <div class="text-muted d-flex flex-column align-items-center justify-content-center h-100 gap-2">
-                        <i class="fa fa-file-o fa-4x" role="img" aria-hidden="true"/>
+                        <i class="oi oi-4x" data-icon="description" role="img" aria-hidden="true"/>
                         <div class="text-center">
                             当前产品与工序暂未配置生效的 ESOP 或通用作业通则。
                         </div>
@@ -115,7 +115,7 @@
                                 <div t-if="this.currentEsopStep.instruction" class="o_mes_step_instruction" t-out="this.currentEsopStep.instruction"/>
                                 <div t-if="this.currentEsopStep.caution_note" class="o_mes_caution_box">
                                     <div class="o_mes_caution_title">
-                                        <i class="fa fa-exclamation-triangle me-1" role="img" aria-hidden="true"/>
+                                        <i class="oi me-1" data-icon="warning" role="img" aria-hidden="true"/>
                                         品质防呆警示
                                     </div>
                                     <div t-out="this.currentEsopStep.caution_note"/>
@@ -125,7 +125,7 @@
 
                         <div class="d-flex justify-content-between align-items-center pt-2 mt-2 border-top flex-shrink-0">
                             <button type="button" class="btn btn-outline-primary" t-on-click="this.prevEsopStep">
-                                <i class="fa fa-chevron-left me-1" role="img" aria-hidden="true"/>
+                                <i class="oi me-1" data-icon="chevron_left" role="img" aria-hidden="true"/>
                                 上一步
                             </button>
                             <span class="fw-semibold text-muted">
@@ -133,7 +133,7 @@
                             </span>
                             <button type="button" class="btn btn-primary" t-on-click="this.nextEsopStep">
                                 下一步
-                                <i class="fa fa-chevron-right ms-1" role="img" aria-hidden="true"/>
+                                <i class="oi ms-1" data-icon="chevron_right" role="img" aria-hidden="true"/>
                             </button>
                         </div>
                     </div>
@@ -144,7 +144,7 @@
                             t-att-name="this.state.esopData.file_name" title="SOP PDF preview"/>
                     <div class="pt-2 mt-auto border-top d-flex gap-2">
                         <a t-att-href="this.state.esopData.file_url" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary">
-                            <i class="fa fa-download me-1" role="img" aria-hidden="true"/>
+                            <i class="oi me-1" data-icon="download" role="img" aria-hidden="true"/>
                             打开/下载 SOP 文件 (<t t-out="this.state.esopData.file_name || 'SOP'"/>)
                         </a>
                     </div>
@@ -156,7 +156,7 @@
                     </div>
                     <div class="pt-2 mt-auto border-top d-flex gap-2">
                         <a t-att-href="this.state.esopData.file_url" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary">
-                            <i class="fa fa-download me-1" role="img" aria-hidden="true"/>
+                            <i class="oi me-1" data-icon="download" role="img" aria-hidden="true"/>
                             打开/下载 SOP 文件 (<t t-out="this.state.esopData.file_name || 'SOP'"/>)
                         </a>
                     </div>
@@ -177,7 +177,7 @@
 
                 <t t-elif="this.esopView === 'url'">
                     <a t-att-href="this.state.esopData.external_url" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary mb-2 align-self-start">
-                        <i class="fa fa-external-link me-1" role="img" aria-hidden="true"/>
+                        <i class="oi me-1" data-icon="open_in_new" role="img" aria-hidden="true"/>
                         打开外部受控文档链接
                     </a>
                     <iframe class="o_mes_esop_pdf_frame" t-att-src="this.state.esopData.external_url" title="External SOP document"/>

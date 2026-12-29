@@ -24,9 +24,9 @@
                  sale orders, contracts and customers of the pending demand so
                  the purchasing clerk knows what the material is bought for. -->
             <field name="qty_forecast" position="after">
-                <button name="action_sn_open_demand" type="object" icon="fa-list"
+                <button name="action_sn_open_demand" type="object" icon="format_list_bulleted"
                         title="Demand Details" invisible="not sn_demand_qty"/>
-                <button name="action_sn_open_demand_split" type="object" icon="fa-columns"
+                <button name="action_sn_open_demand_split" type="object" icon="view_column"
                         title="Split by Demand" invisible="not sn_demand_qty"/>
                 <field name="sn_demand_sale_orders" optional="show" width="140"/>
                 <field name="sn_demand_contracts" optional="show" width="120"/>

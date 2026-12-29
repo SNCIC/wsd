@@ -23,10 +23,10 @@
             <form string="Equipment Knowledge">
                 <sheet>
                     <div class="oe_button_box" name="button_box">
-                        <button name="action_toggle_like" type="object" class="oe_stat_button" icon="fa-thumbs-up">
+                        <button name="action_toggle_like" type="object" class="oe_stat_button" icon="thumb_up" icon_class="oi-filled">
                             <field name="like_count" widget="statinfo" string="Likes"/>
                         </button>
-                        <button name="action_toggle_favorite" type="object" class="oe_stat_button" icon="fa-star">
+                        <button name="action_toggle_favorite" type="object" class="oe_stat_button" icon="star" icon_class="oi-filled">
                             <field name="favorite_count" widget="statinfo" string="Favorites"/>
                         </button>
                     </div>

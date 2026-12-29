@@ -21,7 +21,7 @@
                 data-hotkey="m"
                 t-on-click="() => (this.toggleComposer('message'), state.notifyInternalFollowers = false)"
             >
-                <i t-if="env.isSmall" class="fa fa-envelope me-sm-1" />
+                <i t-if="env.isSmall" class="oi oi-filled me-sm-1" data-icon="mail" />
                 <span class="d-none d-sm-inline">Email</span>
             </button>
             <button
@@ -36,7 +36,7 @@
                 t-att-disabled="!state.thread.hasWriteAccess and !(state.thread.hasReadAccess and state.thread.canPostOnReadonly) and props.threadId"
                 t-on-click="() => (this.toggleComposer('note', { force: !state.notifyInternalFollowers }), state.notifyInternalFollowers = true)"
             >
-                <i t-if="env.isSmall" class="fa fa-envelope me-sm-1" />
+                <i t-if="env.isSmall" class="oi oi-filled me-sm-1" data-icon="mail" />
                 <span class="d-none d-sm-inline">Internal Message</span>
             </button>
         </xpath>
@@ -53,7 +53,7 @@
                 data-hotkey="shift+m"
                 t-on-click="() => (this.toggleComposer('note', { force: state.notifyInternalFollowers }), state.notifyInternalFollowers = false)"
             >
-                <i t-if="env.isSmall" class="fa fa-sticky-note me-sm-1" />
+                <i t-if="env.isSmall" class="oi oi-filled me-sm-1" data-icon="sticky_note_2" />
                 <span class="d-none d-sm-inline">Note</span>
             </button>
         </xpath>
@@ -72,7 +72,7 @@
             </t>
         </xpath>
         <xpath expr="//button[hasclass('o-mail-Chatter-activity')]/span" position="before">
-        	<i t-if="env.isSmall" class="fa fa-clock-o me-sm-1"/>
+        	<i t-if="env.isSmall" class="oi me-sm-1" data-icon="schedule"/>
         </xpath>
         <xpath expr="//button[hasclass('o-mail-Chatter-activity')]/span" position="attributes">
             <attribute name="class" add="d-none d-sm-inline" separator=" " />
@@ -91,10 +91,10 @@
                 t-att-disabled="state.isSearchOpen"
             >
                 <i
-                    class="fa fa-lg"
-                    t-att-class="{
-                        'fa-eye': state.showNotificationMessages,
-                        'fa-eye-slash': !state.showNotificationMessages,
+                    class="oi oi-lg"
+                    t-att-data-icon="{
+                        'visibility': state.showNotificationMessages,
+                        'visibility_off': !state.showNotificationMessages,
                     }"
                 />
             </button>

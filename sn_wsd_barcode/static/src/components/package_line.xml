@@ -8,9 +8,9 @@
             <div class="o_barcode_line_details flex-grow-1 flex-column flex-nowrap">
                 <div class="d-flex justify-content-between align-items-center">
                     <div name="package">
-                        <i class="fa fa-fw fa-archive"/>
+                        <i class="oi oi-fw" data-icon="archive"/>
                         <span class="package" t-esc="packageLabel"/>
-                        <i class="fa fa-long-arrow-right mx-1"/>
+                        <i class="oi mx-1" data-icon="east"/>
                         <span class="result-package" t-esc="resultPackageLabel"/>
                     </div>
                     <div>
@@ -19,14 +19,14 @@
                                 barcode_trigger="UPCK"
                                 class="o_line_button o_unpack btn btn-secondary ms-2">
                                 <span class="fa fa-stack">
-                                    <i class="fa fa-dropbox fa-lg fa-stack-1x" role="img"/>
-                                    <i class="fa fa-arrow-up fa-stack-1x" role="img"/>
+                                    <i class="oi oi-lg oi-stack-1x" data-icon="oi_dropbox" role="img"/>
+                                    <i class="oi oi-stack-1x" data-icon="arrow_upward" role="img"/>
                                 </span>
                             Unpack
                         </button>
                         <button t-on-click="openPackage"
                                 class="o_line_button o_package_content btn btn-secondary ms-2">
-                            <i class="fa fa-lg fa-dropbox"/>
+                            <i class="oi oi-lg" data-icon="oi_dropbox"/>
                         </button>
                     </div>
                 </div>

@@ -19,7 +19,7 @@
                             t-att-class="buttonFulfillClass">
                         <t t-if="quantityToFulfill &gt; 0" t-esc="'+' + quantityToFulfill"/>
                         <t t-elif="quantityToFulfill &lt; 0" t-esc="quantityToFulfill"/>
-                        <span t-else="" class="fa fa-lg fa-check"/>
+                        <span t-else="" class="oi oi-lg" data-icon="check"/>
                     </button>
                 </div>
                 <t t-foreach="state.packagingButtons" t-as="packaging" t-key="packaging.id">

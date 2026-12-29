@@ -21,7 +21,7 @@
                     t-on-dblclick.stop="this.onDblClickRefresh"
                 >
                     <i
-                        class="fa fa-refresh fa-fw"
+                        class="oi oi-fw" data-icon="refresh"
                         t-att-class="this.autoLoadState.active ? 'text-info' : 'text-muted'"
                     />
                 </button>

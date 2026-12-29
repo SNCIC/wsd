@@ -48,7 +48,7 @@
                 <button name="action_view_mes_units"
                         type="object"
                         class="oe_stat_button"
-                        icon="fa-barcode"
+                        icon="barcode"
                         invisible="mes_unit_count == 0">
                     <field name="mes_unit_count" widget="statinfo" string="MES Units"/>
                 </button>

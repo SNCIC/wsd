@@ -19,7 +19,7 @@
                 <field name="result_message" optional="show"/>
                 <field name="duration_ms" optional="hide"/>
                 <button name="action_open_test_results" type="object"
-                        icon="fa-flask" string="Test Records"/>
+                        icon="science" string="Test Records"/>
             </list>
         </field>
     </record>

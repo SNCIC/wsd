@@ -5,13 +5,13 @@
         <div class="o_mes_core_scan_workbench d-flex flex-column h-100 p-3">
             <div class="d-flex justify-content-between align-items-center mb-3 flex-shrink-0">
                 <h2 class="mb-0 fw-bold">
-                    <i class="fa fa-barcode me-2" role="img" aria-hidden="true"/>
+                    <i class="oi me-2" data-icon="barcode" role="img" aria-hidden="true"/>
                     MES Shopfloor Scan Station
                 </h2>
                 <div class="d-flex gap-2">
                     <t t-foreach="this.panels" t-as="panel" t-key="panel.id">
                         <button type="button" class="btn btn-outline-primary" t-on-click="this.togglePanel">
-                            <i t-attf-class="fa {{ panel.icon }} me-1" role="img" aria-hidden="true"/>
+                            <i t-attf-class="oi {{ panel.icon }} me-1" role="img" aria-hidden="true"/>
                             <t t-out="panel.toggleLabel"/>
                         </button>
                     </t>

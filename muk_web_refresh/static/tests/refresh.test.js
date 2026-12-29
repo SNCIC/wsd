@@ -61,7 +61,7 @@ test('refresh button is visible on list view', async () => {
         resModel: 'product',
         arch: `<list><field name="name"/></list>`,
     });
-    expect('.o_cp_refresh .fa-refresh').toHaveCount(1);
+    expect('.o_cp_refresh [data-icon="refresh"]').toHaveCount(1);
 });
 
 test.tags('muk_web_refresh');
@@ -80,7 +80,7 @@ test('refresh button is visible on kanban view', async () => {
             </kanban>
         `,
     });
-    expect('.o_cp_refresh .fa-refresh').toHaveCount(1);
+    expect('.o_cp_refresh [data-icon="refresh"]').toHaveCount(1);
 });
 
 test.tags('muk_web_refresh');
@@ -92,7 +92,7 @@ test('refresh button is visible on form view', async () => {
         resId: 1,
         arch: `<form><field name="name"/></form>`,
     });
-    expect('.o_cp_refresh .fa-refresh').toHaveCount(1);
+    expect('.o_cp_refresh [data-icon="refresh"]').toHaveCount(1);
 });
 
 test.tags('muk_web_refresh');
@@ -103,10 +103,10 @@ test('single click triggers refresh', async () => {
         resModel: 'product',
         arch: `<list><field name="name"/></list>`,
     });
-    expect('.o_cp_refresh .fa-refresh').toHaveClass('text-muted');
-    await click('.o_cp_refresh .fa-refresh');
+    expect('.o_cp_refresh [data-icon="refresh"]').toHaveClass('text-muted');
+    await click('.o_cp_refresh [data-icon="refresh"]');
     await advanceTime(350);
-    expect('.o_cp_refresh .fa-refresh').toHaveClass('text-muted');
+    expect('.o_cp_refresh [data-icon="refresh"]').toHaveClass('text-muted');
 });
 
 test.tags('muk_web_refresh');
@@ -117,15 +117,15 @@ test('double click toggles auto refresh on list view', async () => {
         resModel: 'product',
         arch: `<list><field name="name"/></list>`,
     });
-    expect('.o_cp_refresh .fa-refresh').toHaveClass('text-muted');
-    await dblclick('.o_cp_refresh .fa-refresh');
+    expect('.o_cp_refresh [data-icon="refresh"]').toHaveClass('text-muted');
+    await dblclick('.o_cp_refresh [data-icon="refresh"]');
     await animationFrame();
-    expect('.o_cp_refresh .fa-refresh').toHaveClass('text-info');
-    expect('.o_cp_refresh .fa-refresh').not.toHaveClass('text-muted');
-    await dblclick('.o_cp_refresh .fa-refresh');
+    expect('.o_cp_refresh [data-icon="refresh"]').toHaveClass('text-info');
+    expect('.o_cp_refresh [data-icon="refresh"]').not.toHaveClass('text-muted');
+    await dblclick('.o_cp_refresh [data-icon="refresh"]');
     await animationFrame();
-    expect('.o_cp_refresh .fa-refresh').not.toHaveClass('text-info');
-    expect('.o_cp_refresh .fa-refresh').toHaveClass('text-muted');
+    expect('.o_cp_refresh [data-icon="refresh"]').not.toHaveClass('text-info');
+    expect('.o_cp_refresh [data-icon="refresh"]').toHaveClass('text-muted');
 });
 
 test.tags('muk_web_refresh');
@@ -137,10 +137,10 @@ test('double click does not toggle auto refresh on form view', async () => {
         resId: 1,
         arch: `<form><field name="name"/></form>`,
     });
-    expect('.o_cp_refresh .fa-refresh').toHaveClass('text-muted');
-    await dblclick('.o_cp_refresh .fa-refresh');
+    expect('.o_cp_refresh [data-icon="refresh"]').toHaveClass('text-muted');
+    await dblclick('.o_cp_refresh [data-icon="refresh"]');
     await animationFrame();
-    expect('.o_cp_refresh .fa-refresh').toHaveClass('text-muted');
+    expect('.o_cp_refresh [data-icon="refresh"]').toHaveClass('text-muted');
 });
 
 test.tags('muk_web_refresh');
@@ -155,9 +155,9 @@ test('auto-refresh pauses when tab is hidden', async () => {
         resModel: 'product',
         arch: `<list><field name="name"/></list>`,
     });
-    await dblclick('.o_cp_refresh .fa-refresh');
+    await dblclick('.o_cp_refresh [data-icon="refresh"]');
     await animationFrame();
-    expect('.o_cp_refresh .fa-refresh').toHaveClass('text-info');
+    expect('.o_cp_refresh [data-icon="refresh"]').toHaveClass('text-info');
     const countBefore = rpcCount;
     setTabHidden();
     await animationFrame();
@@ -183,9 +183,9 @@ test('in-flight guard prevents overlapping refreshes', async () => {
         resModel: 'product',
         arch: `<list><field name="name"/></list>`,
     });
-    await dblclick('.o_cp_refresh .fa-refresh');
+    await dblclick('.o_cp_refresh [data-icon="refresh"]');
     await animationFrame();
-    expect('.o_cp_refresh .fa-refresh').toHaveClass('text-info');
+    expect('.o_cp_refresh [data-icon="refresh"]').toHaveClass('text-info');
     const countBefore = rpcCount;
     await advanceTime(31000);
     expect(rpcCount).toBe(countBefore + 1);

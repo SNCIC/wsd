@@ -9,26 +9,26 @@
                 <button name="action_open_daily_checks"
                         type="object"
                         class="oe_stat_button"
-                        icon="fa-check-square-o">
+                        icon="check_box">
                     <field name="daily_check_count" widget="statinfo" string="Daily Checks"/>
                 </button>
                 <button name="action_open_pm_plans"
                         type="object"
                         class="oe_stat_button"
-                        icon="fa-calendar-check-o">
+                        icon="event_available">
                     <field name="pm_plan_count" widget="statinfo" string="PM Plans"/>
                 </button>
                 <button name="action_open_calibrations"
                         type="object"
                         class="oe_stat_button"
-                        icon="fa-balance-scale"
+                        icon="balance"
                         invisible="not is_metrology">
                     <field name="calibration_count" widget="statinfo" string="Calibrations"/>
                 </button>
                 <button name="action_open_documents"
                         type="object"
                         class="oe_stat_button"
-                        icon="fa-folder-open">
+                        icon="folder_open" icon_class="oi-filled">
                     <field name="document_count" widget="statinfo" string="Documents"/>
                 </button>
             </div>
@@ -130,7 +130,7 @@
                             <field name="archived_at" readonly="1"/>
                             <field name="note"/>
                             <button name="action_download" type="object"
-                                    icon="fa-download" title="Download"/>
+                                    icon="download" title="Download"/>
                         </list>
                     </field>
                 </page>

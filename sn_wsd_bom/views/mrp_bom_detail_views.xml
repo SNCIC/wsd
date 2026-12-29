@@ -13,13 +13,13 @@
                   decoration-danger="not bom_active">
                 <header>
                     <button name="action_export_xlsx" type="object"
-                            string="Export Excel" icon="fa-download"
+                            string="Export Excel" icon="download"
                             display="always"/>
                 </header>
                 <field name="bom_id" column_invisible="1"/>
                 <field name="categ_id" column_invisible="1"/>
                 <field name="bom_code" column_invisible="1"/>
-                <button name="action_open_bom" type="object" icon="fa-external-link"
+                <button name="action_open_bom" type="object" icon="open_in_new"
                         title="Open the BOM"/>
                 <field name="bom_version" column_invisible="1"/>
                 <field name="parent_product_code"/>
@@ -145,7 +145,7 @@
                 </group>
                 <searchpanel view_types="list">
                     <field name="categ_id" string="BOM Group"
-                           icon="fa-th-list" enable_counters="1" limit="0"/>
+                           icon="view_list" enable_counters="1" limit="0"/>
                 </searchpanel>
             </search>
         </field>

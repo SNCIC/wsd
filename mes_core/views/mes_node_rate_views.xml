@@ -40,7 +40,7 @@
                 <field name="report_line_count" optional="show"/>
                 <field name="is_used" column_invisible="1"/>
                 <button name="action_open_change_wizard" type="object"
-                        string="Change Price" icon="fa-money"
+                        string="Change Price" icon="payments"
                         invisible="is_used"/>
             </list>
         </field>

@@ -21,7 +21,7 @@
                 <sheet>
                     <div class="oe_button_box" name="button_box">
                         <button name="action_open_equipment" type="object"
-                                class="oe_stat_button" icon="fa-cogs">
+                                class="oe_stat_button" icon="settings_applications">
                             <field name="equipment_count" widget="statinfo" string="Equipment"/>
                         </button>
                     </div>

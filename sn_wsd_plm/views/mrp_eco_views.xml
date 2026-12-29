@@ -140,7 +140,7 @@
                     <t t-name="card">
                         <field name="name" class="fw-bold fs-4 ms-2"/>
                         <div t-if="record.alias_name.value and record.alias_domain.value" class="small ms-2">
-                            <i class="fa fa-envelope-o" role="img" aria-label="Domain alias" title="Domain alias"></i>&amp;nbsp; <field name="alias_id"/>
+                            <i class="oi" data-icon="mail" role="img" aria-label="Domain alias" title="Domain alias"></i>&amp;nbsp; <field name="alias_id"/>
                         </div>
                         <div class="row mt-3">
                             <div class="col-6">
@@ -350,13 +350,13 @@
                     <field name="legend_done" invisible="1"/>
                     <div class="oe_button_box" name="button_box">
                         <field name="production_id" invisible="1" force_save="1"/>
-                        <button string="Production" class="oe_stat_button" icon="fa-wrench"
+                        <button string="Production" class="oe_stat_button" icon="build"
                             name="action_open_production" type="object"
                             invisible="not production_id"/>
-                        <button class="oe_stat_button" name="action_see_attachments" type="object" icon="fa-file-text-o" invisible="state == 'confirmed' or type == 'routing'">
+                        <button class="oe_stat_button" name="action_see_attachments" type="object" icon="article" invisible="state == 'confirmed' or type == 'routing'">
                             <field string="Documents" name="document_count" widget="statinfo"/>
                         </button>
-                        <button name="open_new_bom" icon="fa-flask" type="object" invisible="not new_bom_id" class="oe_stat_button">
+                        <button name="open_new_bom" icon="science" type="object" invisible="not new_bom_id" class="oe_stat_button">
                         <div class="o_stat_info">
                             <span class="o_stat_text">Revision</span>
                             <span class="o_stat_value">V<field name="new_bom_revision" readonly="True"/> </span>
@@ -410,7 +410,7 @@
                                     <field name="upd_product_qty" widget="plm_upd_qty"/>
                                     <field name="uom_change" groups="uom.group_uom"/>
                                     <field name="operation_change" groups="mrp.group_mrp_routings"/>
-                                    <button name="action_open_component_change" type="object" icon="fa-external-link" class="oe_edit_only" title="Open Component"/>
+                                    <button name="action_open_component_change" type="object" icon="open_in_new" class="oe_edit_only" title="Open Component"/>
                                 </list>
                             </field>
                         </page>
@@ -423,7 +423,7 @@
                                     <field name="product_id"/>
                                     <field name="upd_product_qty" widget="plm_upd_qty"/>
                                     <field name="operation_change" string="Produced in Operation" groups="mrp.group_mrp_routings"/>
-                                    <button name="action_open_byproduct_change" type="object" icon="fa-external-link" class="oe_edit_only" title="Open Component"/>
+                                    <button name="action_open_byproduct_change" type="object" icon="open_in_new" class="oe_edit_only" title="Open Component"/>
                                 </list>
                             </field>
                         </page>
@@ -464,7 +464,7 @@
                                     <field name="upd_time_mode" optional="hide"/>
                                     <field name="upd_time_mode_batch" widget="plm_upd_qty" invisible="upd_time_mode in ('manual', 'auto -> manual') or upd_time_mode_batch == 0" optional="hide"/>
                                     <field name="upd_time_cycle_manual" widget="plm_upd_qty" invisible="upd_time_mode in ('auto', 'manual -> auto') or upd_time_cycle_manual == 0"/>
-                                    <button name="action_open_routing_change_operation" type="object" icon="fa-external-link" class="oe_edit_only" title="Open Operation"/>
+                                    <button name="action_open_routing_change_operation" type="object" icon="open_in_new" class="oe_edit_only" title="Open Operation"/>
                                 </list>
                             </field>
                         </page>
