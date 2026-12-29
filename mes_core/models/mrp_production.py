@@ -332,7 +332,7 @@ class MrpProduction(models.Model):
         # instead of lazily loading move_raw_ids per order on large views.
         moves = self.env['stock.move'].search_read(
             [('raw_material_production_id', 'in', self.ids), ('state', '!=', 'cancel')],
-            ['raw_material_production_id', 'product_id', 'quantity', 'product_uom_qty', 'product_uom', 'picked'],
+            ['raw_material_production_id', 'product_id', 'quantity', 'product_uom_qty', 'picked'],
         )
         # Issued qty per (MO, product) = validated (done) qty of the Pick
         # Components supply moves (two/three-step routes; the mts_else_mto
@@ -352,17 +352,16 @@ class MrpProduction(models.Model):
         # any component has been issued; no raw move means no components.
         fully_map = {}
         picked_map = {}
-        uoms = self.env['uom.uom'].browse({m['product_uom'][0] for m in moves if m['product_uom']})
-        rounding_map = {u.id: u.rounding for u in uoms}
+        # Since 20.0 every unit rounds with the 'Product Unit' precision.
+        digits = self.env['decimal.precision'].precision_get('Product Unit')
         for move in moves:
             mo_id = move['raw_material_production_id'][0]
-            rounding = rounding_map.get(move['product_uom'][0], 0.001)
             done_qty = issued.get((mo_id, move['product_id'][0]), 0.0) + (
                 move['quantity'] if move['picked'] else 0.0)
             fully_map[mo_id] = fully_map.get(mo_id, True) and float_compare(
-                done_qty, move['product_uom_qty'], precision_rounding=rounding) >= 0
+                done_qty, move['product_uom_qty'], precision_digits=digits) >= 0
             picked_map[mo_id] = picked_map.get(mo_id, False) or float_compare(
-                done_qty, 0.0, precision_rounding=rounding) > 0
+                done_qty, 0.0, precision_digits=digits) > 0
         for mo in self:
             if mo.id not in fully_map:
                 mo.mes_picking_status = 'done'
@@ -614,18 +613,22 @@ class MrpProduction(models.Model):
             confirmed.write({'mes_confirmed_by_id': self.env.user.id})
         return result
 
-    def _plan_workorders(self, replan=False):
-        """Plan workorders while keeping the manually entered planned start."""
+    def button_plan(self, as_soon_as_possible=False, ignore_schedule=False):
+        """Plan from the manually entered planned start.
+
+        Since 20.0 the native button resets ``date_start`` to now unless
+        ``as_soon_as_possible`` is False; MES orders keep the planner's date.
+        """
+        self._mes_check_planned_start()
+        return super().button_plan(
+            as_soon_as_possible=as_soon_as_possible,
+            ignore_schedule=ignore_schedule)
+
+    def _plan_workorders(self, ignore_schedule=False):
+        """Plan workorders from the planned start, then align the finish date."""
         self.ensure_one()
         self._mes_check_planned_start()
-        if not self.workorder_ids:
-            self.is_planned = True
-            return
-        self._link_workorders_and_moves()
-        final_workorders = self.workorder_ids.filtered(
-            lambda wo: not wo.needed_by_workorder_ids)
-        for workorder in final_workorders:
-            workorder._plan_workorder(replan)
+        super()._plan_workorders(ignore_schedule=ignore_schedule)
         workorders = self.workorder_ids.filtered(
             lambda w: w.state not in ['done', 'cancel'])
         if not workorders:
@@ -636,15 +639,6 @@ class MrpProduction(models.Model):
                  if workorder.leave_id),
                 default=None),
         })
-
-    def action_plan_with_components_availability(self):
-        """Plan from component availability without touching planned start."""
-        orders = self.filtered(lambda p: p.state in ('draft', 'confirmed'))
-        orders._mes_check_planned_start()
-        for production in orders:
-            if production.state == 'draft':
-                production.action_confirm()
-        orders.filtered(lambda p: p.state == 'confirmed').button_plan()
 
     def action_cancel(self):
         """Cancel the order, then release its unused pre-assigned SN resources."""
@@ -1181,7 +1175,7 @@ class MrpProduction(models.Model):
         quantities = proc_moves._prepare_procurement_qty()
         for move, quantity in zip(proc_moves, quantities):
             procurement_requests.append(self.env['stock.rule'].Procurement(
-                move.product_id, quantity, move.product_uom,
+                move.product_id, quantity, move.uom_id,
                 move.location_id, move.rule_id and move.rule_id.name or "/",
                 move._prepare_procurement_origin(), move.company_id,
                 move._prepare_procurement_values()))

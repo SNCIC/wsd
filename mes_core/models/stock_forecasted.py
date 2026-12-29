@@ -117,8 +117,8 @@ class StockForecasted_Product_Product(models.AbstractModel):
             '|',
             ('location_dest_id', 'not in', query),
             '&',
-            ('location_final_id', '!=', False),
-            ('location_final_id', 'not in', query),
+            ('forecasted_location_id', '!=', False),
+            ('forecasted_location_id', 'not in', query),
         ]
         in_domain = move_domain + [
             '&',
