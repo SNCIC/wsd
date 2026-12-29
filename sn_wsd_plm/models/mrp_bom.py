@@ -121,7 +121,7 @@ class MrpBomLine(models.Model):
             'change_type': change_type,
             'product_id': product_id,
             'rebase_id': eco.id,
-            'old_uom_id': self.product_uom_id.id,
+            'old_uom_id': self.uom_id.id,
             'new_uom_id': uom_id,
             'old_operation_id': self.operation_id.id,
             'new_operation_id': operation_id,
@@ -163,7 +163,7 @@ class MrpBomLine(models.Model):
             if ecos:
                 # Latest bom line (product, uom, operation_id, product_qty)
                 product_id = vals.get('product_id', line.product_id.id)
-                uom_id = vals.get('product_uom_id', line.product_uom_id.id)
+                uom_id = vals.get('uom_id', line.uom_id.id)
                 operation_id = vals.get('operation_id', line.operation_id.id)
                 product_qty = vals.get('product_qty', line.product_qty)
                 line._create_or_update_rebase_line(ecos, operation, product_id, uom_id, operation_id, product_qty)
