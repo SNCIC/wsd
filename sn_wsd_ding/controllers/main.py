@@ -45,10 +45,10 @@ class SnWsdDingApprovalWebhookController(http.Controller):
                 payload_dict[k] = query_params[k]
 
         icp = request.env["ir.config_parameter"].sudo()
-        callback_token = (icp.get_param("sn_wsd_ding.callback_token") or "").strip()
-        aes_key = (icp.get_param("sn_wsd_ding.callback_aes_key") or "").strip()
-        owner_key = (icp.get_param("sn_wsd_ding.callback_owner_key") or "").strip()
-        fallback_owner_key = (icp.get_param("sn_wsd_ding.app_key") or "").strip()
+        callback_token = (icp.get_str("sn_wsd_ding.callback_token") or "").strip()
+        aes_key = (icp.get_str("sn_wsd_ding.callback_aes_key") or "").strip()
+        owner_key = (icp.get_str("sn_wsd_ding.callback_owner_key") or "").strip()
+        fallback_owner_key = (icp.get_str("sn_wsd_ding.app_key") or "").strip()
 
         try:
             plaintext_dict, crypto = self._decode_dingding_callback(
