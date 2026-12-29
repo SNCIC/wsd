@@ -207,9 +207,9 @@
                                                 <strong><t t-esc="this.formatNumber(this.trendTotal)"/></strong>
                                                 <em>8 天累计（件）</em>
                                             </div>
-                                            <div class="o_ws_rate_stage"><canvas t-custom-ref="rateCanvas"/></div>
+                                            <div class="o_ws_rate_stage"><canvas t-ref="this.rateCanvasRef"/></div>
                                         </div>
-                                        <div class="o_ws_bar_stage"><canvas t-custom-ref="trendCanvas"/></div>
+                                        <div class="o_ws_bar_stage"><canvas t-ref="this.trendCanvasRef"/></div>
                                     </div>
                                 </div>
                             </section>
@@ -256,7 +256,7 @@
                                     <div class="o_ws_pie_body">
                                         <div t-if="!this.defectTop.length" class="o_ws_empty">近 8 天无不良记录</div>
                                         <div t-else="" class="o_ws_pie_wrap">
-                                            <canvas t-custom-ref="defectCanvas"/>
+                                            <canvas t-ref="this.defectCanvasRef"/>
                                         </div>
                                     </div>
                                 </div>
@@ -276,7 +276,7 @@
                                                 · 不良 <t t-esc="this.formatNumber(this.quality.defect_qty)"/> 件
                                             </div>
                                         </div>
-                                        <div class="o_ws_chart_stage"><canvas t-custom-ref="qualityCanvas"/></div>
+                                        <div class="o_ws_chart_stage"><canvas t-ref="this.qualityCanvasRef"/></div>
                                     </div>
                                 </div>
                             </section>

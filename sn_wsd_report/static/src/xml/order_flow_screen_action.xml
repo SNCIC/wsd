@@ -196,7 +196,7 @@
                                     </div>
                                     <div class="o_quality_body">
                                         <div class="o_gauge_wrap">
-                                            <canvas t-custom-ref="gaugeCanvas"/>
+                                            <canvas t-ref="this.gaugeCanvasRef"/>
                                             <div class="o_gauge_center">
                                                 <strong t-esc="(this.nodes.find(n => n.key === 'test') || {}).title || '0%'"/>
                                                 <span>直通率</span>
@@ -221,7 +221,7 @@
                                         <small>各工序产出</small>
                                     </div>
                                     <div class="o_chart_wrap">
-                                        <canvas t-custom-ref="stationCanvas"/>
+                                        <canvas t-ref="this.stationCanvasRef"/>
                                     </div>
                                 </div>
                             </section>

@@ -3,7 +3,7 @@
 
     <t t-name="sn_wsd_report.Warehouse3DScreenAction">
         <div class="o_sn_wsd_w3d">
-            <div class="o_w3d_scene" t-custom-ref="sceneRoot"/>
+            <div class="o_w3d_scene" t-ref="this.sceneRoot"/>
 
             <!-- 顶栏 -->
             <header class="o_w3d_top">
