@@ -2,7 +2,6 @@
 
 import { registry } from "@web/core/registry";
 import { _t } from "@web/core/l10n/translation";
-import { isBinarySize } from "@web/core/utils/binary";
 import { useOwnedDialogs } from "@web/core/utils/hooks";
 import { imageUrl } from "@web/core/utils/urls";
 import {
@@ -38,15 +37,15 @@ export class ImageViewerField extends ImageField {
     }
 
     /**
-     * In form views the value is the raw base64 string: use it directly so an
-     * unsaved upload can be previewed. In list views it is only a size summary,
-     * so fall back to the /web/image route of the configured viewer field.
+     * When the record holds the base64 content (e.g. an unsaved upload), use
+     * it directly; otherwise fall back to the /web/image route of the
+     * configured viewer field.
      */
     getViewerUrl() {
-        const value = this.props.record.data[this.props.name];
-        if (value && typeof value === "string" && !isBinarySize(value)) {
-            const type = fileTypeMagicWordMap[value[0]] || "png";
-            return `data:image/${type};base64,${value}`;
+        const content = this.props.record.data[this.props.name]?.content;
+        if (content) {
+            const type = fileTypeMagicWordMap[content[0]] || "png";
+            return `data:image/${type};base64,${content}`;
         }
         if (!this.props.record.resId) {
             return null;
