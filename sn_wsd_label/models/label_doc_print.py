@@ -176,7 +176,7 @@ class SnLabelDocPrint(models.AbstractModel):
                 lambda m: m.state != 'cancel'):
             products_by_picking.setdefault(move.picking_id.id, []).append(
                 move.product_id)
-            if move.product_id.tracking != 'none':
+            if move.product_id.tracking:
                 tracked_picking_ids.add(move.picking_id.id)
         rows = []
         for picking in pickings:

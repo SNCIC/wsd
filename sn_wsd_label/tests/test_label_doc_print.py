@@ -334,7 +334,7 @@ class TestLabelDocPrint(TransactionCase):
         untracked_product = self.env['product.product'].create({
             'name': 'Doc Label Bulk Screw',
             'is_storable': True,
-            'tracking': 'none',
+            'tracking': False,
         })
         untracked_receipt = self.env['stock.picking'].create({
             'picking_type_id': receipt_type.id,
