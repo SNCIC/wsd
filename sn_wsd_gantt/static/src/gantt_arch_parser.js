@@ -60,8 +60,8 @@ const SCALES = {
         colHeaderTitle: (date) => date.toFormat("DDDD"),
 
         unit: "month",
-        groupHeaderFormatter: (date, env) => date.toFormat(env.isSmall ? "MMM yyyy" : "MMMM yyyy"),
-        groupHeaderTitle: (date, env) => date.toFormat(env.isSmall ? "MMM yyyy" : "MMMM yyyy"),
+        groupHeaderFormatter: (date, env) => date.toFormat(env.services.ui.isSmall ? "MMM yyyy" : "MMMM yyyy"),
+        groupHeaderTitle: (date, env) => date.toFormat(env.services.ui.isSmall ? "MMM yyyy" : "MMMM yyyy"),
     },
     year: {
         cellPrecisions: { full: 1 },
@@ -71,8 +71,8 @@ const SCALES = {
 
         interval: "month",
         minimalColumnWidth: 100,
-        colHeaderFormatter: (date, env) => date.toFormat(env.isSmall ? "MMM" : "MMMM"),
-        colHeaderTitle: (date, env) => date.toFormat(env.isSmall ? "MMM yyyy" : "MMMM yyyy"),
+        colHeaderFormatter: (date, env) => date.toFormat(env.services.ui.isSmall ? "MMM" : "MMMM"),
+        colHeaderTitle: (date, env) => date.toFormat(env.services.ui.isSmall ? "MMM yyyy" : "MMMM yyyy"),
 
         unit: "year",
         groupHeaderFormatter: (date) => date.toFormat("yyyy"),

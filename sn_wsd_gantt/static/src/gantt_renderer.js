@@ -218,6 +218,7 @@ export class GanttRenderer extends Component {
         this.notificationService = usePlugin(NotificationPlugin);
         this.orm = useService("orm");
         this.viewService = useService("view");
+        this.ui = useService("ui");
 
         this.keepLast = new KeepLast();
 
@@ -3000,7 +3001,7 @@ export class GanttRenderer extends Component {
      */
     shouldRenderConnectors() {
         return (
-            this.model.metaData.dependencyField && !this.model.useSampleModel && !this.env.isSmall
+            this.model.metaData.dependencyField && !this.model.useSampleModel && !this.ui.isSmall
         );
     }
 

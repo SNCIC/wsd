@@ -42,6 +42,7 @@ export class GanttController extends Component {
         this.actionService = usePlugin(ActionPlugin);
         this.dialogService = useService("dialog");
         this.orm = useService("orm");
+        this.ui = useService("ui");
 
         useSubEnv({
             getCurrentFocusDateCallBackRecorder: new CallbackRecorder(),
@@ -105,7 +106,7 @@ export class GanttController extends Component {
     }
 
     get className() {
-        if (this.env.isSmall) {
+        if (this.ui.isSmall) {
             const classList = (this.props.className || "").split(" ");
             classList.push("o_action_delegate_scroll");
             return classList.join(" ");

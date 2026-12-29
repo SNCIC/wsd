@@ -869,7 +869,7 @@ export function useGanttResponsivePopover(dialogTitle, component, options = {}) 
     const popoverInDialog = makePopover(dialogAddFn, GanttPopoverInDialog, { onClose });
     const ganttReponsivePopover = {
         open: (target, props) => {
-            if (env.isSmall) {
+            if (env.services.ui.isSmall) {
                 popoverInDialog.open(target, {
                     component: component,
                     componentProps: props,

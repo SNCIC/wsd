@@ -4,20 +4,20 @@
     <t t-name="sn_wsd_gantt.GanttRendererControls">
         <div
             class="o_gantt_renderer_controls d-inline-flex d-print-none flex-wrap column-gap-1 align-items-center w-100 bg-view border-bottom sticky-top start-0"
-            t-att-class="{ 'px-3': !this.env.isSmall, 'py-1': this.env.isSmall }"
+            t-att-class="{ 'px-3': !this.ui.isSmall, 'py-1': this.ui.isSmall }"
         >
             <t t-call="{{ this.constructor.rangeMenuTemplate }}" />
-            <hr t-if="this.env.isSmall" class="my-0 w-100"/>
+            <hr t-if="this.ui.isSmall" class="my-0 w-100"/>
             <button
                 class="o_gantt_button_today btn btn-secondary"
-                t-att-class="{ 'ms-3': this.env.isSmall }"
+                t-att-class="{ 'ms-3': this.ui.isSmall }"
                 title="Focus Today"
                 data-hotkey="t"
                 t-on-click="this.onTodayClicked"
             >
                 Today
             </button>
-            <t t-if="this.env.isSmall">
+            <t t-if="this.ui.isSmall">
                 <div class="flex-grow-1 w-0"/>
                 <Dropdown>
                     <button class="btn btn-secondary me-3" aria-label="Toolbar menu">
@@ -51,7 +51,7 @@
     </t>
 
     <t t-name="sn_wsd_gantt.GanttRendererControls.ToolbarContent">
-        <t t-if="!this.env.isSmall">
+        <t t-if="!this.ui.isSmall">
             <div class="btn-toolbar gap-1" role="toolbar" name="ganttToolbar">
                 <button class="btn btn-secondary fa"
                     t-att-class="{ 'fa-compress': this.model.displayParams.displayMode === 'sparse', 'fa-expand': this.model.displayParams.displayMode === 'dense'  }"
@@ -103,7 +103,7 @@
     </t>
 
     <t t-name="sn_wsd_gantt.GanttRendererControls.RangeMenu">
-        <div class="btn-group" t-att-class="{ 'ms-3': this.env.isSmall }">
+        <div class="btn-group" t-att-class="{ 'ms-3': this.ui.isSmall }">
             <button class="btn btn-secondary" data-hotkey="p" t-on-click="() => this.selectRange('previous')" >
                 <i class="oi" data-icon="west"/>
             </button>

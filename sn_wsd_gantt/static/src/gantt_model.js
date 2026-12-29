@@ -166,7 +166,7 @@ export class GanttModel extends Model {
     get hasMultiCreate() {
         return (
             !!this.metaData.multiCreateView &&
-            !this.env.isSmall &&
+            !this.env.services.ui.isSmall &&
             this.displayParams.displayMode === "dense" &&
             this.metaData.scale.interval === "day"
         );

@@ -4,6 +4,7 @@ import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { formatDate } from "@web/core/l10n/dates";
 import { _t } from "@web/core/l10n/translation";
 import { pick } from "@web/core/utils/objects";
+import { useService } from "@web/core/utils/hooks";
 import { debounce } from "@web/core/utils/timing";
 import { diffColumn } from "./gantt_helpers";
 import { GanttScaleSelector } from "./gantt_scale_selector";
@@ -30,6 +31,7 @@ export class GanttRendererControls extends Component {
     static rangeMenuTemplate = "sn_wsd_gantt.GanttRendererControls.RangeMenu";
 
     setup() {
+        this.ui = useService("ui");
         this.model = this.props.model;
         this.updateMetaData = debounce(() => this.model.fetchData(this.makeParams()), 500);
         this.state = proxy(pick(this.model.metaData, ...KEYS));
@@ -129,7 +131,7 @@ export class GanttRendererControls extends Component {
 
     get displayRescheduleMethods() {
         return (
-            this.model.metaData.dependencyEnabled && !this.model.useSampleModel && !this.env.isSmall
+            this.model.metaData.dependencyEnabled && !this.model.useSampleModel && !this.ui.isSmall
         );
     }
 
