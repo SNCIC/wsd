@@ -12,7 +12,7 @@
                 <field name="date"/>
                 <field name="product_id"/>
                 <field name="product_uom_qty"/>
-                <field name="product_uom" groups="uom.group_uom"/>
+                <field name="uom_id" groups="uom.group_uom"/>
                 <field name="location_id"/>
                 <field name="location_dest_id"/>
                 <field name="sn_sale_order_names"/>

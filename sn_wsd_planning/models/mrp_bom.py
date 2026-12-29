@@ -71,7 +71,7 @@ class MrpBom(models.Model):
                     'partner_id': subcontractor.id,
                     'product_tmpl_id': bom.product_tmpl_id.id,
                     'product_id': bom.product_id.id or False,
-                    'product_uom_id': product_uom.id,
+                    'uom_id': product_uom.id,
                     'min_qty': 0.0,
                     'price': 0.0,
                     'currency_id': company.currency_id.id,

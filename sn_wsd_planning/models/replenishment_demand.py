@@ -182,7 +182,7 @@ class SnReplenishmentDemand(models.Model):
         params = self.env['ir.config_parameter'].sudo()
         for company in companies:
             if company:
-                params.set_param(self._stale_param_key(company.id), '1')
+                params.set_str(self._stale_param_key(company.id), '1')
 
     @api.model
     def _clear_stale(self, companies=None):
@@ -191,7 +191,7 @@ class SnReplenishmentDemand(models.Model):
         params = self.env['ir.config_parameter'].sudo()
         for company in companies:
             if company:
-                params.set_param(self._stale_param_key(company.id), '0')
+                params.set_str(self._stale_param_key(company.id), '0')
 
     @api.model
     def _is_stale(self, company=None):
@@ -199,7 +199,7 @@ class SnReplenishmentDemand(models.Model):
         if not self.sudo().search_count(
                 [('company_id', '=', company.id)], limit=1):
             return True
-        return self.env['ir.config_parameter'].sudo().get_param(
+        return self.env['ir.config_parameter'].sudo().get_str(
             self._stale_param_key(company.id)) == '1'
 
     @api.model

@@ -674,8 +674,11 @@ class SnMrpPlan(models.Model):
         subcontractor = self._get_subcontractor()
         self.bom_id._sn_ensure_subcontractor(subcontractor)
         product = self.product_id.with_company(self.company_id)
+        # 20.0: _select_seller returns the seller info dict, the record is
+        # under 'supplierinfo'.
         seller = product._select_seller(
-            partner_id=subcontractor, quantity=self._release_qty())
+            partner_id=subcontractor, quantity=self._release_qty()).get(
+                'supplierinfo') or self.env['product.supplierinfo']
         if not seller:
             seller = product.seller_ids.filtered(
                 lambda item: item.partner_id == subcontractor
@@ -764,7 +767,7 @@ class SnMrpPlan(models.Model):
             'bom_id': self.bom_id.id,
             'picking_type_id': picking_type.id or False,
             'product_qty': self._release_qty(),
-            'product_uom_id': self.product_uom_id.id,
+            'uom_id': self.product_uom_id.id,
             'company_id': self.company_id.id,
             'origin': self.name,
             'orderpoint_id': self.orderpoint_id.id or False,
@@ -891,11 +894,12 @@ class SnMrpPlan(models.Model):
         date = date or self.plan_finish_date or self.demand_date or fields.Date.today()
         supplier = supplier or subcontractor or self._get_supplier()
         seller = self.product_id.with_company(self.company_id)._select_seller(
-            partner_id=supplier, quantity=quantity)
+            partner_id=supplier, quantity=quantity).get(
+                'supplierinfo') or self.env['product.supplierinfo']
         vals = {
             'product_id': self.product_id.id,
             'product_qty': quantity,
-            'product_uom_id': self.product_id.uom_id.id,
+            'uom_id': self.product_id.uom_id.id,
             'name': self.product_id.display_name,
         }
         if order:
