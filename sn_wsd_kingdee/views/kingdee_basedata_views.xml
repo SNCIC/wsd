@@ -169,28 +169,5 @@
                 </xpath>
             </field>
         </record>
-
-        <record id="view_bank_form_kingdee" model="ir.ui.view">
-            <field name="name">res.bank.form.inherit.sn.wsd.kingdee</field>
-            <field name="model">res.bank</field>
-            <field name="inherit_id" ref="base.view_res_bank_form"/>
-            <field name="arch" type="xml">
-                <xpath expr="//sheet" position="inside">
-                    <group string="Kingdee" name="kingdee">
-                        <field name="kingdee_number" readonly="1"/>
-                        <field name="kingdee_name"/>
-                        <field name="kingdee_sync_state"/>
-                        <field name="kingdee_last_sync_at"/>
-                        <field name="kingdee_sync_message" readonly="1"/>
-                    </group>
-                    <div name="kingdee_buttons" class="mt16">
-                        <button name="action_kingdee_pull"
-                                type="object"
-                                string="Refresh from Kingdee"
-                                class="btn-secondary"/>
-                    </div>
-                </xpath>
-            </field>
-        </record>
     </data>
 </odoo>
