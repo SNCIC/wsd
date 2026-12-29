@@ -6232,6 +6232,16 @@ msgstr "调前税率(%)"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__after_tax_price
+msgid "Tax excluded unit price after the change (FAfterPrice)."
+msgstr "调价后的不含税单价（FAfterPrice）。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__before_tax_price
+msgid "Tax excluded unit price before the change (FBeforePrice)."
+msgstr "调价前的不含税单价（FBeforePrice）。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__after_tax_price
 msgid "Tax included price after the change (FAfterTaxPrice)."
 msgstr "调价后的含税单价（FAfterTaxPrice）。"
 
@@ -6239,6 +6249,16 @@ msgstr "调价后的含税单价（FAfterTaxPrice）。"
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__before_tax_price
 msgid "Tax included price before the change (FBeforeTaxPrice)."
 msgstr "调价前的含税单价（FBeforeTaxPrice）。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__after_price
+msgid "Tax included unit price the price list holds after the change (FAfterTaxPrice)."
+msgstr "调价后价目表持有的含税单价（FAfterTaxPrice）。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__before_price
+msgid "Tax included unit price the price list holds before the change (FBeforeTaxPrice)."
+msgstr "调价前价目表持有的含税单价（FBeforeTaxPrice）。"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_price_adjust_line__after_tax_rate

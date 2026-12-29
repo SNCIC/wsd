@@ -327,12 +327,14 @@
                                                groups="uom.group_uom" readonly="1"/>
                                         <field name="adjust_type"/>
                                         <field name="from_qty" optional="hide"/>
-                                        <field name="before_price"/>
+                                        <field name="before_price" force_save="1"/>
                                         <field name="after_price"/>
                                         <field name="adjust_range"/>
-                                        <field name="before_tax_price" optional="hide"/>
+                                        <field name="before_tax_price" optional="hide"
+                                               force_save="1"/>
                                         <field name="after_tax_price"/>
-                                        <field name="before_tax_rate" optional="hide"/>
+                                        <field name="before_tax_rate" optional="hide"
+                                               force_save="1"/>
                                         <field name="after_tax_rate"/>
                                         <field name="date_start"/>
                                         <field name="date_end"/>
