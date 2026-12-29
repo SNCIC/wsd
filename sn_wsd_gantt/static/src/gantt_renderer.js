@@ -1,17 +1,19 @@
 import {
     Component,
     markup,
-    onWillRender,
     onWillStart,
     onWillUnmount,
     onWillUpdateProps,
-    reactive,
-    useEffect,
-    useExternalListener,
+    proxy,
+    signal,
+    t,
+    untrack,
+    useImmediateEffect,
+    useListener,
     usePlugin,
-    useRef,
-    useState,
+    useProps,
 } from "@odoo/owl";
+import { onWillRender, render, useLayoutEffect } from "@web/owl2/utils";
 import { hasTouch, isMobileOS } from "@web/core/browser/feature_detection";
 import { Domain } from "@web/core/domain";
 import { serializeDate, serializeDateTime, toLocaleDateTimeString } from "@web/core/l10n/dates";
@@ -31,7 +33,6 @@ import { nbsp } from "@web/core/utils/strings";
 import { debounce, throttleForAnimation } from "@web/core/utils/timing";
 import { url } from "@web/core/utils/urls";
 import { parseXML } from "@web/core/utils/xml";
-import { useVirtualGrid } from "@web/core/virtual_grid_hook";
 import { extractFieldsFromArchInfo } from "@web/model/relational_model/utils";
 import { useCallbackRecorder } from "@web/search/action_hook";
 import { formatFloatTime } from "@web/views/fields/formatters";
@@ -53,6 +54,7 @@ import {
     useGanttResizable,
     useGanttSelectable,
     useGanttUndraggable,
+    useGanttVirtualGrid,
     useMultiHover,
 } from "./gantt_helpers";
 import { GanttMultiSelectionButtons } from "./gantt_multi_selection_buttons";
@@ -60,7 +62,7 @@ import { GanttPopover } from "./gantt_popover";
 import { GanttRendererControls } from "./gantt_renderer_controls";
 import { GanttRowProgressBar } from "./gantt_row_progress_bar";
 import { GanttTimeDisplayBadge } from "./gantt_time_display_badge";
-import { ActionManagerPlugin } from "@web/webclient/actions/action_plugin";
+import { ActionPlugin } from "@web/webclient/actions/action_plugin";
 
 const viewRegistry = registry.category("views");
 
@@ -99,7 +101,7 @@ const { DateTime } = luxon;
  * @property {string} class
  * @property {(context: Record<string, any>)} create
  * @property {{ content?: Point }} [scrollPosition]
- * @property {{ el: HTMLDivElement | null }} [contentRef]
+ * @property {() => HTMLDivElement | null} [contentRef] signal ref of the layout content
  *
  * @typedef HoveredInfo
  * @property {Element | null} connector
@@ -182,17 +184,20 @@ export class GanttRenderer extends Component {
         Popover: GanttPopover,
         MultiSelectionButtons: GanttMultiSelectionButtons,
     };
-    static props = [
-        "model",
-        "arch",
-        "class",
-        "create",
-        "openDialog",
-        "scrollPosition?",
-        "multiCreateValues?",
-        "contentRef?",
-        "context?",
-    ];
+    props = useProps({
+        model: t.object(),
+        arch: t.instanceOf(Element),
+        class: t.string(),
+        create: t.function(),
+        openDialog: t.function(),
+        scrollPosition: t.object().optional(),
+        multiCreateValues: t.object().optional(),
+        contentRef: t.function().optional(),
+        context: t.object().optional(),
+    });
+
+    gridRef = signal.ref();
+    cellContainerRef = signal.ref();
 
     static template = "sn_wsd_gantt.GanttRenderer";
     static connectorCreatorTemplate = "sn_wsd_gantt.GanttRenderer.ConnectorCreator";
@@ -208,14 +213,12 @@ export class GanttRenderer extends Component {
     setup() {
         this.model = this.props.model;
 
-        this.gridRef = useRef("grid");
-        this.cellContainerRef = useRef("cellContainer");
-
-        this.actionService = usePlugin(ActionManagerPlugin);
+        this.actionService = usePlugin(ActionPlugin);
         this.dialogService = useService("dialog");
         this.notificationService = usePlugin(NotificationPlugin);
         this.orm = useService("orm");
         this.viewService = useService("view");
+        this.ui = useService("ui");
 
         this.keepLast = new KeepLast();
 
@@ -232,20 +235,22 @@ export class GanttRenderer extends Component {
         };
 
         /** @type {Interaction} */
-        this.interaction = reactive(
-            {
-                mode: null,
-                dragAction: "reschedule",
-            },
-            () => this.onInteractionChange()
-        );
-        this.onInteractionChange(); // Used to hook into "interaction"
+        this.interaction = proxy({
+            mode: null,
+            dragAction: "reschedule",
+        });
+        // Mirror the interaction state as css classes on the grid (synchronously)
+        useImmediateEffect(() => {
+            const { mode, dragAction } = this.interaction;
+            const gridEl = this.gridRef();
+            untrack(() => this.onInteractionChange(gridEl, mode, dragAction));
+        });
         /** @type {Record<ConnectorId, ConnectorProps>} */
-        this.connectors = reactive({});
-        this.progressBarsReactive = reactive({ hoveredRowId: null });
+        this.connectors = proxy({});
+        this.progressBarsReactive = proxy({ hoveredRowId: null });
         /** @type {ResizeBadge} */
-        this.timeDisplayBadgeReactiveStart = reactive({});
-        this.timeDisplayBadgeReactiveStop = reactive({});
+        this.timeDisplayBadgeReactiveStart = proxy({});
+        this.timeDisplayBadgeReactiveStop = proxy({});
 
         /** @type {Object[]} */
         this.columnsGroups = [];
@@ -282,17 +287,17 @@ export class GanttRenderer extends Component {
             this.computeHoverParams(ev)
         );
 
-        this.offHoursState = useState({});
+        this.offHoursState = proxy({});
 
-        useExternalListener(window, "keydown", (ev) => this.onWindowKeyDown(ev));
-        useExternalListener(window, "keyup", (ev) => this.onWindowKeyUp(ev));
+        useListener(window, "keydown", (ev) => this.onWindowKeyDown(ev));
+        useListener(window, "keyup", (ev) => this.onWindowKeyUp(ev));
 
-        useExternalListener(
+        useListener(
             window,
             "resize",
             debounce(() => {
                 this.shouldComputeSomeWidths = true;
-                this.render();
+                render(this);
             }, 100)
         );
 
@@ -461,7 +466,7 @@ export class GanttRenderer extends Component {
         onWillStart(this.computeDerivedParams);
         onWillUpdateProps(this.computeDerivedParams);
 
-        this.virtualGrid = useVirtualGrid({
+        this.virtualGrid = useGanttVirtualGrid({
             scrollableRef: this.props.contentRef,
             initialScroll: this.props.scrollPosition,
             bufferCoef: 0.1,
@@ -472,24 +477,27 @@ export class GanttRenderer extends Component {
                 if ("rowsIndexes" in changed) {
                     this.shouldComputeGridRows = true;
                 }
-                this.render();
+                render(this);
             },
         });
 
         onWillRender(this.onWillRender);
         onWillUnmount(this.onWillUnmount);
 
-        useEffect(
+        useLayoutEffect(
             (content) => {
+                if (!content) {
+                    return;
+                }
                 content.addEventListener("scroll", this.throttledComputeHoverParams);
                 return () => {
                     content.removeEventListener("scroll", this.throttledComputeHoverParams);
                 };
             },
-            () => [this.gridRef.el?.parentElement]
+            () => [untrack(this.gridRef)?.parentElement]
         );
 
-        useEffect(() => {
+        useLayoutEffect(() => {
             if (this.useFocusDate) {
                 this.useFocusDate = false;
                 this.focusDate(this.model.metaData.focusDate);
@@ -575,7 +583,7 @@ export class GanttRenderer extends Component {
             column: [startCol, endCol],
         });
         this.addStickyCoordinates([startRow, endRow], [startCol, endCol]);
-        this.cellContainerRef.el.append(this.cellGhost);
+        untrack(this.cellContainerRef).append(this.cellGhost);
     }
 
     drawCellGhosts(selectedCells) {
@@ -588,7 +596,7 @@ export class GanttRenderer extends Component {
             const row = [startRow, endRow];
             const column = [startCol, endCol];
             clone.style = this.getGridPosition({ row, column });
-            this.cellContainerRef.el.append(clone);
+            untrack(this.cellContainerRef).append(clone);
             rows.push(...row);
             columns.push(...column);
         }
@@ -596,7 +604,7 @@ export class GanttRenderer extends Component {
     }
 
     removeCellGhosts() {
-        for (const ghost of this.gridRef.el.querySelectorAll(".o_cell_ghost")) {
+        for (const ghost of untrack(this.gridRef).querySelectorAll(".o_cell_ghost")) {
             ghost.remove();
         }
         this.removeStickyCoordinates();
@@ -667,7 +675,7 @@ export class GanttRenderer extends Component {
     }
 
     prepareMultiSelectionButtonsReactive() {
-        return reactive({
+        return proxy({
             onCancel: this.cleanMultiSelection.bind(this),
             onAdd: (multiCreateData) => {
                 this.onMultiCreate(multiCreateData, this.selectedCells);
@@ -1258,7 +1266,7 @@ export class GanttRenderer extends Component {
 
     computeSomeWidths() {
         const { cellPart, minimalColumnWidth } = this.model.metaData.scale;
-        this.contentRefWidth = this.props.contentRef.el?.clientWidth ?? document.body.clientWidth;
+        this.contentRefWidth = untrack(this.props.contentRef)?.clientWidth ?? document.body.clientWidth;
         const rowHeaderWidthPercentage = this.hasRowHeaders
             ? this.constructor.getRowHeaderWidth(this.contentRefWidth)
             : 0;
@@ -1663,14 +1671,14 @@ export class GanttRenderer extends Component {
         }
         const rtlFactor = rtl() ? -1 : 1;
         if (this.columnCount === this.foldedGridColumnCount) {
-            const scrollLeft = factor * this.cellContainerRef.el.clientWidth;
-            this.props.contentRef.el.scrollLeft = rtlFactor * scrollLeft;
+            const scrollLeft = factor * untrack(this.cellContainerRef).clientWidth;
+            untrack(this.props.contentRef).scrollLeft = rtlFactor * scrollLeft;
             return true;
         }
         const { column, delta } = this.getSubColumnFromDate(focusedDate);
         const col = 1 + diffColumn(globalStart, column, interval) * cellPart + delta;
         const { distance } = this.getSubColumnsDistance(1, col, this.cellPartWidth);
-        this.props.contentRef.el.scrollLeft = rtlFactor * distance;
+        untrack(this.props.contentRef).scrollLeft = rtlFactor * distance;
         return true;
     }
 
@@ -1806,9 +1814,9 @@ export class GanttRenderer extends Component {
         const { globalStart, globalStop } = this.model.metaData;
         const rtlFactor = rtl() ? -1 : 1;
         const cellGridMiddleX =
-            rtlFactor * this.props.contentRef.el.scrollLeft +
+            rtlFactor * untrack(this.props.contentRef).scrollLeft +
             (this.contentRefWidth + this.rowHeaderWidth) / 2;
-        let factor = (cellGridMiddleX - this.rowHeaderWidth) / this.cellContainerRef.el.clientWidth;
+        let factor = (cellGridMiddleX - this.rowHeaderWidth) / untrack(this.cellContainerRef).clientWidth;
         if (this.columnCount !== this.foldedGridColumnCount) {
             let columnWidthSum = 0;
             for (let i = 0; i < this.foldedGridColumnCount; i++) {
@@ -1953,8 +1961,8 @@ export class GanttRenderer extends Component {
     setSomeGridStyleProperties() {
         const rowsTemplate = this.computeRowsTemplate();
         const colsTemplate = this.computeColsTemplate();
-        this.gridRef.el.style.setProperty("--Gantt__GridRows-grid-template-rows", rowsTemplate);
-        this.gridRef.el.style.setProperty(
+        untrack(this.gridRef).style.setProperty("--Gantt__GridRows-grid-template-rows", rowsTemplate);
+        untrack(this.gridRef).style.setProperty(
             "--Gantt__GridColumns-grid-template-columns",
             colsTemplate
         );
@@ -2172,7 +2180,7 @@ export class GanttRenderer extends Component {
      */
     getPillWrapperEl(pillId) {
         const pillSelector = `:scope > [data-pill-id="${pillId}"]`;
-        return this.cellContainerRef.el?.querySelector(pillSelector);
+        return untrack(this.cellContainerRef)?.querySelector(pillSelector);
     }
 
     /**
@@ -2964,7 +2972,7 @@ export class GanttRenderer extends Component {
     }
 
     toggleReadonly(row, addReadonly) {
-        for (const cell of getCellsOnRow(this.gridRef.el, row.id)) {
+        for (const cell of getCellsOnRow(untrack(this.gridRef), row.id)) {
             if (addReadonly) {
                 cell.classList.add("o_gantt_readonly");
             } else {
@@ -2993,7 +3001,7 @@ export class GanttRenderer extends Component {
      */
     shouldRenderConnectors() {
         return (
-            this.model.metaData.dependencyField && !this.model.useSampleModel && !this.env.isSmall
+            this.model.metaData.dependencyField && !this.model.useSampleModel && !this.ui.isSmall
         );
     }
 
@@ -3216,13 +3224,13 @@ export class GanttRenderer extends Component {
             !collapsableColumnHeader ||
             collapsableColumnHeader.classList.contains("o_gantt_header_folded")
         ) {
-            const columnHeaders = this.gridRef.el.querySelectorAll(".o_gantt_foldable_hovered");
+            const columnHeaders = untrack(this.gridRef).querySelectorAll(".o_gantt_foldable_hovered");
             for (const columnHeader of columnHeaders) {
                 columnHeader.classList.remove("o_gantt_foldable_hovered");
             }
             return;
         }
-        const columnHeaders = this.gridRef.el.querySelectorAll(".o_gantt_foldable");
+        const columnHeaders = untrack(this.gridRef).querySelectorAll(".o_gantt_foldable");
         const foldableColumnsGroup =
             this.foldableColumnsMapping[+collapsableColumnHeader.dataset.columnIndex];
         for (const columnHeader of columnHeaders) {
@@ -3389,14 +3397,13 @@ export class GanttRenderer extends Component {
         return { start, stop };
     }
 
-    onInteractionChange() {
-        let { dragAction, mode } = this.interaction;
+    onInteractionChange(gridEl, mode, dragAction) {
         if (mode === "drag") {
             mode = dragAction;
         }
-        if (this.gridRef.el) {
+        if (gridEl) {
             for (const [action, className] of INTERACTION_CLASSNAMES) {
-                this.gridRef.el.classList.toggle(className, mode === action);
+                gridEl.classList.toggle(className, mode === action);
             }
         }
     }

@@ -1,9 +1,10 @@
-import { Component, proxy } from "@odoo/owl";
+import { Component, proxy, t, useProps } from "@odoo/owl";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { formatDate } from "@web/core/l10n/dates";
 import { _t } from "@web/core/l10n/translation";
 import { pick } from "@web/core/utils/objects";
+import { useService } from "@web/core/utils/hooks";
 import { debounce } from "@web/core/utils/timing";
 import { diffColumn } from "./gantt_helpers";
 import { GanttScaleSelector } from "./gantt_scale_selector";
@@ -19,17 +20,18 @@ export class GanttRendererControls extends Component {
         DropdownItem,
         GanttScaleSelector,
     };
-    static props = [
-        "model",
-        "displayExpandCollapseButtons",
-        "focusToday",
-        "getCurrentFocusDate",
-        "slots?",
-    ];
+    props = useProps({
+        model: t.object(),
+        displayExpandCollapseButtons: t.boolean(),
+        focusToday: t.function(),
+        getCurrentFocusDate: t.function(),
+        slots: t.object().optional(),
+    });
     static toolbarContentTemplate = "sn_wsd_gantt.GanttRendererControls.ToolbarContent";
     static rangeMenuTemplate = "sn_wsd_gantt.GanttRendererControls.RangeMenu";
 
     setup() {
+        this.ui = useService("ui");
         this.model = this.props.model;
         this.updateMetaData = debounce(() => this.model.fetchData(this.makeParams()), 500);
         this.state = proxy(pick(this.model.metaData, ...KEYS));
@@ -129,7 +131,7 @@ export class GanttRendererControls extends Component {
 
     get displayRescheduleMethods() {
         return (
-            this.model.metaData.dependencyEnabled && !this.model.useSampleModel && !this.env.isSmall
+            this.model.metaData.dependencyEnabled && !this.model.useSampleModel && !this.ui.isSmall
         );
     }
 

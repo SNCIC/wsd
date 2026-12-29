@@ -1,6 +1,5 @@
-import { Component } from "@odoo/owl";
+import { Component, signal, t, useProps } from "@odoo/owl";
 import { Record } from "@web/model/record";
-import { useRef } from "@web/owl2/utils";
 import { ViewButton } from "@web/views/view_button/view_button";
 import { useViewButtons } from "@web/views/view_button/view_button_hook";
 import { useViewCompiler } from "@web/views/view_compiler";
@@ -9,25 +8,25 @@ import { GanttCompiler } from "./gantt_compiler";
 export class GanttPopover extends Component {
     static template = "sn_wsd_gantt.GanttPopover";
     static components = { ViewButton, Record };
-    static props = [
-        "title?",
-        "displayGenericButtons",
-        "bodyTemplate?",
-        "footerTemplate?",
-        "KanbanRecord?",
-        "kanbanViewParams?",
-        "resModel",
-        "resId",
-        "context",
-        "close",
-        "reloadOnClose",
-        "buttons",
-        "actionContext?",
-    ];
+    props = useProps({
+        title: t.string().optional(),
+        displayGenericButtons: t.boolean(),
+        bodyTemplate: t.any().optional(),
+        footerTemplate: t.any().optional(),
+        KanbanRecord: t.any().optional(),
+        kanbanViewParams: t.object().optional(),
+        resModel: t.string(),
+        resId: t.number(),
+        context: t.object(),
+        close: t.function(),
+        reloadOnClose: t.function(),
+        buttons: t.array(),
+        actionContext: t.object().optional(),
+    });
+
+    rootRef = signal.ref();
 
     setup() {
-        this.rootRef = useRef("root");
-
         this.templates = {};
         const toCompile = {};
         const { bodyTemplate, footerTemplate } = this.props;

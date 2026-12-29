@@ -4,7 +4,7 @@
     <t t-name="sn_wsd_gantt.GanttConnector">
         <t t-set="xmlAttributes" t-value="{ version: '1.1', xmlns: 'http://www.w3.org/2000/svg' }" />
         <svg t-if="this.sourcePoint and this.targetPoint"
-            t-custom-ref="root"
+            t-ref="this.rootRef"
             t-att-data-connector-id="this.id"
             class="o_gantt_connector position-absolute start-0 top-0 w-100 h-100"
             t-att-class="{ o_connector_highlighted: this.highlighted }"

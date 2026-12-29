@@ -526,7 +526,7 @@
 				.o_connector_creator_bullet {
 					background-color: $color;
 					color: color-contrast($color);
-					@include o-grab-cursor;
+					cursor: grab;
 				}
 
 				.o_connector_creator_top {

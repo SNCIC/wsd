@@ -2,10 +2,10 @@
 <templates xml:space="preserve">
 
     <t t-name="sn_wsd_gantt.GanttPopover">
-        <div t-custom-ref="root" class="o_gantt_popover">
+        <div t-ref="this.rootRef" class="o_gantt_popover">
             <div t-if="this.displayPopoverHeader" class="popover-header d-flex justify-content-between py-2 pe-2">
                 <h4 class="p-0 pt-1">
-                    <t t-esc="this.props.title" />
+                    <t t-out="this.props.title" />
                 </h4>
                 <span class="ms-4 mt-1 me-2 cursor-pointer" t-on-click.stop="this.props.close">
                     <i class="oi" data-icon="close" />
@@ -25,7 +25,7 @@
                 <div t-if="(this.props.displayGenericButtons and this.props.buttons) or this.templates.footer" class="p-3 pt-0 d-flex gap-1">
                     <t t-if="this.props.displayGenericButtons and this.props.buttons">
                         <t t-foreach="this.props.buttons" t-as="button" t-key="button_index">
-                            <button t-att-class="button.class" t-on-click="() => this.onClick(button)" t-esc="button.text" />
+                            <button t-att-class="button.class" t-on-click="() => this.onClick(button)" t-out="button.text" />
                         </t>
                     </t>
                     <t t-if="this.templates.footer">
