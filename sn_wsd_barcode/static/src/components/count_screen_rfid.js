@@ -1,13 +1,13 @@
-import { Component, onWillUnmount, onWillUpdateProps, proxy } from "@odoo/owl";
+import { Component, onWillUnmount, onWillUpdateProps, proxy, t, useProps } from "@odoo/owl";
 import { session } from "@web/session";
 
 export class CountScreenRFID extends Component {
-    static props = {
-        close: Function,
-        receivedRFIDs: { type: Array, default: [] },
-        totalRFIDs: { type: Array, default: [] },
-    };
     static template = "sn_wsd_barcode.CountScreenRFID";
+    props = useProps({
+        close: t.function(),
+        receivedRFIDs: t.array().optional(() => []),
+        totalRFIDs: t.array().optional(() => []),
+    });
 
     setup() {
         this.state = proxy({

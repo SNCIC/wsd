@@ -161,7 +161,8 @@ class QmsInspection(models.Model):
     def _sn_iqc_check_pdf_readable(self, value, message):
         self.ensure_one()
         try:
-            content = base64.b64decode(value)
+            # 20.0: a Binary field reads as a BinaryValue holding the raw bytes.
+            content = value.content
             reader = PdfFileReader(io.BytesIO(content), strict=False)
             if reader.isEncrypted or not reader.numPages:
                 raise ValueError('Encrypted or empty PDF')
@@ -360,7 +361,7 @@ class QmsInspection(models.Model):
             qty = sum(lines.mapped('quantity_product_uom'))
             if not qty:
                 qty = sum(
-                    move.product_uom._compute_quantity(
+                    move.uom_id._compute_quantity(
                         move.product_uom_qty, self.product_id.uom_id)
                     for move in picking.move_ids.filtered(
                         lambda move: move.product_id == self.product_id)

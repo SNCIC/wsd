@@ -9,6 +9,9 @@ class StockMoveLine(models.Model):
     _inherit = 'stock.move.line'
 
     product_barcode = fields.Char(related='product_id.barcode')
+    # 20.0 dropped the native stock.move.line.product_category_name; the
+    # barcode client still sorts its lines by the category complete name.
+    product_category_name = fields.Char(related='product_id.categ_id.complete_name', string='Product Category')
     formatted_product_barcode = fields.Char(compute="_compute_product_barcode")
     location_processed = fields.Boolean()
     dummy_id = fields.Char(compute='_compute_dummy_id', inverse='_inverse_dummy_id')
@@ -127,7 +130,7 @@ class StockMoveLine(models.Model):
             'qty_done',
             'quantity',
             'display_name',
-            'product_uom_id',
+            'uom_id',
             'product_barcode',
             'owner_id',
             'lot_id',
@@ -154,7 +157,7 @@ class StockMoveLine(models.Model):
             if not re.match(r"^\d+$", product_id.barcode):  # length and check digit do not matter
                 move_line_ids.electronic_product_code = self.env._("Error: The product barcode is not a valid Global Trade Item Number, we can't generate an Electronic Product Code for it.")
                 continue
-            if product_id.tracking == 'none':
+            if not product_id.tracking:
                 alphanumeric_tracking = False
                 start_number = int(epc_sequence.next_by_id())
                 tracking_number_list = [i for i in range(start_number, start_number + len(move_line_ids), 1)]

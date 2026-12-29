@@ -493,7 +493,7 @@ class StockWarehouseOrderpoint(models.Model):
                     move.location_dest_id, planning, stores, included)
                 if not location_in and not destination_in:
                     continue
-                qty = move.product_uom._compute_quantity(
+                qty = move.uom_id._compute_quantity(
                     move.product_uom_qty, orderpoint.product_id.uom_id,
                     rounding_method='HALF-UP')
                 move_date = move.date.date() if move.date else today
@@ -722,7 +722,7 @@ class StockWarehouseOrderpoint(models.Model):
                     row['supply_order_number'] = sale.sn_supply_order_number or False
                 if 'sn_asset_number' in sale._fields:
                     row['asset_number'] = sale.sn_asset_number or False
-            row['demand_qty'] += move.product_uom._compute_quantity(
+            row['demand_qty'] += move.uom_id._compute_quantity(
                 move.product_uom_qty, self.product_id.uom_id,
                 rounding_method='HALF-UP')
             row['move_ids'].append(move.id)
@@ -850,7 +850,7 @@ class StockWarehouseOrderpoint(models.Model):
             else:
                 domain.append(('sn_mo_ids', 'in', [production]))
             for line in PoLine.search(domain):
-                qty = line.product_uom_id._compute_quantity(
+                qty = line.uom_id._compute_quantity(
                     line.product_qty - line.qty_received,
                     self.product_id.uom_id, rounding_method='HALF-UP')
                 total += max(qty, 0.0)
@@ -914,7 +914,7 @@ class StockWarehouseOrderpoint(models.Model):
                 covered = bool(released and released.production_id.id == production)
             if not covered:
                 continue
-            qty = production_order.product_uom_id._compute_quantity(
+            qty = production_order.uom_id._compute_quantity(
                 production_order.product_qty - production_order.qty_produced,
                 self.product_id.uom_id, rounding_method='HALF-UP')
             total += max(qty, 0.0)
@@ -1005,7 +1005,7 @@ class StockWarehouseOrderpoint(models.Model):
         scope_location_ids = all_replenish_location_ids
         for stores in stores_by_location.values():
             scope_location_ids |= stores
-        domain_quant, domain_move_in_loc, domain_move_out_loc = all_product_ids._get_domain_locations_new(scope_location_ids.ids)
+        domain_quant, domain_move_in_loc, domain_move_out_loc, __, __ = all_product_ids._get_domain_locations_new(scope_location_ids.ids)
         domain_state = Domain('state', 'in', ('waiting', 'confirmed', 'assigned', 'partially_available'))
         domain_product = Domain('product_id', 'in', all_product_ids.ids)
 
@@ -1017,7 +1017,7 @@ class StockWarehouseOrderpoint(models.Model):
             'company_id', 'in', company_ids)))
 
         moves_in = defaultdict(list)
-        for item in Move._read_group(domain_move_in, ['product_id', 'location_dest_id', 'location_final_id'], ['product_qty:sum']):
+        for item in Move._read_group(domain_move_in, ['product_id', 'location_dest_id', 'forecasted_location_id'], ['product_qty:sum']):
             moves_in[item[0]].append((item[1], item[2], item[3]))
 
         moves_out = defaultdict(list)
@@ -1038,7 +1038,7 @@ class StockWarehouseOrderpoint(models.Model):
                     # group product by lead_days and location in order to read virtual_available
                     # in batch
                     rules = product._get_rules_from_location(loc)
-                    lead_days = rules.with_context(bypass_delay_description=True)._get_lead_days(product)[0]
+                    lead_days = rules._get_lead_days(product, bypass_delay_description=True)[0]
                     ploc_per_day[lead_days['total_delay'] + lead_days['horizon_time'], loc].add(product.id)
 
         # recompute virtual_available with lead days, stores included
@@ -1179,8 +1179,7 @@ class StockWarehouseOrderpoint(models.Model):
         qty_in_progress = qty_in_progress_by_orderpoint.get(self.id)
         if qty_in_progress is None:
             qty_in_progress = self._quantity_in_progress()[self.id]
-        rounding = self.product_uom.rounding
-        if float_compare(self.qty_forecast, self.product_min_qty, precision_rounding=rounding) < 0:
+        if self.uom_id.compare(self.qty_forecast, self.product_min_qty) < 0:
             product_context = self._get_product_context()
             qty_forecast_with_visibility = self.product_id.with_context(
                 product_context).read(['virtual_available'])[0]['virtual_available'] + qty_in_progress
@@ -1215,7 +1214,7 @@ class StockWarehouseOrderpoint(models.Model):
             if not qty:
                 continue
             qty = orderpoint.product_id.uom_id._compute_quantity(
-                qty, orderpoint.product_uom, round=False)
+                qty, orderpoint.uom_id, round=False)
             res[orderpoint.id] += qty
         return res
 
@@ -1262,7 +1261,7 @@ class StockWarehouseOrderpoint(models.Model):
             if destination and self._sn_location_in_scope(
                     destination, self.location_id, stores, included):
                 continue
-            qty += production.product_uom_id._compute_quantity(
+            qty += production.uom_id._compute_quantity(
                 production.product_qty - production.qty_produced,
                 self.product_id.uom_id, round=False)
         return qty
@@ -1364,8 +1363,10 @@ class StockWarehouseOrderpoint(models.Model):
     def _sn_subcontractor_seller(self, subcontractor):
         self.ensure_one()
         product = self.product_id.with_company(self.company_id)
+        # 20.0: _select_seller returns the seller info dict.
         seller = product._select_seller(
-            partner_id=subcontractor, quantity=self.qty_to_order or 0.0)
+            partner_id=subcontractor, quantity=self.qty_to_order or 0.0).get(
+                'supplierinfo') or self.env['product.supplierinfo']
         if seller:
             return seller
         return product.seller_ids.filtered(

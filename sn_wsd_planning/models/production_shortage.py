@@ -1,7 +1,6 @@
 from collections import defaultdict
 
 from odoo import api, fields, models
-from odoo.tools.float_utils import float_compare, float_is_zero
 
 OPEN_PRODUCTION_STATES = ('confirmed', 'progress', 'to_close')
 
@@ -232,7 +231,7 @@ class SnProductionShortage(models.Model):
             in_stock = stock_location and move.location_id.parent_path.startswith(
                 stock_location.parent_path)
             if move.state == 'done' or not in_stock:
-                row['issued'] += move.product_uom._compute_quantity(
+                row['issued'] += move.uom_id._compute_quantity(
                     move.quantity, product.uom_id, rounding_method='HALF-UP')
 
         # Orders of one warehouse and component share its stock and its
@@ -250,7 +249,7 @@ class SnProductionShortage(models.Model):
         values = []
         for (warehouse_id, product_id), rows in groups.items():
             product = rows[0]['product']
-            rounding = product.uom_id.rounding
+            uom = product.uom_id
             warehouse = rows[0]['warehouse']
             on_hand = self._available_stock(company, warehouse, product)
             incoming_row = incoming.get((warehouse_id, product_id), {})
@@ -265,7 +264,7 @@ class SnProductionShortage(models.Model):
             for row in rows:
                 production = row['production']
                 unissued = max(row['required'] - row['issued'], 0.0)
-                if float_is_zero(unissued, precision_rounding=rounding):
+                if uom.is_zero(unissued):
                     unissued = 0.0
                 allocated = min(unissued, stock_left)
                 stock_left -= allocated
@@ -273,10 +272,10 @@ class SnProductionShortage(models.Model):
                 from_incoming = min(shortage, incoming_left)
                 incoming_left -= from_incoming
                 remaining = shortage - from_incoming
-                if float_compare(shortage, 0.0, precision_rounding=rounding) <= 0:
+                if uom.compare(shortage, 0.0) <= 0:
                     status = 'ready'
                     shortage = remaining = 0.0
-                elif float_compare(remaining, 0.0, precision_rounding=rounding) <= 0:
+                elif uom.compare(remaining, 0.0) <= 0:
                     status = 'incoming'
                     remaining = 0.0
                 else:
@@ -325,7 +324,7 @@ class SnProductionShortage(models.Model):
             ('picking_code', '!=', 'internal'),
         ])
         reserved = sum(
-            line.product_uom_id._compute_quantity(
+            line.uom_id._compute_quantity(
                 line.quantity, product.uom_id, rounding_method='HALF-UP')
             for line in move_lines)
         return max(on_hand - reserved, 0.0)
@@ -349,14 +348,14 @@ class SnProductionShortage(models.Model):
             product = line.product_id
             uom = line.product_uom_id or product.uom_id
             ordered = sum(
-                po_line.product_uom_id._compute_quantity(
+                po_line.uom_id._compute_quantity(
                     po_line.product_qty, uom, rounding_method='HALF-UP')
-                if po_line.product_uom_id else po_line.product_qty
+                if po_line.uom_id else po_line.product_qty
                 for po_line in line.purchase_lines
                 if po_line.order_id.state == 'purchase')
             pending = uom._compute_quantity(
                 line.product_qty - ordered, product.uom_id, rounding_method='HALF-UP')
-            if float_compare(pending, 0.0, precision_rounding=product.uom_id.rounding) <= 0:
+            if product.uom_id.compare(pending, 0.0) <= 0:
                 continue
             warehouse = line.request_id.picking_type_id.warehouse_id
             entry = result.setdefault((warehouse.id, product.id), {
@@ -383,11 +382,11 @@ class SnProductionShortage(models.Model):
         result = {}
         for line in lines:
             product = line.product_id
-            received = line.product_uom_id._compute_quantity(
+            received = line.uom_id._compute_quantity(
                 line.qty_received, product.uom_id, rounding_method='HALF-UP') \
-                if line.product_uom_id else line.qty_received
+                if line.uom_id else line.qty_received
             pending = line.product_uom_qty - received
-            if float_compare(pending, 0.0, precision_rounding=product.uom_id.rounding) <= 0:
+            if product.uom_id.compare(pending, 0.0) <= 0:
                 continue
             warehouse = line.order_id.picking_type_id.warehouse_id
             entry = result.setdefault((warehouse.id, product.id), {

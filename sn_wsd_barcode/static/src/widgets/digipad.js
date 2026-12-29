@@ -4,15 +4,15 @@ import { formatFloat } from "@web/core/utils/numbers";
 import { standardWidgetProps } from "@web/views/widgets/standard_widget_props";
 import { user } from "@web/core/user";
 import { useService } from "@web/core/utils/hooks";
-import { Component, onWillStart, proxy } from "@odoo/owl";
+import { Component, onWillStart, proxy, t, useProps } from "@odoo/owl";
 
 export class Digipad extends Component {
     static template = "sn_wsd_barcode.DigipadTemplate";
-    static props = {
+    props = useProps({
         ...standardWidgetProps,
-        fieldToEdit: { type: String },
-        fulfilledAt: { type: String, optional: true },
-    };
+        fieldToEdit: t.string(),
+        fulfilledAt: t.string().optional(),
+    });
 
     setup() {
         this.orm = useService("orm");
@@ -119,7 +119,7 @@ export class Digipad extends Component {
         this.productUom = (
             await this.orm.searchRead(
                 "uom.uom",
-                [["id", "=", record.product_uom_id?.id]],
+                [["id", "=", record.uom_id?.id]],
                 ["factor"]
             )
         )?.[0];

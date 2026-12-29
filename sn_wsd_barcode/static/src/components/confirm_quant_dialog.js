@@ -1,14 +1,14 @@
 import { Dialog } from "@web/core/dialog/dialog";
-import { Component, proxy } from "@odoo/owl";
+import { Component, proxy, t, useProps } from "@odoo/owl";
 
 export class ConfirmQuantDialog extends Component {
     static components = { Dialog };
     static template = "sn_wsd_barcode.ConfirmQuantDialog";
-    static props = {
-        close: Function,
-        onConfirm: Function,
-        onWaitReview: Function,
-    };
+    props = useProps({
+        close: t.function(),
+        onConfirm: t.function(),
+        onWaitReview: t.function(),
+    });
 
     setup() {
         this.inventoryReason = proxy({ value: "Physical Inventory" });

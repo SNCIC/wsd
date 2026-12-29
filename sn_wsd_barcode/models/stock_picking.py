@@ -2,7 +2,7 @@
 
 from odoo import models, api, fields, _
 from odoo.tools import html2plaintext, is_html_empty
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 
 
 class StockPicking(models.Model):
@@ -67,10 +67,20 @@ class StockPicking(models.Model):
         Create a return picking for the current picking and open it in the barcode app
         """
         self.ensure_one()
-        return_picking = self.with_context(active_model='stock.picking', active_id=self.id).env['stock.return.picking'].create({})
-        for line in return_picking.product_return_moves:
-            line.quantity = line.move_id.quantity
-        new_picking = return_picking._create_return()
+        # 20.0: the stock.return.picking wizard is gone; the picking creates
+        # its return itself (draft, quantities at 0). Keep the 19 behaviour of
+        # this button: unreserve the destination moves, return every move's
+        # done quantity, drop the moves with nothing to return, then confirm
+        # and reserve the return.
+        self.move_ids.move_dest_ids.filtered(lambda m: m.state not in ('done', 'cancel'))._do_unreserve()
+        new_picking = self._create_return()
+        for move in new_picking.move_ids:
+            move.product_uom_qty = move.origin_returned_move_id.quantity
+        new_picking.move_ids.filtered(lambda move: move.uom_id.is_zero(move.product_uom_qty)).unlink()
+        if not new_picking.move_ids:
+            raise UserError(_("Please specify at least one non-zero quantity."))
+        new_picking.action_confirm()
+        new_picking.action_assign()
         return new_picking.action_open_picking_client_action()
 
     def action_print_barcode(self):
@@ -95,7 +105,7 @@ class StockPicking(models.Model):
         # Fetch all implied products in `self` and adds last used products to avoid additional rpc.
         products = self.move_ids.product_id | move_lines.product_id
 
-        uoms = products.uom_id | move_lines.product_uom_id | move_lines.packaging_uom_id | products.uom_ids
+        uoms = products.uom_id | move_lines.uom_id | move_lines.packaging_uom_id | products.uom_ids
         # If UoM setting is active, fetch all UoM's data.
         if self.env.user.has_group('uom.group_uom'):
             uoms |= self.env['uom.uom'].search([])

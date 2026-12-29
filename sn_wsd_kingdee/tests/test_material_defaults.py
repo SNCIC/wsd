@@ -115,8 +115,9 @@ class TestMaterialDefaults(TransactionCase):
         )
 
     def test_new_material_without_tracking_does_not_enable_batches(self):
+        # 20.0: untracked is tracking False (the 'none' value is gone).
         product = self._create_material(
-            tracking="none", kingdee_stock_number="02.01")
+            tracking=False, kingdee_stock_number="02.01")
         stock = self._payload(product)["SubHeadEntity1"]
         self.assertIs(stock["FIsBatchManage"], False)
 

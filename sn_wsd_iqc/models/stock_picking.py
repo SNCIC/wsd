@@ -167,7 +167,7 @@ class StockPicking(models.Model):
         qty = sum(lines.mapped('quantity_product_uom'))
         if source == 'move_line' or not qty:
             demand = sum(
-                move.product_uom._compute_quantity(
+                move.uom_id._compute_quantity(
                     move.product_uom_qty, product.uom_id)
                 for move in self.move_ids.filtered(
                     lambda move: move.product_id == product)
@@ -412,7 +412,7 @@ class StockPicking(models.Model):
                            if product.weight else ''),
                 'quantity': self._sn_iqc_format_number(
                     move.quantity or move.product_uom_qty),
-                'uom': move.product_uom.name or '',
+                'uom': move.uom_id.name or '',
                 'lot_name': self._sn_iqc_format_batches(lot_names),
                 'warehouse': move._sn_print_warehouse_name(),
                 'origin': self._sn_iqc_purchase_numbers(move) or self.origin or '',

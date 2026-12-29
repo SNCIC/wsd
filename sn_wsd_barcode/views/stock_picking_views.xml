@@ -40,11 +40,9 @@
                 <field name="company_id" invisible="1"/>
                 <field name="picking_type_code" invisible="1"/>
                 <group>
-                    <button name="action_view_reception_report" string="Allocation" type="object"
-                        context="{'default_picking_ids': [id]}"
+                    <button name="action_view_allocation_report" string="Allocation" type="object"
                         class="btn btn-primary o_reception_report" icon="format_list_bulleted"
-                        invisible="not show_allocation"
-                        groups="stock.group_reception_report"/>
+                        invisible="not show_allocation"/>
                     <field name="display_name" invisible="1"/>
                     <field name="partner_id" readonly="state in ['cancel', 'done']"/>
                     <field name="scheduled_date" readonly="1" invisible="not scheduled_date"/>

@@ -1,6 +1,5 @@
 from odoo import api, models
 from odoo.fields import Domain
-from odoo.models import Query
 from odoo.tools import SQL
 
 
@@ -27,16 +26,15 @@ class ProductProduct(models.Model):
             locations = locations.filtered(
                 lambda location: location.id in included_ids)
             if not locations:
-                return (Domain.FALSE,) * 3
+                return (Domain.FALSE,) * 5
             loc_domain = Domain('location_id', 'in', locations.ids)
             dest_loc_domain = Domain('location_dest_id', 'in', locations.ids)
             dest_loc_domain_out = Domain(
                 'location_dest_id', 'not in', locations.ids)
+            dest_loc_domain_done = dest_loc_domain
         else:
-            descendants_query = Query(
-                locations.env,
-                'descendants',
-                SQL(
+            # 20.0: a plain SQL subquery (no Query wrapper), as in stock.
+            descendants_query = SQL(
                     """
                     (
                         WITH RECURSIVE descendants AS (
@@ -57,16 +55,15 @@ class ProductProduct(models.Model):
                     """,
                     location_ids,
                     included_ids,
-                ),
             )
             loc_domain = Domain('location_id', 'in', descendants_query)
             dest_loc_domain_done = Domain(
                 'location_dest_id', 'in', descendants_query)
             dest_loc_domain_in_progress = Domain([
                 '|',
-                '&', ('location_final_id', '!=', False),
-                ('location_final_id', 'in', descendants_query),
-                '&', ('location_final_id', '=', False),
+                '&', ('forecasted_location_id', '!=', False),
+                ('forecasted_location_id', 'in', descendants_query),
+                '&', ('forecasted_location_id', '=', False),
                 ('location_dest_id', 'in', descendants_query),
             ])
             dest_loc_domain = Domain([
@@ -79,14 +76,12 @@ class ProductProduct(models.Model):
                 '&', ('state', '=', 'done'), ~dest_loc_domain_done,
                 '&', ('state', '!=', 'done'), ~dest_loc_domain_in_progress,
             ])
-            if self.env.context.get('skip_in_progress'):
-                return (
-                    loc_domain,
-                    dest_loc_domain_done & ~loc_domain,
-                    loc_domain & ~dest_loc_domain_done,
-                )
+        # 20.0 returns five domains: the context key skip_in_progress is
+        # replaced by the done-only in/out domains.
         return (
             loc_domain,
             dest_loc_domain & ~loc_domain,
             loc_domain & dest_loc_domain_out,
+            dest_loc_domain_done & ~loc_domain,
+            loc_domain & ~dest_loc_domain_done,
         )

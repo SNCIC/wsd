@@ -1,9 +1,42 @@
 
-from odoo import models
-from odoo.tools import float_compare
+from odoo import api, fields, models
 
 class StockMove(models.Model):
     _inherit = 'stock.move'
+
+    # 20.0: scraps are stock.move records flagged ``is_scrap`` (stock.scrap and
+    # barcodes.barcode_events_mixin are gone). The barcode scrap form keeps
+    # filling the product, the lot and the quantity from scanned barcodes
+    # through this field, fed by the ``sn_wsd_barcode_scan_handler`` widget.
+    sn_barcode_scanned = fields.Char("Barcode Scanned", store=False,
+                                     help="Value of the last barcode scanned.")
+
+    @api.onchange('sn_barcode_scanned')
+    def _onchange_sn_barcode_scanned(self):
+        barcode = self.sn_barcode_scanned
+        if barcode:
+            self.sn_barcode_scanned = ""
+            return self._sn_barcode_scrap_scanned(barcode)
+
+    def _sn_barcode_scrap_scanned(self, barcode):
+        """Fill a scrap move from a scanned product or lot barcode."""
+        if not self.is_scrap:
+            return
+        product = self.env['product.product'].search([('barcode', '=', barcode)], limit=1)
+        if product and self.product_id == product:
+            self.quantity += 1
+        elif product:
+            self.product_id = product
+            self.quantity = 1
+            self.lot_ids = False
+        else:
+            lot = self.env['stock.lot'].search([('name', '=', barcode)], limit=1)
+            if lot and lot in self.lot_ids:
+                self.quantity += 1
+            elif lot:
+                self.product_id = lot.product_id
+                self.quantity = 1
+                self.lot_ids = lot
 
     def _get_fields_sn_wsd_barcode(self):
         return [
@@ -50,7 +83,7 @@ class StockMove(models.Model):
             move_qties = barcode_quantities.get(str(move.id), False)
             if move_qties:
                 max_reserved_qty = max(move_qties['quantity_done'], move_qties['reserved_uom_qty'])
-                if float_compare(move.quantity, max_reserved_qty, precision_rounding=move.product_id.uom_id.rounding) > 0:
+                if move.product_id.uom_id.compare(move.quantity, max_reserved_qty) > 0:
                     move.with_context({'unreserve_unpicked_only': True}).quantity = max_reserved_qty
 
     def post_barcode_process(self, barcode_quantities):

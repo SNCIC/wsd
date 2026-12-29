@@ -172,7 +172,7 @@
                     border-radius: var(--border-radius);
                 }
 
-                [name="qty_done"], [name="inventory_quantity"], [name="product_uom_id"] {
+                [name="qty_done"], [name="inventory_quantity"], [name="uom_id"] {
                     margin-bottom: 0;
 
                     & .o_input {
@@ -180,13 +180,13 @@
                     }
                 }
 
-                :not(td)[name="product_uom_id"] {
+                :not(td)[name="uom_id"] {
                     height: 100%;
                     margin-bottom: 0;
                     font-size: 2rem;
                 }
 
-                [name="product_uom_id"] .o-autocomplete, .o_field_many2one_selection, .o_field_many2one_selection input {
+                [name="uom_id"] .o-autocomplete, .o_field_many2one_selection, .o_field_many2one_selection input {
                     height: 100%;
                 }
 

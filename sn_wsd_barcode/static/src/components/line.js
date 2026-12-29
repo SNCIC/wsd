@@ -1,9 +1,17 @@
-import { Component } from "@odoo/owl";
+import { Component, t, useProps } from "@odoo/owl";
 import { ProductImageDialog } from "@sn_wsd_barcode/components/product_image_dialog";
 
+export const lineComponentProps = {
+    displayUOM: t.any(),
+    line: t.object(),
+    subline: t.boolean().optional(),
+    // Optional: the package line subclass opens packages instead of editing.
+    editLine: t.function().optional(),
+};
+
 export default class LineComponent extends Component {
-    static props = ["displayUOM", "line", "subline?", "editLine"];
     static template = "sn_wsd_barcode.LineComponent";
+    props = useProps(lineComponentProps);
 
     setup() {
         this.imageSource = this.props.line.product_id.has_image
