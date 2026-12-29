@@ -575,7 +575,7 @@ class StockPicking(models.Model):
                     "product": product,
                     "lot": lot,
                     "quantity": 0.0,
-                    "uom": line.product_uom_id or product.uom_id,
+                    "uom": line.uom_id or product.uom_id,
                     "price": price,
                     "note": (getattr(move, "reference", "") or move.origin or ""),
                     "location": line.location_id,
@@ -808,7 +808,7 @@ class StockPicking(models.Model):
             key = (purchase_line.id or 0, move.product_id.id)
             for line in move.move_line_ids.filtered(
                     lambda item: item.product_id == move.product_id and item.quantity):
-                uom = line.product_uom_id or move.product_id.uom_id
+                uom = line.uom_id or move.product_id.uom_id
                 returns.setdefault(key, []).append((uom, line.quantity))
         return returns
 
@@ -830,7 +830,7 @@ class StockPicking(models.Model):
                     "purchase_line": purchase_line,
                     "product": product,
                     "quantity": 0.0,
-                    "uom": line.product_uom_id or product.uom_id,
+                    "uom": line.uom_id or product.uom_id,
                     "price": getattr(move, "price_unit", 0.0) or 0.0,
                     "note": (getattr(move, "reference", "") or move.origin or ""),
                 }
@@ -5488,7 +5488,7 @@ class StockPicking(models.Model):
         missing_batches = set()
         for line in lines:
             material = self._kd_product_number(line.product_id)
-            unit = self._kd_uom_number(line.product_uom_id)
+            unit = self._kd_uom_number(line.uom_id)
             matches = entries_by_key.get((material, unit)) or []
             if not matches:
                 raise UserError(_("The Kingdee material list has no entry for %s.", material))
@@ -5545,7 +5545,7 @@ class StockPicking(models.Model):
                         "lot": line.lot_id,
                         "kingdee_lot": kingdee_lot,
                         "stock_loc_id": stock_loc_id,
-                        "uom": line.product_uom_id or line.product_id.uom_id,
+                        "uom": line.uom_id or line.product_id.uom_id,
                         "note": note,
                     }
                 else:
