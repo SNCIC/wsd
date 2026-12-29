@@ -6,7 +6,6 @@ items) is stored in a single Json field: it is never searched row by row, it is
 only archived and replayed on the form tab and the report.
 """
 
-import base64
 
 from markupsafe import Markup, escape
 
@@ -308,7 +307,7 @@ class QmsInspection(models.Model):
         if not self.sn_fqc_file:
             raise UserError(_('Please select the verification record .xlsx file first.'))
         try:
-            data = parse_fqc_record_xlsx(base64.b64decode(self.sn_fqc_file))
+            data = parse_fqc_record_xlsx(self.sn_fqc_file.content)
         except FqcRecordParseError as exc:
             raise UserError(str(exc)) from exc
         self._sn_fqc_match_units(data['meters'])
