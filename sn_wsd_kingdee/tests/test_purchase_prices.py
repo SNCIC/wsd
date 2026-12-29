@@ -701,16 +701,17 @@ class TestPurchasePrices(TransactionCase):
 
     def test_applied_price_is_what_a_purchase_order_reads(self):
         """The price of the date the order asks for, through the standard flow."""
+        # 20.0: _select_seller returns the seller info dict.
         variant = self.product.product_variant_id
         self.assertAlmostEqual(
             variant._select_seller(partner_id=self.supplier, quantity=1.0,
-                                   date=fields.Date.to_date("2026-07-01")).price,
+                                   date=fields.Date.to_date("2026-07-01"))["price"],
             10.0)
         self._adjustment(adjust_type="A", after_price=15.0,
                          date_start="2027-01-01").line_ids._apply()
         self.assertAlmostEqual(
             variant._select_seller(partner_id=self.supplier, quantity=1.0,
-                                   date=fields.Date.to_date("2027-07-01")).price,
+                                   date=fields.Date.to_date("2027-07-01"))["price"],
             15.0)
 
     def test_an_effective_adjustment_cannot_be_deleted(self):
