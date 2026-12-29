@@ -6,21 +6,20 @@ import { rpc } from "@web/core/network/rpc";
 import { NotificationPlugin } from "@web/core/notifications/notification_plugin";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
-import { Component, onMounted, proxy, usePlugin } from "@odoo/owl";
-import { useRef } from "@web/owl2/utils";
+import { Component, onMounted, proxy, signal, usePlugin, useProps } from "@odoo/owl";
 import { standardActionServiceProps } from "@web/webclient/actions/action_plugin";
 
 // PDA 标签打印屏（决策 7）：选模板 → 按模板 sn_field 扫/输 SN 定位记录 →
 // 取 CPCL-JSON 指令 → base64 拼进 printserver:cpcl scheme 唤起 PrintServer
 // APP。布局逻辑全部在服务端，前端只做编码与唤起。
 export class LabelPrintScreen extends Component {
-    static props = { ...standardActionServiceProps };
+    props = useProps(standardActionServiceProps);
+    snInputRef = signal.ref();
     static template = "sn_wsd_label.LabelPrintScreen";
 
     setup() {
         this.orm = useService("orm");
         this.notification = usePlugin(NotificationPlugin);
-        this.snInputRef = useRef("snInput");
         this.state = proxy({
             templates: [],
             templateId: null,
@@ -80,7 +79,7 @@ export class LabelPrintScreen extends Component {
     }
 
     focusInput() {
-        setTimeout(() => this.snInputRef.el?.focus(), 0);
+        setTimeout(() => this.snInputRef()?.focus(), 0);
     }
 
     async loadTemplates() {
