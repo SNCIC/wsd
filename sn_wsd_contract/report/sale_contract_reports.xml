@@ -24,7 +24,6 @@
         <field name="model">sale.order</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">sn_wsd_contract.report_sale_contract</field>
-        <field name="report_file">sn_wsd_contract.report_sale_contract</field>
         <field name="paperformat_id" ref="sn_wsd_contract.paperformat_sale_contract"/>
         <field name="print_report_name">'Sales Contract - %s' % (object.contract_number or object.name)</field>
         <field name="binding_model_id" ref="sale.model_sale_order"/>
@@ -40,7 +39,6 @@
         <field name="model">sale.order</field>
         <field name="report_type">qweb-html</field>
         <field name="report_name">sn_wsd_contract.report_sale_contract</field>
-        <field name="report_file">sn_wsd_contract.report_sale_contract</field>
         <field name="paperformat_id" ref="sn_wsd_contract.paperformat_sale_contract"/>
         <field name="print_report_name">'Sales Contract - %s' % (object.contract_number or object.name)</field>
     </record>
