@@ -1,7 +1,8 @@
 /** @odoo-module **/
 
 import { X2ManyField, x2ManyField } from "@web/views/fields/x2many/x2many_field";
-import { ListRenderer } from "@web/views/list/list_renderer";
+import { ListRenderer, listRendererProps } from "@web/views/list/list_renderer";
+import { t } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { _t } from "@web/core/l10n/translation";
 import { patch } from "@web/core/utils/patch";
@@ -21,9 +22,7 @@ function staticListSelection(list) {
 // Owl validates every props key against the component's declared schema:
 // declare the mesMultiDelete flag passed by X2ManyMultiDeleteField below as
 // optional so other ListRenderer usages are unaffected.
-if (!ListRenderer.props.includes("mesMultiDelete?")) {
-    ListRenderer.props.push("mesMultiDelete?");
-}
+listRendererProps.mesMultiDelete ??= t.any().optional();
 
 patch(ListRenderer.prototype, {
     toggleSelection() {
