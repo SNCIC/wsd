@@ -9,7 +9,7 @@
         <field name="arch" type="xml">
             <list string="BOM Details" create="false" delete="false"
                   editable="bottom" js_class="sn_wsd_bom_merged_cells_list"
-                  default_order="parent_product_code, bom_version, sequence"
+                  default_order="parent_product_code, bom_version, bom_code, bom_id, sequence, id"
                   decoration-danger="not bom_active">
                 <header>
                     <button name="action_export_xlsx" type="object"
