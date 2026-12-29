@@ -1,6 +1,6 @@
 {
     'name': 'SN WSD Label Center',
-    'version': '19.0.1.3.0',
+    'version': '20.0.1.3.0',
     'summary': 'Designable label templates with ZPL / CPCL-JSON rendering',
     'category': 'Manufacturing/Manufacturing',
     'depends': ['mail', 'mrp', 'sn_wsd_field'],

@@ -2,7 +2,7 @@
 
 {
     'name': 'MES Clear Pass Records',
-    'version': '19.0.1.0.0',
+    'version': '20.0.1.0.0',
     'category': 'Supply Chain/Manufacturing',
     'summary': 'Manager tool to wipe a unit\'s station execution traces (pass logs, test records, repair orders), unlock MO route nodes and re-test, with append-only audit log, back-office wizard and PDA app',
     'depends': ['mes_core'],

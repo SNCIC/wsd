@@ -2,7 +2,7 @@
 
 {
     'name': 'MES Barcode & Label Center',
-    'version': '19.0.1.0.0',
+    'version': '20.0.1.0.0',
     'category': 'Supply Chain/Manufacturing',
     'summary': 'Dynamic Barcode Rules, External SN Pool, ZPL/QWeb Dual-Engine Labels & Anti-Reprint Approval',
     'depends': ['mes_core', 'stock', 'mrp', 'mail'],

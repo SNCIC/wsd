@@ -1,6 +1,6 @@
 {
     "name": "SN WSD DingTalk Integration",
-    "version": "19.0.1.0",
+    "version": "20.0.1.0",
     "category": "Tools",
     "summary": "Integrate DingTalk users and approvals with Odoo",
     "author": "SNCIC",

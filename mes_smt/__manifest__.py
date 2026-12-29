@@ -2,7 +2,7 @@
 
 {
     'name': 'MES SMT & Material Control',
-    'version': '19.0.1.0.0',
+    'version': '20.0.1.0.0',
     'category': 'Supply Chain/Manufacturing',
     'summary': 'SMT Double-Side BOM, Feeder Table Poka-Yoke, Station Feed Traceability, Solder Paste, MSD & Tooling Control',
     'depends': ['mes_core', 'stock', 'mrp', 'mail'],

@@ -2,7 +2,7 @@
 
 {
     'name': 'MES Production Teams',
-    'version': '19.0.1.0.0',
+    'version': '20.0.1.0.0',
     'category': 'Supply Chain/Manufacturing',
     'summary': 'Production crews: on-duty tagging, member weights and work report allocation',
     'depends': ['mes_core'],

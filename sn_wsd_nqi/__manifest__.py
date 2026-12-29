@@ -2,7 +2,7 @@
     'name': "NQI Platform Integration",
     'summary': "NQI platform supplier data staging and push (data model V2.1)",
     'category': 'Manufacturing/MES',
-    'version': '19.0.1.1.0',
+    'version': '20.0.1.1.0',
     'depends': [
         'mail', 'hr', 'mrp', 'mes_core', 'mes_qms', 'mes_eam',
         'sn_wsd_api',

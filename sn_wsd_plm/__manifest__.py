@@ -3,7 +3,7 @@
 
 {
     'name': 'SN WSD Product Lifecycle Management',
-    'version': '19.0.1.0.0',
+    'version': '20.0.1.0.0',
     'category': 'Supply Chain/Product Lifecycle Management (PLM)',
     'sequence': 155,
     'summary': 'Engineering change orders and bill of materials versioning',

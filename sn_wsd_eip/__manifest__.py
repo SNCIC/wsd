@@ -2,7 +2,7 @@
     'name': "EIP Data Collection",
     'summary': "EIP (State Grid EIP) station-pass data collection staging",
     'category': 'Manufacturing/MES',
-    'version': '19.0.3.0.0',
+    'version': '20.0.3.0.0',
     'depends': ['mrp', 'stock', 'mes_core', 'mes_eam', 'sn_wsd_api'],
     'data': [
         'security/eip_security.xml',

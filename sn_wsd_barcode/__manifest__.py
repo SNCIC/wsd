@@ -8,7 +8,7 @@ This module enables the barcode scanning feature for the warehouse management sy
     """,
     'category': 'Supply Chain/Inventory',
     'sequence': 255,
-    'version': '19.0.2.8.0',
+    'version': '20.0.2.8.0',
     'depends': ['stock', 'web_tour', 'mrp', 'sn_wsd_stock', 'sn_wsd_api',
                 'mes_core', 'mes_smt', 'mes_qms', 'mes_eam'],
     'data': [

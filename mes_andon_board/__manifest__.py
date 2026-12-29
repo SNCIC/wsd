@@ -2,7 +2,7 @@
 
 {
     'name': 'MES Andon, Shopfloor Board & IoT Edge API',
-    'version': '19.0.1.0.0',
+    'version': '20.0.1.0.0',
     'category': 'Supply Chain/Manufacturing',
     'summary': 'Idempotent IoT Device REST API, Andon L1/L2/L3 Escalation & Webhooks (WeCom/DingTalk), and Real-Time OWL Shopfloor Board',
     'depends': ['mes_core', 'mes_qms', 'mrp', 'web'],

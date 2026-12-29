@@ -1,6 +1,6 @@
 {
     'name': 'SN WSD List Column Layout',
-    'version': '19.0.1.0.0',
+    'version': '20.0.1.0.0',
     'summary': 'Server-side list view column layout: order, optional columns and widths, '
                'shared like ir.filters (empty users = everyone)',
     'category': 'Hidden',

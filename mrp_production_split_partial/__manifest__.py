@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'MRP Production Partial Split',
-    'version': '19.0.1.0.0',
+    'version': '20.0.1.0.0',
     'summary': 'Allow splitting a manufacturing order partially and keep the remaining '
                'quantity as a backorder MO',
     'description': 'Extends the standard "Split" wizard on manufacturing orders so the '

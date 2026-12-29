@@ -1,6 +1,6 @@
 {
     'name': 'SN WSD API',
-    'version': '19.0.6.0.0',
+    'version': '20.0.6.0.0',
     'summary': 'Device REST API bridged on the lean MES kernel '
                '(mes_core / mes_smt / mes_qms / mes_eam / mes_barcode_label)',
     'depends': ['mrp', 'stock', 'mes_core', 'mes_smt', 'mes_qms',

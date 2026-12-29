@@ -2,7 +2,7 @@
 
 {
     'name': 'MES ESOP',
-    'version': '19.0.1.0.0',
+    'version': '20.0.1.0.0',
     'category': 'Supply Chain/Manufacturing',
     'summary': 'Product x Operation ESOP work instructions: versioned controlled documents, station board and shopfloor SOP panel',
     'depends': ['mes_core'],
