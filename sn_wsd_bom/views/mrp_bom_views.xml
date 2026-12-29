@@ -17,7 +17,7 @@
                 <field name="product_name" optional="show"/>
                 <field name="material_specification" optional="show"/>
             </xpath>
-            <xpath expr="//field[@name='byproduct_ids']/list/field[@name='product_uom_id']" position="after">
+            <xpath expr="//field[@name='byproduct_ids']/list/field[@name='uom_id']" position="after">
                 <field name="source_bom_line_id" optional="show"
                        domain="[('bom_id', '=', bom_id)]"/>
                 <field name="component_weight" optional="hide"/>

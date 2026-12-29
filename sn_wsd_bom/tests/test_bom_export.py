@@ -92,11 +92,11 @@ class TestBomExport(TransactionCase):
         cls.sub_bom = cls.env['mrp.bom'].create({
             'product_tmpl_id': cls.sub_product.product_tmpl_id.id,
             'product_qty': 1.0,
-            'product_uom_id': cls.uom.id,
+            'uom_id': cls.uom.id,
             'x_workshop_id': cls.workshop.id,
             'bom_line_ids': [Command.create({
                 'product_id': cls.component_b.id,
-                'product_uom_id': cls.uom.id,
+                'uom_id': cls.uom.id,
                 'qty_numerator': 1.0,
                 'qty_denominator': 1,
                 'sequence': 10,
@@ -105,12 +105,12 @@ class TestBomExport(TransactionCase):
         cls.bom = cls.env['mrp.bom'].create({
             'product_tmpl_id': cls.product.product_tmpl_id.id,
             'product_qty': 1.0,
-            'product_uom_id': cls.uom.id,
+            'uom_id': cls.uom.id,
             'x_workshop_id': cls.workshop.id,
             'bom_line_ids': [
                 Command.create({
                     'product_id': cls.component_a.id,
-                    'product_uom_id': cls.uom.id,
+                    'uom_id': cls.uom.id,
                     'qty_numerator': 2.0,
                     'qty_denominator': 1,
                     'sequence': 10,
@@ -121,7 +121,7 @@ class TestBomExport(TransactionCase):
                 }),
                 Command.create({
                     'product_id': cls.component_b.id,
-                    'product_uom_id': cls.uom.id,
+                    'uom_id': cls.uom.id,
                     'qty_numerator': 1.0,
                     'qty_denominator': 2,
                     'sequence': 20,
@@ -132,7 +132,7 @@ class TestBomExport(TransactionCase):
                 }),
                 Command.create({
                     'product_id': cls.sub_product.id,
-                    'product_uom_id': cls.uom.id,
+                    'uom_id': cls.uom.id,
                     'qty_numerator': 1.0,
                     'qty_denominator': 1,
                     'sequence': 30,

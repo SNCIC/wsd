@@ -154,7 +154,7 @@ class MrpBomLine(models.Model):
     )
     bom_product_uom_id = fields.Many2one(
         'uom.uom',
-        related='bom_id.product_uom_id',
+        related='bom_id.uom_id',
         store=True,
         readonly=True,
         string='BOM Unit',
