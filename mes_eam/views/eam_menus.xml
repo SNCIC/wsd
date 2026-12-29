@@ -146,13 +146,15 @@
 
     <menuitem id="mes_eam_menu_check_template"
               name="Daily Check Templates"
-              parent="mes_core.mes_core_menu_config_rules"
+              parent="mes_eam_menu_root"
               action="eam_daily_check_template_action"
-              sequence="30"/>
+              groups="mes_core.mes_core_group_user"
+              sequence="32"/>
 
     <menuitem id="mes_eam_menu_pm_template"
               name="PM Item Templates"
-              parent="mes_core.mes_core_menu_config_rules"
+              parent="mes_eam_menu_root"
               action="eam_pm_template_action"
-              sequence="35"/>
+              groups="mes_core.mes_core_group_user"
+              sequence="34"/>
 </odoo>
