@@ -175,7 +175,7 @@ class PurchaseRequestLine(models.Model):
         "purchase_request_allocation_ids.allocated_product_qty",
         "purchase_lines",
         "purchase_lines.qty_received",
-        "purchase_lines.product_uom_id",
+        "purchase_lines.uom_id",
         "purchase_lines.state",
         "request_id.state",
         "product_qty",
@@ -196,7 +196,7 @@ class PurchaseRequestLine(models.Model):
         "purchase_request_allocation_ids.allocated_product_qty",
         "purchase_lines",
         "purchase_lines.qty_received",
-        "purchase_lines.product_uom_id",
+        "purchase_lines.uom_id",
         "purchase_lines.state",
         "product_uom_id",
     )
@@ -208,7 +208,7 @@ class PurchaseRequestLine(models.Model):
                 open_qty = sum(allocations.mapped("open_product_qty"))
             else:
                 received_qty = sum(
-                    purchase_line.product_uom_id._compute_quantity(
+                    purchase_line.uom_id._compute_quantity(
                         purchase_line.qty_received,
                         request.product_uom_id,
                         rounding_method="HALF-UP",
@@ -311,8 +311,8 @@ class PurchaseRequestLine(models.Model):
         for rec in self:
             rec.purchased_qty = 0.0
             for line in rec.purchase_lines.filtered(lambda x: x.state != "cancel"):
-                if rec.product_uom_id and line.product_uom_id != rec.product_uom_id:
-                    rec.purchased_qty += line.product_uom_id._compute_quantity(
+                if rec.product_uom_id and line.uom_id != rec.product_uom_id:
+                    rec.purchased_qty += line.uom_id._compute_quantity(
                         line.product_qty, rec.product_uom_id
                     )
                 else:
@@ -362,7 +362,7 @@ class PurchaseRequestLine(models.Model):
     @api.model
     def _calc_new_qty(self, request_line, po_line=None, new_pr_line=False):
         # In Odoo 19, uom_po_id doesn't exist, use product.uom_id
-        purchase_uom = po_line.product_uom_id or request_line.product_id.uom_id
+        purchase_uom = po_line.uom_id or request_line.product_id.uom_id
         # TODO: Not implemented yet.
         #  Make sure we use the minimum quantity of the partner corresponding
         #  to the PO. This does not apply in case of dropshipping
