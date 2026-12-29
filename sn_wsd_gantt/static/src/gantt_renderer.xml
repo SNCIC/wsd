@@ -7,7 +7,7 @@
                 <MultiSelectionButtons reactive="this.multiSelectionButtonsReactive" />
             </t>
         </GanttRendererControls>
-        <div t-custom-ref="grid"
+        <div t-ref="this.gridRef"
             class="o_gantt_renderer o_renderer bg-view"
             t-att-class="{ o_has_row_headers: this.hasRowHeaders, 'pe-auto': this.isDragging }"
             t-att-style="this.getGridStyle()"
@@ -22,7 +22,7 @@
                     </t>
                 </div>
             </t>
-            <div t-custom-ref="cellContainer" class="o_gantt_cells o_gantt_grid_rows o_gantt_grid_columns position-relative">
+            <div t-ref="this.cellContainerRef" class="o_gantt_cells o_gantt_grid_rows o_gantt_grid_columns position-relative">
                 <t t-foreach="this.rowsToRender" t-as="row" t-key="row.id">
                     <t t-call="{{ this.constructor.rowContentTemplate }}" />
                 </t>
@@ -57,7 +57,7 @@
         <t t-if="this.hasRowHeaders">
             <b
                 class="o_gantt_title d-flex align-items-center justify-content-center bg-100 position-sticky start-0 p-2 border-end"
-                t-esc="this.model.metaData.string"
+                t-out="this.model.metaData.string"
             />
         </t>
         <div class="o_gantt_header_groups o_gantt_grid_columns bg-100 position-sticky">
@@ -66,7 +66,7 @@
                     t-att-style="this.getGroupHeaderStyle({column: columnGroup.grid.column})"
                     t-att-title="!columnGroup.isFolded and this.model.metaData.scale.groupHeaderTitle(columnGroup.start, this.env)"
                 >
-                    <t t-if="!columnGroup.isFolded" t-esc="this.model.metaData.scale.groupHeaderFormatter(columnGroup.start, this.env)"/>
+                    <t t-if="!columnGroup.isFolded" t-out="this.model.metaData.scale.groupHeaderFormatter(columnGroup.start, this.env)"/>
                 </div>
             </t>
         </div>
@@ -95,15 +95,15 @@
                             <i class="oi" data-icon="arrow_right"/><i class="oi" data-icon="arrow_left"/>
                         </div>
                         <div class="o_gantt_header_cell_title" t-if="'colHeaderFormatter' in this.model.metaData.scale">
-                            <t t-esc="this.model.metaData.scale.colHeaderFormatter(column.start, this.env)"/>
+                            <t t-out="this.model.metaData.scale.colHeaderFormatter(column.start, this.env)"/>
                         </div>
                         <small t-else="" class="o_gantt_header_cell_title text-center">
                             <t t-if="this.is24HourFormat">
-                                <t t-esc="column.start.toFormat('H')"/>
+                                <t t-out="column.start.toFormat('H')"/>
                             </t>
                             <t t-else="">
-                                <t t-esc="column.start.toFormat('h')"/>
-                                <div class="d-xl-inline-block" t-esc="column.start.toFormat('a').toLowerCase()"/>
+                                <t t-out="column.start.toFormat('h')"/>
+                                <div class="d-xl-inline-block" t-out="column.start.toFormat('a').toLowerCase()"/>
                             </t>
                         </small>
                     </t>
@@ -155,7 +155,7 @@
                     <img t-att-src="this.row.thumbnailUrl" class="o_gantt_row_thumbnail o_avatar rounded"/>
                 </span>
                 <span class="text-truncate w-0 flex-grow-1">
-                    <t t-esc="this.row.name" />
+                    <t t-out="this.row.name" />
                 </span>
             </div>
             <t t-if="this.row.progressBar">
@@ -203,7 +203,7 @@
                     class="position-absolute h-100 o_gantt_progress"
                     t-attf-style="width:{{ this.pill._progress }}%;"
                 />
-                <span class="o_gantt_pill_title text-truncate mx-1"><t t-esc="this.pill.displayName"/></span>
+                <span class="o_gantt_pill_title text-truncate mx-1"><t t-out="this.pill.displayName"/></span>
                 <div t-if="this.pill.disableDrag" class="oi o_gantt_lock ms-auto me-2" data-icon="lock" />
             </div>
             <t t-if="renderConnectors" t-call="{{ this.constructor.connectorCreatorTemplate }}"
@@ -230,7 +230,7 @@
                     t-attf-style="width:{{ this.pill._progress }}%;"
                 />
             </div>
-            <span class="o_gantt_pill_title bg-view text-truncate px-1 z-1" t-esc="this.pill.displayName" />
+            <span class="o_gantt_pill_title bg-view text-truncate px-1 z-1" t-out="this.pill.displayName" />
         </div>
     </t>
 
@@ -243,7 +243,7 @@
                 <h4
                     class="o_gantt_row_title d-flex align-items-center pe-3 my-0 fw-bold"
                     t-att-title="this.totalRow.name"
-                    t-esc="this.totalRow.name"
+                    t-out="this.totalRow.name"
                 />
             </div>
         </t>
@@ -269,7 +269,7 @@
                         <span
                             class="o_gantt_consolidated_pill_title bg-view text-truncate px-1 mb-1"
                             t-att-class="{ 'o_gantt_consolidated_pill_small': this.isPillSmall(pill) }"
-                            t-esc="pill.displayName"
+                            t-out="pill.displayName"
                         />
                     </div>
                 </div>

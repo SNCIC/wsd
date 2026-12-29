@@ -1,5 +1,5 @@
-import { Component } from "@odoo/owl";
-import { onWillRender, useLayoutEffect, useRef } from "@web/owl2/utils";
+import { Component, signal, t, untrack, useProps } from "@odoo/owl";
+import { onWillRender, useLayoutEffect } from "@web/owl2/utils";
 
 /**
  * @typedef {"error" | "warning"} ConnectorAlert
@@ -49,40 +49,30 @@ export const COLORS = {
 
 /** @extends {Component<{ reactive: ConnectorProps }, any>} */
 export class GanttConnector extends Component {
-    static props = {
-        reactive: {
-            type: Object,
-            shape: {
-                id: String,
-                alert: {
-                    type: [{ value: "error" }, { value: "warning" }, { value: null }],
-                    optional: true,
-                },
-                highlighted: { type: Boolean, optional: true },
-                displayButtons: { type: Boolean, optional: true },
-                sourcePoint: [
-                    { value: null },
-                    Function,
-                    { type: Object, shape: { left: Number, top: Number } },
-                ],
-                targetPoint: [
-                    { value: null },
-                    Function,
-                    { type: Object, shape: { left: Number, top: Number } },
-                ],
-                dashed: { type: Boolean, optional: true },
-            },
-        },
-        onRemoveButtonClick: { type: Function, optional: true },
-        onConnectorHover: { type: Function },
-    };
-    static defaultProps = {
-        highlighted: false,
-        displayButtons: false,
-    };
+    props = useProps({
+        reactive: t.object({
+            id: t.string(),
+            alert: t.or([t.literal("error"), t.literal("warning"), t.literal(null)]).optional(),
+            highlighted: t.boolean().optional(),
+            displayButtons: t.boolean().optional(),
+            sourcePoint: t.or([
+                t.literal(null),
+                t.function(),
+                t.object({ left: t.number(), top: t.number() }),
+            ]),
+            targetPoint: t.or([
+                t.literal(null),
+                t.function(),
+                t.object({ left: t.number(), top: t.number() }),
+            ]),
+            dashed: t.boolean().optional(),
+        }),
+        onRemoveButtonClick: t.function().optional(),
+        onConnectorHover: t.function(),
+    });
     static template = "sn_wsd_gantt.GanttConnector";
 
-    rootRef = useRef("root");
+    rootRef = signal.ref();
     style = {
         hoverEaseWidth: 10,
         slackness: 0.9,
@@ -194,10 +184,12 @@ export class GanttConnector extends Component {
         if (typeof targetPoint === "function") {
             targetPoint = targetPoint();
         }
-        const { x, y } = this.rootRef.el?.getBoundingClientRect() || { x: 0, y: 0 };
+        // untracked: reading the ref must not subscribe the render to it
+        const rootEl = untrack(this.rootRef);
+        const { x, y } = rootEl?.getBoundingClientRect() || { x: 0, y: 0 };
 
         return [
-            this.rootRef.el,
+            rootEl,
             sourcePoint.left - x,
             sourcePoint.top - y,
             targetPoint.left - x,

@@ -1,4 +1,4 @@
-import { Component, proxy } from "@odoo/owl";
+import { Component, proxy, t, useProps } from "@odoo/owl";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { formatDate } from "@web/core/l10n/dates";
@@ -19,13 +19,13 @@ export class GanttRendererControls extends Component {
         DropdownItem,
         GanttScaleSelector,
     };
-    static props = [
-        "model",
-        "displayExpandCollapseButtons",
-        "focusToday",
-        "getCurrentFocusDate",
-        "slots?",
-    ];
+    props = useProps({
+        model: t.object(),
+        displayExpandCollapseButtons: t.boolean(),
+        focusToday: t.function(),
+        getCurrentFocusDate: t.function(),
+        slots: t.object().optional(),
+    });
     static toolbarContentTemplate = "sn_wsd_gantt.GanttRendererControls.ToolbarContent";
     static rangeMenuTemplate = "sn_wsd_gantt.GanttRendererControls.RangeMenu";
 

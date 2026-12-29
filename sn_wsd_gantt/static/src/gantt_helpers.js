@@ -1,13 +1,14 @@
-import { onWillUnmount, status } from "@odoo/owl";
+import { onWillUnmount, untrack, useEffect, useScope } from "@odoo/owl";
 import { getEndOfLocalWeek, getStartOfLocalWeek } from "@web/core/l10n/dates";
 import { makePopover, usePopover } from "@web/core/popover/popover_hook";
 import { makeDraggableHook } from "@web/core/utils/draggable_hook_builder_owl";
 import { useService } from "@web/core/utils/hooks";
+import { useVirtualGrid } from "@web/core/virtual_grid_hook";
 import { clamp } from "@web/core/utils/numbers";
 import { isObject, pick, shallowEqual } from "@web/core/utils/objects";
 import { closest as getClosest } from "@web/core/utils/ui";
 import { GanttPopoverInDialog } from "./gantt_popover_in_dialog";
-import { useComponent, useEnv, useLayoutEffect } from "@web/owl2/utils";
+import { useEnv, useLayoutEffect } from "@web/owl2/utils";
 
 const { DateTime } = luxon;
 
@@ -178,7 +179,7 @@ export function getClosestCell(ctx, rowId) {
         const selector = rowId
             ? `.o_gantt_cells .o_gantt_cell:not(.o_drag_hover)[data-row-id='${CSS.escape(rowId)}']`
             : `.o_gantt_cells .o_gantt_cell:not(.o_drag_hover)`;
-        cell = getClosest(ref.el.querySelectorAll(selector), pointer);
+        cell = getClosest(ref().querySelectorAll(selector), pointer);
         part = getHoveredCellPart(cell, pointer.x, scale.cellPart, rtl);
     }
     return { cell, part };
@@ -186,7 +187,7 @@ export function getClosestCell(ctx, rowId) {
 
 /**
  * @param {Object} params
- * @param {Ref<HTMLElement>} params.ref
+ * @param {() => HTMLElement | null} params.ref signal ref
  * @param {string} params.selector
  * @param {string} params.exception
  * @param {string} params.related
@@ -197,7 +198,7 @@ export function useMultiHover({ ref, selector, exception, related, className }) 
      * @param {HTMLElement} el
      */
     const findSiblings = (el) =>
-        ref.el.querySelectorAll(
+        ref().querySelectorAll(
             related
                 .map((attr) => `[${attr}='${el.getAttribute(attr).replace(/'/g, "\\'")}']`)
                 .join("")
@@ -247,7 +248,7 @@ export function useMultiHover({ ref, selector, exception, related, className }) 
                 };
             }
         },
-        () => [...ref.el.querySelectorAll(selector)]
+        () => [...(untrack(ref)?.querySelectorAll(selector) || [])]
     );
 }
 
@@ -358,7 +359,7 @@ export const useGanttConnectorDraggable = makeDraggableHook({
         if (!parent) {
             return;
         }
-        for (const otherParent of ctx.ref.el.querySelectorAll(ctx.parentWrapper)) {
+        for (const otherParent of ctx.ref().querySelectorAll(ctx.parentWrapper)) {
             if (otherParent !== parent) {
                 addStyle(otherParent, { pointerEvents: "auto" });
             }
@@ -548,7 +549,7 @@ export const useGanttDraggable = makeDraggableHook({
         current.gridColumnOffset = pGridColumnStart - cGridColumnStart;
         current.pillSpan = pillSpan;
 
-        addClass(ctx.ref.el, "pe-auto");
+        addClass(ctx.ref(), "pe-auto");
         addCleanup(() => {
             current.placeHolder.remove();
             current.cellGhost.remove();
@@ -569,7 +570,7 @@ export const useGanttUndraggable = makeDraggableHook({
         const { x, y, width, height } = getRect(ctx.current.element);
         ctx.current.container = document.createElement("div");
 
-        addClass(ctx.ref.el, "pe-auto");
+        addClass(ctx.ref(), "pe-auto");
         addStyle(ctx.current.container, {
             position: "fixed",
             left: `${x}px`,
@@ -639,7 +640,7 @@ export const useGanttResizable = makeDraggableHook({
         ctx.getBadgesInitialDates = params.getBadgesInitialDates;
         ctx.rtl = params.rtl;
 
-        for (const el of ctx.ref.el.querySelectorAll(params.elements)) {
+        for (const el of ctx.ref().querySelectorAll(params.elements)) {
             el.addEventListener("pointerenter", onElementPointerEnter);
             el.addEventListener("pointerleave", onElementPointerLeave);
             addEffectCleanup(() => {
@@ -750,7 +751,7 @@ export const useGanttResizable = makeDraggableHook({
 
         current.isStart = current.element.classList.contains(HANDLE_CLASS_START);
 
-        addClass(ctx.ref.el, "pe-auto");
+        addClass(ctx.ref(), "pe-auto");
         return {};
     },
 });
@@ -814,7 +815,7 @@ export const useGanttSelectable = makeDraggableHook({
         current.initialCellBounds = cellBounds;
         current.cellBounds = cellBounds;
         current.rowId = ctx.hasMultiCreate ? null : cell.dataset.rowId;
-        addClass(ref.el, "pe-auto");
+        addClass(ref(), "pe-auto");
         addClass(cell, "pe-auto");
         return getResult(current);
     },
@@ -857,10 +858,10 @@ export const useGanttSelectable = makeDraggableHook({
 export function useGanttResponsivePopover(dialogTitle, component, options = {}) {
     const dialogService = useService("dialog");
     const env = useEnv();
-    const owner = useComponent();
+    const scope = useScope();
     const popover = usePopover(component, options);
     const onClose = () => {
-        if (status(owner) !== "destroyed") {
+        if (!scope.isDestroyed()) {
             options.onClose?.();
         }
     };
@@ -890,3 +891,60 @@ export function useGanttResponsivePopover(dialogTitle, component, options = {}) 
     return ganttReponsivePopover;
 }
 
+
+/**
+ * Adapter around the signal based 20.0 `useVirtualGrid` hook exposing the
+ * imperative API the renderer was written against (19.0 hook): index pairs read
+ * on demand, `setColumnsWidths` / `setRowsHeights`, and an `onChange` callback
+ * fired when the visible indexes change (scroll, window resize) compared to the
+ * last values the renderer read.
+ *
+ * @param {Object} params
+ * @param {() => HTMLElement | null} params.scrollableRef signal ref
+ * @param {{ left?: number, top?: number }} [params.initialScroll]
+ * @param {number} [params.bufferCoef]
+ * @param {(changed: { columnsIndexes?: number[], rowsIndexes?: number[] }) => void} params.onChange
+ */
+export function useGanttVirtualGrid({ scrollableRef, initialScroll, bufferCoef, onChange }) {
+    const grid = useVirtualGrid({ scrollableRef, initialScroll, bufferCoef });
+    const toPair = (first, last) => (first === null || first === undefined ? [] : [first, last]);
+    const readColumns = () => toPair(grid.firstColumn(), grid.lastColumn());
+    const readRows = () => toPair(grid.firstRow(), grid.lastRow());
+    const current = { columnsIndexes: [], rowsIndexes: [] };
+    const sameIndexes = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
+    useEffect(() => {
+        const columnsIndexes = readColumns();
+        const rowsIndexes = readRows();
+        untrack(() => {
+            const changed = {};
+            if (!sameIndexes(columnsIndexes, current.columnsIndexes)) {
+                current.columnsIndexes = columnsIndexes;
+                changed.columnsIndexes = columnsIndexes;
+            }
+            if (!sameIndexes(rowsIndexes, current.rowsIndexes)) {
+                current.rowsIndexes = rowsIndexes;
+                changed.rowsIndexes = rowsIndexes;
+            }
+            if (Object.keys(changed).length) {
+                onChange(changed);
+            }
+        });
+    });
+    return {
+        get columnsIndexes() {
+            // untracked: the renderer re-renders through onChange only
+            current.columnsIndexes = untrack(readColumns);
+            return current.columnsIndexes;
+        },
+        get rowsIndexes() {
+            current.rowsIndexes = untrack(readRows);
+            return current.rowsIndexes;
+        },
+        setColumnsWidths(widths) {
+            grid.setColumnWidths(widths);
+        },
+        setRowsHeights(heights) {
+            grid.setRowHeights(heights);
+        },
+    };
+}

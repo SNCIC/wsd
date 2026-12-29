@@ -1,10 +1,10 @@
 import { _t } from "@web/core/l10n/translation";
-import { Component, onWillUnmount, usePlugin } from "@odoo/owl";
+import { Component, onWillUnmount, signal, t, untrack, usePlugin, useProps } from "@odoo/owl";
 import {
     deleteConfirmationMessage,
     ConfirmationDialog,
 } from "@web/core/confirmation_dialog/confirmation_dialog";
-import { useLayoutEffect, useRef, useSubEnv } from "@web/owl2/utils";
+import { useLayoutEffect, useSubEnv } from "@web/owl2/utils";
 import { FormViewDialog } from "@web/views/view_dialogs/form_view_dialog";
 import { Layout } from "@web/search/layout";
 import { standardViewProps } from "@web/views/standard_view_props";
@@ -16,7 +16,7 @@ import { useSearchBarToggler } from "@web/search/search_bar/search_bar_toggler";
 import { CogMenu } from "@web/search/cog_menu/cog_menu";
 import { CallbackRecorder, useSetupAction } from "@web/search/action_hook";
 import { ActionHelper } from "@web/views/action_helper";
-import { ActionManagerPlugin } from "@web/webclient/actions/action_plugin";
+import { ActionPlugin } from "@web/webclient/actions/action_plugin";
 
 export class GanttController extends Component {
     static components = {
@@ -25,19 +25,21 @@ export class GanttController extends Component {
         SearchBar,
         ActionHelper,
     };
-    static props = {
+    props = useProps({
         ...standardViewProps,
-        Model: Function,
-        Renderer: Function,
-        buttonTemplate: String,
-        modelParams: Object,
-        multiCreateValues: { type: Object, optional: true },
-        scrollPosition: { type: Object, optional: true },
-    };
+        Model: t.function(),
+        Renderer: t.function(),
+        buttonTemplate: t.string(),
+        modelParams: t.object(),
+        multiCreateValues: t.object().optional(),
+        scrollPosition: t.object().optional(),
+    });
+
+    rootRef = signal.ref();
     static template = "sn_wsd_gantt.GanttController";
 
     setup() {
-        this.actionService = usePlugin(ActionManagerPlugin);
+        this.actionService = usePlugin(ActionPlugin);
         this.dialogService = useService("dialog");
         this.orm = useService("orm");
 
@@ -46,7 +48,7 @@ export class GanttController extends Component {
             createFromSelectionCallBackRecorder: new CallbackRecorder(),
         });
 
-        const rootRef = useRef("root");
+        const rootRef = this.rootRef;
 
         this.model = useModelWithSampleData(this.props.Model, this.props.modelParams);
         useSetupAction({
@@ -76,23 +78,24 @@ export class GanttController extends Component {
 
         useLayoutEffect(
             (showNoContentHelp) => {
-                if (showNoContentHelp) {
+                const rootEl = untrack(rootRef);
+                if (showNoContentHelp && rootEl) {
                     const realRows = [
-                        ...rootRef.el.querySelectorAll(
+                        ...rootEl.querySelectorAll(
                             ".o_gantt_row_header:not(.o_sample_data_disabled)"
                         ),
                     ];
                     // interactive rows created in extensions (fromServer undefined)
                     const headerContainerWidth =
-                        rootRef.el.querySelector(".o_gantt_header_groups").clientHeight +
-                        rootRef.el.querySelector(".o_gantt_header_columns").clientHeight;
+                        rootEl.querySelector(".o_gantt_header_groups").clientHeight +
+                        rootEl.querySelector(".o_gantt_header_columns").clientHeight;
 
                     const offset = realRows.reduce(
                         (current, el) => current + el.clientHeight,
                         headerContainerWidth
                     );
 
-                    const noContentHelperEl = rootRef.el.querySelector(".o_view_nocontent");
+                    const noContentHelperEl = rootEl.querySelector(".o_view_nocontent");
                     noContentHelperEl.style.top = `${offset}px`;
                 }
             },
