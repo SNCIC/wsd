@@ -62,7 +62,7 @@ class TestMesSmtSlotImport(TransactionCase):
         return self.Wizard.create({
             'program_id': self.program.id,
             'import_mode': mode,
-            'file': base64.b64encode(data),
+            'file': base64.b64encode(data).decode(),
             'file_name': file_name,
         })
 
