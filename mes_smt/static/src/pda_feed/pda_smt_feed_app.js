@@ -1,25 +1,24 @@
-import { Component, onMounted, onWillStart, proxy } from "@odoo/owl";
+import { Component, onMounted, onWillStart, proxy, signal, t, useProps } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { Mutex } from "@web/core/utils/concurrency";
 import { useService } from "@web/core/utils/hooks";
 import { playPdaBeep } from "@mes_core/pda_workbench/pda_audio";
-import { useRef } from "@web/owl2/utils";
 
 export class MesPdaSmtFeedApp extends Component {
     static template = "mes_smt.PdaSmtFeedApp";
-    static props = {
-        pdaContext: { type: Object, optional: true },
-        scannerMode: { type: Boolean, optional: true },
-        soundEnabled: { type: Boolean, optional: true },
-        onNavigate: { type: Function, optional: true },
-    };
+    props = useProps({
+        pdaContext: t.object().optional(),
+        scannerMode: t.boolean().optional(),
+        soundEnabled: t.boolean().optional(),
+        onNavigate: t.function().optional(),
+    });
+    slotInputRef = signal.ref();
+    lotInputRef = signal.ref();
 
     setup() {
         this.orm = useService("orm");
         this.actionMutex = new Mutex();
-        this.slotInputRef = useRef("slotInputRef");
-        this.lotInputRef = useRef("lotInputRef");
 
         this.state = proxy({
             feedMode: "reel",
@@ -99,7 +98,7 @@ export class MesPdaSmtFeedApp extends Component {
     }
 
     focusPrimaryInput() {
-        const el = this.state.feedMode === "reel" ? this.slotInputRef.el : this.lotInputRef.el;
+        const el = this.state.feedMode === "reel" ? this.slotInputRef() : this.lotInputRef();
         if (el) {
             el.focus();
             el.select();
@@ -107,7 +106,7 @@ export class MesPdaSmtFeedApp extends Component {
     }
 
     focusLotInput() {
-        const el = this.lotInputRef.el;
+        const el = this.lotInputRef();
         if (el) {
             el.focus();
             el.select();
