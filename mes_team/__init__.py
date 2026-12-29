@@ -11,17 +11,12 @@ def post_init(env):
     its stale external id so the rule shipped by mes_team does not duplicate
     it.
     """
-    env.cr.execute("""
-        DELETE FROM ir_rule r
-        USING ir_model_data d
-        WHERE d.model = 'ir.rule'
-          AND d.res_id = r.id
-          AND d.module = 'mes_core'
-          AND d.name = 'rule_mes_team_company'
-    """)
-    env.cr.execute("""
-        DELETE FROM ir_model_data
-        WHERE module = 'mes_core'
-          AND name = 'rule_mes_team_company'
-          AND model = 'ir.rule'
-    """)
+    # Since 20.0 record rules are ir.access records (ir.rule is gone); the
+    # legacy rule is migrated with its external id, so retire it by xmlid.
+    rule = env.ref('mes_core.rule_mes_team_company', raise_if_not_found=False)
+    if rule:
+        rule.unlink()
+    env['ir.model.data'].search([
+        ('module', '=', 'mes_core'),
+        ('name', '=', 'rule_mes_team_company'),
+    ]).unlink()
