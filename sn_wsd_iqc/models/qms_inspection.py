@@ -104,6 +104,13 @@ class QmsInspection(models.Model):
         string='Manufacturer',
         help='Maker of the incoming material, printed next to the supplier.',
     )
+    sn_iqc_production_batch = fields.Char(
+        string='Production Batch No.',
+        copy=False,
+        help='Production batch printed on the incoming inspection record. '
+             'Prefilled from the recorded supplier batch and editable until '
+             'the inspection is submitted.',
+    )
     sn_iqc_reviewer_id = fields.Many2one(
         'res.users',
         string='Reviewer',
@@ -275,14 +282,28 @@ class QmsInspection(models.Model):
                 if company and company.sn_iqc_default_reviewer_id
                 else self.env.user.id,
             )
-        return super().create(vals_list)
+        records = super().create(vals_list)
+        records._sn_iqc_prefill_production_batch()
+        return records
+
+    def _sn_iqc_prefill_production_batch(self):
+        """Default the production batch from the batch already recorded."""
+        for inspection in self.filtered(
+                lambda record: record.stage == 'iqc'
+                and not record.sn_iqc_production_batch):
+            batch_no = inspection._sn_iqc_get_recorded_batch_no()
+            if batch_no:
+                inspection.sn_iqc_production_batch = batch_no
 
     def write(self, vals):
         if 'total_qty' in vals and 'sn_iqc_lot_qty' not in vals:
             vals['sn_iqc_lot_qty'] = int(vals['total_qty'] or 0)
         regenerate = 'sample_qty' in vals \
             and not self.env.context.get('sn_iqc_skip_regenerate')
+        refresh_batch = 'lot_id' in vals or 'picking_id' in vals
         result = super().write(vals)
+        if refresh_batch:
+            self._sn_iqc_prefill_production_batch()
         if regenerate:
             inspections = self.filtered(
                 lambda inspection: inspection.stage == 'iqc'
@@ -829,6 +850,13 @@ class QmsInspection(models.Model):
 
     def _sn_iqc_get_supplier_batch_no(self):
         """Supplier batch printed on the incoming record."""
+        self.ensure_one()
+        if self.sn_iqc_production_batch:
+            return self.sn_iqc_production_batch
+        return self._sn_iqc_get_recorded_batch_no()
+
+    def _sn_iqc_get_recorded_batch_no(self):
+        """Supplier batch already recorded on the lot or the operation lines."""
         self.ensure_one()
         if self.lot_id.supplier_batch_no:
             return self.lot_id.supplier_batch_no

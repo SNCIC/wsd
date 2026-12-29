@@ -44,6 +44,8 @@
                         <field name="sn_iqc_inspection_basis"/>
                     </group>
                     <group>
+                        <field name="sn_iqc_production_batch"
+                               readonly="state in ('done', 'cancelled')"/>
                         <field name="sn_iqc_reviewer_id"/>
                         <field name="sn_iqc_manufacturer"/>
                         <field name="cr_qty" readonly="1"/>

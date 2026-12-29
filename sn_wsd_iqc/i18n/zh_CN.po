@@ -339,9 +339,17 @@ msgid "Print Inspection Request"
 msgstr "打印送检单"
 
 #. module: sn_wsd_iqc
+#: model:ir.model.fields,field_description:sn_wsd_iqc.field_qms_inspection__sn_iqc_production_batch
 #: model_terms:ir.ui.view,arch_db:sn_wsd_iqc.report_sn_iqc_record_document
 msgid "Production Batch No."
 msgstr "生产批号"
+
+#. module: sn_wsd_iqc
+#: model:ir.model.fields,help:sn_wsd_iqc.field_qms_inspection__sn_iqc_production_batch
+msgid ""
+"Production batch printed on the incoming inspection record. Prefilled from "
+"the recorded supplier batch and editable until the inspection is submitted."
+msgstr "来料检验记录上打印的生产批号。默认采用已记录的供应商批号，提交后锁定。"
 
 #. module: sn_wsd_iqc
 #. odoo-python

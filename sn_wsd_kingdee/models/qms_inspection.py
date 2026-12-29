@@ -540,8 +540,10 @@ class QmsInspection(models.Model):
             entity_values["FMemo"] = self.note[:255]
         if self.sn_iqc_manufacturer:
             entity_values["F_QNBG_Text"] = self.sn_iqc_manufacturer
-        if self.lot_id and self.lot_id.supplier_batch_no:
-            entity_values["FSupplierLot"] = self.lot_id.supplier_batch_no
+        supplier_lot = self.sn_iqc_production_batch or (
+            self.lot_id.supplier_batch_no if self.lot_id else False)
+        if supplier_lot:
+            entity_values["FSupplierLot"] = supplier_lot
         policy_rows = []
         for policy in entry.get("PolicyDetail") or []:
             if not isinstance(policy, dict) or not policy.get("Id"):
