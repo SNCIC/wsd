@@ -5,8 +5,8 @@ import { registry } from "@web/core/registry";
 import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
 import { useSubEnv } from "@web/owl2/utils";
-import { ActionManagerPlugin, standardActionServiceProps } from "@web/webclient/actions/action_plugin";
-import { Component, onWillStart, proxy, usePlugin } from "@odoo/owl";
+import { ActionPlugin, standardActionServiceProps } from "@web/webclient/actions/action_plugin";
+import { Component, onWillStart, proxy, t, usePlugin, useProps } from "@odoo/owl";
 import { useBus } from "@web/core/utils/hooks";
 import { SearchBar } from "@web/search/search_bar/search_bar";
 import { SearchModel } from "@web/search/search_model";
@@ -35,16 +35,23 @@ const SEARCH_FIELD_NAMES = {
 export class OverviewSearchArea extends Component {
     static template = "sn_wsd_eip.OverviewSearchArea";
     static components = { SearchBar };
-    static props = {
-        model: String,
-        fieldNames: Array,
-        domain: { type: Array, optional: true },
-        onSearch: Function,
-    };
+    props = useProps({
+        model: t.string(),
+        fieldNames: t.array(),
+        domain: t.array().optional(),
+        onSearch: t.function(),
+    });
 
     setup() {
         this.orm = useService("orm");
-        this.searchModel = new SearchModel(this.env, this.env.services);
+        this.searchModel = new SearchModel(this.env, {
+            orm: this.orm,
+            view: useService("view"),
+            field: useService("field"),
+            name: useService("name"),
+            dialog: useService("dialog"),
+            treeProcessor: useService("tree_processor"),
+        });
         // SearchBar reads the model from the child environment
         useSubEnv({ searchModel: this.searchModel });
         this.state = proxy({ ready: false });
@@ -78,11 +85,11 @@ function code_safe(code) {
 export class WorkOrderOverview extends Component {
     static template = "sn_wsd_eip.WorkOrderOverview";
     static components = { OverviewSearchArea };
-    static props = { ...standardActionServiceProps };
+    props = useProps(standardActionServiceProps);
 
     setup() {
         this.orm = useService("orm");
-        this.action = usePlugin(ActionManagerPlugin);
+        this.action = usePlugin(ActionPlugin);
         this.notification = usePlugin(NotificationPlugin);
         // Request sequencing: every async answer whose sequence is not the
         // current one is dropped, so only the latest request may paint
