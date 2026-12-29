@@ -169,42 +169,89 @@ class QmsInspection(models.Model):
                 "%s has no receipt: an incoming inspection can only be pushed "
                 "from a receipt.",
             ) % self.display_name)
-        master_id = (receipt.kingdee_master_id or "").strip()
-        number = (receipt.kingdee_number or "").strip()
-        if not master_id:
-            if number:
-                rows = client.query_rows(
-                    client.bill_query(
-                        RECEIVE_BILL_FORM_ID, "FID,FBillNo",
-                        filter_string="FBillNo = '%s'"
-                        % number.replace("'", "''"), limit=1),
-                    "FID,FBillNo")
-                if rows:
-                    master_id = str(rows[0].get("FID") or "")
-            if not master_id:
-                raise UserError(_(
-                    "The receipt %(receipt)s is not in Kingdee yet: push it "
-                    "before the inspection %(document)s.",
-                ) % {
-                    "receipt": receipt.display_name,
-                    "document": self.display_name,
-                })
-        data = client.get_response_data(client.view(
-            RECEIVE_BILL_FORM_ID, record_id=master_id, res_record=self))
-        if not data.get("Id") or not data.get("BillNo"):
-            raise UserError(_(
-                "Kingdee did not return the receive notice %s.",
-            ) % (number or master_id))
-        if data.get("CancelStatus") == "B":
-            raise UserError(_(
-                "The Kingdee receive notice %s is voided.",
-            ) % (data.get("BillNo") or number))
-        return {
-            "picking": receipt,
-            "master_id": str(data.get("Id")),
-            "number": (data.get("BillNo") or number).strip(),
-            "data": data,
-        }
+        links = receipt._kingdee_receive_notice_links() \
+            if hasattr(receipt, "_kingdee_receive_notice_links") else []
+        if not links:
+            links = [{
+                "master_id": (receipt.kingdee_master_id or "").strip(),
+                "number": (receipt.kingdee_number or "").strip(),
+            }]
+        source_entry_id = str(self.kingdee_source_entry_id or "").strip()
+        material = self._kd_product_number(self.product_id)
+        first_error = None
+        first_info = None
+        for link in links:
+            master_id = str(link.get("master_id") or "").strip()
+            number = str(link.get("number") or "").strip()
+            try:
+                if not master_id:
+                    if number:
+                        rows = client.query_rows(
+                            client.bill_query(
+                                RECEIVE_BILL_FORM_ID, "FID,FBillNo",
+                                filter_string="FBillNo = '%s'"
+                                % number.replace("'", "''"), limit=1),
+                            "FID,FBillNo")
+                        if rows:
+                            master_id = str(rows[0].get("FID") or "")
+                    if not master_id:
+                        raise UserError(_(
+                            "The receipt %(receipt)s is not in Kingdee yet: push "
+                            "it before the inspection %(document)s.",
+                        ) % {
+                            "receipt": receipt.display_name,
+                            "document": self.display_name,
+                        })
+                data = client.get_response_data(client.view(
+                    RECEIVE_BILL_FORM_ID, record_id=master_id, res_record=self))
+                if not data.get("Id") or not data.get("BillNo"):
+                    raise UserError(_(
+                        "Kingdee did not return the receive notice %s.",
+                    ) % (number or master_id))
+                if data.get("CancelStatus") == "B":
+                    raise UserError(_(
+                        "The Kingdee receive notice %s is voided.",
+                    ) % (data.get("BillNo") or number))
+                info = {
+                    "picking": receipt,
+                    "master_id": str(data.get("Id")),
+                    "number": (data.get("BillNo") or number).strip(),
+                    "data": data,
+                }
+                entries = data.get("PUR_ReceiveEntry") or []
+                if not isinstance(entries, list):
+                    entries = []
+                if source_entry_id and any(
+                        isinstance(entry, dict)
+                        and str(entry.get("Id")) == source_entry_id
+                        for entry in entries):
+                    return info
+                if any(
+                        isinstance(entry, dict)
+                        and self._kd_ref_number(entry.get("MaterialID")) == material
+                        for entry in entries):
+                    if not source_entry_id:
+                        return info
+                    if first_info is None:
+                        first_info = info
+                    continue
+                if first_info is None:
+                    first_info = info
+            except UserError as error:
+                if first_error is None:
+                    first_error = error
+                continue
+        if first_info is not None:
+            return first_info
+        if first_error is not None:
+            raise first_error
+        raise UserError(_(
+            "The receipt %(receipt)s is not in Kingdee yet: push it before the "
+            "inspection %(document)s.",
+        ) % {
+            "receipt": receipt.display_name,
+            "document": self.display_name,
+        })
 
     def _kingdee_source_entry(self, client, receipt_info):
         """Receive notice entry inspected by this inspection."""

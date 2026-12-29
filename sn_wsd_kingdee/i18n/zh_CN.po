@@ -11235,6 +11235,19 @@ msgid "Kingdee Split Stock-in Summary"
 msgstr "金蝶拆分入库汇总"
 
 #. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_stock_picking__kingdee_receive_links
+msgid "Kingdee Receive Notice Links"
+msgstr "金蝶收料通知单关联"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_stock_picking__kingdee_receive_links
+msgid ""
+"Receive notices (PUR_ReceiveBill) this receipt is converted into: one entry "
+"per source Kingdee purchase order when the purchase order maps to several "
+"Kingdee purchase orders."
+msgstr "本收货单对应的收料通知单（PUR_ReceiveBill）：当采购订单映射到多张金蝶采购订单时，每张源采购订单一条记录。"
+
+#. module: sn_wsd_kingdee
 #. odoo-python
 #: code:addons/sn_wsd_kingdee/models/stock_picking.py:0
 msgid "%s has no upstream receipt quantities to push."
