@@ -7,6 +7,12 @@ class TestStockQuantValueReadGroup(TestStockValuationCommon):
     """分组报表会用 web_read_group 取 value:sum / value:sum_currency，
     批量聚合的结果必须与逐条 _compute_value 的结果一致。"""
 
+    # 20.0 BaseCommon runs the tests as a restricted user; stock.quant.value
+    # is restricted to inventory administrators.
+    _test_user_groups = TestStockValuationCommon._test_user_groups + (
+        'stock.group_stock_manager',
+    )
+
     @classmethod
     def setUpClass(cls):
         super().setUpClass()

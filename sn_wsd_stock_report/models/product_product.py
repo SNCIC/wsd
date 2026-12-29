@@ -27,5 +27,5 @@ class ProductProduct(models.Model):
     @tools.ormcache('uid', 'company_ids')
     def _sn_valued_location_ids(self, uid, company_ids):
         locations = self.env['stock.location'].with_context(
-            active_test=False).search([('is_valued_internal', '=', True)])
+            active_test=False).search([('is_valued', '=', True)])
         return tuple(locations.ids)
