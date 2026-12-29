@@ -17,7 +17,8 @@ import zipfile
 from werkzeug.exceptions import BadRequest
 
 from odoo import http
-from odoo.http import content_disposition, request
+from odoo.http import request
+from odoo.http.stream import content_disposition
 from odoo.tools import osutil
 from odoo.tools.safe_eval import safe_eval, time
 

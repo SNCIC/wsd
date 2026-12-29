@@ -207,7 +207,7 @@
                 <field name="sn_arrival_delay_days" optional="show"/>
                 <field name="sn_receipt_overdue_days" optional="show"/>
                 <field name="product_qty"/>
-                <field name="product_uom_id" groups="uom.group_uom"/>
+                <field name="uom_id" groups="uom.group_uom"/>
                 <field name="price_unit_tax_included" string="Tax Included Unit Price"/>
                 <field name="price_total" string="Tax Included Amount" widget="monetary"/>
                 <field name="currency_id" column_invisible="1"/>

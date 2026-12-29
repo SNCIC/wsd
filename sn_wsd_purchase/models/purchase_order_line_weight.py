@@ -14,7 +14,6 @@ vendor bill and the Kingdee push all keep the weight based total.
 """
 
 from odoo import api, fields, models
-from odoo.tools import float_is_zero
 
 
 WEIGHT_DISPLAY_FIELDS = {'sn_weight_price_tax_included', 'sn_weight_price_tax_excluded'}
@@ -62,7 +61,7 @@ class PurchaseOrderLine(models.Model):
     def _sn_weight_unit_price(self):
         """Return the unit price that makes the line amount weight x price per kg."""
         self.ensure_one()
-        if float_is_zero(self.product_qty, precision_rounding=self.product_uom_id.rounding or 0.0001):
+        if self.uom_id.is_zero(self.product_qty):
             return 0.0
         return self.sn_weight * self.sn_weight_price / self.product_qty
 
@@ -73,7 +72,7 @@ class PurchaseOrderLine(models.Model):
             return self._get_price_unit_from_tax_included(included)
         return self._get_price_unit_from_tax_excluded(excluded)
 
-    @api.onchange('sn_weight_pricing', 'sn_weight', 'product_qty', 'product_uom_id', 'tax_ids')
+    @api.onchange('sn_weight_pricing', 'sn_weight', 'product_qty', 'uom_id', 'tax_ids')
     def _onchange_sn_weight_price(self):
         for line in self:
             line._sn_apply_weight_price_in_cache()

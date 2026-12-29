@@ -5,7 +5,7 @@ from odoo.fields import Domain
 class StockWarehouseOrderpoint(models.Model):
     _inherit = 'stock.warehouse.orderpoint'
 
-    def action_replenish(self, force_to_max=False):
+    def action_replenish(self):
         """Keep the rule of an open request while the native action unlinks.
 
         The action removes the rules created by the report once they are
@@ -13,8 +13,7 @@ class StockWarehouseOrderpoint(models.Model):
         The context flag lets ``unlink`` keep those rules.
         """
         return super(StockWarehouseOrderpoint, self.with_context(
-            sn_keep_requested_orderpoints=True)).action_replenish(
-                force_to_max=force_to_max)
+            sn_keep_requested_orderpoints=True)).action_replenish()
 
     def unlink(self):
         if self.env.context.get('sn_keep_requested_orderpoints'):
@@ -78,19 +77,20 @@ class StockWarehouseOrderpoint(models.Model):
             if line.orderpoint_id.id not in res or not line.product_uom_id:
                 continue
             res[line.orderpoint_id.id] -= line.product_uom_id._compute_quantity(
-                line.product_qty, line.orderpoint_id.product_uom, round=False)
+                line.product_qty, line.orderpoint_id.uom_id, round=False)
         return res
 
-    def _get_replenishment_order_notification(self):
+    def _get_replenishment_order_notification(self, written_after=None):
         """Link the notification of the report to the generated request."""
         self.ensure_one()
         domain = [('orderpoint_id', '=', self.id)]
-        if self.env.context.get('written_after'):
-            domain.append(('write_date', '>=', self.env.context['written_after']))
+        if written_after:
+            domain.append(('write_date', '>=', written_after))
         line = self.env['purchase.request.line'].sudo().search(
             domain, order='id desc', limit=1)
         if not line:
-            return super()._get_replenishment_order_notification()
+            return super()._get_replenishment_order_notification(
+                written_after=written_after)
         request = line.request_id
         return {
             'type': 'ir.actions.client',
