@@ -54,7 +54,6 @@
         <field name="model">qms.inspection</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">mes_qms.report_qms_inspection</field>
-        <field name="report_file">mes_qms.report_qms_inspection</field>
         <field name="paperformat_id" ref="paperformat_qms_inspection"/>
         <field name="print_report_name">'Quality Inspection Report - %s' % (object.code)</field>
         <field name="binding_model_id" ref="model_qms_inspection"/>
@@ -400,7 +399,6 @@
         <field name="model">stock.picking</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">mes_qms.report_qms_inspection_request</field>
-        <field name="report_file">mes_qms.report_qms_inspection_request</field>
         <field name="paperformat_id" ref="paperformat_qms_inspection_request"/>
         <field name="print_report_name">'Incoming Inspection Request - %s' % (object.name)</field>
         <field name="binding_model_id" ref="model_stock_picking"/>

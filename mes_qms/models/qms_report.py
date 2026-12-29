@@ -130,7 +130,7 @@ class StockPicking(models.Model):
                 'product_name': product.name or '',
                 'product_spec': product.material_specification or '',
                 'quantity': _format_quantity(move.product_uom_qty),
-                'uom': move.product_uom.name or '',
+                'uom': move.uom_id.name or '',
                 'lot_name': ', '.join(lot_names),
                 'waived': self._qms_is_move_inspection_waived(move),
             })

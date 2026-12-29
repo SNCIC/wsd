@@ -102,6 +102,8 @@ class TestMesQms(TransactionCase):
         cls.route.action_activate()
 
         cls.mo = cls.env['mrp.production'].create({
+            # MO confirmation requires a planned start (mes_core)
+            'date_start': fields.Datetime.now(),
             'product_id': cls.fg_product.id,
             'product_qty': 1000.0,
             'mes_route_id': cls.route.id,
@@ -518,7 +520,7 @@ class TestMesQms(TransactionCase):
                 fields.Command.create({
                     'product_id': self.fg_product.id,
                     'product_uom_qty': 2.0,
-                    'product_uom': self.fg_product.uom_id.id,
+                    'uom_id': self.fg_product.uom_id.id,
                     'location_id': warehouse.lot_stock_id.id,
                     'location_dest_id': self.env.ref('stock.stock_location_customers').id,
                 }),
@@ -547,7 +549,7 @@ class TestMesQms(TransactionCase):
                 fields.Command.create({
                     'product_id': self.fg_product.id,
                     'product_uom_qty': 50.0,
-                    'product_uom': self.fg_product.uom_id.id,
+                    'uom_id': self.fg_product.uom_id.id,
                     'location_id': warehouse.lot_stock_id.id,
                     'location_dest_id': self.env.ref('stock.stock_location_customers').id,
                 }),
@@ -579,7 +581,7 @@ class TestMesQms(TransactionCase):
                 fields.Command.create({
                     'product_id': self.raw_product.id,
                     'product_uom_qty': 500.0,
-                    'product_uom': self.raw_product.uom_id.id,
+                    'uom_id': self.raw_product.uom_id.id,
                     'location_id': self.env.ref('stock.stock_location_suppliers').id,
                     'location_dest_id': warehouse.lot_stock_id.id,
                 }),
@@ -732,14 +734,14 @@ class TestMesQms(TransactionCase):
                 fields.Command.create({
                     'product_id': self.raw_product.id,
                     'product_uom_qty': 500.0,
-                    'product_uom': self.raw_product.uom_id.id,
+                    'uom_id': self.raw_product.uom_id.id,
                     'location_id': supplier_loc.id,
                     'location_dest_id': warehouse.lot_stock_id.id,
                 }),
                 fields.Command.create({
                     'product_id': self.fg_product.id,
                     'product_uom_qty': 20.0,
-                    'product_uom': self.fg_product.uom_id.id,
+                    'uom_id': self.fg_product.uom_id.id,
                     'location_id': supplier_loc.id,
                     'location_dest_id': warehouse.lot_stock_id.id,
                 }),
