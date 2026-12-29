@@ -16,6 +16,7 @@ from .kingdee_sync_mixin import CLIENT_MODEL
 INSPECTION_FORM_ID = "QM_InspectBill"
 RECEIVE_BILL_FORM_ID = "PUR_ReceiveBill"
 INSPECTION_CONVERSION_RULE = "QM_PURReceive2Inspect"
+WRITEBACK_FORM_ID = "QM_QCWriteBack"
 
 # Odoo verdict -> (FInspectResult, FPolicyStatus, FUsePolicy).
 VERDICT_MAP = {
@@ -403,6 +404,71 @@ class QmsInspection(models.Model):
                 return False
         return True
 
+    def _kingdee_writeback_links(self, data):
+        """Writeback lines (entry id, number) the inspection lines link to."""
+        self.ensure_one()
+        links = []
+        entries = data.get("Entity") if isinstance(data, dict) else None
+        for entry in entries or []:
+            if not isinstance(entry, dict):
+                continue
+            if str(entry.get("QCFormId") or "").strip() != WRITEBACK_FORM_ID:
+                continue
+            number = str(entry.get("QCBillNo") or "").strip()
+            entry_id = str(entry.get("Id") or "").strip()
+            if number and entry_id.isdigit():
+                links.append((int(entry_id), number))
+        return links
+
+    def _kingdee_audit_writebacks(self, client, data):
+        """Bring the writeback lines the inspection audit left behind to audited.
+
+        Saving a line as QC-complete before the audit makes Kingdee report
+        "cannot move from QC complete to QC complete": the inspection ends
+        audited while its automatic writeback line stays re-audit (D) or
+        submitted (B), which blocks un-auditing the inspection later. Submit and
+        audit those writeback lines so both documents end audited; when Kingdee
+        refuses the writeback (the receive notice already carries the written
+        back quantities) the rejection is returned as a warning instead of
+        failing the inspection push.
+        """
+        self.ensure_one()
+        warnings = []
+        for entry_id, writeback_no in self._kingdee_writeback_links(data):
+            try:
+                writeback = client.get_response_data(client.view(
+                    WRITEBACK_FORM_ID, record_id=str(entry_id),
+                    res_record=self))
+                status = str(writeback.get("DocumentStatus") or "").strip()
+                if status == "C":
+                    continue
+                if status in ("Z", "A", "D"):
+                    try:
+                        client.bill_action(
+                            "Submit", WRITEBACK_FORM_ID,
+                            numbers=[writeback_no], ids=[entry_id],
+                            res_record=self)
+                    except UserError as err:
+                        if not self._kingdee_is_benign_action_error(err):
+                            raise
+                client.bill_action(
+                    "Audit", WRITEBACK_FORM_ID, numbers=[writeback_no],
+                    ids=[entry_id], res_record=self)
+                writeback = client.get_response_data(client.view(
+                    WRITEBACK_FORM_ID, record_id=str(entry_id),
+                    res_record=self))
+                status = str(writeback.get("DocumentStatus") or "").strip()
+                if status != "C":
+                    warnings.append(_(
+                        "Inspection writeback %(writeback)s is not audited.",
+                    ) % {"writeback": writeback_no})
+            except UserError as err:
+                warnings.append(_(
+                    "Inspection writeback %(writeback)s is not audited: "
+                    "%(message)s",
+                ) % {"writeback": writeback_no, "message": err})
+        return warnings
+
     def _kingdee_apply_inspection(self, client, map_row, number, master_id):
         """Write the Odoo verdict, quantities and use policy on the account copy."""
         self.ensure_one()
@@ -603,8 +669,20 @@ class QmsInspection(models.Model):
                     client, map_row.form_id, master_id, number)
             data = self._kingdee_view_inspection(client, master_id, number)
             status = str(data.get("DocumentStatus") or "").strip()
+            writeback_warnings = []
+            if status == "C":
+                writeback_warnings = self._kingdee_audit_writebacks(
+                    client, data)
             now = fields.Datetime.now()
             quantity, _amount = self._kingdee_bill_qty_amount()
+            sync_message = _(
+                "Read back from Kingdee: %(number)s, status %(status)s.",
+            ) % {
+                "number": data.get("BillNo") or number,
+                "status": status,
+            }
+            if writeback_warnings:
+                sync_message = " ".join([sync_message] + writeback_warnings)
             values = {
                 "kingdee_number": number,
                 "kingdee_master_id": master_id,
@@ -616,12 +694,7 @@ class QmsInspection(models.Model):
                 "kingdee_pushed_qty": quantity,
                 "kingdee_push_attempts": 0,
                 "kingdee_next_retry_at": False,
-                "kingdee_sync_message": _(
-                    "Read back from Kingdee: %(number)s, status %(status)s.",
-                ) % {
-                    "number": data.get("BillNo") or number,
-                    "status": status,
-                },
+                "kingdee_sync_message": sync_message,
             }
             self.with_context(
                 sn_kingdee_syncing=True, sn_kingdee_skip_numbering=True,

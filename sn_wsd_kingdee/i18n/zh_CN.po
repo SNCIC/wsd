@@ -13195,3 +13195,15 @@ msgid ""
 "The gift flag of line %(line)s differs from what was sent: sent %(sent)s, "
 "Kingdee holds %(held)s."
 msgstr "第 %(line)s 行赠品标识与发送值不一致：发送 %(sent)s，金蝶为 %(held)s。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/qms_inspection.py:0
+msgid "Inspection writeback %(writeback)s is not audited."
+msgstr "检验反写单%(writeback)s未审核。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/qms_inspection.py:0
+msgid "Inspection writeback %(writeback)s is not audited: %(message)s"
+msgstr "检验反写单%(writeback)s未审核：%(message)s"
