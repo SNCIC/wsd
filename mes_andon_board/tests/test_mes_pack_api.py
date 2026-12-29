@@ -53,6 +53,8 @@ class TestMesPackApi(HttpCase):
         self.route.action_activate()
 
         self.mo = self.env['mrp.production'].create({
+            # MO confirmation requires a planned start (mes_core)
+            'date_start': fields.Datetime.now(),
             'product_id': self.product.id,
             'product_qty': 10.0,
             'mes_route_id': self.route.id,
@@ -318,6 +320,8 @@ class TestMesPackApi(HttpCase):
         })
         route2.action_activate()
         mo2 = self.env['mrp.production'].create({
+            # MO confirmation requires a planned start (mes_core)
+            'date_start': fields.Datetime.now(),
             'product_id': self.product.id,
             'product_qty': 5.0,
             'mes_route_id': route2.id,
