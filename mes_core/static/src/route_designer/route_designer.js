@@ -1,7 +1,10 @@
-import { Component, onWillStart, onWillUnmount, useRef, useState } from "@odoo/owl";
+import { Component, onWillStart, onWillUnmount, proxy, usePlugin } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
+import { NotificationPlugin } from "@web/core/notifications/notification_plugin";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
+import { useRef } from "@web/owl2/utils";
+import { ActionManagerPlugin } from "@web/webclient/actions/action_plugin";
 import { standardActionServiceProps } from "@web/webclient/actions/action_service";
 
 const NODE_WIDTH = 204;
@@ -42,8 +45,8 @@ export class MesRouteDesigner extends Component {
 
     setup() {
         this.orm = useService("orm");
-        this.action = useService("action");
-        this.notification = useService("notification");
+        this.action = usePlugin(ActionManagerPlugin);
+        this.notification = usePlugin(NotificationPlugin);
         this.canvasWrapRef = useRef("canvasWrapRef");
 
         this.nodeTypeMeta = NODE_TYPE_META;
@@ -56,7 +59,7 @@ export class MesRouteDesigner extends Component {
             actionParams.route_id || actionContext.default_route_id || actionContext.active_id || 0
         );
 
-        this.state = useState({
+        this.state = proxy({
             routeId,
             route: null,
             nodes: [],

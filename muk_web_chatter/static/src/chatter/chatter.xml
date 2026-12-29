@@ -11,32 +11,32 @@
             <button
                 class="o-mail-Chatter-sendMessage btn text-nowrap me-1"
                 t-att-class="{
-                    'btn-danger': !state.composerType,
-                    'btn-primary': state.composerType === 'message',
-                    'btn-secondary': state.composerType !== 'message',
-                    'active': state.composerType === 'message',
-                    'my-2': !props.compactHeight
+                    'btn-danger': !this.state.composerType,
+                    'btn-primary': this.state.composerType === 'message',
+                    'btn-secondary': this.state.composerType !== 'message',
+                    'active': this.state.composerType === 'message',
+                    'my-2': !this.props.compactHeight
                 }"
-                t-att-disabled="!state.thread.hasWriteAccess and !(state.thread.hasReadAccess and state.thread.canPostOnReadonly) and props.threadId"
+                t-att-disabled="!this.state.thread.hasWriteAccess and !(this.state.thread.hasReadAccess and this.state.thread.canPostOnReadonly) and this.props.threadId"
                 data-hotkey="m"
-                t-on-click="() => (this.toggleComposer('message'), state.notifyInternalFollowers = false)"
+                t-on-click="() => (this.toggleComposer('message'), this.state.notifyInternalFollowers = false)"
             >
-                <i t-if="env.isSmall" class="oi oi-filled me-sm-1" data-icon="mail" />
+                <i t-if="this.env.isSmall" class="oi oi-filled me-sm-1" data-icon="mail" />
                 <span class="d-none d-sm-inline">Email</span>
             </button>
             <button
                 class="o-mail-Chatter-sendInternal btn text-nowrap me-1"
                 t-att-class="{
-                    'btn-success': !state.composerType,
-                    'btn-primary': state.composerType === 'note' and state.notifyInternalFollowers,
-                    'btn-secondary': !(state.composerType === 'note' and state.notifyInternalFollowers),
-                    'active': state.composerType === 'note' and state.notifyInternalFollowers,
-                    'my-2': !props.compactHeight
+                    'btn-success': !this.state.composerType,
+                    'btn-primary': this.state.composerType === 'note' and this.state.notifyInternalFollowers,
+                    'btn-secondary': !(this.state.composerType === 'note' and this.state.notifyInternalFollowers),
+                    'active': this.state.composerType === 'note' and this.state.notifyInternalFollowers,
+                    'my-2': !this.props.compactHeight
                 }"
-                t-att-disabled="!state.thread.hasWriteAccess and !(state.thread.hasReadAccess and state.thread.canPostOnReadonly) and props.threadId"
-                t-on-click="() => (this.toggleComposer('note', { force: !state.notifyInternalFollowers }), state.notifyInternalFollowers = true)"
+                t-att-disabled="!this.state.thread.hasWriteAccess and !(this.state.thread.hasReadAccess and this.state.thread.canPostOnReadonly) and this.props.threadId"
+                t-on-click="() => (this.toggleComposer('note', { force: !this.state.notifyInternalFollowers }), this.state.notifyInternalFollowers = true)"
             >
-                <i t-if="env.isSmall" class="oi oi-filled me-sm-1" data-icon="mail" />
+                <i t-if="this.env.isSmall" class="oi oi-filled me-sm-1" data-icon="mail" />
                 <span class="d-none d-sm-inline">Internal Message</span>
             </button>
         </xpath>
@@ -44,35 +44,35 @@
             <button
                 class="o-mail-Chatter-logNote btn text-nowrap me-1"
                 t-att-class="{
-                    'btn-primary': state.composerType === 'note' and !state.notifyInternalFollowers,
-                    'btn-secondary': state.composerType !== 'note' or state.notifyInternalFollowers,
-                    'active': state.composerType === 'note' and !state.notifyInternalFollowers,
-                    'my-2': !props.compactHeight
+                    'btn-primary': this.state.composerType === 'note' and !this.state.notifyInternalFollowers,
+                    'btn-secondary': this.state.composerType !== 'note' or this.state.notifyInternalFollowers,
+                    'active': this.state.composerType === 'note' and !this.state.notifyInternalFollowers,
+                    'my-2': !this.props.compactHeight
                 }"
-                t-att-disabled="!state.thread.hasWriteAccess and !(state.thread.hasReadAccess and state.thread.canPostOnReadonly) and props.threadId"
+                t-att-disabled="!this.state.thread.hasWriteAccess and !(this.state.thread.hasReadAccess and this.state.thread.canPostOnReadonly) and this.props.threadId"
                 data-hotkey="shift+m"
-                t-on-click="() => (this.toggleComposer('note', { force: state.notifyInternalFollowers }), state.notifyInternalFollowers = false)"
+                t-on-click="() => (this.toggleComposer('note', { force: this.state.notifyInternalFollowers }), this.state.notifyInternalFollowers = false)"
             >
-                <i t-if="env.isSmall" class="oi oi-filled me-sm-1" data-icon="sticky_note_2" />
+                <i t-if="this.env.isSmall" class="oi oi-filled me-sm-1" data-icon="sticky_note_2" />
                 <span class="d-none d-sm-inline">Note</span>
             </button>
         </xpath>
         <xpath expr="//Composer" position="attributes">
-            <attribute name="notifyInternalFollowers">state.notifyInternalFollowers</attribute>
-            <attribute name="className">state.composerType === 'note' and !state.notifyInternalFollowers ? 'pt-4' : ''</attribute>
+            <attribute name="notifyInternalFollowers">this.state.notifyInternalFollowers</attribute>
+            <attribute name="className">this.state.composerType === 'note' and !this.state.notifyInternalFollowers ? 'pt-4' : ''</attribute>
         </xpath>
         <xpath expr="//RecipientsInput/.." position="after">
-            <t t-if="state.composerType === 'message'">
-                <RecipientsList thread="state.thread" internalOnly="false"/>
+            <t t-if="this.state.composerType === 'message'">
+                <RecipientsList thread="this.state.thread" internalOnly="false"/>
             </t>
         </xpath>
         <xpath expr="//Composer" position="before">
-            <t t-if="state.composerType === 'note' and state.notifyInternalFollowers">
-                <RecipientsList thread="state.thread" internalOnly="true"/>
+            <t t-if="this.state.composerType === 'note' and this.state.notifyInternalFollowers">
+                <RecipientsList thread="this.state.thread" internalOnly="true"/>
             </t>
         </xpath>
         <xpath expr="//button[hasclass('o-mail-Chatter-activity')]/span" position="before">
-        	<i t-if="env.isSmall" class="oi me-sm-1" data-icon="schedule"/>
+        	<i t-if="this.env.isSmall" class="oi me-sm-1" data-icon="schedule"/>
         </xpath>
         <xpath expr="//button[hasclass('o-mail-Chatter-activity')]/span" position="attributes">
             <attribute name="class" add="d-none d-sm-inline" separator=" " />
@@ -82,25 +82,25 @@
             <attribute name="t-if">props.isChatterAside and props.hasAttachmentPreview and state.thread.attachmentsInWebClientView.length</attribute>
         </xpath>
         -->
-        <xpath expr="//button[@t-on-click='onClickSearch']" position="after">
+        <xpath expr="//button[@t-on-click='this.onClickSearch']" position="after">
         	<button
                 class="btn btn-link text-action px-1"
                 aria-label="Show/Hide Notifications"
                 title="Show/Hide Notifications"
-                t-on-click="onClickNotificationsToggle"
-                t-att-disabled="state.isSearchOpen"
+                t-on-click="this.onClickNotificationsToggle"
+                t-att-disabled="this.state.isSearchOpen"
             >
                 <i
                     class="oi oi-lg"
                     t-att-data-icon="{
-                        'visibility': state.showNotificationMessages,
-                        'visibility_off': !state.showNotificationMessages,
+                        'visibility': this.state.showNotificationMessages,
+                        'visibility_off': !this.state.showNotificationMessages,
                     }"
                 />
             </button>
         </xpath>
         <xpath expr="//Thread" position="attributes">
-            <attribute name="showNotificationMessages">state.showNotificationMessages</attribute>
+            <attribute name="showNotificationMessages">this.state.showNotificationMessages</attribute>
         </xpath>
     </t>
 </templates>

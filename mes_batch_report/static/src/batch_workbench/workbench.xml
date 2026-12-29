@@ -2,11 +2,11 @@
 <templates xml:space="preserve">
 
     <t t-name="mes_batch_report.WorkbenchConfirmDialog">
-        <Dialog size="'md'" title="props.title" modalRef="modalRef">
-            <p class="text-prewrap" t-out="props.body"/>
+        <Dialog size="'md'" title="this.props.title" modalRef="this.modalRef">
+            <p class="text-prewrap" t-out="this.props.body"/>
             <t t-set-slot="footer">
-                <button class="btn btn-secondary" t-on-click="cancel" t-esc="props.cancelLabel" data-hotkey="x"/>
-                <button class="btn btn-primary" t-on-click="confirm" t-esc="props.confirmLabel" data-hotkey="q"/>
+                <button class="btn btn-secondary" t-on-click="this.cancel" t-out="this.props.cancelLabel" data-hotkey="x"/>
+                <button class="btn btn-primary" t-on-click="this.confirm" t-out="this.props.confirmLabel" data-hotkey="q"/>
             </t>
         </Dialog>
     </t>
@@ -17,18 +17,18 @@
             <div class="o_workbench_top border-bottom bg-view">
                 <div class="d-flex align-items-center flex-wrap gap-2 py-2 px-3">
                     <strong class="fs-5 me-2">批量报工</strong>
-                    <span class="text-muted" t-out="state.lines.length + ' 个工序 / ' + groupedLines.length + ' 张工单'"/>
+                    <span class="text-muted" t-out="this.state.lines.length + ' 个工序 / ' + this.groupedLines.length + ' 张工单'"/>
                     <div class="ms-auto d-flex align-items-center flex-wrap gap-2">
                         <label class="d-flex align-items-center gap-1">
                             <span>计算方式</span>
-                            <select class="form-select form-select-sm" t-att-value="state.mode" t-on-change="onModeChange">
+                            <select class="form-select form-select-sm" t-att-value="this.state.mode" t-on-change="this.onModeChange">
                                 <option value="qty">按数量</option>
                                 <option value="weight">按权重</option>
                             </select>
                         </label>
                         <label class="d-flex align-items-center gap-1">
                             <span>班次</span>
-                            <select class="form-select form-select-sm" t-att-value="state.shift" t-on-change="onShiftChange">
+                            <select class="form-select form-select-sm" t-att-value="this.state.shift" t-on-change="this.onShiftChange">
                                 <option value="day">白班</option>
                                 <option value="night">夜班</option>
                                 <option value="mid">中班</option>
@@ -36,7 +36,7 @@
                         </label>
                         <label class="d-flex align-items-center gap-1">
                             <span>类型</span>
-                            <select class="form-select form-select-sm" t-att-value="state.reportType" t-on-change="onReportTypeChange">
+                            <select class="form-select form-select-sm" t-att-value="this.state.reportType" t-on-change="this.onReportTypeChange">
                                 <option value="normal">正常</option>
                                 <option value="rework">返工</option>
                             </select>
@@ -44,7 +44,7 @@
                         <label class="d-flex align-items-center gap-1">
                             <span>报工时间</span>
                             <input type="datetime-local" class="form-control form-control-sm"
-                                   t-att-value="state.startTime" t-on-change="onStartTimeChange"/>
+                                   t-att-value="this.state.startTime" t-on-change="this.onStartTimeChange"/>
                         </label>
                     </div>
                 </div>
@@ -54,20 +54,20 @@
             <div class="o_workbench_columns flex-grow-1 overflow-hidden">
                 <!-- left: orders & processes -->
                 <div class="o_workbench_left overflow-auto p-3">
-                    <div t-if="state.noMos" class="alert alert-warning m-3">
+                    <div t-if="this.state.noMos" class="alert alert-warning m-3">
                         请先在制造订单列表中勾选订单，再通过「批量报工」进入本工作台。
                         <div class="mt-2">
-                            <button class="btn btn-primary btn-sm" t-on-click="backToList">返回制造订单列表</button>
+                            <button class="btn btn-primary btn-sm" t-on-click="this.backToList">返回制造订单列表</button>
                         </div>
                     </div>
-                    <div t-if="state.loading and !state.noMos" class="text-center py-5">
+                    <div t-if="this.state.loading and !this.state.noMos" class="text-center py-5">
                         <i class="oi oi-spin oi-2x text-muted" data-icon="autorenew" role="img" aria-label="加载中"/>
                     </div>
-                    <div t-else="" t-if="!state.noMos">
-                        <div t-if="!state.lines.length" class="alert alert-warning">
+                    <div t-else="" t-if="!this.state.noMos">
+                        <div t-if="!this.state.lines.length" class="alert alert-warning">
                             所选工单上没有可报工的工序：请先确认工单并配置 MES 工艺路线。
                         </div>
-                        <t t-foreach="groupedLines" t-as="group" t-key="group.mo_id">
+                        <t t-foreach="this.groupedLines" t-as="group" t-key="group.mo_id">
                             <div class="o_workbench_group">
                                 <label class="d-flex align-items-center gap-2 py-1 fw-semibold border-bottom">
                                     <t t-out="group.mo_name"/>
@@ -90,14 +90,14 @@
                                     <tbody>
                                         <t t-foreach="group.lines" t-as="line" t-key="line.node_id">
                                             <tr t-att-class="{
-                                                    o_wb_active: lineKey(line) === state.currentKey,
-                                                    'table-danger': lineError(line),
+                                                    o_wb_active: this.lineKey(line) === this.state.currentKey,
+                                                    'table-danger': this.lineError(line),
                                                 }" t-on-click="() => this.selectLine(line)">
                                                 <td class="text-start">
                                                     <t t-out="line.node_name"/>
                                                     <span class="text-muted ms-1" t-if="line.track_mode and line.track_mode.indexOf('pass') >= 0">· 过站</span>
                                                     <small class="text-muted d-block" t-if="line.team_name" t-out="'班组：' + line.team_name"/>
-                                                    <span class="badge text-bg-secondary ms-1" t-if="previewOf(line).max_good !== undefined and previewOf(line).max_good !== null" t-out="'上限 ' + previewOf(line).max_good"/>
+                                                    <span class="badge text-bg-secondary ms-1" t-if="this.previewOf(line).max_good !== undefined and this.previewOf(line).max_good !== null" t-out="'上限 ' + this.previewOf(line).max_good"/>
                                                 </td>
                                                 <td class="text-end" t-out="line.reported_qty"/>
                                                 <td class="text-end" t-out="line.remaining_qty"/>
@@ -113,13 +113,13 @@
                                                 </td>
                                                 <td class="text-end" t-out="line.employees.length"/>
                                                 <td class="text-end" t-out="line.piece_unit_price !== undefined ? line.piece_unit_price.toFixed(2) : '—'"/>
-                                                <td class="text-end" t-out="lineAmount(line) !== undefined ? lineAmount(line).toFixed(2) : '—'"/>
-                                                <td class="text-end" t-out="previewOf(line).expected_receipt_qty ? previewOf(line).expected_receipt_qty : '—'"/>
+                                                <td class="text-end" t-out="this.lineAmount(line) !== undefined ? this.lineAmount(line).toFixed(2) : '—'"/>
+                                                <td class="text-end" t-out="this.previewOf(line).expected_receipt_qty ? this.previewOf(line).expected_receipt_qty : '—'"/>
                                             </tr>
-                                            <tr t-if="lineError(line)" class="o_wb_error_row" t-on-click="() => this.selectLine(line)">
+                                            <tr t-if="this.lineError(line)" class="o_wb_error_row" t-on-click="() => this.selectLine(line)">
                                                 <td colspan="9" class="text-danger small ps-4">
                                                     <i class="oi me-1" data-icon="warning" role="img" aria-hidden="true"/>
-                                                    <t t-out="line.mo_name + ' · ' + line.node_name + ': ' + lineError(line)"/>
+                                                    <t t-out="line.mo_name + ' · ' + line.node_name + ': ' + this.lineError(line)"/>
                                                 </td>
                                             </tr>
                                         </t>
@@ -132,29 +132,29 @@
 
                 <!-- right: crew of the current line -->
                 <aside class="o_workbench_right border-start overflow-auto p-3">
-                    <t t-if="currentLine">
+                    <t t-if="this.currentLine">
                         <div class="d-flex align-items-baseline gap-2">
                             <span class="text-primary fw-semibold">当前工序 · 人员分配</span>
                             <div class="ms-auto d-flex align-items-center gap-1">
                                 <span class="text-muted">班组</span>
                                 <button type="button"
                                         class="o_wb_team_pick btn btn-outline-secondary btn-sm text-start"
-                                        t-on-click="openTeamDialog">
-                                    <t t-if="currentLine.team_name" t-out="currentLine.team_name"/>
+                                        t-on-click="this.openTeamDialog">
+                                    <t t-if="this.currentLine.team_name" t-out="this.currentLine.team_name"/>
                                     <t t-else="">选择班组…</t>
                                 </button>
                             </div>
                         </div>
                         <h6 class="mt-1 mb-2">
-                            <t t-out="currentLine.mo_name + ' / ' + currentLine.node_name"/>
+                            <t t-out="this.currentLine.mo_name + ' / ' + this.currentLine.node_name"/>
                         </h6>
                         <table class="table table-sm align-middle">
                             <thead>
                                 <tr>
                                     <th class="text-start">操作工</th>
-                                    <th t-if="!isWeightMode()" class="text-end o_wb_col_qty">个人数量</th>
-                                    <th t-if="isWeightMode()" class="text-end o_wb_col_price">权重 %</th>
-                                    <th t-if="isWeightMode()" class="text-center o_wb_col_fixed">锁定</th>
+                                    <th t-if="!this.isWeightMode()" class="text-end o_wb_col_qty">个人数量</th>
+                                    <th t-if="this.isWeightMode()" class="text-end o_wb_col_price">权重 %</th>
+                                    <th t-if="this.isWeightMode()" class="text-center o_wb_col_fixed">锁定</th>
                                     <th class="text-end o_wb_col_hours">工时</th>
                                     <th class="o_wb_col_wage">计件类型</th>
                                     <th class="text-end o_wb_col_price">单价 / ¥</th>
@@ -163,31 +163,31 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <t t-foreach="lineEmployees(currentLine)" t-as="row" t-key="row.employee_id">
+                                <t t-foreach="this.lineEmployees(this.currentLine)" t-as="row" t-key="row.employee_id">
                                     <tr>
                                         <td t-out="row.employee_name"/>
-                                        <td t-if="!isWeightMode()" class="o_wb_qty">
+                                        <td t-if="!this.isWeightMode()" class="o_wb_qty">
                                             <input type="number" min="0" step="0.001" class="form-control form-control-sm text-end"
                                                    t-att-value="row.qty"
-                                                   t-on-input="(ev) => this.onRowQty(currentLine, row, ev)"/>
+                                                   t-on-input="(ev) => this.onRowQty(this.currentLine, row, ev)"/>
                                         </td>
-                                        <td t-if="isWeightMode()" class="o_wb_qty">
+                                        <td t-if="this.isWeightMode()" class="o_wb_qty">
                                             <input type="number" min="0" step="0.001" class="form-control form-control-sm text-end"
                                                    t-att-value="row.weight"
-                                                   t-on-change="(ev) => this.onRowWeight(currentLine, row, ev)"/>
+                                                   t-on-change="(ev) => this.onRowWeight(this.currentLine, row, ev)"/>
                                         </td>
-                                        <td t-if="isWeightMode()" class="text-center">
+                                        <td t-if="this.isWeightMode()" class="text-center">
                                             <input type="checkbox" t-att-checked="row.weight_fixed"
-                                                   t-on-change="(ev) => this.onRowFixed(currentLine, row, ev)"/>
+                                                   t-on-change="(ev) => this.onRowFixed(this.currentLine, row, ev)"/>
                                         </td>
                                         <td class="o_wb_qty">
                                             <input type="number" min="0" step="0.01" class="form-control form-control-sm text-end"
                                                    t-att-value="row.work_hours"
-                                                   t-on-input="(ev) => this.onRowHours(currentLine, row, ev)"/>
+                                                   t-on-input="(ev) => this.onRowHours(this.currentLine, row, ev)"/>
                                         </td>
                                         <td class="o_wb_wage">
                                             <select class="form-select form-select-sm"
-                                                    t-on-change="(ev) => this.onRowWage(currentLine, row, ev)">
+                                                    t-on-change="(ev) => this.onRowWage(this.currentLine, row, ev)">
                                                 <option value="piece" t-att-selected="row.wage_type !== 'hourly'">计件</option>
                                                 <option value="hourly" t-att-selected="row.wage_type === 'hourly'">计时</option>
                                             </select>
@@ -197,19 +197,19 @@
                                         </td>
                                         <td class="text-end" t-out="row.amount !== undefined ? row.amount.toFixed(2) : '0.00'"/>
                                         <td>
-                                            <button class="btn btn-link btn-sm text-danger p-0" t-on-click="() => this.removeEmployee(currentLine, row.employee_id)">移除</button>
+                                            <button class="btn btn-link btn-sm text-danger p-0" t-on-click="() => this.removeEmployee(this.currentLine, row.employee_id)">移除</button>
                                         </td>
                                     </tr>
                                 </t>
-                                <tr t-if="!currentLine.employees.length">
-                                    <td t-att-colspan="isWeightMode() ? 8 : 7" class="text-muted">未分配操作工（可直接提交，或在下方添加）</td>
+                                <tr t-if="!this.currentLine.employees.length">
+                                    <td t-att-colspan="this.isWeightMode() ? 8 : 7" class="text-muted">未分配操作工（可直接提交，或在下方添加）</td>
                                 </tr>
                             </tbody>
                         </table>
                         <div class="d-flex flex-wrap gap-2">
                             <button class="btn btn-outline-secondary btn-sm"
-                                    t-on-click="() => this.openAddOperatorDialog(currentLine)">＋ 添加操作工…</button>
-                            <button class="btn btn-outline-secondary btn-sm" t-on-click="resplitCurrent">重新拆分此工序</button>
+                                    t-on-click="() => this.openAddOperatorDialog(this.currentLine)">＋ 添加操作工…</button>
+                            <button class="btn btn-outline-secondary btn-sm" t-on-click="this.resplitCurrent">重新拆分此工序</button>
                         </div>
                     </t>
                     <div t-else="" class="text-muted">点击左侧工序查看人员分配。</div>
@@ -218,16 +218,16 @@
 
             <!-- footer -->
             <footer class="o_workbench_footer border-top bg-view d-flex align-items-center gap-3 px-3 py-2">
-                <span>预计入库 <strong t-out="totalReceipt"/> 件</span>
-                <span>计件总额 <strong class="text-primary" t-out="'¥' + totalAmount.toFixed(2)"/></span>
-                <span t-att-class="errorCount ? 'text-danger' : 'text-success'">
-                    <t t-if="errorCount" t-out="errorCount + ' 行存在错误'"/>
+                <span>预计入库 <strong t-out="this.totalReceipt"/> 件</span>
+                <span>计件总额 <strong class="text-primary" t-out="'¥' + this.totalAmount.toFixed(2)"/></span>
+                <span t-att-class="this.errorCount ? 'text-danger' : 'text-success'">
+                    <t t-if="this.errorCount" t-out="this.errorCount + ' 行存在错误'"/>
                     <t t-else="">全部校验通过</t>
                 </span>
                 <span class="ms-auto d-flex gap-2">
-                    <button class="btn btn-secondary" t-on-click="cancel">取消</button>
-                    <button class="btn btn-primary" t-att-disabled="!canSubmit" t-on-click="submitReport">
-                        <t t-if="state.busy">提交中…</t>
+                    <button class="btn btn-secondary" t-on-click="this.cancel">取消</button>
+                    <button class="btn btn-primary" t-att-disabled="!this.canSubmit" t-on-click="this.submitReport">
+                        <t t-if="this.state.busy">提交中…</t>
                         <t t-else="">确认并提交</t>
                     </button>
                 </span>

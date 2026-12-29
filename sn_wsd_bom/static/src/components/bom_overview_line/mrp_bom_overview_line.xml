@@ -5,12 +5,12 @@
         <!-- The product cell only shows the name: the material code gets its
              own column, right before it. -->
         <xpath expr="//td[@name='td_mrp_bom']/div/a" position="attributes">
-            <attribute name="t-esc">data.product_name or data.name</attribute>
+            <attribute name="t-out">this.data.product_name or this.data.name</attribute>
         </xpath>
 
         <xpath expr="//td[@name='td_mrp_bom']" position="after">
-            <td t-if="showSpecification">
-                <span t-esc="data.material_specification"/>
+            <td t-if="this.showSpecification">
+                <span t-out="this.data.material_specification"/>
             </td>
         </xpath>
 
@@ -22,13 +22,13 @@
 
         <xpath expr="//td[@name='td_mrp_bom_qty']" position="before">
             <td class="text-end">
-                <t t-esc="formatFloat(data.qty_numerator, {'digits': [false, precision], 'trailingZeros': false})"/>
+                <t t-out="this.formatFloat(this.data.qty_numerator, {'digits': [false, this.precision], 'trailingZeros': false})"/>
             </td>
             <td class="text-end">
-                <t t-esc="data.qty_denominator === false ? '' : data.qty_denominator"/>
+                <t t-out="this.data.qty_denominator === false ? '' : this.data.qty_denominator"/>
             </td>
             <td class="text-end">
-                <t t-if="data.loss_rate" t-esc="formatFloat(data.loss_rate, {'digits': [false, 2]})"/>
+                <t t-if="this.data.loss_rate" t-out="this.formatFloat(this.data.loss_rate, {'digits': [false, 2]})"/>
             </td>
         </xpath>
 
@@ -37,18 +37,18 @@
              number. -->
         <xpath expr="//td[@name='td_mrp_bom']" position="before">
             <td name="td_mrp_bom_seq" class="text-end text-nowrap">
-                <t t-esc="data.sn_sequence or ''"/>
+                <t t-out="this.data.sn_sequence or ''"/>
             </td>
             <td name="td_mrp_bom_code" class="text-nowrap">
-                <span t-esc="data.product_code or ''"/>
+                <span t-out="this.data.product_code or ''"/>
             </td>
         </xpath>
 
         <!-- Product picture, last column of the line. -->
         <xpath expr="//tr[@t-name='mrp.BomOverviewLine']/td[last()]" position="after">
             <td name="td_mrp_bom_image" class="text-center">
-                <img t-if="data.product_image_url" t-att-src="data.product_image_url"
-                     t-att-alt="data.product_name or data.name or ''"
+                <img t-if="this.data.product_image_url" t-att-src="this.data.product_image_url"
+                     t-att-alt="this.data.product_name or this.data.name or ''"
                      class="img-fluid" style="max-height: 32px; max-width: 32px;"/>
             </td>
         </xpath>

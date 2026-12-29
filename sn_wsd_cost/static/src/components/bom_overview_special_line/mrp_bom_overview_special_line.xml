@@ -3,8 +3,8 @@
 
     <t t-name="sn_wsd_cost.BomOverviewSpecialLine" t-inherit="mrp.BomOverviewSpecialLine" t-inherit-mode="extension">
         <xpath expr="//td[@name='td_mrp_bom']" position="after">
-            <td t-if="showCostInfo"/>
-            <td t-if="showCostInfo"/>
+            <td t-if="this.showCostInfo"/>
+            <td t-if="this.showCostInfo"/>
         </xpath>
     </t>
 

@@ -1,6 +1,6 @@
 /** @odoo-module **/
 
-import { useState } from "@odoo/owl";
+import { proxy } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { _t } from "@web/core/l10n/translation";
 import { X2ManyField, x2ManyField } from "@web/views/fields/x2many/x2many_field";
@@ -38,7 +38,7 @@ export class ProcessGroupedListRenderer extends ListRenderer {
 
     setup() {
         super.setup();
-        this.foldedGroups = useState({});
+        this.foldedGroups = proxy({});
     }
 
     /**

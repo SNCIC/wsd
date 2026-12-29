@@ -2,7 +2,7 @@
 <template>
 
     <t t-name="sn_wsd_plm.ToasterButton">
-        <button t-on-click="onClick" class="btn oe_inline btn-link">
+        <button t-on-click="this.onClick" class="btn oe_inline btn-link">
             <i class="oi oi-fw oi-filled o_button_icon" data-icon="info"></i>
         </button>
     </t>

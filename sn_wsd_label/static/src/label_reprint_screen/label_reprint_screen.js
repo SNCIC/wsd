@@ -2,9 +2,11 @@
 
 import { _t } from "@web/core/l10n/translation";
 import { rpc } from "@web/core/network/rpc";
+import { NotificationPlugin } from "@web/core/notifications/notification_plugin";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
-import { Component, onMounted, useRef, useState } from "@odoo/owl";
+import { Component, onMounted, proxy, usePlugin } from "@odoo/owl";
+import { useRef } from "@web/owl2/utils";
 import { standardActionServiceProps } from "@web/webclient/actions/action_service";
 
 // PDA 无码查盘补打 & 打印日志屏（2026-12-01）：
@@ -18,10 +20,10 @@ export class LabelReprintScreen extends Component {
 
     setup() {
         this.orm = useService("orm");
-        this.notification = useService("notification");
+        this.notification = usePlugin(NotificationPlugin);
         this.queryInputRef = useRef("queryInput");
         this.logQueryInputRef = useRef("logQueryInput");
-        this.state = useState({
+        this.state = proxy({
             activeTab: "lookup",
             // Tab 1: no-code lot lookup
             query: "",

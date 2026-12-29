@@ -7,10 +7,12 @@ import {
     onPatched,
     onWillStart,
     onWillUnmount,
-    useExternalListener,
+    usePlugin,
 } from "@odoo/owl";
+import { NotificationPlugin } from "@web/core/notifications/notification_plugin";
 import { useService } from "@web/core/utils/hooks";
 import { patch } from "@web/core/utils/patch";
+import { useExternalListener } from "@web/owl2/utils";
 import { ListRenderer } from "@web/views/list/list_renderer";
 import { ListLayoutStore } from "./layout_store";
 
@@ -39,7 +41,7 @@ patch(ListRenderer.prototype, {
             relationalField: nested ? nested.field : false,
         });
         this.layoutViewKey = this.createViewKey();
-        this.notificationService = useService("notification");
+        this.notificationService = usePlugin(NotificationPlugin);
         this.layoutResizeActive = false;
 
         onWillStart(() => this.layoutStore.load());

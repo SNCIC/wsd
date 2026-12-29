@@ -1,5 +1,6 @@
-import { Component, useRef } from "@odoo/owl";
+import { Component } from "@odoo/owl";
 import { Record } from "@web/model/record";
+import { useRef } from "@web/owl2/utils";
 import { ViewButton } from "@web/views/view_button/view_button";
 import { useViewButtons } from "@web/views/view_button/view_button_hook";
 import { useViewCompiler } from "@web/views/view_compiler";

@@ -2,12 +2,13 @@ import { browser } from '@web/core/browser/browser';
 import { useBus } from '@web/core/utils/hooks';
 import { patch } from '@web/core/utils/patch';
 
+import { useExternalListener, useLayoutEffect } from "@web/owl2/utils";
 import { ControlPanel } from '@web/search/control_panel/control_panel';
 
 import { getAutoLoadInterval } from '@muk_web_refresh/core/utils';
 import { REFRESH_VIEW_EVENT } from '@muk_web_refresh/services/refresh_service';
 
-import { useState, onWillDestroy, useEffect, useExternalListener } from '@odoo/owl';
+import { proxy, onWillDestroy } from '@odoo/owl';
 
 /**
  * Provide a callback that briefly flashes the refresh animation on the content.
@@ -57,13 +58,13 @@ patch(ControlPanel.prototype, {
         useBus(this.env.bus, REFRESH_VIEW_EVENT, () => {
             this.refreshView();
         });
-        this.autoLoadState = useState({
+        this.autoLoadState = proxy({
             active:
                 this.checkAutoLoadAvailability() && !!this.getAutoLoadStorageValue(),
             counter: 0,
         });
         this._refreshInFlight = false;
-        this.visibilityState = useState({
+        this.visibilityState = proxy({
             hidden: document.hidden,
         });
         useExternalListener(document, 'visibilitychange', () => {
@@ -74,7 +75,7 @@ patch(ControlPanel.prototype, {
                 clearTimeout(this._clickTimeout);
             }
         });
-        useEffect(
+        useLayoutEffect(
             () => {
                 if (!this.autoLoadState.active || this.visibilityState.hidden) {
                     return;

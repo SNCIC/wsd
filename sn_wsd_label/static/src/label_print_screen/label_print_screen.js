@@ -3,9 +3,11 @@
 import { _t } from "@web/core/l10n/translation";
 import { Domain } from "@web/core/domain";
 import { rpc } from "@web/core/network/rpc";
+import { NotificationPlugin } from "@web/core/notifications/notification_plugin";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
-import { Component, onMounted, useRef, useState } from "@odoo/owl";
+import { Component, onMounted, proxy, usePlugin } from "@odoo/owl";
+import { useRef } from "@web/owl2/utils";
 import { standardActionServiceProps } from "@web/webclient/actions/action_service";
 
 // PDA 标签打印屏（决策 7）：选模板 → 按模板 sn_field 扫/输 SN 定位记录 →
@@ -17,9 +19,9 @@ export class LabelPrintScreen extends Component {
 
     setup() {
         this.orm = useService("orm");
-        this.notification = useService("notification");
+        this.notification = usePlugin(NotificationPlugin);
         this.snInputRef = useRef("snInput");
-        this.state = useState({
+        this.state = proxy({
             templates: [],
             templateId: null,
             sn: "",

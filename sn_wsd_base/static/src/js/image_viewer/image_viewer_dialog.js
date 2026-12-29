@@ -1,6 +1,6 @@
 /** @odoo-module **/
 
-import { Component, useState } from "@odoo/owl";
+import { Component, proxy } from "@odoo/owl";
 import { Dialog } from "@web/core/dialog/dialog";
 import { _t } from "@web/core/l10n/translation";
 
@@ -27,7 +27,7 @@ export class ImageViewerDialog extends Component {
     };
 
     setup() {
-        this.state = useState({
+        this.state = proxy({
             scale: 1,
             rotation: 0,
             offsetX: 0,

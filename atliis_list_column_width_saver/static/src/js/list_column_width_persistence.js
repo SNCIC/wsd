@@ -3,9 +3,10 @@
 import { browser } from "@web/core/browser/browser";
 import { patch } from "@web/core/utils/patch";
 import { user } from "@web/core/user";
+import { useExternalListener } from "@web/owl2/utils";
 import { ListRenderer } from "@web/views/list/list_renderer";
 import { session } from "@web/session";
-import { onMounted, onPatched, useExternalListener } from "@odoo/owl";
+import { onMounted, onPatched } from "@odoo/owl";
 
 const STORAGE_PREFIX = "atliis.list_column_widths";
 const STORAGE_VERSION = 1;

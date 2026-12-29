@@ -2,20 +2,20 @@
 <templates xml:space="preserve">
 
     <t t-name="sn_wsd_barcode.PackageLineComponent">
-        <div t-on-click="select" t-att-data-package="packageDataAttribute"
+        <div t-on-click="this.select" t-att-data-package="this.packageDataAttribute"
             class="o_barcode_line list-group-item d-flex flex-row flex-nowrap py-3"
-            t-attf-class="{{componentClasses}}">
+            t-attf-class="{{this.componentClasses}}">
             <div class="o_barcode_line_details flex-grow-1 flex-column flex-nowrap">
                 <div class="d-flex justify-content-between align-items-center">
                     <div name="package">
                         <i class="oi oi-fw" data-icon="archive"/>
-                        <span class="package" t-esc="packageLabel"/>
+                        <span class="package" t-out="this.packageLabel"/>
                         <i class="oi mx-1" data-icon="east"/>
-                        <span class="result-package" t-esc="resultPackageLabel"/>
+                        <span class="result-package" t-out="this.resultPackageLabel"/>
                     </div>
                     <div>
-                        <button t-if="isSelected"
-                                t-on-click.stop="unpack"
+                        <button t-if="this.isSelected"
+                                t-on-click.stop="this.unpack"
                                 barcode_trigger="UPCK"
                                 class="o_line_button o_unpack btn btn-secondary ms-2">
                                 <span class="fa fa-stack">
@@ -24,7 +24,7 @@
                                 </span>
                             Unpack
                         </button>
-                        <button t-on-click="openPackage"
+                        <button t-on-click="this.openPackage"
                                 class="o_line_button o_package_content btn btn-secondary ms-2">
                             <i class="oi oi-lg" data-icon="oi_dropbox"/>
                         </button>

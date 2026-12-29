@@ -1,8 +1,9 @@
-import { Component, markup, onMounted, onWillStart, onWillUnmount, useState } from "@odoo/owl";
+import { Component, markup, onMounted, onWillStart, onWillUnmount, proxy, usePlugin } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { KeepLast } from "@web/core/utils/concurrency";
 import { useService } from "@web/core/utils/hooks";
+import { ActionManagerPlugin } from "@web/webclient/actions/action_plugin";
 import { standardActionServiceProps } from "@web/webclient/actions/action_service";
 
 export class MesEsopBoard extends Component {
@@ -11,7 +12,7 @@ export class MesEsopBoard extends Component {
 
     setup() {
         this.orm = useService("orm");
-        this.action = useService("action");
+        this.action = usePlugin(ActionManagerPlugin);
         this.keepLast = new KeepLast();
         this.refreshTimer = null;
         this.slideTimer = null;
@@ -22,7 +23,7 @@ export class MesEsopBoard extends Component {
         this.refreshIntervalSec = 15;
         this.slideIntervalSec = 10;
 
-        this.state = useState({
+        this.state = proxy({
             mode: this.previewEsopId ? "preview" : "station",
             loading: false,
             error: "",

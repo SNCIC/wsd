@@ -1,6 +1,6 @@
-import { Component, useState } from "@odoo/owl";
+import { Component, proxy, usePlugin } from "@odoo/owl";
 import { registry } from "@web/core/registry";
-import { useService } from "@web/core/utils/hooks";
+import { ActionManagerPlugin } from "@web/webclient/actions/action_plugin";
 import { standardActionServiceProps } from "@web/webclient/actions/action_service";
 
 export class MesPdaWorkbench extends Component {
@@ -8,13 +8,13 @@ export class MesPdaWorkbench extends Component {
     static props = { ...standardActionServiceProps };
 
     setup() {
-        this.action = useService("action");
+        this.action = usePlugin(ActionManagerPlugin);
         const apps = this.collectApps();
         const ctx = this.props.action?.context || {};
         const requestedApp = ctx.default_pda_app || "";
         const initialApp = apps.some((a) => a.id === requestedApp) ? requestedApp : "";
 
-        this.state = useState({
+        this.state = proxy({
             apps,
             activeAppId: initialApp,
             pdaContext: { ...ctx },

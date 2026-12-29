@@ -7,10 +7,12 @@ import GroupedLineComponent from "@sn_wsd_barcode/components/grouped_line";
 import LineComponent from "@sn_wsd_barcode/components/line";
 import PackageLineComponent from "@sn_wsd_barcode/components/package_line";
 import { rpc } from "@web/core/network/rpc";
+import { NotificationPlugin } from "@web/core/notifications/notification_plugin";
 import { registry } from "@web/core/registry";
 import { useService, useBus } from "@web/core/utils/hooks";
 import { Mutex } from "@web/core/utils/concurrency";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
+import { useSubEnv } from "@web/owl2/utils";
 import { View } from "@web/views/view";
 import {
     BarcodeVideoScanner,
@@ -24,10 +26,11 @@ import {
     onPatched,
     onWillStart,
     onWillUnmount,
-    useState,
-    useSubEnv,
+    proxy,
+    usePlugin,
 } from "@odoo/owl";
 import { standardWidgetProps } from "@web/views/widgets/standard_widget_props";
+import { ActionManagerPlugin } from "@web/webclient/actions/action_plugin";
 import { standardActionServiceProps } from "@web/webclient/actions/action_service";
 import { BarcodeInput } from "@barcodes/components/manual_barcode";
 import { CountScreenRFID } from "./count_screen_rfid";
@@ -92,9 +95,9 @@ class MainComponent extends Component {
 
     setup() {
         this.orm = useService("orm");
-        this.notification = useService("notification");
+        this.notification = usePlugin(NotificationPlugin);
         this.dialog = useService("dialog");
-        this.action = useService("action");
+        this.action = usePlugin(ActionManagerPlugin);
         this.actionMutex = new Mutex();
         this.resModel = this.props.action.res_model;
         this.resId = this.props.action.context.active_id || false;
@@ -106,7 +109,7 @@ class MainComponent extends Component {
         });
         this._scrollBehavior = "smooth";
         this.isMobile = uiUtils.isSmall();
-        this.state = useState({
+        this.state = proxy({
             cameraScannedEnabled: false,
             view: "barcodeLines", // Could be also 'printMenu' or 'editFormView'.
             displayNote: false,

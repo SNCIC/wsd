@@ -1,4 +1,4 @@
-import { Component, onWillStart, useState } from "@odoo/owl";
+import { Component, onWillStart, proxy } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { KeepLast, Mutex } from "@web/core/utils/concurrency";
@@ -20,7 +20,7 @@ export class MesPdaRawMaterialReprintApp extends Component {
         this.keepLast = new KeepLast();
         this.printMutex = new Mutex();
 
-        this.state = useState({
+        this.state = proxy({
             mode: "recent_issues", // "recent_issues" | "by_material"
             workshop: {
                 user_name: "",

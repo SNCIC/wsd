@@ -81,15 +81,15 @@
                         </div>
                         <div class="col-md-3">
                             <label class="form-label fw-semibold">Good Qty</label>
-                            <input type="number" min="0" class="form-control" t-model="this.state.qtyGood"/>
+                            <input type="number" min="0" class="form-control" t-custom-model="this.state.qtyGood"/>
                         </div>
                         <div class="col-md-3">
                             <label class="form-label fw-semibold">NG Qty</label>
-                            <input type="number" min="0" class="form-control" t-model="this.state.qtyNg"/>
+                            <input type="number" min="0" class="form-control" t-custom-model="this.state.qtyNg"/>
                         </div>
                         <div class="col-md-3">
                             <label class="form-label fw-semibold">Scrap Qty</label>
-                            <input type="number" min="0" class="form-control" t-model="this.state.qtyScrap"/>
+                            <input type="number" min="0" class="form-control" t-custom-model="this.state.qtyScrap"/>
                         </div>
                     </div>
 

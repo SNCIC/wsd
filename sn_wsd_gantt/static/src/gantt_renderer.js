@@ -8,6 +8,7 @@ import {
     reactive,
     useEffect,
     useExternalListener,
+    usePlugin,
     useRef,
     useState,
 } from "@odoo/owl";
@@ -17,6 +18,7 @@ import { serializeDate, serializeDateTime, toLocaleDateTimeString } from "@web/c
 import { localization } from "@web/core/l10n/localization";
 import { is24HourFormat } from "@web/core/l10n/time";
 import { _t } from "@web/core/l10n/translation";
+import { NotificationPlugin } from "@web/core/notifications/notification_plugin";
 import { usePopover } from "@web/core/popover/popover_hook";
 import { evaluateBooleanExpr } from "@web/core/py_js/py";
 import { registry } from "@web/core/registry";
@@ -58,6 +60,7 @@ import { GanttPopover } from "./gantt_popover";
 import { GanttRendererControls } from "./gantt_renderer_controls";
 import { GanttRowProgressBar } from "./gantt_row_progress_bar";
 import { GanttTimeDisplayBadge } from "./gantt_time_display_badge";
+import { ActionManagerPlugin } from "@web/webclient/actions/action_plugin";
 
 const viewRegistry = registry.category("views");
 
@@ -208,9 +211,9 @@ export class GanttRenderer extends Component {
         this.gridRef = useRef("grid");
         this.cellContainerRef = useRef("cellContainer");
 
-        this.actionService = useService("action");
+        this.actionService = usePlugin(ActionManagerPlugin);
         this.dialogService = useService("dialog");
-        this.notificationService = useService("notification");
+        this.notificationService = usePlugin(NotificationPlugin);
         this.orm = useService("orm");
         this.viewService = useService("view");
 
@@ -2249,10 +2252,10 @@ export class GanttRenderer extends Component {
                                     <strong>${nameString}</strong>: <field name="display_name"/>
                                 </li>
                                 <li class="pe-2">
-                                    <strong>${startString}</strong>: <span t-esc="luxon.DateTime.fromISO(record.${dateStartField}.raw_value).toFormat('f')"/>
+                                    <strong>${startString}</strong>: <span t-out="luxon.DateTime.fromISO(record.${dateStartField}.raw_value).toFormat('f')"/>
                                 </li>
                                 <li class="pe-2">
-                                    <strong>${stopString}</strong>: <span t-esc="luxon.DateTime.fromISO(record.${dateStopField}.raw_value).toFormat('f')"/>
+                                    <strong>${stopString}</strong>: <span t-out="luxon.DateTime.fromISO(record.${dateStopField}.raw_value).toFormat('f')"/>
                                 </li>
                             </ul>
                         </t>

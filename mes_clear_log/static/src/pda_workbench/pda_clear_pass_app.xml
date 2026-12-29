@@ -15,7 +15,7 @@
                                placeholder="Scan SN and press Enter to preview..."
                                t-att-inputmode="this.props.scannerMode ? 'none' : 'text'"
                                t-ref="scanInputRef"
-                               t-model="this.state.snInput"
+                               t-custom-model="this.state.snInput"
                                t-att-disabled="this.state.busy"
                                t-on-keydown="this.onScanKeydown"/>
                         <button type="button"

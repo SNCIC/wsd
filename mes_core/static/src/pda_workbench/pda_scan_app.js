@@ -1,9 +1,10 @@
-import { Component, onMounted, onWillStart, useRef, useState } from "@odoo/owl";
+import { Component, onMounted, onWillStart, proxy } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { Mutex } from "@web/core/utils/concurrency";
 import { useService } from "@web/core/utils/hooks";
 import { playPdaBeep } from "./pda_audio";
+import { useRef } from "@web/owl2/utils";
 
 export class MesPdaScanApp extends Component {
     static template = "mes_core.PdaScanApp";
@@ -26,7 +27,7 @@ export class MesPdaScanApp extends Component {
         this.scanInputRef = useRef("scanInputRef");
         this.moScanInputRef = useRef("moScanInputRef");
 
-        this.state = useState({
+        this.state = proxy({
             mos: [],
             workcenters: [],
             nodes: [],

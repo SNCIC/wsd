@@ -1,5 +1,6 @@
-import { Component, onWillStart, useState } from "@odoo/owl";
+import { Component, onWillStart, proxy, usePlugin } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
+import { NotificationPlugin } from "@web/core/notifications/notification_plugin";
 import { registry } from "@web/core/registry";
 import { Mutex } from "@web/core/utils/concurrency";
 import { useService } from "@web/core/utils/hooks";
@@ -12,13 +13,13 @@ export class MesBatchReportWorkbench extends Component {
 
     setup() {
         this.orm = useService("orm");
-        this.notification = useService("notification");
+        this.notification = usePlugin(NotificationPlugin);
         this.submitMutex = new Mutex();
         // Team features live in the optional mes_team addon; degrade gracefully
         // when it is not installed (hide picker, skip mes.team / team fields).
         this.hasTeamModule = (session.installed_modules || []).includes("mes_team");
 
-        this.state = useState({
+        this.state = proxy({
             mos: [],
             nodes: [],
             workcenters: [],

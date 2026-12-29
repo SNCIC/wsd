@@ -3,7 +3,7 @@
 
     <t t-name="sn_wsd_report.AssemblyLine3DScreenAction">
         <div class="o_sn_wsd_al3d">
-            <div class="o_al3d_scene" t-ref="sceneRoot"/>
+            <div class="o_al3d_scene" t-custom-ref="sceneRoot"/>
 
             <!-- 顶栏 -->
             <header class="o_al3d_top">
@@ -16,30 +16,30 @@
                     <div class="o_al3d_line">
                         <span class="o_al3d_lineico"/>
                         <div>
-                            <div class="o_al3d_linename" t-out="line.name or '整机自动线'"/>
+                            <div class="o_al3d_linename" t-out="this.line.name or '整机自动线'"/>
                             <div class="o_al3d_linecode">
-                                <t t-out="line.code or '-'"/>
+                                <t t-out="this.line.code or '-'"/>
                                 <span class="o_al3d_dot_sep">·</span>
-                                <t t-out="line.route or '整机装配工艺'"/>
+                                <t t-out="this.line.route or '整机装配工艺'"/>
                             </div>
                         </div>
                     </div>
                     <div class="o_al3d_live">
                         <span class="o_al3d_dot"/>
                         <span>Live</span>
-                        <span t-out="state.countdown"/>s
+                        <span t-out="this.state.countdown"/>s
                     </div>
-                    <button type="button" class="o_al3d_btn" t-on-click="resetView">复位视角</button>
-                    <button type="button" class="o_al3d_btn" t-on-click="toggleAutoRefresh">
-                        <t t-if="state.autoRefresh">暂停刷新</t>
+                    <button type="button" class="o_al3d_btn" t-on-click="this.resetView">复位视角</button>
+                    <button type="button" class="o_al3d_btn" t-on-click="this.toggleAutoRefresh">
+                        <t t-if="this.state.autoRefresh">暂停刷新</t>
                         <t t-else="">自动刷新</t>
                     </button>
-                    <button type="button" class="o_al3d_btn o_al3d_btn_primary" t-on-click="manualRefresh">刷新</button>
+                    <button type="button" class="o_al3d_btn o_al3d_btn_primary" t-on-click="this.manualRefresh">刷新</button>
                     <div class="o_al3d_user">
-                        <span class="o_al3d_avatar" t-out="user.initial or '?'"/>
+                        <span class="o_al3d_avatar" t-out="this.user.initial or '?'"/>
                         <div>
-                            <div class="o_al3d_uname" t-out="user.name or '—'"/>
-                            <div class="o_al3d_urole" t-out="user.role or ''"/>
+                            <div class="o_al3d_uname" t-out="this.user.name or '—'"/>
+                            <div class="o_al3d_urole" t-out="this.user.role or ''"/>
                         </div>
                     </div>
                 </div>
@@ -47,9 +47,9 @@
 
             <!-- KPI -->
             <div class="o_al3d_kpis">
-                <t t-foreach="kpis" t-as="kpi" t-key="kpi.id">
+                <t t-foreach="this.kpis" t-as="kpi" t-key="kpi.id">
                     <div class="o_al3d_card o_al3d_kpi">
-                        <div t-if="kpi.donut" class="o_al3d_donut" t-att-style="donutStyle(kpi.value)">
+                        <div t-if="kpi.donut" class="o_al3d_donut" t-att-style="this.donutStyle(kpi.value)">
                             <span t-out="kpi.value + '%'"/>
                         </div>
                         <div t-else="" t-attf-class="o_al3d_kico o_al3d_kico_#{kpi.icon}"/>
@@ -66,31 +66,31 @@
             </div>
 
             <!-- 右侧：在线产品 + 工区实时 -->
-            <aside class="o_al3d_card o_al3d_product" t-if="product">
+            <aside class="o_al3d_card o_al3d_product" t-if="this.product">
                 <div class="o_al3d_ptitle">
                     <span class="o_al3d_pico"/>
                     <span>工区实时</span>
-                    <b t-out="shiftLabel"/>
+                    <b t-out="this.shiftLabel"/>
                 </div>
 
                 <div class="o_al3d_snline">
                     <div class="o_al3d_snmain">
                         <span>在线产品</span>
-                        <b t-out="product.sn"/>
+                        <b t-out="this.product.sn"/>
                     </div>
                     <div>
                         <span>机型</span>
-                        <em t-out="product.model"/>
+                        <em t-out="this.product.model"/>
                     </div>
                     <div>
                         <span>工单</span>
-                        <em t-out="product.workorder"/>
+                        <em t-out="this.product.workorder"/>
                     </div>
                 </div>
 
                 <div class="o_al3d_alist">
-                    <t t-foreach="areas" t-as="a" t-key="a.code">
-                        <div t-att-class="areaClass(a)">
+                    <t t-foreach="this.areas" t-as="a" t-key="a.code">
+                        <div t-att-class="this.areaClass(a)">
                             <div class="o_al3d_arow1">
                                 <span class="o_al3d_acode" t-out="a.op"/>
                                 <span class="o_al3d_aname" t-out="a.name"/>
@@ -101,7 +101,7 @@
                                 <b t-out="a.active + ' / ' + a.capacity"/>
                             </div>
                             <div class="o_al3d_sbar">
-                                <div t-att-style="barStyle(a.occupancy)"/>
+                                <div t-att-style="this.barStyle(a.occupancy)"/>
                             </div>
                             <div class="o_al3d_afoot">
                                 <span t-out="'良率 ' + a.yield + '% · 节拍 ' + a.cycle + 's'"/>
@@ -120,9 +120,9 @@
                         <div>
                             <div class="o_al3d_fname">工艺流向 · 装配 → 耐压 → 初调 → 复检1 → 复检2 → 参数设置 → 包装</div>
                             <div class="o_al3d_fsub">
-                                <t t-out="areas.length"/> 个工区 ·
-                                <t t-out="capacityTotal"/> 个表位 ·
-                                在测 <t t-out="activeTotal"/> 台
+                                <t t-out="this.areas.length"/> 个工区 ·
+                                <t t-out="this.capacityTotal"/> 个表位 ·
+                                在测 <t t-out="this.activeTotal"/> 台
                             </div>
                         </div>
                         <div class="o_al3d_legend">
@@ -133,8 +133,8 @@
                         </div>
                     </div>
                     <div class="o_al3d_track">
-                        <t t-foreach="areas" t-as="st" t-key="st.code">
-                            <div t-att-class="stationClass(st)">
+                        <t t-foreach="this.areas" t-as="st" t-key="st.code">
+                            <div t-att-class="this.stationClass(st)">
                                 <div class="o_al3d_shead">
                                     <span class="o_al3d_scode" t-out="st.op"/>
                                     <em class="o_al3d_sbadge" t-out="st.statusLabel"/>
@@ -155,7 +155,7 @@
                                     </div>
                                 </div>
                                 <div class="o_al3d_sbar">
-                                    <div t-att-style="barStyle(st.occupancy)"/>
+                                    <div t-att-style="this.barStyle(st.occupancy)"/>
                                 </div>
                                 <div class="o_al3d_sfoot">
                                     <span t-out="'在位 ' + st.occupancy + '%'"/>
@@ -167,9 +167,9 @@
                 </div>
             </footer>
 
-            <div class="o_al3d_source" t-out="sourceLabel"/>
-            <div class="o_al3d_mask" t-if="state.loading">数据加载中…</div>
-            <div class="o_al3d_fault" t-if="state.error" t-out="state.error"/>
+            <div class="o_al3d_source" t-out="this.sourceLabel"/>
+            <div class="o_al3d_mask" t-if="this.state.loading">数据加载中…</div>
+            <div class="o_al3d_fault" t-if="this.state.error" t-out="this.state.error"/>
         </div>
     </t>
 

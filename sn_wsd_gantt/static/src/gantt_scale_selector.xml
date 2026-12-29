@@ -10,11 +10,11 @@
             <attribute name="menuClass">'o_gantt_scale_selector_menu'</attribute>
         </xpath>
         <xpath expr="//Dropdown/button[hasclass('scale_button_selection')]/t" position="replace">
-            <t t-if="props.currentScale === 'custom'">
+            <t t-if="this.props.currentScale === 'custom'">
                 <div class="d-inline-flex gap-1 align-items-center">
-                    <t t-esc="props.scales[props.currentScale].from_date"/>
+                    <t t-esc="this.props.scales[this.props.currentScale].from_date"/>
                     <i class="oi" data-icon="east"/>
-                    <t t-esc="props.scales[props.currentScale].to_date"/>
+                    <t t-esc="this.props.scales[this.props.currentScale].to_date"/>
                 </div>
             </t>
             <t t-else="">$0</t>
@@ -27,12 +27,12 @@
                     closingMode="'none'"
                 >
                     <div class="d-flex align-items-center gap-1">
-                        <span class="o_gantt_picker o_input cursor-pointer px-1" t-ref="start-picker" t-on-click="() => this.startPicker.open()">
-                            <t t-esc="getFormattedDate(pickerValues.startDate)"/>
+                        <span class="o_gantt_picker o_input cursor-pointer px-1" t-custom-ref="start-picker" t-on-click="() => this.startPicker.open()">
+                            <t t-esc="this.getFormattedDate(this.pickerValues.startDate)"/>
                         </span>
                         <i class="oi" data-icon="east"/>
-                        <span class="o_gantt_picker o_input cursor-pointer px-1" t-ref="stop-picker" t-on-click="() => this.stopPicker.open()">
-                            <t t-esc="getFormattedDate(pickerValues.stopDate)"/>
+                        <span class="o_gantt_picker o_input cursor-pointer px-1" t-custom-ref="stop-picker" t-on-click="() => this.stopPicker.open()">
+                            <t t-esc="this.getFormattedDate(this.pickerValues.stopDate)"/>
                         </span>
                         <button class="btn btn-sm btn-primary ms-1" t-on-click="() => this.onApply()">Apply</button>
                     </div>

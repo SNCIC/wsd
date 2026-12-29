@@ -2,7 +2,7 @@
 
 import { browser } from "@web/core/browser/browser";
 import { _t } from "@web/core/l10n/translation";
-import { Component, onWillDestroy, onWillStart, useState } from "@odoo/owl";
+import { Component, onWillDestroy, onWillStart, proxy } from "@odoo/owl";
 import { useService } from "@web/core/utils/hooks";
 import {
     formatValueLabel,
@@ -47,7 +47,7 @@ export class ColumnFilterPanel extends Component {
         // searches.
         this.loadToken = 0;
         const filter = this.props.filter || {};
-        this.state = useState({
+        this.state = proxy({
             mode: filter.mode === "exclude" ? "exclude" : "include",
             selected: [...(filter.values || [])],
             valueLabels: { ...(filter.valueLabels || {}) },

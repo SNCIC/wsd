@@ -1,4 +1,4 @@
-import { onWillUnmount, status, useComponent, useEffect, useEnv } from "@odoo/owl";
+import { onWillUnmount, status } from "@odoo/owl";
 import { getEndOfLocalWeek, getStartOfLocalWeek } from "@web/core/l10n/dates";
 import { makePopover, usePopover } from "@web/core/popover/popover_hook";
 import { makeDraggableHook } from "@web/core/utils/draggable_hook_builder_owl";
@@ -7,6 +7,7 @@ import { clamp } from "@web/core/utils/numbers";
 import { isObject, pick, shallowEqual } from "@web/core/utils/objects";
 import { closest as getClosest } from "@web/core/utils/ui";
 import { GanttPopoverInDialog } from "./gantt_popover_in_dialog";
+import { useComponent, useEnv, useLayoutEffect } from "@web/owl2/utils";
 
 const { DateTime } = luxon;
 
@@ -227,7 +228,7 @@ export function useMultiHover({ ref, selector, exception, related, className }) 
     const classList = className.split(/\s+/g);
     const classedEls = new Set();
 
-    useEffect(
+    useLayoutEffect(
         (...targets) => {
             if (targets.length) {
                 for (const target of targets) {

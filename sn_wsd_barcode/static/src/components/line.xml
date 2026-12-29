@@ -4,36 +4,36 @@
     <t t-name="sn_wsd_barcode.LineTitle">
         <div class="d-flex justify-content-between align-items-start">
             <div class="o_barcode_line_title">
-                <div t-if="line.product_id.default_code or line.product_id.code"
+                <div t-if="this.line.product_id.default_code or this.line.product_id.code"
                     class="o_product_ref fs-2">
-                    <span t-if="line.product_id.default_code"
+                    <span t-if="this.line.product_id.default_code"
                         class="o_product_code font-monospace"
-                        t-esc="line.product_id.default_code"/>
-                    <span t-if="line.product_id.code != line.product_id.default_code"
+                        t-out="this.line.product_id.default_code"/>
+                    <span t-if="this.line.product_id.code != this.line.product_id.default_code"
                         class="o_partner_code ms-1 text-muted"
-                        t-esc="line.product_id.code"/>
+                        t-out="this.line.product_id.code"/>
                 </div>
-                <div class="o_product_label small" t-esc="line.product_id.display_name"/>
-                <div t-if="line.product_id.material_specification"
+                <div class="o_product_label small" t-out="this.line.product_id.display_name"/>
+                <div t-if="this.line.product_id.material_specification"
                     name="material_specification"
                     class="text-muted o_sn_wsd_barcode_line_description"
-                    t-out="line.product_id.material_specification"/>
+                    t-out="this.line.product_id.material_specification"/>
             </div>
-            <t t-if="upperButtons !== false" t-call="{{upperButtons || 'sn_wsd_barcode.LineUpperButtons'}}"/>
+            <t t-if="this.upperButtons !== false" t-call="{{this.upperButtons || 'sn_wsd_barcode.LineUpperButtons'}}"/>
         </div>
     </t>
 
     <t t-name="sn_wsd_barcode.LineUpperButtons">
         <div class="d-flex flex-nowrap gap-2 mb-1">
-            <button class="o_line_button o_picture p-0 btn" t-if="imageSource"
-                t-attf-class="btn-{{isSelected || isComplete ? 'light' : 'secondary'}}"
-                t-on-click="onClickImage">
-                <img loading="lazy" t-att-src="imageSource"/>
+            <button class="o_line_button o_picture p-0 btn" t-if="this.imageSource"
+                t-attf-class="btn-{{this.isSelected || this.isComplete ? 'light' : 'secondary'}}"
+                t-on-click="this.onClickImage">
+                <img loading="lazy" t-att-src="this.imageSource"/>
             </button>
-            <button t-if="!displayToggleBtn" class="o_line_button o_edit btn"
+            <button t-if="!this.displayToggleBtn" class="o_line_button o_edit btn"
                     t-on-click="() => this.props.editLine(this.line)"
-                    t-attf-class="btn-{{isSelected || isComplete ? 'light' : 'secondary'}}"
-                    t-att-disabled="!this.env.model.lineCanBeEdited(line)">
+                    t-attf-class="btn-{{this.isSelected || this.isComplete ? 'light' : 'secondary'}}"
+                    t-att-disabled="!this.env.model.lineCanBeEdited(this.line)">
                 <i class="oi oi-lg oi-filled" data-icon="edit" role="img"/>
             </button>
         </div>
@@ -42,43 +42,43 @@
     <t t-name="sn_wsd_barcode.LineQuantity">
         <div class="d-flex justify-content-between align-items-end">
             <div name="quantity">
-                <span class="o_packaging text-muted" t-if="line.packaging_uom_id &amp;&amp; line.packaging_uom_id.id !== line.product_uom_id.id">
-                    Packaging: <span t-esc="line.packaging_uom_qty"/> <span t-esc="line.packaging_uom_id.name"/>
+                <span class="o_packaging text-muted" t-if="this.line.packaging_uom_id &amp;&amp; this.line.packaging_uom_id.id !== this.line.product_uom_id.id">
+                    Packaging: <span t-out="this.line.packaging_uom_qty"/> <span t-out="this.line.packaging_uom_id.name"/>
                 </span>
                 <br/>
                 <span t-attf-class="o_barcode_scanner_qty font-monospace fs-1">
                     <span class="qty-done"
                         t-attf-class="
-                            {{nextExpected === 'quantity' &amp;&amp; qtyDone ? 'o_flash' : ''}}
-                            {{qtyDemand &amp;&amp; qtyDone == 0 ? env.model.zeroQtyClass(line) : ''}}
-                            {{qtyDemand &amp;&amp; qtyDone &amp;&amp; qtyDone == qtyDemand ? 'text-success' : ''}}"
-                        t-out="env.model.IsNotSet(line) ? '?' : qtyDone"/>
-                    <span t-if="env.model.displayLineQtyDemand(line)" t-out="'/' + qtyDemand"/>
+                            {{this.nextExpected === 'quantity' &amp;&amp; this.qtyDone ? 'o_flash' : ''}}
+                            {{this.qtyDemand &amp;&amp; this.qtyDone == 0 ? this.env.model.zeroQtyClass(this.line) : ''}}
+                            {{this.qtyDemand &amp;&amp; this.qtyDone &amp;&amp; this.qtyDone == this.qtyDemand ? 'text-success' : ''}}"
+                        t-out="this.env.model.IsNotSet(this.line) ? '?' : this.qtyDone"/>
+                    <span t-if="this.env.model.displayLineQtyDemand(this.line)" t-out="'/' + this.qtyDemand"/>
                 </span>
-                <small t-if="props.displayUOM" class="o_line_uom ms-1"
-                    t-out="props.line.product_uom_id.name"/>
+                <small t-if="this.props.displayUOM" class="o_line_uom ms-1"
+                    t-out="this.props.line.product_uom_id.name"/>
             </div>
-            <t t-if="lowerButtons !== false" t-call="{{lowerButtons || 'sn_wsd_barcode.LineLowerButtons'}}"/>
+            <t t-if="this.lowerButtons !== false" t-call="{{this.lowerButtons || 'sn_wsd_barcode.LineLowerButtons'}}"/>
         </div>
     </t>
 
     <t t-name="sn_wsd_barcode.LineLowerButtons">
-        <div t-if="displayToggleBtn">
-            <button t-on-click="toggleSublines"
+        <div t-if="this.displayToggleBtn">
+            <button t-on-click="this.toggleSublines"
                 class="o_line_button o_toggle_sublines btn btn-secondary ms-2">
-                <i t-att-class="'fa fa-2x fa-angle-' + (opened ? 'up' : 'down')"/>
+                <i t-att-class="'fa fa-2x fa-angle-' + (this.opened ? 'up' : 'down')"/>
             </button>
         </div>
         <div t-else="" class="d-flex flex-nowrap gap-2">
             <!-- Workaround: empty button use to set the container height and avoid flickering when real buttons are rendered -->
             <button class="o_line_button btn px-0" style="min-width:0"/>
 
-            <button t-if="isSelected &amp;&amp; env.model.toggleAsCounted" t-on-click="toggleAsCounted"
-                    t-attf-class="o_line_button btn btn-{{quantityIsSet ? 'warning o_unset' : 'danger o_count_zero'}}">
-                <span t-if="quantityIsSet" class="oi oi-lg" data-icon="question_mark"/>
+            <button t-if="this.isSelected &amp;&amp; this.env.model.toggleAsCounted" t-on-click="this.toggleAsCounted"
+                    t-attf-class="o_line_button btn btn-{{this.quantityIsSet ? 'warning o_unset' : 'danger o_count_zero'}}">
+                <span t-if="this.quantityIsSet" class="oi oi-lg" data-icon="question_mark"/>
                 <span t-else="">0</span>
             </button>
-            <input t-if="isSelected &amp;&amp; !isPackage &amp;&amp; this.env.model.lineCanBeEdited(line)"
+            <input t-if="this.isSelected &amp;&amp; !this.isPackage &amp;&amp; this.env.model.lineCanBeEdited(this.line)"
                    class="o_line_quantity_input form-control"
                    type="number"
                    min="0"
@@ -86,40 +86,40 @@
                    value=""
                    placeholder="Quantity"
                    t-on-click.stop=""
-                   t-on-change="onQuantityChange"
+                   t-on-change="this.onQuantityChange"
                    aria-label="Quantity"/>
-            <button t-if="displayDeleteButton" name="deleteButton"
-                    t-on-click="delete"
-                    t-att-disabled="!this.env.model.lineCanBeEdited(line)"
+            <button t-if="this.displayDeleteButton" name="deleteButton"
+                    t-on-click="this.delete"
+                    t-att-disabled="!this.env.model.lineCanBeEdited(this.line)"
                     class="o_line_button o_delete_line btn btn-danger">
                 <span class="oi oi-lg oi-filled" data-icon="delete"/>
             </button>
-            <button t-if="displayCompletePackageButton" name="completePackageButton"
+            <button t-if="this.displayCompletePackageButton" name="completePackageButton"
                     t-on-click="() => this.completePackage()"
-                    t-att-disabled="!this.env.model.lineCanBeEdited(line)"
-                    t-attf-class="o_line_button btn btn-{{isComplete ? 'success' : 'light'}}">
+                    t-att-disabled="!this.env.model.lineCanBeEdited(this.line)"
+                    t-attf-class="o_line_button btn btn-{{this.isComplete ? 'success' : 'light'}}">
                 <span class="oi f-lg" data-icon="check"/>
             </button>
         </div>
     </t>
 
     <t t-name="sn_wsd_barcode.LineOwner">
-        <div t-if="line.owner_id">
+        <div t-if="this.line.owner_id">
             <i class="oi oi-fw" data-icon="person"/>
-            <small class="o_line_owner" t-esc="line.owner_id.display_name"/>
+            <small class="o_line_owner" t-out="this.line.owner_id.display_name"/>
         </div>
     </t>
 
     <t t-name="sn_wsd_barcode.LineLot">
-        <div t-if="isTracked" class="o_line_tracking_number d-flex justify-content-between align-items-center">
+        <div t-if="this.isTracked" class="o_line_tracking_number d-flex justify-content-between align-items-center">
             <div name="lot">
-                <i class="oi oi-fw" data-icon="barcode" t-attf-class="{{nextExpected === 'lot' ? 'o_next_expected' : ''}}"/>
-                <span class="o_line_lot_name ms-1" t-esc="lotName"/>
+                <i class="oi oi-fw" data-icon="barcode" t-attf-class="{{this.nextExpected === 'lot' ? 'o_next_expected' : ''}}"/>
+                <span class="o_line_lot_name ms-1" t-out="this.lotName"/>
             </div>
-            <div t-if="props.subline" class="mb-1">
-                <button t-if="!displayToggleBtn" class="o_line_button o_edit btn btn-secondary ms-2"
+            <div t-if="this.props.subline" class="mb-1">
+                <button t-if="!this.displayToggleBtn" class="o_line_button o_edit btn btn-secondary ms-2"
                         t-on-click="() => this.props.editLine(this.line)"
-                        t-att-disabled="!this.env.model.lineCanBeEdited(line)">
+                        t-att-disabled="!this.env.model.lineCanBeEdited(this.line)">
                     <i class="oi oi-lg oi-filled" data-icon="edit"/>
                 </button>
             </div>
@@ -127,38 +127,38 @@
     </t>
 
     <t t-name="sn_wsd_barcode.LineDestinationLocation">
-        <div name="destination_location" t-if="displayDestinationLocation"
+        <div name="destination_location" t-if="this.displayDestinationLocation"
              title="Destination Location" class="text-muted"
-             t-att-class="line.location_dest_id.usage != 'internal' ? 'text-danger' : ''">
+             t-att-class="this.line.location_dest_id.usage != 'internal' ? 'text-danger' : ''">
             <i class="oi oi-fw" data-icon="login"/>
             <span class="o_line_destination_location fst-italic">
-                <t t-esc="destinationLocationPath"/>
-                <i t-esc="line.location_dest_id.name"
+                <t t-out="this.destinationLocationPath"/>
+                <i t-out="this.line.location_dest_id.name"
                    t-attf-class="
-                    {{env.model.lastScanned.destLocation &amp;&amp; env.model.lastScanned.destLocation.id == line.location_dest_id.id ? 'fw-bold' : ''}}
-                    {{line.location_dest_id.usage != 'internal' ? 'text-danger' : ''}}"/>
+                    {{this.env.model.lastScanned.destLocation &amp;&amp; this.env.model.lastScanned.destLocation.id == this.line.location_dest_id.id ? 'fw-bold' : ''}}
+                    {{this.line.location_dest_id.usage != 'internal' ? 'text-danger' : ''}}"/>
             </span>
         </div>
     </t>
 
 <!-- Line's template -->
     <t t-name="sn_wsd_barcode.LineComponent">
-        <div t-on-click="select"
+        <div t-on-click="this.select"
             class="o_barcode_line list-group-item d-flex flex-row flex-nowrap"
-            t-att-data-virtual-id="line.virtual_id" t-attf-class="{{componentClasses}}"
-            t-att-data-barcode="line.product_id.barcode">
+            t-att-data-virtual-id="this.line.virtual_id" t-attf-class="{{this.componentClasses}}"
+            t-att-data-barcode="this.line.product_id.barcode">
             <div class="o_barcode_line_details flex-grow-1 flex-column flex-nowrap">
                 <!-- Hides product's name if it's a subline, as it is already on the parent line. -->
-                <t t-if="!props.subline" t-call="sn_wsd_barcode.LineTitle"/>
+                <t t-if="!this.props.subline" t-call="sn_wsd_barcode.LineTitle"/>
                 <t t-call="sn_wsd_barcode.LineLot"/>
                 <t t-call="sn_wsd_barcode.LineOwner"/>
                 <t t-call="sn_wsd_barcode.LineDestinationLocation"/>
                 <t t-call="sn_wsd_barcode.LineQuantity"/>
-                <div t-if="line.package_id || line.result_package_id" name="package">
+                <div t-if="this.line.package_id || this.line.result_package_id" name="package">
                     <i class="oi oi-fw" data-icon="archive"/>
-                    <span t-if="line.package_id" class="package" t-esc="packageLabel"/>
-                    <i t-if="displayResultPackage" class="oi mx-1" data-icon="east"/>
-                    <span t-if="line.result_package_id" class="result-package" t-esc="resultPackageLabel"/>
+                    <span t-if="this.line.package_id" class="package" t-out="this.packageLabel"/>
+                    <i t-if="this.displayResultPackage" class="oi mx-1" data-icon="east"/>
+                    <span t-if="this.line.result_package_id" class="result-package" t-out="this.resultPackageLabel"/>
                 </div>
             </div>
         </div>

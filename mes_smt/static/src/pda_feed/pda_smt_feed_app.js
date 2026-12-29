@@ -1,9 +1,10 @@
-import { Component, onMounted, onWillStart, useRef, useState } from "@odoo/owl";
+import { Component, onMounted, onWillStart, proxy } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { Mutex } from "@web/core/utils/concurrency";
 import { useService } from "@web/core/utils/hooks";
 import { playPdaBeep } from "@mes_core/pda_workbench/pda_audio";
+import { useRef } from "@web/owl2/utils";
 
 export class MesPdaSmtFeedApp extends Component {
     static template = "mes_smt.PdaSmtFeedApp";
@@ -20,7 +21,7 @@ export class MesPdaSmtFeedApp extends Component {
         this.slotInputRef = useRef("slotInputRef");
         this.lotInputRef = useRef("lotInputRef");
 
-        this.state = useState({
+        this.state = proxy({
             feedMode: "reel",
             mos: [],
             workcenters: [],

@@ -1,7 +1,8 @@
 /** @odoo-module **/
 
-import { Component, onWillStart, useState } from "@odoo/owl";
+import { Component, onWillStart, proxy, usePlugin } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
+import { NotificationPlugin } from "@web/core/notifications/notification_plugin";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { Layout } from "@web/search/layout";
@@ -14,9 +15,9 @@ export class SnIqcSamplingMatrixAction extends Component {
 
     setup() {
         this.orm = useService("orm");
-        this.notification = useService("notification");
+        this.notification = usePlugin(NotificationPlugin);
         this.env.config.setDisplayName(this.props.action.name || _t("AQL Sampling Matrix"));
-        this.state = useState({
+        this.state = proxy({
             loading: true,
             saving: false,
             dirty: false,

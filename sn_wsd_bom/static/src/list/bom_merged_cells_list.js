@@ -1,5 +1,5 @@
-import { onWillRender } from "@odoo/owl";
 import { registry } from "@web/core/registry";
+import { onWillRender } from "@web/owl2/utils";
 import { ListRenderer } from "@web/views/list/list_renderer";
 import { listView } from "@web/views/list/list_view";
 

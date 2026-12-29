@@ -2,45 +2,45 @@
 <templates xml:space="preserve">
 
     <t t-name="sn_wsd_base.ImageViewerDialog">
-        <Dialog title="props.title" size="'xl'" footer="true" withBodyPadding="false"
+        <Dialog title="this.props.title" size="'xl'" footer="true" withBodyPadding="false"
                 contentClass="'o_sn_image_viewer_dialog'">
             <div class="o_sn_iv_stage"
-                 t-on-wheel="onWheel"
-                 t-on-pointerdown="onPointerDown"
-                 t-on-pointermove="onPointerMove"
-                 t-on-pointerup="onPointerUp"
-                 t-on-pointercancel="onPointerUp"
-                 t-on-dblclick="onDoubleClick">
+                 t-on-wheel="this.onWheel"
+                 t-on-pointerdown="this.onPointerDown"
+                 t-on-pointermove="this.onPointerMove"
+                 t-on-pointerup="this.onPointerUp"
+                 t-on-pointercancel="this.onPointerUp"
+                 t-on-dblclick="this.onDoubleClick">
                 <img class="o_sn_iv_image" draggable="false"
-                     t-att-src="props.url" t-att-alt="props.title" t-att-style="imageStyle"/>
+                     t-att-src="this.props.url" t-att-alt="this.props.title" t-att-style="this.imageStyle"/>
             </div>
             <t t-set-slot="footer">
                 <div class="o_sn_iv_toolbar d-flex align-items-center justify-content-center gap-1 w-100">
                     <button type="button" class="btn btn-link px-2" aria-label="Zoom out"
-                            t-att-title="labels.zoomOut" t-on-click="onZoomOut">
+                            t-att-title="this.labels.zoomOut" t-on-click="this.onZoomOut">
                         <i class="oi" data-icon="remove"/>
                     </button>
-                    <span class="o_sn_iv_percent small text-nowrap" t-esc="zoomPercent + ' %'"/>
+                    <span class="o_sn_iv_percent small text-nowrap" t-out="this.zoomPercent + ' %'"/>
                     <input type="range" class="form-range o_sn_iv_range" min="20" max="400"
-                           step="5" aria-label="Zoom" t-att-value="zoomPercent"
-                           t-on-input="onScaleInput"/>
+                           step="5" aria-label="Zoom" t-att-value="this.zoomPercent"
+                           t-on-input="this.onScaleInput"/>
                     <button type="button" class="btn btn-link px-2" aria-label="Zoom in"
-                            t-att-title="labels.zoomIn" t-on-click="onZoomIn">
+                            t-att-title="this.labels.zoomIn" t-on-click="this.onZoomIn">
                         <i class="oi" data-icon="add"/>
                     </button>
                     <span class="o_sn_iv_separator"/>
                     <button type="button" class="btn btn-link px-2" aria-label="Reset"
-                            t-att-title="labels.reset" t-on-click="onReset">
+                            t-att-title="this.labels.reset" t-on-click="this.onReset">
                         <span class="small fw-bold">1:1</span>
                     </button>
                     <button type="button" class="btn btn-link px-2 fs-5" aria-label="Rotate left"
-                            t-att-title="labels.rotateLeft" t-on-click="onRotateLeft">&#8634;</button>
+                            t-att-title="this.labels.rotateLeft" t-on-click="this.onRotateLeft">&#8634;</button>
                     <button type="button" class="btn btn-link px-2 fs-5" aria-label="Rotate right"
-                            t-att-title="labels.rotateRight" t-on-click="onRotateRight">&#8635;</button>
+                            t-att-title="this.labels.rotateRight" t-on-click="this.onRotateRight">&#8635;</button>
                     <span class="o_sn_iv_separator"/>
                     <a class="btn btn-link px-2" aria-label="Download"
-                       t-att-title="labels.download" t-att-href="props.url"
-                       t-att-download="props.filename">
+                       t-att-title="this.labels.download" t-att-href="this.props.url"
+                       t-att-download="this.props.filename">
                         <i class="oi" data-icon="south"/>
                     </a>
                 </div>

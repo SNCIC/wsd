@@ -1,7 +1,8 @@
 /** @odoo-module */
 
-import { Component, onMounted, onWillDestroy, onWillStart, useRef, useState } from "@odoo/owl";
+import { Component, onMounted, onWillDestroy, onWillStart, proxy } from "@odoo/owl";
 import { registry } from "@web/core/registry";
+import { useRef } from "@web/owl2/utils";
 import { Layout } from "@web/search/layout";
 import { loadBundle } from "@web/core/assets";
 import { useService } from "@web/core/utils/hooks";
@@ -19,7 +20,7 @@ export class SnWsdOrderFlowScreenAction extends Component {
         this.orm = useService("orm");
         this.gaugeCanvasRef = useRef("gaugeCanvas");
         this.stationCanvasRef = useRef("stationCanvas");
-        this.state = useState({
+        this.state = proxy({
             loading: true,
             data: null,
             autoRefresh: false,

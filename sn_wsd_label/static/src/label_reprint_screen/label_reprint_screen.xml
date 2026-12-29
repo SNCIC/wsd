@@ -8,26 +8,26 @@
             <header class="o_sn_label_reprint_contextbar">
                 <div class="o_sn_label_reprint_contextbar_top">
                     <i class="oi me-2" data-icon="print"/>
-                    <div class="o_sn_label_reprint_title" t-out="title"/>
+                    <div class="o_sn_label_reprint_title" t-out="this.title"/>
                 </div>
                 <nav class="o_sn_label_reprint_tabs" role="tablist">
                     <button type="button" role="tab"
                             class="o_sn_label_reprint_tab"
-                            t-att-class="{'is-active': state.activeTab === 'lookup'}"
-                            t-att-aria-selected="state.activeTab === 'lookup' ? 'true' : 'false'"
+                            t-att-class="{'is-active': this.state.activeTab === 'lookup'}"
+                            t-att-aria-selected="this.state.activeTab === 'lookup' ? 'true' : 'false'"
                             t-on-click="() => this.switchTab('lookup')"
-                            t-att-disabled="busy ? 'disabled' : null">
+                            t-att-disabled="this.busy ? 'disabled' : null">
                         <i class="oi me-1" data-icon="search"/>
-                        <span t-out="tabLookupLabel"/>
+                        <span t-out="this.tabLookupLabel"/>
                     </button>
                     <button type="button" role="tab"
                             class="o_sn_label_reprint_tab"
-                            t-att-class="{'is-active': state.activeTab === 'logs'}"
-                            t-att-aria-selected="state.activeTab === 'logs' ? 'true' : 'false'"
+                            t-att-class="{'is-active': this.state.activeTab === 'logs'}"
+                            t-att-aria-selected="this.state.activeTab === 'logs' ? 'true' : 'false'"
                             t-on-click="() => this.switchTab('logs')"
-                            t-att-disabled="busy ? 'disabled' : null">
+                            t-att-disabled="this.busy ? 'disabled' : null">
                         <i class="oi me-1" data-icon="history"/>
-                        <span t-out="tabLogsLabel"/>
+                        <span t-out="this.tabLogsLabel"/>
                     </button>
                 </nav>
             </header>
@@ -35,49 +35,49 @@
             <main class="o_sn_label_reprint_body flex-grow-1 overflow-auto">
 
                 <!-- 反馈条 -->
-                <div t-if="state.message"
+                <div t-if="this.state.message"
                      class="o_sn_label_reprint_feedback"
-                     t-attf-class="o_sn_label_reprint_feedback is-{{state.messageType || 'info'}}">
-                    <t t-out="state.message"/>
+                     t-attf-class="o_sn_label_reprint_feedback is-{{this.state.messageType || 'info'}}">
+                    <t t-out="this.state.message"/>
                 </div>
 
                 <!-- ==================== TAB 1: 无码查盘 ==================== -->
-                <t t-if="state.activeTab === 'lookup'">
+                <t t-if="this.state.activeTab === 'lookup'">
                     <section class="o_sn_label_reprint_card">
-                        <label class="form-label" for="sn_label_reprint_query" t-out="queryInputLabel"/>
-                        <form t-on-submit="submitQuery">
+                        <label class="form-label" for="sn_label_reprint_query" t-out="this.queryInputLabel"/>
+                        <form t-on-submit="this.submitQuery">
                             <div class="o_sn_label_reprint_input_row">
                                 <input t-ref="queryInput" id="sn_label_reprint_query"
-                                       t-model="state.query"
-                                       t-att-placeholder="queryInputPlaceholder"
+                                       t-custom-model="this.state.query"
+                                       t-att-placeholder="this.queryInputPlaceholder"
                                        class="form-control o_sn_label_reprint_input"
-                                       t-att-disabled="busy ? 'disabled' : null"/>
+                                       t-att-disabled="this.busy ? 'disabled' : null"/>
                                 <button type="submit"
                                         class="btn btn-primary o_sn_label_reprint_action_btn"
-                                        t-out="findLabel"
-                                        t-att-disabled="busy ? 'disabled' : null"/>
+                                        t-out="this.findLabel"
+                                        t-att-disabled="this.busy ? 'disabled' : null"/>
                             </div>
                         </form>
                     </section>
 
-                    <section t-if="state.lines.length" class="o_sn_label_reprint_card o_sn_label_reprint_list_card">
+                    <section t-if="this.state.lines.length" class="o_sn_label_reprint_card o_sn_label_reprint_list_card">
                         <div class="o_sn_label_reprint_list_header">
-                            <span class="o_sn_label_reprint_summary" t-out="resultCountText()"/>
+                            <span class="o_sn_label_reprint_summary" t-out="this.resultCountText()"/>
                         </div>
                         <div class="o_sn_label_reprint_lines">
-                            <t t-foreach="state.lines" t-as="line" t-key="line.lot_id">
+                            <t t-foreach="this.state.lines" t-as="line" t-key="line.lot_id">
                                 <button type="button"
                                         class="o_sn_label_reprint_line"
-                                        t-att-class="{'is-selected': line.lot_id === state.selectedLotId}"
+                                        t-att-class="{'is-selected': line.lot_id === this.state.selectedLotId}"
                                         t-on-click="() => this.selectLine(line)"
-                                        t-att-disabled="busy ? 'disabled' : null">
+                                        t-att-disabled="this.busy ? 'disabled' : null">
                                     <div class="o_sn_label_reprint_line_top">
-                                        <i t-if="line.lot_id === state.selectedLotId"
+                                        <i t-if="line.lot_id === this.state.selectedLotId"
                                            class="oi oi-filled o_sn_label_reprint_line_check" data-icon="check_circle"/>
                                         <span class="o_sn_label_reprint_lot_name" t-out="line.lot_name"/>
                                         <span t-if="line.print_count"
                                               class="badge o_sn_label_reprint_printed_badge"
-                                              t-out="printCountText(line)"/>
+                                              t-out="this.printCountText(line)"/>
                                     </div>
                                     <div class="o_sn_label_reprint_product">
                                         <span t-if="line.product_code" class="o_sn_label_reprint_code" t-out="line.product_code"/>
@@ -85,10 +85,10 @@
                                     </div>
                                     <div class="o_sn_label_reprint_meta">
                                         <span class="o_sn_label_reprint_qty">
-                                            <t t-out="qtyLabel"/>: <strong t-out="line.qty"/>
+                                            <t t-out="this.qtyLabel"/>: <strong t-out="line.qty"/>
                                         </span>
                                         <span t-if="line.locations" class="o_sn_label_reprint_loc">
-                                            <t t-out="locationsLabel"/>: <t t-out="line.locations"/>
+                                            <t t-out="this.locationsLabel"/>: <t t-out="line.locations"/>
                                         </span>
                                     </div>
                                 </button>
@@ -100,55 +100,55 @@
                 <!-- ==================== TAB 2: 打印日志 ==================== -->
                 <t t-else="">
                     <section class="o_sn_label_reprint_card">
-                        <label class="form-label" for="sn_label_reprint_log_query" t-out="logQueryLabel"/>
-                        <form t-on-submit="submitLogQuery">
+                        <label class="form-label" for="sn_label_reprint_log_query" t-out="this.logQueryLabel"/>
+                        <form t-on-submit="this.submitLogQuery">
                             <div class="o_sn_label_reprint_input_row">
                                 <input t-ref="logQueryInput" id="sn_label_reprint_log_query"
-                                       t-model="state.logQuery"
-                                       t-att-placeholder="logQueryPlaceholder"
+                                       t-custom-model="this.state.logQuery"
+                                       t-att-placeholder="this.logQueryPlaceholder"
                                        class="form-control o_sn_label_reprint_input"
-                                       t-att-disabled="busy ? 'disabled' : null"/>
+                                       t-att-disabled="this.busy ? 'disabled' : null"/>
                                 <button type="submit"
                                         class="btn btn-primary o_sn_label_reprint_action_btn"
-                                        t-out="findLabel"
-                                        t-att-disabled="busy ? 'disabled' : null"/>
+                                        t-out="this.findLabel"
+                                        t-att-disabled="this.busy ? 'disabled' : null"/>
                             </div>
                         </form>
                         <div class="o_sn_label_reprint_filter_row">
                             <button type="button"
                                     class="btn btn-sm o_sn_label_reprint_chip"
-                                    t-att-class="{'is-active': !state.logFilter}"
+                                    t-att-class="{'is-active': !this.state.logFilter}"
                                     t-on-click="() => this.setLogFilter('')"
-                                    t-out="filterAllLabel"
-                                    t-att-disabled="busy ? 'disabled' : null"/>
+                                    t-out="this.filterAllLabel"
+                                    t-att-disabled="this.busy ? 'disabled' : null"/>
                             <button type="button"
                                     class="btn btn-sm o_sn_label_reprint_chip"
-                                    t-att-class="{'is-active': state.logFilter === 'initial'}"
+                                    t-att-class="{'is-active': this.state.logFilter === 'initial'}"
                                     t-on-click="() => this.setLogFilter('initial')"
-                                    t-out="filterInitialLabel"
-                                    t-att-disabled="busy ? 'disabled' : null"/>
+                                    t-out="this.filterInitialLabel"
+                                    t-att-disabled="this.busy ? 'disabled' : null"/>
                             <button type="button"
                                     class="btn btn-sm o_sn_label_reprint_chip"
-                                    t-att-class="{'is-active': state.logFilter === 'reprint'}"
+                                    t-att-class="{'is-active': this.state.logFilter === 'reprint'}"
                                     t-on-click="() => this.setLogFilter('reprint')"
-                                    t-out="filterReprintLabel"
-                                    t-att-disabled="busy ? 'disabled' : null"/>
+                                    t-out="this.filterReprintLabel"
+                                    t-att-disabled="this.busy ? 'disabled' : null"/>
                         </div>
                     </section>
 
-                    <section t-if="state.logs.length" class="o_sn_label_reprint_card o_sn_label_reprint_list_card">
+                    <section t-if="this.state.logs.length" class="o_sn_label_reprint_card o_sn_label_reprint_list_card">
                         <div class="o_sn_label_reprint_list_header">
-                            <span class="o_sn_label_reprint_summary" t-out="logCountText()"/>
+                            <span class="o_sn_label_reprint_summary" t-out="this.logCountText()"/>
                         </div>
                         <div class="o_sn_label_reprint_lines">
-                            <t t-foreach="state.logs" t-as="log" t-key="log.log_id">
+                            <t t-foreach="this.state.logs" t-as="log" t-key="log.log_id">
                                 <div class="o_sn_label_reprint_log_card"
                                      t-att-class="{'is-zero': log.current_qty &lt;= 0}">
                                     <div class="o_sn_label_reprint_line_top">
                                         <span class="o_sn_label_reprint_lot_name" t-out="log.lot_name"/>
                                         <span class="badge o_sn_label_reprint_type_badge"
                                               t-att-class="{'is-reprint': log.print_type === 'reprint'}"
-                                              t-out="printTypeLabel(log.print_type)"/>
+                                              t-out="this.printTypeLabel(log.print_type)"/>
                                     </div>
                                     <div class="o_sn_label_reprint_product">
                                         <span t-if="log.product_code" class="o_sn_label_reprint_code" t-out="log.product_code"/>
@@ -156,26 +156,26 @@
                                     </div>
                                     <div class="o_sn_label_reprint_meta">
                                         <span t-out="log.time"/> · <span t-out="log.user_name"/> ·
-                                        <span t-out="channelLabel(log.channel)"/> × <span t-out="log.copies"/>
+                                        <span t-out="this.channelLabel(log.channel)"/> × <span t-out="log.copies"/>
                                     </div>
                                     <div class="o_sn_label_reprint_log_footer">
                                         <div class="o_sn_label_reprint_meta">
                                             <t t-if="log.current_qty &gt; 0">
                                                 <span class="o_sn_label_reprint_qty">
-                                                    <t t-out="qtyLabel"/>: <strong t-out="log.current_qty"/>
+                                                    <t t-out="this.qtyLabel"/>: <strong t-out="log.current_qty"/>
                                                 </span>
                                                 <span t-if="log.locations" class="o_sn_label_reprint_loc">
                                                     · <t t-out="log.locations"/>
                                                 </span>
                                             </t>
                                             <span t-else="" class="badge o_sn_label_reprint_zero_badge"
-                                                  t-out="zeroStockLabel"/>
+                                                  t-out="this.zeroStockLabel"/>
                                         </div>
                                         <button type="button"
                                                 class="btn btn-outline-primary o_sn_label_reprint_row_btn"
                                                 t-on-click="() => this.reprintFromLog(log)"
-                                                t-out="reprintLatestLabel"
-                                                t-att-disabled="busy ? 'disabled' : null"/>
+                                                t-out="this.reprintLatestLabel"
+                                                t-att-disabled="this.busy ? 'disabled' : null"/>
                                     </div>
                                 </div>
                             </t>
@@ -186,32 +186,32 @@
             </main>
 
             <!-- 底部动作坞 -->
-            <footer t-if="state.activeTab === 'lookup'" class="o_sn_label_reprint_dock">
+            <footer t-if="this.state.activeTab === 'lookup'" class="o_sn_label_reprint_dock">
                 <button type="button"
                         class="btn btn-outline-secondary o_sn_label_reprint_clear_btn"
-                        t-on-click="clearSearch"
-                        t-out="clearLabel"
-                        t-att-disabled="busy ? 'disabled' : null"/>
+                        t-on-click="this.clearSearch"
+                        t-out="this.clearLabel"
+                        t-att-disabled="this.busy ? 'disabled' : null"/>
                 <div class="o_sn_label_reprint_copies_box">
-                    <span class="o_sn_label_reprint_copies_label" t-out="copiesLabel"/>
+                    <span class="o_sn_label_reprint_copies_label" t-out="this.copiesLabel"/>
                     <input type="number" min="1" step="1"
                            class="form-control o_sn_label_reprint_copies_input"
-                           t-att-value="state.copies"
-                           t-on-change="onCopiesChange"
-                           t-att-disabled="busy || !state.selectedLotId ? 'disabled' : null"/>
+                           t-att-value="this.state.copies"
+                           t-on-change="this.onCopiesChange"
+                           t-att-disabled="this.busy || !this.state.selectedLotId ? 'disabled' : null"/>
                 </div>
                 <button type="button"
                         class="btn btn-primary o_sn_label_reprint_print_btn"
-                        t-on-click="print"
-                        t-out="printLabel"
-                        t-att-disabled="busy || !state.selectedLotId ? 'disabled' : null"/>
+                        t-on-click="this.print"
+                        t-out="this.printLabel"
+                        t-att-disabled="this.busy || !this.state.selectedLotId ? 'disabled' : null"/>
             </footer>
             <footer t-else="" class="o_sn_label_reprint_dock">
                 <button type="button"
                         class="btn btn-outline-secondary o_sn_label_reprint_print_btn"
-                        t-on-click="loadLogs"
-                        t-out="refreshLabel"
-                        t-att-disabled="busy ? 'disabled' : null"/>
+                        t-on-click="this.loadLogs"
+                        t-out="this.refreshLabel"
+                        t-att-disabled="this.busy ? 'disabled' : null"/>
             </footer>
 
         </div>

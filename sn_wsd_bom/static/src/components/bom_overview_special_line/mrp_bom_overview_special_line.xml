@@ -3,7 +3,7 @@
 
     <t t-name="sn_wsd_bom.BomOverviewSpecialLine" t-inherit="mrp.BomOverviewSpecialLine" t-inherit-mode="extension">
         <xpath expr="//td[@name='td_mrp_bom']" position="after">
-            <td t-if="showSpecification"/>
+            <td t-if="this.showSpecification"/>
         </xpath>
 
         <!-- Operations and by-products have no usage fraction: keep the empty

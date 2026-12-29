@@ -1,9 +1,9 @@
-import { useEffect } from '@odoo/owl';
 import { user } from '@web/core/user';
 import { url } from '@web/core/utils/urls';
 import { useBus, useService } from '@web/core/utils/hooks';
 
 import { Dropdown } from '@web/core/dropdown/dropdown';
+import { useLayoutEffect } from "@web/owl2/utils";
 
 /**
  * Apps-menu dropdown that renders the full-screen app grid over a configurable
@@ -23,7 +23,7 @@ export class AppsMenu extends Dropdown {
         } else {
             this.imageUrl = '/muk_web_theme/static/src/img/background.png';
         }
-        useEffect(
+        useLayoutEffect(
             (isOpen) => {
                 if (isOpen) {
                     const openMainPalette = (ev) => {

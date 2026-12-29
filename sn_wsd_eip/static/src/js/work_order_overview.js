@@ -1,10 +1,13 @@
 /** @odoo-module **/
 
+import { NotificationPlugin } from "@web/core/notifications/notification_plugin";
 import { registry } from "@web/core/registry";
 import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
+import { useChildSubEnv } from "@web/owl2/utils";
+import { ActionManagerPlugin } from "@web/webclient/actions/action_plugin";
 import { standardActionServiceProps } from "@web/webclient/actions/action_service";
-import { Component, onWillStart, useChildSubEnv, useState } from "@odoo/owl";
+import { Component, onWillStart, proxy, usePlugin } from "@odoo/owl";
 import { useBus } from "@web/core/utils/hooks";
 import { SearchBar } from "@web/search/search_bar/search_bar";
 import { SearchModel } from "@web/search/search_model";
@@ -45,7 +48,7 @@ export class OverviewSearchArea extends Component {
         this.searchModel = new SearchModel(this.env, this.env.services);
         // SearchBar reads the model from the child environment
         useChildSubEnv({ searchModel: this.searchModel });
-        this.state = useState({ ready: false });
+        this.state = proxy({ ready: false });
         useBus(this.searchModel, "update", () =>
             this.props.onSearch(this.searchModel.domain || []));
         onWillStart(async () => {
@@ -80,15 +83,15 @@ export class WorkOrderOverview extends Component {
 
     setup() {
         this.orm = useService("orm");
-        this.action = useService("action");
-        this.notification = useService("notification");
+        this.action = usePlugin(ActionManagerPlugin);
+        this.notification = usePlugin(NotificationPlugin);
         // Request sequencing: every async answer whose sequence is not the
         // current one is dropped, so only the latest request may paint
         // (typing a new work order quickly, clicking numbers in turn).
         this.reqSeq = 0;
         this.suggestSeq = 0;
         this.searchTimer = null;
-        this.state = useState({
+        this.state = proxy({
             isManager: false,
             // work order picker
             term: "",

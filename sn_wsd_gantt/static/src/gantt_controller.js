@@ -1,9 +1,10 @@
 import { _t } from "@web/core/l10n/translation";
-import { Component, onWillUnmount, useEffect, useRef, useSubEnv } from "@odoo/owl";
+import { Component, onWillUnmount, usePlugin } from "@odoo/owl";
 import {
     deleteConfirmationMessage,
     ConfirmationDialog,
 } from "@web/core/confirmation_dialog/confirmation_dialog";
+import { useLayoutEffect, useRef, useSubEnv } from "@web/owl2/utils";
 import { FormViewDialog } from "@web/views/view_dialogs/form_view_dialog";
 import { Layout } from "@web/search/layout";
 import { standardViewProps } from "@web/views/standard_view_props";
@@ -15,6 +16,7 @@ import { useSearchBarToggler } from "@web/search/search_bar/search_bar_toggler";
 import { CogMenu } from "@web/search/cog_menu/cog_menu";
 import { CallbackRecorder, useSetupAction } from "@web/search/action_hook";
 import { ActionHelper } from "@web/views/action_helper";
+import { ActionManagerPlugin } from "@web/webclient/actions/action_plugin";
 
 export class GanttController extends Component {
     static components = {
@@ -35,7 +37,7 @@ export class GanttController extends Component {
     static template = "sn_wsd_gantt.GanttController";
 
     setup() {
-        this.actionService = useService("action");
+        this.actionService = usePlugin(ActionManagerPlugin);
         this.dialogService = useService("dialog");
         this.orm = useService("orm");
 
@@ -72,7 +74,7 @@ export class GanttController extends Component {
             }
         });
 
-        useEffect(
+        useLayoutEffect(
             (showNoContentHelp) => {
                 if (showNoContentHelp) {
                     const realRows = [

@@ -1,6 +1,6 @@
 /** @odoo-module **/
 
-import { onMounted, onPatched, onWillUnmount, useState } from "@odoo/owl";
+import { onMounted, onPatched, onWillUnmount, proxy } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { usePopover } from "@web/core/popover/popover_hook";
 import { patch } from "@web/core/utils/patch";
@@ -24,7 +24,7 @@ patch(ListRenderer.prototype, {
     setup() {
         super.setup(...arguments);
         // Client side filters of x2many sub lists, keyed by field name.
-        this.subListFilters = useState({});
+        this.subListFilters = proxy({});
         this.columnFilterPopover = usePopover(ColumnFilterPanel, {
             position: "bottom-start",
             popoverClass: "o_column_filter_popover",

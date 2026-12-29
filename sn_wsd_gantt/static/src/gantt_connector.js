@@ -1,4 +1,5 @@
-import { Component, onWillRender, useEffect, useRef } from "@odoo/owl";
+import { Component } from "@odoo/owl";
+import { onWillRender, useLayoutEffect, useRef } from "@web/owl2/utils";
 
 /**
  * @typedef {"error" | "warning"} ConnectorAlert
@@ -124,7 +125,7 @@ export class GanttConnector extends Component {
     setup() {
         onWillRender(this.onWillRender);
 
-        useEffect(
+        useLayoutEffect(
             (el, sourceLeft, sourceTop, targetLeft, targetTop) => {
                 if (!el) {
                     return;

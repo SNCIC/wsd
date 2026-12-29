@@ -1,14 +1,15 @@
-import { useState, useRef } from '@odoo/owl';
+import { proxy } from '@odoo/owl';
 import { patch } from '@web/core/utils/patch';
 import { browser } from '@web/core/browser/browser';
 
+import { useRef } from "@web/owl2/utils";
 import { FormRenderer } from '@web/views/form/form_renderer';
 
 /** Track and persist the side chatter width and wire its drag-resize handle. */
 patch(FormRenderer.prototype, {
     setup() {
         super.setup();
-        this.chatterState = useState({
+        this.chatterState = proxy({
             width: browser.localStorage.getItem('muk_web_chatter.width'),
         });
         this.chatterContainer = useRef('chatterContainer');

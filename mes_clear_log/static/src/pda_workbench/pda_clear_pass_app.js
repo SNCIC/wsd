@@ -1,9 +1,10 @@
-import { Component, onMounted, useRef, useState } from "@odoo/owl";
+import { Component, onMounted, proxy } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { Mutex } from "@web/core/utils/concurrency";
 import { useService } from "@web/core/utils/hooks";
 import { playPdaBeep } from "@mes_core/pda_workbench/pda_audio";
+import { useRef } from "@web/owl2/utils";
 
 export class MesPdaClearPassApp extends Component {
     static template = "mes_clear_log.PdaClearPassApp";
@@ -19,7 +20,7 @@ export class MesPdaClearPassApp extends Component {
         this.clearMutex = new Mutex();
         this.scanInputRef = useRef("scanInputRef");
 
-        this.state = useState({
+        this.state = proxy({
             snInput: "",
             busy: false,
             preview: null,

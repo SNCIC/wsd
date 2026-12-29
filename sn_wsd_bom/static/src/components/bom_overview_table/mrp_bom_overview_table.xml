@@ -9,7 +9,7 @@
         </xpath>
 
         <xpath expr="//th[@name='th_mrp_bom_h']" position="after">
-            <th t-if="showSpecification">Specification</th>
+            <th t-if="this.showSpecification">Specification</th>
         </xpath>
 
         <!-- The quantity column has no name in the standard template. Name it
@@ -28,14 +28,14 @@
         </xpath>
 
         <xpath expr="//td[@name='td_mrp_bom_f']" position="after">
-            <td t-if="showSpecification"/>
+            <td t-if="this.showSpecification"/>
             <td class="text-end"/>
             <td class="text-end"/>
             <td class="text-end"/>
         </xpath>
 
         <xpath expr="//td[@name='td_mrp_bom_b']" position="after">
-            <td t-if="showSpecification"/>
+            <td t-if="this.showSpecification"/>
             <td class="text-end"/>
             <td class="text-end"/>
         </xpath>

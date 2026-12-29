@@ -1,10 +1,12 @@
 import { _t } from "@web/core/l10n/translation";
 import { rpc } from "@web/core/network/rpc";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
+import { NotificationPlugin } from "@web/core/notifications/notification_plugin";
 import { registry } from "@web/core/registry";
 import { useBus, useService } from "@web/core/utils/hooks";
-import { Component, onWillStart, useState, markup } from "@odoo/owl";
+import { Component, markup, onWillStart, proxy, usePlugin } from "@odoo/owl";
 import { ManualBarcodeScanner } from "@barcodes/components/manual_barcode";
+import { ActionManagerPlugin } from "@web/webclient/actions/action_plugin";
 import { standardActionServiceProps } from "@web/webclient/actions/action_service";
 import { url } from "@web/core/utils/urls";
 
@@ -15,11 +17,11 @@ export class MainMenu extends Component {
 
     setup() {
         const displayDemoMessage = this.props.action.params.message_demo_barcodes;
-        this.actionService = useService("action");
+        this.actionService = usePlugin(ActionManagerPlugin);
         this.dialogService = useService("dialog");
         this.pwaService = useService("pwa");
-        this.notificationService = useService("notification");
-        this.state = useState({ displayDemoMessage });
+        this.notificationService = usePlugin(NotificationPlugin);
+        this.state = proxy({ displayDemoMessage });
         this.barcodeService = useService("barcode");
         useBus(this.barcodeService.bus, "barcode_scanned", (ev) =>
             this._onBarcodeScanned(ev.detail.barcode)

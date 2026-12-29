@@ -2,12 +2,12 @@ import BarcodeModel from "@sn_wsd_barcode/models/barcode_model";
 import { BackorderDialog } from "../components/backorder_dialog";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { ExtraProductDialog } from "../components/extra_product_dialog";
+import { UIPlugin } from "@web/core/ui/ui_plugin";
 import { Deferred } from "@web/core/utils/concurrency";
 import { _t } from "@web/core/l10n/translation";
 import { user } from "@web/core/user";
-import { markup, useState } from "@odoo/owl";
+import { markup, proxy, usePlugin } from "@odoo/owl";
 import { SignatureDialog } from "@web/core/signature/signature_dialog";
-import { useService } from "@web/core/utils/hooks";
 
 export default class BarcodePickingModel extends BarcodeModel {
     constructor(resModel, resId, services) {
@@ -26,8 +26,8 @@ export default class BarcodePickingModel extends BarcodeModel {
         this.actionName = "sn_wsd_barcode.sn_wsd_barcode_picking_client_action";
         this.backorderModel = "stock.picking";
         this.needSourceConfirmation = {};
-        this.ui = useService("ui");
-        this.extraProducts = useState(new Map());
+        this.ui = usePlugin(UIPlugin);
+        this.extraProducts = proxy(new Map());
     }
 
     setData(data) {

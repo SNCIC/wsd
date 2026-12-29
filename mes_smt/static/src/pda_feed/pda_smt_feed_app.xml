@@ -64,7 +64,7 @@
                                    placeholder="e.g. B01"
                                    t-att-inputmode="this.props.scannerMode ? 'none' : 'text'"
                                    t-ref="slotInputRef"
-                                   t-model="this.state.slotNo"
+                                   t-custom-model="this.state.slotNo"
                                    t-att-disabled="this.state.busy"
                                    t-on-keydown="this.onSlotKeydown"/>
                         </div>
@@ -77,7 +77,7 @@
                                    class="form-control o_mes_pda_scan_input"
                                    placeholder="e.g. FD-B01"
                                    t-att-inputmode="this.props.scannerMode ? 'none' : 'text'"
-                                   t-model="this.state.feederCode"
+                                   t-custom-model="this.state.feederCode"
                                    t-att-disabled="this.state.busy"/>
                         </div>
                     </div>
@@ -93,7 +93,7 @@
                                    placeholder="Scan reel or lot barcode and press Enter..."
                                    t-att-inputmode="this.props.scannerMode ? 'none' : 'text'"
                                    t-ref="lotInputRef"
-                                   t-model="this.state.lotBarcode"
+                                   t-custom-model="this.state.lotBarcode"
                                    t-att-disabled="this.state.busy"
                                    t-on-keydown="this.onLotKeydown"/>
                             <button type="button"

@@ -8,33 +8,33 @@
             <header class="o_sn_label_doc_contextbar">
                 <div class="o_sn_label_doc_contextbar_top">
                     <i class="oi me-2" data-icon="barcode"/>
-                    <div class="o_sn_label_doc_title" t-out="title"/>
+                    <div class="o_sn_label_doc_title" t-out="this.title"/>
                 </div>
             </header>
 
             <main class="o_sn_label_doc_body flex-grow-1 overflow-auto">
 
                 <!-- 反馈与打印进度条 -->
-                <div t-if="state.message"
+                <div t-if="this.state.message"
                      class="o_sn_label_doc_feedback"
-                     t-attf-class="o_sn_label_doc_feedback is-{{state.messageType || 'info'}}">
-                    <t t-out="state.message"/>
+                     t-attf-class="o_sn_label_doc_feedback is-{{this.state.messageType || 'info'}}">
+                    <t t-out="this.state.message"/>
                 </div>
 
                 <!-- 单据号扫描输入卡 -->
                 <section class="o_sn_label_doc_card">
-                    <label class="form-label" for="sn_label_doc_ref" t-out="docInputLabel"/>
-                    <form t-on-submit="submitDoc">
+                    <label class="form-label" for="sn_label_doc_ref" t-out="this.docInputLabel"/>
+                    <form t-on-submit="this.submitDoc">
                         <div class="o_sn_label_doc_input_row">
                             <input t-ref="docInput" id="sn_label_doc_ref"
-                                   t-model="state.docRef"
-                                   t-att-placeholder="docInputPlaceholder"
+                                   t-custom-model="this.state.docRef"
+                                   t-att-placeholder="this.docInputPlaceholder"
                                    class="form-control o_sn_label_doc_input"
-                                   t-att-disabled="busy ? 'disabled' : null"/>
+                                   t-att-disabled="this.busy ? 'disabled' : null"/>
                             <button type="submit"
                                     class="btn btn-primary o_sn_label_doc_action_btn"
-                                    t-out="findLabel"
-                                    t-att-disabled="busy ? 'disabled' : null"/>
+                                    t-out="this.findLabel"
+                                    t-att-disabled="this.busy ? 'disabled' : null"/>
                         </div>
                     </form>
                 </section>
@@ -42,31 +42,31 @@
                 <!-- 待验证成品入库单列表：仅入成品库待仓库验证；默认隐藏已打完，开关兜底二次重打（2026-12-02） -->
                 <section class="o_sn_label_doc_card o_sn_label_doc_doclist_card">
                     <div class="o_sn_label_doc_list_header">
-                        <label class="o_sn_label_doc_select_all" t-out="listSectionLabel"/>
+                        <label class="o_sn_label_doc_select_all" t-out="this.listSectionLabel"/>
                         <label class="o_sn_label_doc_show_printed">
                             <input type="checkbox"
                                    class="form-check-input o_sn_label_doc_checkbox"
-                                   t-att-checked="state.includePrinted"
-                                   t-on-change="toggleIncludePrinted"/>
-                            <span t-out="showPrintedLabel"/>
+                                   t-att-checked="this.state.includePrinted"
+                                   t-on-change="this.toggleIncludePrinted"/>
+                            <span t-out="this.showPrintedLabel"/>
                         </label>
                         <input type="search"
-                               t-model="state.listQuery"
-                               t-att-placeholder="listSearchPlaceholder"
+                               t-custom-model="this.state.listQuery"
+                               t-att-placeholder="this.listSearchPlaceholder"
                                class="form-control o_sn_label_doc_list_search"/>
                     </div>
-                    <div t-if="state.listLoading" class="o_sn_label_doc_doclist_empty">
+                    <div t-if="this.state.listLoading" class="o_sn_label_doc_doclist_empty">
                         …
                     </div>
-                    <div t-elif="!filteredDocList.length" class="o_sn_label_doc_doclist_empty"
-                         t-out="noDocsLabel"/>
+                    <div t-elif="!this.filteredDocList.length" class="o_sn_label_doc_doclist_empty"
+                         t-out="this.noDocsLabel"/>
                     <div t-else="" class="o_sn_label_doc_doclist">
-                        <t t-foreach="filteredDocList" t-as="row" t-key="row.picking_id">
+                        <t t-foreach="this.filteredDocList" t-as="row" t-key="row.picking_id">
                             <button type="button"
                                     class="o_sn_label_doc_docrow"
-                                    t-att-class="{'is-active': state.doc &amp;&amp; state.doc.name === row.doc_name, 'is-done': row.printed_complete}"
+                                    t-att-class="{'is-active': this.state.doc &amp;&amp; this.state.doc.name === row.doc_name, 'is-done': row.printed_complete}"
                                     t-on-click="() => this.selectDoc(row)"
-                                    t-att-disabled="busy ? 'disabled' : null">
+                                    t-att-disabled="this.busy ? 'disabled' : null">
                                 <span class="o_sn_label_doc_docrow_name" t-out="row.doc_name"/>
                                 <span class="o_sn_label_doc_docrow_product" t-out="row.product_names"/>
                                 <span class="o_sn_label_doc_docrow_spec" t-out="row.product_specs"/>
@@ -74,30 +74,30 @@
                                     <t t-if="row.mes_order_name" t-out="row.mes_order_name"/>
                                     <span class="o_sn_label_doc_docrow_progress"
                                           t-att-class="{'is-pending-sn': !row.lot_count}"
-                                          t-out="docProgressText(row)"/>
+                                          t-out="this.docProgressText(row)"/>
                                 </span>
-                                <span class="o_sn_label_doc_docrow_action" t-out="openLabel"/>
+                                <span class="o_sn_label_doc_docrow_action" t-out="this.openLabel"/>
                             </button>
                         </t>
                     </div>
                 </section>
 
                 <!-- 批次列表区 -->
-                <section t-if="state.doc" class="o_sn_label_doc_card o_sn_label_doc_list_card">
+                <section t-if="this.state.doc" class="o_sn_label_doc_card o_sn_label_doc_list_card">
                     <div class="o_sn_label_doc_list_header">
                         <label class="o_sn_label_doc_select_all">
                             <input type="checkbox"
                                    class="form-check-input o_sn_label_doc_checkbox"
-                                   t-att-checked="allSelected"
-                                   t-on-change="toggleSelectAll"
-                                   t-att-disabled="busy || !state.lines.length ? 'disabled' : null"/>
-                            <span t-out="selectAllLabel"/>
+                                   t-att-checked="this.allSelected"
+                                   t-on-change="this.toggleSelectAll"
+                                   t-att-disabled="this.busy || !this.state.lines.length ? 'disabled' : null"/>
+                            <span t-out="this.selectAllLabel"/>
                         </label>
-                        <div class="o_sn_label_doc_summary" t-out="docSummaryText"/>
+                        <div class="o_sn_label_doc_summary" t-out="this.docSummaryText"/>
                     </div>
 
-                    <div t-if="state.lines.length" class="o_sn_label_doc_lines">
-                        <t t-foreach="state.lines" t-as="line" t-key="line.key">
+                    <div t-if="this.state.lines.length" class="o_sn_label_doc_lines">
+                        <t t-foreach="this.state.lines" t-as="line" t-key="line.key">
                             <div class="o_sn_label_doc_line"
                                  t-att-class="{ 'is-selected': line.selected, 'is-printed': line.printed }">
                                 <div class="o_sn_label_doc_line_main">
@@ -105,35 +105,35 @@
                                            class="form-check-input o_sn_label_doc_checkbox"
                                            t-att-checked="line.selected"
                                            t-on-change="() => this.toggleLine(line)"
-                                           t-att-disabled="busy ? 'disabled' : null"/>
+                                           t-att-disabled="this.busy ? 'disabled' : null"/>
                                     <div class="o_sn_label_doc_line_info">
                                         <div class="o_sn_label_doc_lot_row">
                                             <span class="o_sn_label_doc_lot_name" t-out="line.lot_name"/>
                                             <span t-if="line.printed"
                                                   class="badge o_sn_label_doc_printed_badge"
-                                                  t-out="printedBadgeLabel"/>
+                                                  t-out="this.printedBadgeLabel"/>
                                         </div>
                                         <div class="o_sn_label_doc_product_name" t-out="line.product_name"/>
                                         <div class="o_sn_label_doc_meta">
-                                            <span t-out="qtyLabel"/>: <strong t-out="line.qty"/>
+                                            <span t-out="this.qtyLabel"/>: <strong t-out="line.qty"/>
                                         </div>
                                     </div>
                                 </div>
 
                                 <div class="o_sn_label_doc_line_actions">
                                     <div class="o_sn_label_doc_copies_box">
-                                        <span class="o_sn_label_doc_copies_label" t-out="copiesLabel"/>
+                                        <span class="o_sn_label_doc_copies_label" t-out="this.copiesLabel"/>
                                         <input type="number" min="1" step="1"
                                                class="form-control o_sn_label_doc_copies_input"
                                                t-att-value="line.copies"
                                                t-on-change="(ev) => this.onLineCopiesChange(line, ev)"
-                                               t-att-disabled="busy ? 'disabled' : null"/>
+                                               t-att-disabled="this.busy ? 'disabled' : null"/>
                                     </div>
                                     <button type="button"
                                             class="btn btn-outline-primary o_sn_label_doc_row_print_btn"
                                             t-on-click="() => this.printSingleLine(line)"
-                                            t-out="printLabel"
-                                            t-att-disabled="busy ? 'disabled' : null"/>
+                                            t-out="this.printLabel"
+                                            t-att-disabled="this.busy ? 'disabled' : null"/>
                                 </div>
                             </div>
                         </t>
@@ -149,14 +149,14 @@
             <footer class="o_sn_label_doc_dock">
                 <button type="button"
                         class="btn btn-outline-secondary o_sn_label_doc_clear_btn"
-                        t-on-click="clearDocument"
-                        t-out="clearLabel"
-                        t-att-disabled="busy ? 'disabled' : null"/>
+                        t-on-click="this.clearDocument"
+                        t-out="this.clearLabel"
+                        t-att-disabled="this.busy ? 'disabled' : null"/>
                 <button type="button"
                         class="btn btn-primary o_sn_label_doc_print_btn"
-                        t-on-click="printSelected"
-                        t-out="printSelectedLabel"
-                        t-att-disabled="busy || !selectedCount ? 'disabled' : null"/>
+                        t-on-click="this.printSelected"
+                        t-out="this.printSelectedLabel"
+                        t-att-disabled="this.busy || !this.selectedCount ? 'disabled' : null"/>
             </footer>
 
         </div>

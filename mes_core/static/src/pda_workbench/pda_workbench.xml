@@ -84,7 +84,7 @@
                 <t t-else=""
                    t-component="activeApp.Component"
                    t-key="activeApp.id"
-                   t-props="pdaAppProps"/>
+                   t-props="this.pdaAppProps"/>
             </main>
         </div>
     </t>

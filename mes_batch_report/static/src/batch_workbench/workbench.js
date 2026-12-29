@@ -1,11 +1,13 @@
-import { Component, onWillStart, useState } from "@odoo/owl";
+import { Component, onWillStart, proxy, usePlugin } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
+import { NotificationPlugin } from "@web/core/notifications/notification_plugin";
 import { registry } from "@web/core/registry";
 import { Dialog } from "@web/core/dialog/dialog";
 import { SelectCreateDialog } from "@web/views/view_dialogs/select_create_dialog";
 import { useChildRef } from "@web/core/utils/hooks";
 import { Mutex } from "@web/core/utils/concurrency";
 import { useService } from "@web/core/utils/hooks";
+import { ActionManagerPlugin } from "@web/webclient/actions/action_plugin";
 import { standardActionServiceProps } from "@web/webclient/actions/action_service";
 
 const WEIGHT_TOTAL = 100.0;
@@ -65,15 +67,15 @@ export class MesBatchReportWorkbench extends Component {
 
     setup() {
         this.orm = useService("orm");
-        this.notification = useService("notification");
+        this.notification = usePlugin(NotificationPlugin);
         this.dialog = useService("dialog");
-        this.action = useService("action");
+        this.action = usePlugin(ActionManagerPlugin);
         this.submitMutex = new Mutex();
         this.previewMutex = new Mutex();
         this.previewRequest = 0;
         this.previewTimer = null;
 
-        this.state = useState({
+        this.state = proxy({
             loading: true,
             busy: false,
             moIds: (this.props.action?.params?.mo_ids || []).map(Number),

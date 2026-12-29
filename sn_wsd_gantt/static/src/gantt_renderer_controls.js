@@ -1,4 +1,4 @@
-import { Component, useState } from "@odoo/owl";
+import { Component, proxy } from "@odoo/owl";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { formatDate } from "@web/core/l10n/dates";
@@ -32,7 +32,7 @@ export class GanttRendererControls extends Component {
     setup() {
         this.model = this.props.model;
         this.updateMetaData = debounce(() => this.model.fetchData(this.makeParams()), 500);
-        this.state = useState(pick(this.model.metaData, ...KEYS));
+        this.state = proxy(pick(this.model.metaData, ...KEYS));
     }
 
     get displayModeTitle() {

@@ -1,7 +1,8 @@
-import { Component, markup, useEffect, useState } from "@odoo/owl";
+import { Component, markup, proxy } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
+import { useLayoutEffect } from "@web/owl2/utils";
 
 /**
  * Resident ESOP side panel for the MES Scan Station Workbench.
@@ -19,7 +20,7 @@ export class ScanWorkbenchEsopPanel extends Component {
     setup() {
         this.orm = useService("orm");
 
-        this.state = useState({
+        this.state = proxy({
             esopData: null,
             esopLoading: false,
             esopExpanded: false,
@@ -28,7 +29,7 @@ export class ScanWorkbenchEsopPanel extends Component {
 
         // Refresh on mount and every time the workbench bumps its refresh
         // tick (MO / station / node selection change, or a successful scan).
-        useEffect(
+        useLayoutEffect(
             () => {
                 this.refreshEsop();
             },

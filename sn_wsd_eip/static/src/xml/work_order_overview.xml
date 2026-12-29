@@ -3,7 +3,7 @@
     <!-- native search area of one detail list: the SearchBar of the
          child-env SearchModel (see OverviewSearchArea in the js) -->
     <t t-name="sn_wsd_eip.OverviewSearchArea">
-        <div class="o_eip_overview_search_area mb-2" t-if="state.ready">
+        <div class="o_eip_overview_search_area mb-2" t-if="this.state.ready">
             <!-- Odoo 19 SearchBar takes no placeholder prop: the
                  template hardcodes its own "Search..." label -->
             <SearchBar/>
@@ -14,142 +14,142 @@
         <div class="o_eip_work_order_overview container-fluid p-3">
 
             <div class="o_eip_topbar d-flex flex-wrap align-items-center gap-2 mb-2">
-                <h5 class="mb-0 fw-bold text-nowrap" t-esc="labels.title"/>
+                <h5 class="mb-0 fw-bold text-nowrap" t-out="this.labels.title"/>
                 <div class="position-relative">
                     <input class="form-control form-control-sm o_eip_order_input"
-                           t-att-placeholder="labels.searchPlaceholder"
-                           t-att-value="state.term"
+                           t-att-placeholder="this.labels.searchPlaceholder"
+                           t-att-value="this.state.term"
                            autocomplete="off"
-                           t-on-input="onTermInput"
-                           t-on-keydown="onTermKeydown"
-                           t-on-blur="hideSuggestions"/>
-                    <ul t-if="state.suggestions.length"
+                           t-on-input="this.onTermInput"
+                           t-on-keydown="this.onTermKeydown"
+                           t-on-blur="this.hideSuggestions"/>
+                    <ul t-if="this.state.suggestions.length"
                         class="o_eip_suggestions list-group position-absolute w-100 shadow">
-                        <t t-foreach="state.suggestions" t-as="suggestion" t-key="suggestion_index">
+                        <t t-foreach="this.state.suggestions" t-as="suggestion" t-key="suggestion_index">
                             <li class="list-group-item list-group-item-action"
                                 t-on-mousedown.prevent="() => this.pickSuggestion(suggestion)"
-                                t-esc="suggestion"/>
+                                t-out="suggestion"/>
                         </t>
                     </ul>
                 </div>
-                <button t-if="canClean" type="button"
+                <button t-if="this.canClean" type="button"
                         class="btn btn-sm btn-outline-secondary text-nowrap"
-                        t-esc="labels.cleanProcessData"
-                        t-att-disabled="state.loading ? '' : undefined"
+                        t-out="this.labels.cleanProcessData"
+                        t-att-disabled="this.state.loading ? '' : undefined"
                         t-on-click="() => this.cleanProcessData()"/>
-                <div t-if="state.workOrderNo"
+                <div t-if="this.state.workOrderNo"
                      class="o_eip_header_line d-flex flex-wrap gap-3 small text-muted ms-auto">
                     <span class="text-nowrap">
-                        <t t-esc="labels.workOrder"/>:
-                        <strong class="text-body" t-esc="state.workOrderNo"/>
+                        <t t-out="this.labels.workOrder"/>:
+                        <strong class="text-body" t-out="this.state.workOrderNo"/>
                     </span>
-                    <span t-if="state.header.production_order_no" class="text-nowrap">
-                        <t t-esc="labels.productionOrder"/>:
-                        <strong class="text-body" t-esc="state.header.production_order_no"/>
+                    <span t-if="this.state.header.production_order_no" class="text-nowrap">
+                        <t t-out="this.labels.productionOrder"/>:
+                        <strong class="text-body" t-out="this.state.header.production_order_no"/>
                     </span>
-                    <span t-if="state.header.planned_qty" class="text-nowrap">
-                        <t t-esc="labels.plannedQty"/>:
+                    <span t-if="this.state.header.planned_qty" class="text-nowrap">
+                        <t t-out="this.labels.plannedQty"/>:
                         <strong class="text-body"
-                                t-esc="state.header.planned_qty"/>
+                                t-out="this.state.header.planned_qty"/>
                     </span>
-                    <span t-if="state.header.first_check_time" class="text-nowrap">
-                        <t t-esc="labels.firstCheck"/>:
-                        <strong class="text-body" t-esc="state.header.first_check_time"/>
+                    <span t-if="this.state.header.first_check_time" class="text-nowrap">
+                        <t t-out="this.labels.firstCheck"/>:
+                        <strong class="text-body" t-out="this.state.header.first_check_time"/>
                     </span>
-                    <span t-if="state.header.last_check_time" class="text-nowrap">
-                        <t t-esc="labels.lastCheck"/>:
-                        <strong class="text-body" t-esc="state.header.last_check_time"/>
+                    <span t-if="this.state.header.last_check_time" class="text-nowrap">
+                        <t t-out="this.labels.lastCheck"/>:
+                        <strong class="text-body" t-out="this.state.header.last_check_time"/>
                     </span>
                 </div>
             </div>
 
-            <div t-if="state.loading" class="text-center text-muted p-4">
+            <div t-if="this.state.loading" class="text-center text-muted p-4">
                 <span class="oi oi-loading oi-2x" aria-hidden="true"/>
             </div>
 
-            <div t-elif="state.tabs.length" class="o_eip_content">
+            <div t-elif="this.state.tabs.length" class="o_eip_content">
                 <ul class="nav nav-tabs">
-                    <t t-foreach="state.tabs" t-as="tab" t-key="tab">
+                    <t t-foreach="this.state.tabs" t-as="tab" t-key="tab">
                         <li class="nav-item">
                             <button type="button" class="nav-link"
-                                    t-att-class="state.activeTab === tab ? 'active' : ''"
+                                    t-att-class="this.state.activeTab === tab ? 'active' : ''"
                                     t-on-click="() => this.switchTab(tab)">
-                                <t t-esc="tabLabel(tab)"/>
-                                <span class="badge text-bg-secondary ms-1" t-esc="tabCount(tab)"/>
+                                <t t-out="this.tabLabel(tab)"/>
+                                <span class="badge text-bg-secondary ms-1" t-out="this.tabCount(tab)"/>
                             </button>
                         </li>
                     </t>
-                    <li t-if="showGapTab" class="nav-item">
+                    <li t-if="this.showGapTab" class="nav-item">
                         <button type="button" class="nav-link"
-                                t-att-class="state.activeTab === 'gap' ? 'active' : ''"
+                                t-att-class="this.state.activeTab === 'gap' ? 'active' : ''"
                                 t-on-click="() => this.switchTab('gap')">
-                            <t t-esc="tabLabel('gap')"/>
+                            <t t-out="this.tabLabel('gap')"/>
                             <span class="badge text-bg-secondary ms-1"
-                                  t-esc="tabCount('gap')"/>
+                                  t-out="this.tabCount('gap')"/>
                         </button>
                     </li>
                 </ul>
 
-                <div t-if="state.activeTab === 'pass'" class="o_eip_summary table-responsive">
+                <div t-if="this.state.activeTab === 'pass'" class="o_eip_summary table-responsive">
                     <table class="table table-sm table-hover align-middle mb-2">
                         <thead>
                             <tr class="text-muted">
-                                <th t-esc="labels.operation"/>
-                                <th t-esc="labels.code"/>
-                                <th class="o_eip_num" t-esc="labels.units"/>
-                                <th class="o_eip_num" t-esc="labels.qualifiedUnits"/>
-                                <th class="o_eip_num" t-esc="labels.ngUnits"/>
-                                <th class="o_eip_num" t-esc="labels.missingRequired"/>
-                                <th class="o_eip_num" t-esc="labels.outOfLimit"/>
-                                <th class="o_eip_num" t-esc="labels.pendingClean"/>
-                                <th class="o_eip_num" t-esc="labels.rejected"/>
+                                <th t-out="this.labels.operation"/>
+                                <th t-out="this.labels.code"/>
+                                <th class="o_eip_num" t-out="this.labels.units"/>
+                                <th class="o_eip_num" t-out="this.labels.qualifiedUnits"/>
+                                <th class="o_eip_num" t-out="this.labels.ngUnits"/>
+                                <th class="o_eip_num" t-out="this.labels.missingRequired"/>
+                                <th class="o_eip_num" t-out="this.labels.outOfLimit"/>
+                                <th class="o_eip_num" t-out="this.labels.pendingClean"/>
+                                <th class="o_eip_num" t-out="this.labels.rejected"/>
                             </tr>
                         </thead>
                         <tbody>
-                            <t t-foreach="state.pass" t-as="row" t-key="row.code">
+                            <t t-foreach="this.state.pass" t-as="row" t-key="row.code">
                                 <tr>
                                     <td>
-                                        <div t-esc="row.operation || row.name"/>
+                                        <div t-out="row.operation || row.name"/>
                                     </td>
-                                    <td class="text-muted" t-esc="row.code"/>
-                                    <td class="o_eip_num" t-att-class="cellClass(row.code, 'units')">
+                                    <td class="text-muted" t-out="row.code"/>
+                                    <td class="o_eip_num" t-att-class="this.cellClass(row.code, 'units')">
                                         <a t-if="row.units > 0" href="#"
                                            t-on-click.prevent="() => this.drill(row, 'units')"
-                                           t-esc="row.units"/>
-                                        <t t-else="" t-esc="row.units"/>
+                                           t-out="row.units"/>
+                                        <t t-else="" t-out="row.units"/>
                                     </td>
-                                    <td t-att-class="'o_eip_num ' + (isFullyQualified(row) ? 'text-success fw-bold' : '')"
-                                        t-esc="row.qualified"/>
-                                    <td class="o_eip_num" t-att-class="cellClass(row.code, 'ng')">
+                                    <td t-att-class="'o_eip_num ' + (this.isFullyQualified(row) ? 'text-success fw-bold' : '')"
+                                        t-out="row.qualified"/>
+                                    <td class="o_eip_num" t-att-class="this.cellClass(row.code, 'ng')">
                                         <a t-if="row.ng > 0" href="#"
                                            t-on-click.prevent="() => this.drill(row, 'ng')"
-                                           t-esc="row.ng"/>
-                                        <t t-else="" t-esc="row.ng"/>
+                                           t-out="row.ng"/>
+                                        <t t-else="" t-out="row.ng"/>
                                     </td>
-                                    <td class="o_eip_num" t-att-class="cellClass(row.code, 'missing')">
+                                    <td class="o_eip_num" t-att-class="this.cellClass(row.code, 'missing')">
                                         <a t-if="row.missing > 0" href="#"
                                            t-on-click.prevent="() => this.drill(row, 'missing')"
-                                           t-esc="row.missing"/>
-                                        <t t-else="" t-esc="row.missing"/>
+                                           t-out="row.missing"/>
+                                        <t t-else="" t-out="row.missing"/>
                                     </td>
-                                    <td class="o_eip_num" t-att-class="cellClass(row.code, 'limit')">
+                                    <td class="o_eip_num" t-att-class="this.cellClass(row.code, 'limit')">
                                         <t t-if="!row.has_limit">—</t>
                                         <a t-elif="row.limit > 0" href="#"
                                            t-on-click.prevent="() => this.drill(row, 'limit')"
-                                           t-esc="row.limit"/>
-                                        <t t-else="" t-esc="row.limit"/>
+                                           t-out="row.limit"/>
+                                        <t t-else="" t-out="row.limit"/>
                                     </td>
-                                    <td class="o_eip_num" t-att-class="cellClass(row.code, 'pending')">
+                                    <td class="o_eip_num" t-att-class="this.cellClass(row.code, 'pending')">
                                         <a t-if="row.pending > 0" href="#"
                                            t-on-click.prevent="() => this.drill(row, 'pending')"
-                                           t-esc="row.pending"/>
-                                        <t t-else="" t-esc="row.pending"/>
+                                           t-out="row.pending"/>
+                                        <t t-else="" t-out="row.pending"/>
                                     </td>
-                                    <td class="o_eip_num" t-att-class="cellClass(row.code, 'rejected')">
+                                    <td class="o_eip_num" t-att-class="this.cellClass(row.code, 'rejected')">
                                         <a t-if="row.rejected > 0" href="#"
                                            t-on-click.prevent="() => this.drill(row, 'rejected')"
-                                           t-esc="row.rejected"/>
-                                        <t t-else="" t-esc="row.rejected"/>
+                                           t-out="row.rejected"/>
+                                        <t t-else="" t-out="row.rejected"/>
                                     </td>
                                 </tr>
                             </t>
@@ -157,49 +157,49 @@
                     </table>
                 </div>
 
-                <div t-elif="state.activeTab === 'raw'" class="o_eip_summary table-responsive">
+                <div t-elif="this.state.activeTab === 'raw'" class="o_eip_summary table-responsive">
                     <table class="table table-sm table-hover align-middle mb-2">
                         <thead>
                             <tr class="text-muted">
-                                <th t-esc="labels.inspection"/>
-                                <th class="o_eip_num" t-esc="labels.records"/>
-                                <th class="o_eip_num" t-esc="labels.ngRecords"/>
-                                <th class="o_eip_num" t-esc="labels.reports"/>
-                                <th class="o_eip_num" t-esc="labels.pending"/>
-                                <th class="o_eip_num" t-esc="labels.delivered"/>
+                                <th t-out="this.labels.inspection"/>
+                                <th class="o_eip_num" t-out="this.labels.records"/>
+                                <th class="o_eip_num" t-out="this.labels.ngRecords"/>
+                                <th class="o_eip_num" t-out="this.labels.reports"/>
+                                <th class="o_eip_num" t-out="this.labels.pending"/>
+                                <th class="o_eip_num" t-out="this.labels.delivered"/>
                             </tr>
                         </thead>
                         <tbody>
-                            <t t-foreach="state.raw" t-as="row" t-key="row.code">
+                            <t t-foreach="this.state.raw" t-as="row" t-key="row.code">
                                 <tr>
                                     <td>
-                                        <div t-esc="row.name"/>
-                                        <div class="text-muted small" t-esc="row.code"/>
+                                        <div t-out="row.name"/>
+                                        <div class="text-muted small" t-out="row.code"/>
                                     </td>
-                                    <td class="o_eip_num" t-att-class="cellClass(row.code, 'all')">
+                                    <td class="o_eip_num" t-att-class="this.cellClass(row.code, 'all')">
                                         <a t-if="row.count > 0" href="#"
                                            t-on-click.prevent="() => this.drill(row, 'all')"
-                                           t-esc="row.count"/>
-                                        <t t-else="" t-esc="row.count"/>
+                                           t-out="row.count"/>
+                                        <t t-else="" t-out="row.count"/>
                                     </td>
-                                    <td class="o_eip_num" t-att-class="cellClass(row.code, 'ng')">
+                                    <td class="o_eip_num" t-att-class="this.cellClass(row.code, 'ng')">
                                         <a t-if="row.ng > 0" href="#"
                                            t-on-click.prevent="() => this.drill(row, 'ng')"
-                                           t-esc="row.ng"/>
-                                        <t t-else="" t-esc="row.ng"/>
+                                           t-out="row.ng"/>
+                                        <t t-else="" t-out="row.ng"/>
                                     </td>
-                                    <td class="o_eip_num" t-esc="row.reports"/>
-                                    <td class="o_eip_num" t-att-class="cellClass(row.code, 'pending')">
+                                    <td class="o_eip_num" t-out="row.reports"/>
+                                    <td class="o_eip_num" t-att-class="this.cellClass(row.code, 'pending')">
                                         <a t-if="row.pending > 0" href="#"
                                            t-on-click.prevent="() => this.drill(row, 'pending')"
-                                           t-esc="row.pending"/>
-                                        <t t-else="" t-esc="row.pending"/>
+                                           t-out="row.pending"/>
+                                        <t t-else="" t-out="row.pending"/>
                                     </td>
-                                    <td class="o_eip_num" t-att-class="cellClass(row.code, 'delivered')">
+                                    <td class="o_eip_num" t-att-class="this.cellClass(row.code, 'delivered')">
                                         <a t-if="row.delivered > 0" href="#"
                                            t-on-click.prevent="() => this.drill(row, 'delivered')"
-                                           t-esc="row.delivered"/>
-                                        <t t-else="" t-esc="row.delivered"/>
+                                           t-out="row.delivered"/>
+                                        <t t-else="" t-out="row.delivered"/>
                                     </td>
                                 </tr>
                             </t>
@@ -207,47 +207,47 @@
                     </table>
                 </div>
 
-                <div t-elif="state.activeTab === 'pack'" class="o_eip_summary table-responsive">
+                <div t-elif="this.state.activeTab === 'pack'" class="o_eip_summary table-responsive">
                     <table class="table table-sm table-hover align-middle mb-2">
                         <thead>
                             <tr class="text-muted">
-                                <th t-esc="labels.interfaceCol"/>
-                                <th class="o_eip_num" t-esc="labels.storedUnits"/>
-                                <th class="o_eip_num" t-esc="labels.ngUnits"/>
-                                <th class="o_eip_num" t-esc="labels.pending"/>
-                                <th class="o_eip_num" t-esc="labels.delivered"/>
+                                <th t-out="this.labels.interfaceCol"/>
+                                <th class="o_eip_num" t-out="this.labels.storedUnits"/>
+                                <th class="o_eip_num" t-out="this.labels.ngUnits"/>
+                                <th class="o_eip_num" t-out="this.labels.pending"/>
+                                <th class="o_eip_num" t-out="this.labels.delivered"/>
                             </tr>
                         </thead>
                         <tbody>
-                            <t t-foreach="state.pack" t-as="row" t-key="row.code">
+                            <t t-foreach="this.state.pack" t-as="row" t-key="row.code">
                                 <tr>
                                     <td>
-                                        <div t-esc="row.name"/>
-                                        <div class="text-muted small" t-esc="row.code"/>
+                                        <div t-out="row.name"/>
+                                        <div class="text-muted small" t-out="row.code"/>
                                     </td>
-                                    <td class="o_eip_num" t-att-class="cellClass(row.code, 'all')">
+                                    <td class="o_eip_num" t-att-class="this.cellClass(row.code, 'all')">
                                         <a t-if="row.qty > 0" href="#"
                                            t-on-click.prevent="() => this.drill(row, 'all')"
-                                           t-esc="row.qty"/>
-                                        <t t-else="" t-esc="row.qty"/>
+                                           t-out="row.qty"/>
+                                        <t t-else="" t-out="row.qty"/>
                                     </td>
-                                    <td class="o_eip_num" t-att-class="cellClass(row.code, 'ng')">
+                                    <td class="o_eip_num" t-att-class="this.cellClass(row.code, 'ng')">
                                         <a t-if="row.ng_qty > 0" href="#"
                                            t-on-click.prevent="() => this.drill(row, 'ng')"
-                                           t-esc="row.ng_qty"/>
-                                        <t t-else="" t-esc="row.ng_qty"/>
+                                           t-out="row.ng_qty"/>
+                                        <t t-else="" t-out="row.ng_qty"/>
                                     </td>
-                                    <td class="o_eip_num" t-att-class="cellClass(row.code, 'pending')">
+                                    <td class="o_eip_num" t-att-class="this.cellClass(row.code, 'pending')">
                                         <a t-if="row.pending > 0" href="#"
                                            t-on-click.prevent="() => this.drill(row, 'pending')"
-                                           t-esc="row.pending"/>
-                                        <t t-else="" t-esc="row.pending"/>
+                                           t-out="row.pending"/>
+                                        <t t-else="" t-out="row.pending"/>
                                     </td>
-                                    <td class="o_eip_num" t-att-class="cellClass(row.code, 'delivered')">
+                                    <td class="o_eip_num" t-att-class="this.cellClass(row.code, 'delivered')">
                                         <a t-if="row.delivered > 0" href="#"
                                            t-on-click.prevent="() => this.drill(row, 'delivered')"
-                                           t-esc="row.delivered"/>
-                                        <t t-else="" t-esc="row.delivered"/>
+                                           t-out="row.delivered"/>
+                                        <t t-else="" t-out="row.delivered"/>
                                     </td>
                                 </tr>
                             </t>
@@ -255,56 +255,56 @@
                     </table>
                 </div>
 
-                <div t-elif="state.activeTab === 'ship'" class="o_eip_summary table-responsive">
+                <div t-elif="this.state.activeTab === 'ship'" class="o_eip_summary table-responsive">
                     <table class="table table-sm table-hover align-middle mb-2">
                         <thead>
                             <tr class="text-muted">
-                                <th t-esc="labels.interfaceCol"/>
-                                <th class="o_eip_num" t-esc="labels.batches"/>
-                                <th class="o_eip_num" t-esc="labels.shippedQuantity"/>
-                                <th class="o_eip_num" t-esc="labels.shippedBatches"/>
-                                <th class="o_eip_num" t-esc="labels.notShippedBatches"/>
-                                <th class="o_eip_num" t-esc="labels.pending"/>
-                                <th class="o_eip_num" t-esc="labels.delivered"/>
+                                <th t-out="this.labels.interfaceCol"/>
+                                <th class="o_eip_num" t-out="this.labels.batches"/>
+                                <th class="o_eip_num" t-out="this.labels.shippedQuantity"/>
+                                <th class="o_eip_num" t-out="this.labels.shippedBatches"/>
+                                <th class="o_eip_num" t-out="this.labels.notShippedBatches"/>
+                                <th class="o_eip_num" t-out="this.labels.pending"/>
+                                <th class="o_eip_num" t-out="this.labels.delivered"/>
                             </tr>
                         </thead>
                         <tbody>
-                            <t t-foreach="state.ship" t-as="row" t-key="row.code">
+                            <t t-foreach="this.state.ship" t-as="row" t-key="row.code">
                                 <tr>
                                     <td>
-                                        <div t-esc="row.name"/>
-                                        <div class="text-muted small" t-esc="row.code"/>
+                                        <div t-out="row.name"/>
+                                        <div class="text-muted small" t-out="row.code"/>
                                     </td>
-                                    <td class="o_eip_num" t-att-class="cellClass(row.code, 'all')">
+                                    <td class="o_eip_num" t-att-class="this.cellClass(row.code, 'all')">
                                         <a t-if="row.batches > 0" href="#"
                                            t-on-click.prevent="() => this.drill(row, 'all')"
-                                           t-esc="row.batches"/>
-                                        <t t-else="" t-esc="row.batches"/>
+                                           t-out="row.batches"/>
+                                        <t t-else="" t-out="row.batches"/>
                                     </td>
-                                    <td class="o_eip_num" t-esc="row.qty"/>
-                                    <td class="o_eip_num" t-att-class="cellClass(row.code, 'shipped')">
+                                    <td class="o_eip_num" t-out="row.qty"/>
+                                    <td class="o_eip_num" t-att-class="this.cellClass(row.code, 'shipped')">
                                         <a t-if="row.shipped > 0" href="#"
                                            t-on-click.prevent="() => this.drill(row, 'shipped')"
-                                           t-esc="row.shipped"/>
-                                        <t t-else="" t-esc="row.shipped"/>
+                                           t-out="row.shipped"/>
+                                        <t t-else="" t-out="row.shipped"/>
                                     </td>
-                                    <td class="o_eip_num" t-att-class="cellClass(row.code, 'not_shipped')">
+                                    <td class="o_eip_num" t-att-class="this.cellClass(row.code, 'not_shipped')">
                                         <a t-if="row.not_shipped > 0" href="#"
                                            t-on-click.prevent="() => this.drill(row, 'not_shipped')"
-                                           t-esc="row.not_shipped"/>
-                                        <t t-else="" t-esc="row.not_shipped"/>
+                                           t-out="row.not_shipped"/>
+                                        <t t-else="" t-out="row.not_shipped"/>
                                     </td>
-                                    <td class="o_eip_num" t-att-class="cellClass(row.code, 'pending')">
+                                    <td class="o_eip_num" t-att-class="this.cellClass(row.code, 'pending')">
                                         <a t-if="row.pending > 0" href="#"
                                            t-on-click.prevent="() => this.drill(row, 'pending')"
-                                           t-esc="row.pending"/>
-                                        <t t-else="" t-esc="row.pending"/>
+                                           t-out="row.pending"/>
+                                        <t t-else="" t-out="row.pending"/>
                                     </td>
-                                    <td class="o_eip_num" t-att-class="cellClass(row.code, 'delivered')">
+                                    <td class="o_eip_num" t-att-class="this.cellClass(row.code, 'delivered')">
                                         <a t-if="row.delivered > 0" href="#"
                                            t-on-click.prevent="() => this.drill(row, 'delivered')"
-                                           t-esc="row.delivered"/>
-                                        <t t-else="" t-esc="row.delivered"/>
+                                           t-out="row.delivered"/>
+                                        <t t-else="" t-out="row.delivered"/>
                                     </td>
                                 </tr>
                             </t>
@@ -312,122 +312,122 @@
                     </table>
                 </div>
 
-                <div t-elif="state.activeTab === 'gap'" class="o_eip_gap mt-2">
-                    <div t-if="state.gap.loading" class="text-center text-muted p-4">
+                <div t-elif="this.state.activeTab === 'gap'" class="o_eip_gap mt-2">
+                    <div t-if="this.state.gap.loading" class="text-center text-muted p-4">
                         <span class="oi oi-loading oi-2x" aria-hidden="true"/>
                     </div>
-                    <t t-elif="state.gap.data">
+                    <t t-elif="this.state.gap.data">
                         <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
                             <div class="btn-group btn-group-sm">
                                 <button type="button" class="btn btn-outline-secondary"
-                                        t-att-class="state.gap.view === 'code' ? 'active' : ''"
+                                        t-att-class="this.state.gap.view === 'code' ? 'active' : ''"
                                         t-on-click="() => this.setGapView('code')"
-                                        t-esc="labels.gapByCode"/>
+                                        t-out="this.labels.gapByCode"/>
                                 <button type="button" class="btn btn-outline-secondary"
-                                        t-att-class="state.gap.view === 'sn' ? 'active' : ''"
+                                        t-att-class="this.state.gap.view === 'sn' ? 'active' : ''"
                                         t-on-click="() => this.setGapView('sn')"
-                                        t-esc="labels.gapBySn"/>
+                                        t-out="this.labels.gapBySn"/>
                             </div>
                             <span class="small text-muted">
-                                <t t-esc="labels.gapBasis"/>:
-                                <strong t-esc="state.gap.data.basis_count"/>
+                                <t t-out="this.labels.gapBasis"/>:
+                                <strong t-out="this.state.gap.data.basis_count"/>
                             </span>
-                            <span t-if="gapPickedCount" class="small text-muted">
-                                <t t-esc="gapPickedCount"/> <t t-esc="labels.gapPickedCount"/>
+                            <span t-if="this.gapPickedCount" class="small text-muted">
+                                <t t-out="this.gapPickedCount"/> <t t-out="this.labels.gapPickedCount"/>
                             </span>
-                            <button t-if="state.isManager" type="button"
+                            <button t-if="this.state.isManager" type="button"
                                     class="btn btn-sm btn-primary ms-auto text-nowrap"
-                                    t-att-disabled="state.gap.loading ? '' : undefined"
+                                    t-att-disabled="this.state.gap.loading ? '' : undefined"
                                     t-on-click="() => this.generateGapRows()"
-                                    t-esc="labels.gapGenerate"/>
+                                    t-out="this.labels.gapGenerate"/>
                             <button type="button"
                                     class="btn btn-sm btn-outline-secondary text-nowrap"
-                                    t-att-class="state.isManager ? '' : 'ms-auto'"
-                                    t-att-disabled="state.gap.loading ? '' : undefined"
+                                    t-att-class="this.state.isManager ? '' : 'ms-auto'"
+                                    t-att-disabled="this.state.gap.loading ? '' : undefined"
                                     t-on-click="() => this.exportGap()"
-                                    t-esc="labels.gapExport"/>
+                                    t-out="this.labels.gapExport"/>
                         </div>
-                        <div t-if="state.gap.data.degraded"
+                        <div t-if="this.state.gap.data.degraded"
                              class="alert alert-warning py-1 px-2 small mb-2"
-                             t-esc="labels.gapDegraded"/>
-                        <div t-if="state.gap.data.unlocated.length"
+                             t-out="this.labels.gapDegraded"/>
+                        <div t-if="this.state.gap.data.unlocated.length"
                              class="alert alert-secondary py-1 px-2 small mb-2">
-                            <div t-esc="labels.gapUnlocated"/>
+                            <div t-out="this.labels.gapUnlocated"/>
                             <div class="text-muted"
-                                 t-esc="state.gap.data.unlocated.map(u => u.nameplate_code).join(', ')"/>
+                                 t-out="this.state.gap.data.unlocated.map(u => u.nameplate_code).join(', ')"/>
                         </div>
-                        <div t-if="!state.gap.data.basis_count"
+                        <div t-if="!this.state.gap.data.basis_count"
                              class="alert alert-info py-1 px-2 small mb-2"
-                             t-esc="labels.gapNoBasis"/>
+                             t-out="this.labels.gapNoBasis"/>
 
-                        <div t-if="state.gap.view === 'code'" class="table-responsive">
+                        <div t-if="this.state.gap.view === 'code'" class="table-responsive">
                             <table class="table table-sm table-hover align-middle mb-2">
                                 <thead>
                                     <tr class="text-muted">
-                                        <th t-if="state.isManager"/>
-                                        <th t-esc="labels.code"/>
-                                        <th t-esc="labels.operation"/>
-                                        <th class="o_eip_num" t-esc="labels.gapBasis"/>
-                                        <th class="o_eip_num" t-esc="labels.units"/>
-                                        <th class="o_eip_num" t-esc="labels.missingRequired"/>
+                                        <th t-if="this.state.isManager"/>
+                                        <th t-out="this.labels.code"/>
+                                        <th t-out="this.labels.operation"/>
+                                        <th class="o_eip_num" t-out="this.labels.gapBasis"/>
+                                        <th class="o_eip_num" t-out="this.labels.units"/>
+                                        <th class="o_eip_num" t-out="this.labels.missingRequired"/>
                                         <th/>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <t t-foreach="state.gap.data.by_code" t-as="row" t-key="row.code">
+                                    <t t-foreach="this.state.gap.data.by_code" t-as="row" t-key="row.code">
                                         <tr>
-                                            <td t-if="state.isManager">
+                                            <td t-if="this.state.isManager">
                                                 <input type="checkbox"
-                                                       t-att-checked="isGapCodePicked(row)"
+                                                       t-att-checked="this.isGapCodePicked(row)"
                                                        t-att-disabled="row.missing ? undefined : 'disabled'"
                                                        t-on-change="() => this.toggleGapCode(row)"/>
                                             </td>
-                                            <td class="text-muted" t-esc="row.code"/>
-                                            <td t-esc="row.interface_name"/>
-                                            <td class="o_eip_num" t-esc="row.base"/>
-                                            <td class="o_eip_num" t-esc="row.collected"/>
+                                            <td class="text-muted" t-out="row.code"/>
+                                            <td t-out="row.interface_name"/>
+                                            <td class="o_eip_num" t-out="row.base"/>
+                                            <td class="o_eip_num" t-out="row.collected"/>
                                             <td class="o_eip_num">
                                                 <span t-att-class="row.missing ? 'badge text-bg-danger' : 'badge text-bg-secondary'"
-                                                      t-esc="row.missing"/>
+                                                      t-out="row.missing"/>
                                             </td>
                                             <td>
                                                 <button t-if="row.missing" type="button"
                                                         class="btn btn-sm btn-link py-0 px-1"
                                                         t-on-click="() => this.toggleGapExpanded(row.code)">
-                                                    <span t-att-data-icon="state.gap.expanded[row.code] ? 'keyboard_arrow_down' : 'chevron_forward'"
+                                                    <span t-att-data-icon="this.state.gap.expanded[row.code] ? 'keyboard_arrow_down' : 'chevron_forward'"
                                                           aria-hidden="true"/>
                                                 </button>
                                             </td>
                                         </tr>
-                                        <tr t-if="row.missing &amp;&amp; state.gap.expanded[row.code]">
-                                            <td t-if="state.isManager" t-att-colspan="row.missing ? 7 : 6"
+                                        <tr t-if="row.missing &amp;&amp; this.state.gap.expanded[row.code]">
+                                            <td t-if="this.state.isManager" t-att-colspan="row.missing ? 7 : 6"
                                                 class="p-0">
                                                 <ul class="list-group list-group-flush border-top">
                                                     <li class="list-group-item d-flex gap-2 py-1">
                                                         <t t-foreach="row.missing_sns" t-as="sn" t-key="sn.id">
                                                             <span class="form-check">
-                                                                <input t-if="state.isManager"
+                                                                <input t-if="this.state.isManager"
                                                                        type="checkbox" class="form-check-input"
-                                                                       t-att-checked="isGapSnPicked(row, sn)"
+                                                                       t-att-checked="this.isGapSnPicked(row, sn)"
                                                                        t-on-change="() => this.toggleGapSn(row, sn)"/>
                                                                 <label class="form-check-label small">
-                                                                    <t t-esc="sn.name"/>
+                                                                    <t t-out="sn.name"/>
                                                                     <span t-att-class="sn.auto ? 'badge text-bg-info' : 'badge text-bg-secondary'"
-                                                                          t-esc="sn.auto ? labels.gapAutoFill : labels.gapManualFill"/>
+                                                                          t-out="sn.auto ? this.labels.gapAutoFill : this.labels.gapManualFill"/>
                                                                 </label>
                                                             </span>
                                                         </t>
                                                     </li>
                                                 </ul>
                                             </td>
-                                            <td t-if="!state.isManager" t-att-colspan="row.missing ? 6 : 5"
+                                            <td t-if="!this.state.isManager" t-att-colspan="row.missing ? 6 : 5"
                                                 class="p-0">
                                                 <div class="border-top p-2 small">
                                                     <t t-foreach="row.missing_sns" t-as="sn" t-key="sn.id">
                                                         <span class="me-3">
-                                                            <t t-esc="sn.name"/>
+                                                            <t t-out="sn.name"/>
                                                             <span t-att-class="sn.auto ? 'badge text-bg-info' : 'badge text-bg-secondary'"
-                                                                  t-esc="sn.auto ? labels.gapAutoFill : labels.gapManualFill"/>
+                                                                  t-out="sn.auto ? this.labels.gapAutoFill : this.labels.gapManualFill"/>
                                                         </span>
                                                     </t>
                                                 </div>
@@ -442,20 +442,20 @@
                             <table class="table table-sm table-hover align-middle mb-2">
                                 <thead>
                                     <tr class="text-muted">
-                                        <th t-esc="labels.sn"/>
-                                        <th t-esc="labels.gapMissingSnHint"/>
+                                        <th t-out="this.labels.sn"/>
+                                        <th t-out="this.labels.gapMissingSnHint"/>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <t t-foreach="state.gap.data.by_sn" t-as="row" t-key="row.sn">
+                                    <t t-foreach="this.state.gap.data.by_sn" t-as="row" t-key="row.sn">
                                         <tr>
-                                            <td t-esc="row.sn"/>
+                                            <td t-out="row.sn"/>
                                             <td>
                                                 <t t-foreach="row.missing_codes" t-as="item" t-key="item_index">
                                                     <span class="badge me-1"
                                                           t-att-class="item.auto ? 'text-bg-info' : 'text-bg-secondary'">
-                                                        <t t-esc="item.code"/>
-                                                        <t t-if="item.auto" t-esc="'*'"/>
+                                                        <t t-out="item.code"/>
+                                                        <t t-if="item.auto" t-out="'*'"/>
                                                     </span>
                                                 </t>
                                             </td>
@@ -467,170 +467,170 @@
                     </t>
                 </div>
 
-                <div t-if="state.detail" class="o_eip_detail card mt-3">
+                <div t-if="this.state.detail" class="o_eip_detail card mt-3">
                     <div class="card-header d-flex flex-wrap gap-2 align-items-center">
                         <strong class="me-2 text-nowrap">
-                            <t t-esc="detailTitle"/>
-                            (<t t-esc="state.detail.total"/>)
+                            <t t-out="this.detailTitle"/>
+                            (<t t-out="this.state.detail.total"/>)
                         </strong>
-                        <span t-if="state.detail.loading" class="oi oi-loading text-muted"
+                        <span t-if="this.state.detail.loading" class="oi oi-loading text-muted"
                               aria-hidden="true"/>
-                        <button t-if="canBatchFix"
+                        <button t-if="this.canBatchFix"
                                 type="button" class="btn btn-sm btn-outline-primary ms-auto text-nowrap"
-                                t-esc="labels.batchCorrection"
-                                t-att-disabled="state.detail.loading ? '' : undefined"
+                                t-out="this.labels.batchCorrection"
+                                t-att-disabled="this.state.detail.loading ? '' : undefined"
                                 t-on-click="() => this.batchCorrection()"/>
                     </div>
                     <div class="card-body">
-                        <OverviewSearchArea t-if="state.detail.tab &amp;&amp; detailModel"
-                            model="detailModel"
-                            fieldNames="detailFieldNames"
-                            domain="state.detail.searchDomain || []"
-                            onSearch.bind="onSearch"/>
+                        <OverviewSearchArea t-if="this.state.detail.tab &amp;&amp; this.detailModel"
+                            model="this.detailModel"
+                            fieldNames="this.detailFieldNames"
+                            domain="this.state.detail.searchDomain || []"
+                            onSearch.bind="this.onSearch"/>
                         <div class="table-responsive">
                             <table class="table table-sm align-middle mb-1">
-                                <thead t-if="state.detail.tab === 'pass'">
+                                <thead t-if="this.state.detail.tab === 'pass'">
                                     <tr class="text-muted">
-                                        <th t-esc="labels.sn"/>
-                                        <th t-esc="labels.checkTime"/>
-                                        <th t-esc="labels.workcenter"/>
-                                        <th t-esc="labels.state"/>
-                                        <th t-esc="labels.conclusion"/>
-                                        <th t-foreach="state.detail.columns || []" t-as="column" t-key="column[0]"
-                                            class="text-nowrap" t-esc="column[1]"/>
-                                        <th t-esc="labels.issues"/>
+                                        <th t-out="this.labels.sn"/>
+                                        <th t-out="this.labels.checkTime"/>
+                                        <th t-out="this.labels.workcenter"/>
+                                        <th t-out="this.labels.state"/>
+                                        <th t-out="this.labels.conclusion"/>
+                                        <th t-foreach="this.state.detail.columns || []" t-as="column" t-key="column[0]"
+                                            class="text-nowrap" t-out="column[1]"/>
+                                        <th t-out="this.labels.issues"/>
                                         <th/>
                                     </tr>
                                 </thead>
-                                <tbody t-if="state.detail.tab === 'pass'">
-                                    <t t-foreach="detailRows" t-as="rec" t-key="rec.id">
+                                <tbody t-if="this.state.detail.tab === 'pass'">
+                                    <t t-foreach="this.detailRows" t-as="rec" t-key="rec.id">
                                         <tr>
-                                            <td t-esc="rec.sn"/>
-                                            <td class="text-nowrap" t-esc="rec.check_time"/>
-                                            <td t-esc="rec.workcenter"/>
+                                            <td t-out="rec.sn"/>
+                                            <td class="text-nowrap" t-out="rec.check_time"/>
+                                            <td t-out="rec.workcenter"/>
                                             <td>
-                                                <span class="badge" t-att-class="badgeClass(rec.state)"
-                                                      t-esc="stateLabel(rec.state)"/>
+                                                <span class="badge" t-att-class="this.badgeClass(rec.state)"
+                                                      t-out="this.stateLabel(rec.state)"/>
                                             </td>
                                             <td>
-                                                <span class="badge" t-att-class="conclusionClass(rec.conclusion)"
-                                                      t-esc="conclusionLabel(rec.conclusion)"/>
+                                                <span class="badge" t-att-class="this.conclusionClass(rec.conclusion)"
+                                                      t-out="this.conclusionLabel(rec.conclusion)"/>
                                             </td>
                                             <td t-foreach="rec.values || []" t-as="value" t-key="value_index"
-                                                class="text-nowrap" t-esc="value === '' ? '-' : value"/>
+                                                class="text-nowrap" t-out="value === '' ? '-' : value"/>
                                             <td class="o_eip_issues">
                                                 <t t-foreach="rec.issues || []" t-as="issue" t-key="issue_index">
-                                                    <div class="o_eip_issue_line" t-esc="issueLine(issue)"/>
+                                                    <div class="o_eip_issue_line" t-out="this.issueLine(issue)"/>
                                                 </t>
                                             </td>
                                             <td class="text-nowrap">
                                                 <button type="button" class="btn btn-sm btn-outline-primary"
                                                         t-on-click="() => this.openRecord(rec)"
-                                                        t-esc="labels.open"/>
+                                                        t-out="this.labels.open"/>
                                             </td>
                                         </tr>
                                     </t>
                                 </tbody>
-                                <thead t-if="state.detail.tab === 'raw'">
+                                <thead t-if="this.state.detail.tab === 'raw'">
                                     <tr class="text-muted">
-                                        <th t-esc="labels.testCode"/>
-                                        <th t-esc="labels.materialCheckBatch"/>
-                                        <th t-esc="labels.materialBatch"/>
-                                        <th t-esc="labels.checkTime"/>
-                                        <th t-esc="labels.conclusion"/>
-                                        <th t-esc="labels.state"/>
+                                        <th t-out="this.labels.testCode"/>
+                                        <th t-out="this.labels.materialCheckBatch"/>
+                                        <th t-out="this.labels.materialBatch"/>
+                                        <th t-out="this.labels.checkTime"/>
+                                        <th t-out="this.labels.conclusion"/>
+                                        <th t-out="this.labels.state"/>
                                         <th/>
                                     </tr>
                                 </thead>
-                                <tbody t-if="state.detail.tab === 'raw'">
-                                    <t t-foreach="state.detail.rows" t-as="rec" t-key="rec.id">
+                                <tbody t-if="this.state.detail.tab === 'raw'">
+                                    <t t-foreach="this.state.detail.rows" t-as="rec" t-key="rec.id">
                                         <tr>
-                                            <td t-esc="rec.test_code"/>
-                                            <td t-esc="rec.material_check_batch"/>
-                                            <td t-esc="rec.material_batch"/>
-                                            <td class="text-nowrap" t-esc="rec.check_time"/>
+                                            <td t-out="rec.test_code"/>
+                                            <td t-out="rec.material_check_batch"/>
+                                            <td t-out="rec.material_batch"/>
+                                            <td class="text-nowrap" t-out="rec.check_time"/>
                                             <td>
-                                                <span class="badge" t-att-class="conclusionClass(rec.conclusion)"
-                                                      t-esc="conclusionLabel(rec.conclusion)"/>
+                                                <span class="badge" t-att-class="this.conclusionClass(rec.conclusion)"
+                                                      t-out="this.conclusionLabel(rec.conclusion)"/>
                                             </td>
                                             <td>
-                                                <span class="badge" t-att-class="badgeClass(rec.state)"
-                                                      t-esc="stateLabel(rec.state)"/>
+                                                <span class="badge" t-att-class="this.badgeClass(rec.state)"
+                                                      t-out="this.stateLabel(rec.state)"/>
                                             </td>
                                             <td class="text-nowrap">
                                                 <button type="button" class="btn btn-sm btn-outline-primary"
                                                         t-on-click="() => this.openRecord(rec)"
-                                                        t-esc="labels.open"/>
+                                                        t-out="this.labels.open"/>
                                             </td>
                                         </tr>
                                     </t>
                                 </tbody>
-                                <thead t-if="state.detail.tab === 'pack'">
+                                <thead t-if="this.state.detail.tab === 'pack'">
                                     <tr class="text-muted">
-                                        <th t-esc="labels.testCode"/>
-                                        <th t-esc="labels.nameplateCode"/>
-                                        <th class="o_eip_num" t-esc="labels.number"/>
-                                        <th t-esc="labels.storageDate"/>
-                                        <th t-esc="labels.conclusion"/>
-                                        <th t-esc="labels.state"/>
+                                        <th t-out="this.labels.testCode"/>
+                                        <th t-out="this.labels.nameplateCode"/>
+                                        <th class="o_eip_num" t-out="this.labels.number"/>
+                                        <th t-out="this.labels.storageDate"/>
+                                        <th t-out="this.labels.conclusion"/>
+                                        <th t-out="this.labels.state"/>
                                         <th/>
                                     </tr>
                                 </thead>
-                                <tbody t-if="state.detail.tab === 'pack'">
-                                    <t t-foreach="state.detail.rows" t-as="rec" t-key="rec.id">
+                                <tbody t-if="this.state.detail.tab === 'pack'">
+                                    <t t-foreach="this.state.detail.rows" t-as="rec" t-key="rec.id">
                                         <tr>
-                                            <td t-esc="rec.test_code"/>
-                                            <td t-esc="rec.nameplate_code"/>
-                                            <td class="o_eip_num" t-esc="rec.number"/>
-                                            <td class="text-nowrap" t-esc="rec.storage_date"/>
+                                            <td t-out="rec.test_code"/>
+                                            <td t-out="rec.nameplate_code"/>
+                                            <td class="o_eip_num" t-out="rec.number"/>
+                                            <td class="text-nowrap" t-out="rec.storage_date"/>
                                             <td>
-                                                <span class="badge" t-att-class="conclusionClass(rec.conclusion)"
-                                                      t-esc="conclusionLabel(rec.conclusion)"/>
+                                                <span class="badge" t-att-class="this.conclusionClass(rec.conclusion)"
+                                                      t-out="this.conclusionLabel(rec.conclusion)"/>
                                             </td>
                                             <td>
-                                                <span class="badge" t-att-class="badgeClass(rec.state)"
-                                                      t-esc="stateLabel(rec.state)"/>
+                                                <span class="badge" t-att-class="this.badgeClass(rec.state)"
+                                                      t-out="this.stateLabel(rec.state)"/>
                                             </td>
                                             <td class="text-nowrap">
                                                 <button type="button" class="btn btn-sm btn-outline-primary"
                                                         t-on-click="() => this.openRecord(rec)"
-                                                        t-esc="labels.open"/>
+                                                        t-out="this.labels.open"/>
                                             </td>
                                         </tr>
                                     </t>
                                 </tbody>
-                                <thead t-if="state.detail.tab === 'ship'">
+                                <thead t-if="this.state.detail.tab === 'ship'">
                                     <tr class="text-muted">
-                                        <th t-esc="labels.testCode"/>
-                                        <th t-esc="labels.nameplateStart"/>
-                                        <th t-esc="labels.nameplateFinal"/>
-                                        <th class="o_eip_num" t-esc="labels.number"/>
-                                        <th t-esc="labels.deliverDate"/>
-                                        <th t-esc="labels.deliverStatus"/>
-                                        <th t-esc="labels.state"/>
+                                        <th t-out="this.labels.testCode"/>
+                                        <th t-out="this.labels.nameplateStart"/>
+                                        <th t-out="this.labels.nameplateFinal"/>
+                                        <th class="o_eip_num" t-out="this.labels.number"/>
+                                        <th t-out="this.labels.deliverDate"/>
+                                        <th t-out="this.labels.deliverStatus"/>
+                                        <th t-out="this.labels.state"/>
                                         <th/>
                                     </tr>
                                 </thead>
-                                <tbody t-if="state.detail.tab === 'ship'">
-                                    <t t-foreach="state.detail.rows" t-as="rec" t-key="rec.id">
+                                <tbody t-if="this.state.detail.tab === 'ship'">
+                                    <t t-foreach="this.state.detail.rows" t-as="rec" t-key="rec.id">
                                         <tr>
-                                            <td t-esc="rec.test_code"/>
-                                            <td t-esc="rec.nameplate_start"/>
-                                            <td t-esc="rec.nameplate_final"/>
-                                            <td class="o_eip_num" t-esc="rec.number"/>
-                                            <td class="text-nowrap" t-esc="rec.deliver_date"/>
+                                            <td t-out="rec.test_code"/>
+                                            <td t-out="rec.nameplate_start"/>
+                                            <td t-out="rec.nameplate_final"/>
+                                            <td class="o_eip_num" t-out="rec.number"/>
+                                            <td class="text-nowrap" t-out="rec.deliver_date"/>
                                             <td>
-                                                <span class="badge" t-att-class="deliverStatusClass(rec.deliver_status)"
-                                                      t-esc="deliverStatusLabel(rec.deliver_status)"/>
+                                                <span class="badge" t-att-class="this.deliverStatusClass(rec.deliver_status)"
+                                                      t-out="this.deliverStatusLabel(rec.deliver_status)"/>
                                             </td>
                                             <td>
-                                                <span class="badge" t-att-class="badgeClass(rec.state)"
-                                                      t-esc="stateLabel(rec.state)"/>
+                                                <span class="badge" t-att-class="this.badgeClass(rec.state)"
+                                                      t-out="this.stateLabel(rec.state)"/>
                                             </td>
                                             <td class="text-nowrap">
                                                 <button type="button" class="btn btn-sm btn-outline-primary"
                                                         t-on-click="() => this.openRecord(rec)"
-                                                        t-esc="labels.open"/>
+                                                        t-out="this.labels.open"/>
                                             </td>
                                         </tr>
                                     </t>
@@ -638,19 +638,19 @@
                             </table>
                         </div>
                         <div class="d-flex align-items-center gap-2 mt-1">
-                            <button t-if="canLoadMore" type="button"
+                            <button t-if="this.canLoadMore" type="button"
                                     class="btn btn-sm btn-outline-secondary"
-                                    t-esc="labels.loadMore"
+                                    t-out="this.labels.loadMore"
                                     t-on-click="() => this.loadMore()"/>
                             <span class="text-muted small">
-                                <t t-esc="state.detail.rows.length"/> / <t t-esc="state.detail.total"/>
+                                <t t-out="this.state.detail.rows.length"/> / <t t-out="this.state.detail.total"/>
                             </span>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <div t-else="" class="text-muted p-4" t-esc="labels.emptyHint"/>
+            <div t-else="" class="text-muted p-4" t-out="this.labels.emptyHint"/>
         </div>
     </t>
 </templates>

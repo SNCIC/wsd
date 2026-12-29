@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates id="template" xml:space="preserve">
     <t t-name="sn_wsd_plm.UpdateQty">
-        <span t-if="props.record.data[props.name] > 0">
+        <span t-if="this.props.record.data[this.props.name] > 0">
             +<t t-call="web.FloatField"/>
         </span>
         <t t-else="" t-call="web.FloatField"/>

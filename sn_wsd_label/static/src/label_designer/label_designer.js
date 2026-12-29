@@ -2,7 +2,8 @@ import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 
-import { Component, onWillUnmount, useEffect, useRef, useState } from "@odoo/owl";
+import { Component, onWillUnmount, proxy } from "@odoo/owl";
+import { useLayoutEffect, useRef } from "@web/owl2/utils";
 import { standardFieldProps } from "@web/views/fields/standard_field_props";
 
 const ELEMENT_TYPE_LABELS = {
@@ -78,7 +79,7 @@ export class LabelDesignerField extends Component {
             normalize: _t("Fit out-of-bounds elements"),
             nothingSelected: _t("Nothing selected"),
         };
-        this.state = useState({
+        this.state = proxy({
             selectedId: null,
             zoom: 1,
             fieldOptions: [],
@@ -92,8 +93,8 @@ export class LabelDesignerField extends Component {
         // a drag in flight when the form navigates away must not leak its
         // window listeners or the global dragging cursor class
         onWillUnmount(() => this._gestureCleanup && this._gestureCleanup());
-        useEffect(() => this.fitZoom(), () => [this.width, this.height]);
-        useEffect(
+        useLayoutEffect(() => this.fitZoom(), () => [this.width, this.height]);
+        useLayoutEffect(
             () => {
                 this.loadFieldOptions();
             },

@@ -45,7 +45,7 @@
                                    placeholder="Scan or enter solder paste lot..."
                                    t-att-inputmode="this.props.scannerMode ? 'none' : 'text'"
                                    t-ref="lotInputRef"
-                                   t-model="this.state.lotBarcode"
+                                   t-custom-model="this.state.lotBarcode"
                                    t-att-disabled="this.state.busy"
                                    t-on-keydown="this.onLotKeydown"/>
                             <button type="button"

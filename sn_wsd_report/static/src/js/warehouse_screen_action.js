@@ -1,6 +1,6 @@
 /** @odoo-module */
 
-import { Component, onMounted, onWillDestroy, onWillStart, useState } from "@odoo/owl";
+import { Component, onMounted, onWillDestroy, onWillStart, proxy } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { Layout } from "@web/search/layout";
 import { useService } from "@web/core/utils/hooks";
@@ -16,14 +16,14 @@ export class SnWsdWarehouseScreenAction extends Component {
 
     setup() {
         this.orm = useService("orm");
-        this.state = useState({
+        this.state = proxy({
             loading: true,
             data: null,
             autoRefresh: false,
             countdown: REFRESH_INTERVAL_SEC,
             refreshing: false,
         });
-        this.filters = useState({
+        this.filters = proxy({
             warehouseId: "",
             categoryId: "",
             dateFrom: "",

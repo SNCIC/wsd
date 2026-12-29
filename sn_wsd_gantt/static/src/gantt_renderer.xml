@@ -7,36 +7,36 @@
                 <MultiSelectionButtons reactive="this.multiSelectionButtonsReactive" />
             </t>
         </GanttRendererControls>
-        <div t-ref="grid"
+        <div t-custom-ref="grid"
             class="o_gantt_renderer o_renderer bg-view"
-            t-att-class="{ o_has_row_headers: hasRowHeaders, 'pe-auto': isDragging }"
-            t-att-style="getGridStyle()"
-            t-on-pointermove="throttledComputeHoverParams"
-            t-on-pointerleave="onPointerLeave"
+            t-att-class="{ o_has_row_headers: this.hasRowHeaders, 'pe-auto': this.isDragging }"
+            t-att-style="this.getGridStyle()"
+            t-on-pointermove="this.throttledComputeHoverParams"
+            t-on-pointerleave="this.onPointerLeave"
         >
-            <t t-call="{{ constructor.headerTemplate }}"/>
-            <t t-if="hasRowHeaders">
+            <t t-call="{{ this.constructor.headerTemplate }}"/>
+            <t t-if="this.hasRowHeaders">
                 <div class="o_gantt_row_headers o_gantt_row_sidebar o_gantt_grid_rows position-sticky start-0 bg-view">
-                    <t t-foreach="rowsToRender" t-as="row" t-key="row.id">
-                        <t t-call="{{ constructor.rowHeaderTemplate }}" />
+                    <t t-foreach="this.rowsToRender" t-as="row" t-key="row.id">
+                        <t t-call="{{ this.constructor.rowHeaderTemplate }}" />
                     </t>
                 </div>
             </t>
-            <div t-ref="cellContainer" class="o_gantt_cells o_gantt_grid_rows o_gantt_grid_columns position-relative">
-                <t t-foreach="rowsToRender" t-as="row" t-key="row.id">
-                    <t t-call="{{ constructor.rowContentTemplate }}" />
+            <div t-custom-ref="cellContainer" class="o_gantt_cells o_gantt_grid_rows o_gantt_grid_columns position-relative">
+                <t t-foreach="this.rowsToRender" t-as="row" t-key="row.id">
+                    <t t-call="{{ this.constructor.rowContentTemplate }}" />
                 </t>
-                <t t-foreach="pillsToRender" t-as="pill" t-key="pill.id">
-                    <t t-set="row" t-value="getRowFromPill(pill)"/>
+                <t t-foreach="this.pillsToRender" t-as="pill" t-key="pill.id">
+                    <t t-set="row" t-value="this.getRowFromPill(pill)"/>
                     <t t-if="row.isGroup">
-                        <t t-call="{{ constructor.groupPillTemplate }}" />
+                        <t t-call="{{ this.constructor.groupPillTemplate }}" />
                     </t>
                     <t t-else="" >
-                        <t t-call="{{ constructor.pillTemplate }}" />
+                        <t t-call="{{ this.constructor.pillTemplate }}" />
                     </t>
                 </t>
-                <t t-if="shouldRenderConnectors()">
-                    <t t-foreach="connectorsToRender" t-as="connector" t-key="connector.id">
+                <t t-if="this.shouldRenderConnectors()">
+                    <t t-foreach="this.connectorsToRender" t-as="connector" t-key="connector.id">
                         <GanttConnector
                             reactive="connector"
                             onRemoveButtonClick="() => this.onRemoveButtonClick(connector.id)"
@@ -44,34 +44,34 @@
                         />
                     </t>
                 </t>
-                <GanttTimeDisplayBadge reactive="timeDisplayBadgeReactiveStart" />
-                <GanttTimeDisplayBadge reactive="timeDisplayBadgeReactiveStop" />
+                <GanttTimeDisplayBadge reactive="this.timeDisplayBadgeReactiveStart" />
+                <GanttTimeDisplayBadge reactive="this.timeDisplayBadgeReactiveStop" />
             </div>
-            <t t-if="totalRow">
-                <t t-call="{{ constructor.totalRowTemplate }}"/>
+            <t t-if="this.totalRow">
+                <t t-call="{{ this.constructor.totalRowTemplate }}"/>
             </t>
         </div>
     </t>
 
     <t t-name="sn_wsd_gantt.GanttRenderer.Header">
-        <t t-if="hasRowHeaders">
+        <t t-if="this.hasRowHeaders">
             <b
                 class="o_gantt_title d-flex align-items-center justify-content-center bg-100 position-sticky start-0 p-2 border-end"
-                t-esc="model.metaData.string"
+                t-esc="this.model.metaData.string"
             />
         </t>
         <div class="o_gantt_header_groups o_gantt_grid_columns bg-100 position-sticky">
-            <t t-foreach="columnsGroups" t-as="columnGroup" t-key="columnGroup_index">
+            <t t-foreach="this.columnsGroups" t-as="columnGroup" t-key="columnGroup_index">
                 <div class="o_gantt_header_title position-sticky d-flex align-items-center ps-2 overflow-hidden bg-100"
-                    t-att-style="getGroupHeaderStyle({column: columnGroup.grid.column})"
-                    t-att-title="!columnGroup.isFolded and model.metaData.scale.groupHeaderTitle(columnGroup.start, env)"
+                    t-att-style="this.getGroupHeaderStyle({column: columnGroup.grid.column})"
+                    t-att-title="!columnGroup.isFolded and this.model.metaData.scale.groupHeaderTitle(columnGroup.start, this.env)"
                 >
-                    <t t-if="!columnGroup.isFolded" t-esc="model.metaData.scale.groupHeaderFormatter(columnGroup.start, env)"/>
+                    <t t-if="!columnGroup.isFolded" t-esc="this.model.metaData.scale.groupHeaderFormatter(columnGroup.start, this.env)"/>
                 </div>
             </t>
         </div>
         <div class="o_gantt_header_columns o_gantt_grid_columns bg-view position-sticky">
-            <t t-foreach="columns" t-as="column" t-key="column.index">
+            <t t-foreach="this.columns" t-as="column" t-key="column.index">
                 <div class="o_gantt_header_cell d-flex align-items-center justify-content-center py-2"
                     t-att-class="{
                         o_gantt_today: column.isToday,
@@ -81,9 +81,9 @@
                         o_gantt_header_folded: column.isFolded,
                     }"
                     t-att-data-column-index="column.index"
-                    t-att-style="getGridPosition({column: column.grid.column})"
+                    t-att-style="this.getGridPosition({column: column.grid.column})"
                     t-on-click="() => column.isFoldable and this.toggleFoldableColumn(column, !column.isFolded)"
-                    t-att-title="!column.isFolded and model.metaData.scale.colHeaderTitle(column.start, env)"
+                    t-att-title="!column.isFolded and this.model.metaData.scale.colHeaderTitle(column.start, this.env)"
                 >
                     <t t-if="column.isFolded">
                         <div class="o_gantt_header_cell_title gap-1">
@@ -94,11 +94,11 @@
                         <div class="o_gantt_fold_icons gap-1">
                             <i class="oi" data-icon="arrow_right"/><i class="oi" data-icon="arrow_left"/>
                         </div>
-                        <div class="o_gantt_header_cell_title" t-if="'colHeaderFormatter' in model.metaData.scale">
-                            <t t-esc="model.metaData.scale.colHeaderFormatter(column.start, env)"/>
+                        <div class="o_gantt_header_cell_title" t-if="'colHeaderFormatter' in this.model.metaData.scale">
+                            <t t-esc="this.model.metaData.scale.colHeaderFormatter(column.start, this.env)"/>
                         </div>
                         <small t-else="" class="o_gantt_header_cell_title text-center">
-                            <t t-if="is24HourFormat">
+                            <t t-if="this.is24HourFormat">
                                 <t t-esc="column.start.toFormat('H')"/>
                             </t>
                             <t t-else="">
@@ -115,11 +115,11 @@
     <t t-name="sn_wsd_gantt.GanttRenderer.ConnectorCreator">
         <div
             class="o_connector_creator_wrapper position-absolute w-100"
-            t-attf-class="o_connector_creator_wrapper_{{ alignment.vertical }} {{ '_color' in pill ? 'o_gantt_color_' + pill._color : '' }}"
+            t-attf-class="o_connector_creator_wrapper_{{ this.alignment.vertical }} {{ '_color' in this.pill ? 'o_gantt_color_' + this.pill._color : '' }}"
         >
             <div
                 class="o_connector_creator position-absolute"
-                t-attf-class="o_connector_creator_{{ alignment.vertical }} o_connector_creator_{{ alignment.horizontal }}"
+                t-attf-class="o_connector_creator_{{ this.alignment.vertical }} o_connector_creator_{{ this.alignment.horizontal }}"
             >
                 <div class="o_connector_creator_bullet position-absolute z-n1 rounded-circle" />
             </div>
@@ -130,86 +130,84 @@
         <div
             class="o_gantt_row_header o_gantt_row_sidebar position-sticky border-end start-0 bg-view align-items-center"
             t-att-class="{
-                o_sample_data_disabled: isDisabled(row),
-                o_gantt_row_sidebar_empty: !row.name,
-                o_gantt_group: row.isGroup,
-                o_gantt_hoverable: isHoverable(row),
-                o_mobile_progress_bar: row.progressBar and isTouchDevice,
-                o_group_open: !model.isClosed(row.id),
+                o_sample_data_disabled: this.isDisabled(this.row),
+                o_gantt_row_sidebar_empty: !this.row.name,
+                o_gantt_group: this.row.isGroup,
+                o_gantt_hoverable: this.isHoverable(this.row),
+                o_mobile_progress_bar: this.row.progressBar and this.isTouchDevice,
+                o_group_open: !this.model.isClosed(this.row.id),
             }"
-            t-att-style="getGridPosition({ row: row.grid.row })"
-            t-att-data-row-id="row.id"
-            t-on-click.synthetic="() => row.isGroup ? this.model.toggleRow(row.id) : this.focusFirstPill(row.id)"
+            t-att-style="this.getGridPosition({ row: this.row.grid.row })"
+            t-att-data-row-id="this.row.id"
+            t-on-click.synthetic="() => this.row.isGroup ? this.model.toggleRow(this.row.id) : this.focusFirstPill(this.row.id)"
         >
             <div
                 class="o_gantt_row_title d-flex align-items-center h-100 w-100 pe-1"
-                t-att-class="{ 'fw-bold': row.isGroup }"
-                t-att-style="getRowTitleStyle(row)"
-                t-att-title="row.name or ''"
+                t-att-class="{ 'fw-bold': this.row.isGroup }"
+                t-att-style="this.getRowTitleStyle(this.row)"
+                t-att-title="this.row.name or ''"
             >
-                <i t-if="row.isGroup" t-attf-class="oi oi-fw o_group_caret me-1 fa-caret-{{ model.isClosed(row.id) ? 'right' : 'down' }}" />
-                <span t-if="row.thumbnailUrl and row.resId"
+                <i t-if="this.row.isGroup" t-attf-class="oi oi-fw o_group_caret me-1 fa-caret-{{ this.model.isClosed(this.row.id) ? 'right' : 'down' }}" />
+                <span t-if="this.row.thumbnailUrl and this.row.resId"
                     class="o_gantt_row_thumbnail_wrapper"
-                    t-att-class="{ 'me-1' : row.isGroup }"
+                    t-att-class="{ 'me-1' : this.row.isGroup }"
                 >
-                    <img t-att-src="row.thumbnailUrl" class="o_gantt_row_thumbnail o_avatar rounded"/>
+                    <img t-att-src="this.row.thumbnailUrl" class="o_gantt_row_thumbnail o_avatar rounded"/>
                 </span>
                 <span class="text-truncate w-0 flex-grow-1">
-                    <t t-esc="row.name" />
+                    <t t-esc="this.row.name" />
                 </span>
             </div>
-            <t t-if="row.progressBar">
-                <GanttRowProgressBar t-props="getProgressBarProps(row)" />
+            <t t-if="this.row.progressBar">
+                <GanttRowProgressBar t-props="this.getProgressBarProps(this.row)" />
             </t>
         </div>
     </t>
 
     <t t-name="sn_wsd_gantt.GanttRenderer.RowContent">
         <!-- Cells -->
-        <t t-foreach="columns" t-as="column" t-key="column.index">
+        <t t-foreach="this.columns" t-as="column" t-key="column.index">
             <t t-set="col" t-value="column.grid.column[0]" />
             <div
                 class="o_gantt_cell"
-                t-att-class="ganttCellAttClass(row, column)"
-                t-attf-style="{{ getGridPosition({ column: column.grid.column, row: row.grid.row }) }};{{ row.cellColors[column.index] || '' }}"
-                t-att-data-row-id="row.id"
+                t-att-class="this.ganttCellAttClass(this.row, column)"
+                t-attf-style="{{ this.getGridPosition({ column: column.grid.column, row: this.row.grid.row }) }};{{ this.row.cellColors[column.index] || '' }}"
+                t-att-data-row-id="this.row.id"
                 t-att-data-col="col"
-                t-on-click.synthetic="(ev) => row.isGroup and !column.isFolded ? this.model.toggleRow(row.id) : this.onCellClicked(row.id, column, row.grid.row)"
+                t-on-click.synthetic="(ev) => this.row.isGroup and !column.isFolded ? this.model.toggleRow(this.row.id) : this.onCellClicked(this.row.id, column, this.row.grid.row)"
             />
         </t>
     </t>
 
     <t t-name="sn_wsd_gantt.GanttRenderer.Pill">
-        <t t-set="renderConnectors" t-value="shouldRenderRecordConnectors(pill.record)" />
+        <t t-set="renderConnectors" t-value="this.shouldRenderRecordConnectors(this.pill.record)" />
         <div class="o_gantt_pill_wrapper"
             t-att-class="{
-                o_sample_data_disabled: isDisabled(row),
-                o_draggable: !pill.disableDrag,
-                o_undraggable: pill.disableDrag,
-                o_resizable: !pill.disableStartResize or !pill.disableStopResize,
+                o_sample_data_disabled: this.isDisabled(this.row),
+                o_draggable: !this.pill.disableDrag,
+                o_undraggable: this.pill.disableDrag,
+                o_resizable: !this.pill.disableStartResize or !this.pill.disableStopResize,
                 'position-relative': renderConnectors
             }"
-            t-att-style="getGridPosition(pill.grid)"
-            t-att-data-pill-id="pill.id"
+            t-att-style="this.getGridPosition(this.pill.grid)"
+            t-att-data-pill-id="this.pill.id"
         >
-            <t t-if="renderConnectors" t-call="{{ constructor.connectorCreatorTemplate }}">
-                <t t-set="alignment" t-value="getConnectorCreatorAlignment('top')" />
-            </t>
+            <t t-if="renderConnectors" t-call="{{ this.constructor.connectorCreatorTemplate }}"
+                alignment="this.getConnectorCreatorAlignment('top')"/>
             <div class="o_gantt_pill position-relative h-100 d-flex align-items-center rounded-2"
-                t-att-class="pill.className"
-                t-on-click.synthetic="(ev) => this.onPillClicked(ev, pill)"
+                t-att-class="this.pill.className"
+                t-on-click.synthetic="(ev) => this.onPillClicked(ev, this.pill)"
             >
                 <span
-                    t-if="pill._progress"
+                    t-if="this.pill._progress"
                     class="position-absolute h-100 o_gantt_progress"
-                    t-attf-style="width:{{ pill._progress }}%;"
+                    t-attf-style="width:{{ this.pill._progress }}%;"
                 />
-                <span class="o_gantt_pill_title text-truncate mx-1"><t t-esc="pill.displayName"/></span>
-                <div t-if="pill.disableDrag" class="oi o_gantt_lock ms-auto me-2" data-icon="lock" />
+                <span class="o_gantt_pill_title text-truncate mx-1"><t t-esc="this.pill.displayName"/></span>
+                <div t-if="this.pill.disableDrag" class="oi o_gantt_lock ms-auto me-2" data-icon="lock" />
             </div>
-            <t t-if="renderConnectors" t-call="{{ constructor.connectorCreatorTemplate }}">
-                <t t-set="alignment" t-value="getConnectorCreatorAlignment('bottom')" />
-            </t>
+            <t t-if="renderConnectors" t-call="{{ this.constructor.connectorCreatorTemplate }}"
+                alignment="this.getConnectorCreatorAlignment('bottom')"/>
         </div>
     </t>
 
@@ -217,56 +215,56 @@
         <div
             class="o_gantt_pill_wrapper o_gantt_group_pill align-items-center"
             t-att-class="{
-                o_sample_data_disabled: isDisabled(row),
-                o_group_open: !model.isClosed(row.id),
+                o_sample_data_disabled: this.isDisabled(this.row),
+                o_group_open: !this.model.isClosed(this.row.id),
             }"
-            t-att-style="getGridPosition(pill.grid)"
+            t-att-style="this.getGridPosition(this.pill.grid)"
         >
             <div class="o_gantt_pill o_gantt_consolidated_pill position-relative overflow-visible"
-                t-att-class="pill.className"
-                t-att-title="pill.displayName"
+                t-att-class="this.pill.className"
+                t-att-title="this.pill.displayName"
             >
                 <span
-                    t-if="pill._progress"
+                    t-if="this.pill._progress"
                     class="position-absolute h-100 o_gantt_progress"
-                    t-attf-style="width:{{ pill._progress }}%;"
+                    t-attf-style="width:{{ this.pill._progress }}%;"
                 />
             </div>
-            <span class="o_gantt_pill_title bg-view text-truncate px-1 z-1" t-esc="pill.displayName" />
+            <span class="o_gantt_pill_title bg-view text-truncate px-1 z-1" t-esc="this.pill.displayName" />
         </div>
     </t>
 
     <t t-name="sn_wsd_gantt.GanttRenderer.TotalRow">
-        <t t-if="hasRowHeaders">
+        <t t-if="this.hasRowHeaders">
             <div
                 class="o_gantt_row_total o_gantt_row_sidebar border-end position-sticky start-0 bg-view d-flex justify-content-end"
-                t-att-class="{ o_sample_data_disabled: isDisabled() }"
+                t-att-class="{ o_sample_data_disabled: this.isDisabled() }"
             >
                 <h4
                     class="o_gantt_row_title d-flex align-items-center pe-3 my-0 fw-bold"
-                    t-att-title="totalRow.name"
-                    t-esc="totalRow.name"
+                    t-att-title="this.totalRow.name"
+                    t-esc="this.totalRow.name"
                 />
             </div>
         </t>
         <div class="o_gantt_row_total o_gantt_grid_columns bg-view">
-            <t t-foreach="columns" t-as="column" t-key="column.index">
+            <t t-foreach="this.columns" t-as="column" t-key="column.index">
                 <div
                     class="o_gantt_cell"
-                    t-att-class="{ o_gantt_today: column.isToday, o_sample_data_disabled: isDisabled(), o_gantt_cell_folded: column.isFolded }"
-                    t-att-style="getGridPosition({ column: column.grid.column, row: [1, 2] })"
+                    t-att-class="{ o_gantt_today: column.isToday, o_sample_data_disabled: this.isDisabled(), o_gantt_cell_folded: column.isFolded }"
+                    t-att-style="this.getGridPosition({ column: column.grid.column, row: [1, 2] })"
                     t-on-click="() => column.isFolded and this.toggleFoldableColumn(column, false)"
                 />
             </t>
-            <t t-foreach="totalRow.pills" t-as="pill" t-key="pill.id">
+            <t t-foreach="this.totalRow.pills" t-as="pill" t-key="pill.id">
                 <div
                     class="o_gantt_pill_wrapper position-relative p-0 h-100 d-flex align-items-end"
-                    t-att-class="{ o_sample_data_disabled: isDisabled() }"
-                    t-att-style="getGridPosition({ column: pill.grid.column, row: [1, 2] })"
+                    t-att-class="{ o_sample_data_disabled: this.isDisabled() }"
+                    t-att-style="this.getGridPosition({ column: pill.grid.column, row: [1, 2] })"
                 >
                     <div class="o_gantt_pill o_gantt_consolidated_pill w-100 d-flex align-items-end justify-content-center"
                         t-att-title="pill.displayName"
-                        t-attf-style="height: {{ totalRow.factor * pill.aggregateValue }}%;"
+                        t-attf-style="height: {{ this.totalRow.factor * pill.aggregateValue }}%;"
                     >
                         <span
                             class="o_gantt_consolidated_pill_title bg-view text-truncate px-1 mb-1"

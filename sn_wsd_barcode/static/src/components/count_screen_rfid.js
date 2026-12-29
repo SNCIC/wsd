@@ -1,4 +1,4 @@
-import { Component, onWillUnmount, onWillUpdateProps, useState } from "@odoo/owl";
+import { Component, onWillUnmount, onWillUpdateProps, proxy } from "@odoo/owl";
 import { session } from "@web/session";
 
 export class CountScreenRFID extends Component {
@@ -10,7 +10,7 @@ export class CountScreenRFID extends Component {
     static template = "sn_wsd_barcode.CountScreenRFID";
 
     setup() {
-        this.state = useState({
+        this.state = proxy({
             duration: "00:00",
             readRate: 0,
         });

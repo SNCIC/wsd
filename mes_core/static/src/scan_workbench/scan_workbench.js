@@ -1,8 +1,10 @@
-import { Component, onMounted, onWillStart, useRef, useState } from "@odoo/owl";
+import { Component, onMounted, onWillStart, proxy, usePlugin } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { Mutex } from "@web/core/utils/concurrency";
 import { useService } from "@web/core/utils/hooks";
+import { useRef } from "@web/owl2/utils";
+import { ActionManagerPlugin } from "@web/webclient/actions/action_plugin";
 import { standardActionServiceProps } from "@web/webclient/actions/action_service";
 
 export class MesScanWorkbench extends Component {
@@ -17,13 +19,13 @@ export class MesScanWorkbench extends Component {
 
     setup() {
         this.orm = useService("orm");
-        this.action = useService("action");
+        this.action = usePlugin(ActionManagerPlugin);
         this.scanMutex = new Mutex();
         this.scanInputRef = useRef("scanInputRef");
         this.moScanInputRef = useRef("moScanInputRef");
         this.panels = this.collectPanels();
 
-        this.state = useState({
+        this.state = proxy({
             mos: [],
             workcenters: [],
             nodes: [],
