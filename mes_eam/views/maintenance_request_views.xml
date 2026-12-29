@@ -23,8 +23,10 @@
                         invisible="not spare_part_ids or archive"/>
             </button>
             <field name="equipment_id" position="after">
-                <field name="workcenter_id"/>
+                <field name="equipment_name"/>
+                <field name="equipment_code"/>
                 <field name="equipment_model"/>
+                <field name="workcenter_id"/>
                 <field name="mo_id"/>
                 <field name="pm_plan_id" readonly="1" invisible="not pm_plan_id"/>
                 <field name="auto_create_downtime" invisible="maintenance_type != 'corrective'"/>

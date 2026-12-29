@@ -16,8 +16,16 @@ class MaintenanceRequest(models.Model):
         check_company=True,
         index='btree_not_null',
     )
+    equipment_name = fields.Char(
+        string='Equipment Name',
+        related='equipment_id.name',
+    )
+    equipment_code = fields.Char(
+        string='Equipment Code',
+        related='equipment_id.equipment_code',
+    )
     equipment_model = fields.Char(
-        string='Model / Specification',
+        string='Equipment Model',
         related='equipment_id.model',
         store=True,
     )
