@@ -6,6 +6,6 @@ from . import models
 
 
 def _uninstall_cleanup(env: Environment) -> None:
-    """Reset customized light and dark color assets on uninstall."""
-    env['res.config.settings']._reset_light_color_assets()
-    env['res.config.settings']._reset_dark_color_assets()
+    """Reset the customized light and dark color assets on uninstall."""
+    env['res.config.settings']._reset_color_assets('light')
+    env['res.config.settings']._reset_color_assets('dark')

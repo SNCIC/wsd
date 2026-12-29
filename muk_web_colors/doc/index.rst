@@ -18,7 +18,7 @@ list by clicking on the "Update Apps List" link. Now install the module by
 clicking on the install button.
 
 Upgrade
-============
+=======
 
 To upgrade this module, you need to:
 
@@ -32,9 +32,9 @@ Configuration
 The colors can be set in the general settings using a color picker.
 
 Usage
-=============
+=====
 
-Once the colors a set the system will adapt for all users.
+Once the colors are set the system adapts for all users.
 
 Credits
 =======

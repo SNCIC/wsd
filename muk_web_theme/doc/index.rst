@@ -2,9 +2,9 @@
 MuK Backend Theme
 =================
 
-This module offers a mobile compatible design for Odoo Community. Furthermore it 
-allows the user to define some design preferences. Each user can choose the size 
-of the sidebar. In addition, the background image of the app menu can be set 
+This module offers a mobile compatible design for Odoo Community. Furthermore it
+allows the user to define some design preferences. Each user can choose the size
+of the sidebar. In addition, the background image of the app menu can be set
 for each company.
 
 Installation
@@ -18,7 +18,7 @@ list by clicking on the "Update Apps List" link. Now install the module by
 clicking on the install button.
 
 Upgrade
-============
+=======
 
 To upgrade this module, you need to:
 
@@ -33,7 +33,7 @@ To further customize the theme several settings are available in the general
 settings page.
 
 Usage
-=============
+=====
 
 After the module is installed, the design is adjusted accordingly.
 

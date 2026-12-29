@@ -3,7 +3,7 @@ MuK Dialog
 ==========
 
 This module adds an option to dialogs to expand it to full screen mode.
-Each user can the initial state of the dialogs in their preferences.
+Each user can set the initial state of the dialogs in their preferences.
 
 Installation
 ============

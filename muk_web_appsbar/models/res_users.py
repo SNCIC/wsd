@@ -7,24 +7,9 @@ class ResUsers(models.Model):
     """Add the per-user sidebar display preference."""
 
     _inherit = 'res.users'
-
-    # ----------------------------------------------------------
-    # Properties
-    # ----------------------------------------------------------
-
-    @property
-    def SELF_READABLE_FIELDS(self) -> list[str]:
-        """Allow users to read their own sidebar type."""
-        return super().SELF_READABLE_FIELDS + [
-            'sidebar_type',
-        ]
-
-    @property
-    def SELF_WRITEABLE_FIELDS(self) -> list[str]:
-        """Allow users to write their own sidebar type."""
-        return super().SELF_WRITEABLE_FIELDS + [
-            'sidebar_type',
-        ]
+    _explanation = (
+        'Users also choose how the apps sidebar is shown: large, small or invisible.'
+    )
 
     # ----------------------------------------------------------
     # Fields
@@ -39,4 +24,5 @@ class ResUsers(models.Model):
         string='Sidebar Type',
         default='large',
         required=True,
+        user_writeable=True,
     )

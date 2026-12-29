@@ -1,10 +1,12 @@
-===============
-MuK Web Refresh
-===============
+============
+MuK Refresh
+============
 
-Activate the auto-refresh button to reload the view every 30 seconds. 
-The refresh will reload and update the view’s data. The refresh button 
-is visible in every list and kanban view, on the left side of the pager.
+Adds a refresh button next to the pager so the current view can be reloaded
+without leaving it. A double-click on the button turns on auto refresh, which
+reloads a list or kanban view at a fixed interval and pauses while the browser
+tab is in the background. A Reload Views server action lets an automation rule
+push a refresh to every open view of a model from the backend.
 
 Installation
 ============
@@ -17,7 +19,7 @@ list by clicking on the "Update Apps List" link. Now install the module by
 clicking on the install button.
 
 Upgrade
-============
+=======
 
 To upgrade this module, you need to:
 
@@ -28,12 +30,22 @@ clicking on the upgrade button.
 Configuration
 =============
 
-No additional configuration is needed to use this module.
+The auto refresh interval is read from the system parameter
+``muk_web_refresh.pager_autoload_interval``, in milliseconds. It defaults to
+30000 and is set under Settings > Technical > System Parameters.
 
 Usage
-=============
+=====
 
-In any view, click the refresh button to enable auto-refresh.
+1. Open any backend view and click the refresh button left of the pager to
+   reload it once.
+2. Double-click the button on a list or kanban view to turn auto refresh on.
+   A countdown appears next to the button and the choice is remembered per
+   view. Double-click again to turn it off.
+3. To refresh from the backend, create an automation rule under Settings >
+   Technical > Automation Rules, pick the model and the trigger, and add a
+   *Reload Views* action. Leave *View Types* empty to reload every view type,
+   or list the ones to reload, for example ``list, kanban``.
 
 Credits
 =======

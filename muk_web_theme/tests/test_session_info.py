@@ -1,34 +1,27 @@
-from __future__ import annotations
-
-from odoo.tests import tagged
-from odoo.tests.common import HttpCase
+from odoo.tests import HttpCase, new_test_user
+from odoo.tools import BinaryBytes
 
 
-@tagged('post_install', '-at_install')
 class TestSessionInfo(HttpCase):
-    """Test that an archived allowed company does not break session_info."""
+    """Cover the background image flag added to the session info companies."""
 
-    # ----------------------------------------------------------
-    # Tests
-    # ----------------------------------------------------------
-
-    def test_session_info_skips_archived_company(self):
+    def test_flag_reflects_the_company_image(self):
         company_a = self.env.company
-        company_b = self.env['res.company'].create({'name': 'Archived Co'})
-        user = self.env['res.users'].create(
-            {
-                'name': 'Multi Co User',
-                'login': 'muk_web_theme_multi_co',
-                'company_id': company_a.id,
-                'company_ids': [(6, 0, [company_a.id, company_b.id])],
-                'group_ids': [(6, 0, [self.env.ref('base.group_user').id])],
-            }
+        company_b, company_archived = self.env['res.company'].create(
+            [{'name': 'Theme Co B'}, {'name': 'Theme Co Archived'}]
         )
-        company_b.active = False
-        self.authenticate('muk_web_theme_multi_co', 'muk_web_theme_multi_co')
+        new_test_user(
+            self.env,
+            login='theme_session',
+            groups='base.group_user',
+            company_id=company_a.id,
+            company_ids=[(6, 0, (company_a + company_b + company_archived).ids)],
+        )
+        company_archived.active = False
+        company_a.background_image = False
+        company_b.background_image = BinaryBytes(b'background')
+        self.authenticate('theme_session', 'theme_session')
         info = self.make_jsonrpc_request('/web/session/get_session_info', {})
         allowed = info['user_companies']['allowed_companies']
-        self.assertIn(company_a.id, allowed)
-        self.assertIn('has_background_image', allowed[company_a.id])
-        self.assertNotIn(company_b.id, allowed)
-        self.assertEqual(user.company_id, company_a)
+        self.assertFalse(allowed[str(company_a.id)]['has_background_image'])
+        self.assertTrue(allowed[str(company_b.id)]['has_background_image'])

@@ -1,56 +1,75 @@
-import { proxy } from '@odoo/owl';
+import { session } from '@web/session';
 import { patch } from '@web/core/utils/patch';
 import { browser } from '@web/core/browser/browser';
-
-import { useRef } from "@web/owl2/utils";
 import { FormRenderer } from '@web/views/form/form_renderer';
 
-/** Track and persist the side chatter width and wire its drag-resize handle. */
+import { signal } from '@odoo/owl';
+
+import '@mail/chatter/web/form_renderer';
+
+const BOTTOM_LAYOUTS = {
+    SIDE_CHATTER: 'BOTTOM_CHATTER',
+    EXTERNAL_COMBO_XXL: 'EXTERNAL_COMBO',
+};
+const MIN_CHATTER_WIDTH = 50;
+const CHATTER_WIDTH_PROPERTY = '--mk-Chatter-width';
+const STORAGE_KEY = 'muk_web_chatter.width';
+
+/** Place the chatter per user preference and wire its drag-resize handle. */
 patch(FormRenderer.prototype, {
     setup() {
         super.setup();
-        this.chatterState = proxy({
-            width: browser.localStorage.getItem('muk_web_chatter.width'),
-        });
-        this.chatterContainer = useRef('chatterContainer');
+        this.chatterWidth = signal(
+            Number(browser.localStorage.getItem(STORAGE_KEY)) || 0,
+        );
+    },
+    /** Map the aside layouts onto their bottom counterparts. */
+    mailLayout() {
+        const layout = super.mailLayout(...arguments);
+        if (session.chatter_position !== 'bottom') {
+            return layout;
+        }
+        return BOTTOM_LAYOUTS[layout] ?? layout;
     },
     onStartChatterResize(ev) {
         if (ev.button !== 0) {
             return;
         }
-        const initialX = ev.pageX;
-        const chatterElement = this.chatterContainer.el;
-        const initialWidth = chatterElement.offsetWidth;
-        const resizeStoppingEvents = ['keydown', 'mousedown', 'mouseup'];
-        const resizePanel = (ev) => {
-            ev.preventDefault();
-            ev.stopPropagation();
-            const newWidth = Math.min(
-                Math.max(50, initialWidth - (ev.pageX - initialX)),
-                Math.max(chatterElement.parentElement.offsetWidth - 250, 250),
-            );
-            browser.localStorage.setItem('muk_web_chatter.width', newWidth);
-            this.chatterState.width = newWidth;
-        };
-        const stopResize = (ev) => {
-            ev.preventDefault();
-            ev.stopPropagation();
-            if (ev.type === 'mousedown' && ev.button === 0) {
-                return;
-            }
-            document.removeEventListener('mousemove', resizePanel, true);
-            resizeStoppingEvents.forEach((stoppingEvent) => {
-                document.removeEventListener(stoppingEvent, stopResize, true);
-            });
-            document.activeElement.blur();
-        };
-        document.addEventListener('mousemove', resizePanel, true);
-        resizeStoppingEvents.forEach((stoppingEvent) => {
-            document.addEventListener(stoppingEvent, stopResize, true);
-        });
+        const container = ev.currentTarget.parentElement;
+        const startX = ev.pageX;
+        const startWidth = container.offsetWidth;
+        const drag = new AbortController();
+        let resized = false;
+        document.addEventListener(
+            'mousemove',
+            (moveEvent) => {
+                const width = Math.max(
+                    MIN_CHATTER_WIDTH,
+                    startWidth - (moveEvent.pageX - startX),
+                );
+                container.style.setProperty(CHATTER_WIDTH_PROPERTY, `${width}px`);
+                resized = true;
+            },
+            { signal: drag.signal },
+        );
+        document.addEventListener(
+            'mouseup',
+            () => {
+                drag.abort();
+                document.body.classList.remove('user-select-none');
+                if (resized) {
+                    const width = container.offsetWidth;
+                    container.style.setProperty(CHATTER_WIDTH_PROPERTY, `${width}px`);
+                    this.chatterWidth.set(width);
+                    browser.localStorage.setItem(STORAGE_KEY, width);
+                }
+            },
+            { signal: drag.signal },
+        );
+        document.body.classList.add('user-select-none');
     },
     onDoubleClickChatterResize() {
-        browser.localStorage.removeItem('muk_web_chatter.width');
-        this.chatterState.width = false;
+        browser.localStorage.removeItem(STORAGE_KEY);
+        this.chatterWidth.set(0);
     },
 });

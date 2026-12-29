@@ -1,78 +1,96 @@
+import { animationFrame, beforeEach, describe, expect, test } from '@odoo/hoot';
+import { queryAllAttributes, queryAllTexts, queryOne } from '@odoo/hoot-dom';
+
 import { user } from '@web/core/user';
-import { expect, test } from '@odoo/hoot';
-import { patchWithCleanup } from '@web/../tests/web_test_helpers';
+import {
+    contains,
+    defineActions,
+    defineMenus,
+    mountWebClient,
+    patchWithCleanup,
+    useTestClientAction,
+} from '@web/../tests/web_test_helpers';
 
-import { appMenuService } from '@muk_web_appsbar/webclient/menus/app_menu_service';
+describe.current.tags('desktop');
 
-function makeMenuTree(apps) {
-    return {
-        id: null,
-        actionID: null,
-        childrenTree: apps.map((app) => ({
-            id: app.id,
-            appID: app.id,
-            name: app.name,
-            xmlid: app.xmlid,
-            actionID: app.actionID,
-            actionPath: `action-${app.actionID}`,
-            childrenTree: [],
-        })),
-    };
-}
-
-test.tags('muk_web_appsbar');
-test('app_menu service reorders apps based on user settings', async () => {
-    const realSettings = user.settings;
+function patchActiveCompany(values) {
+    const company = { ...user.activeCompany, ...values };
     patchWithCleanup(user, {
-        get settings() {
-            return {
-                ...realSettings,
-                homemenu_config: JSON.stringify(['app.gamma', 'app.alpha', 'app.beta']),
-            };
+        get activeCompany() {
+            return company;
         },
     });
-    const tree = makeMenuTree([
-        { id: 1, name: 'Alpha', xmlid: 'app.alpha', actionID: 11 },
-        { id: 2, name: 'Beta', xmlid: 'app.beta', actionID: 12 },
-        { id: 3, name: 'Gamma', xmlid: 'app.gamma', actionID: 13 },
-    ]);
-    const service = await appMenuService.start(
-        {},
-        {
-            menu: {
-                getCurrentApp: () => null,
-                getMenuAsTree: () => tree,
-                selectMenu: () => {},
-            },
-        },
-    );
-    const apps = service.getAppsMenuItems();
-    expect(apps.map((a) => a.xmlid)).toEqual(['app.gamma', 'app.alpha', 'app.beta']);
-});
+}
 
-test.tags('muk_web_appsbar');
-test('app_menu service selectApp calls menu.selectMenu', async () => {
-    const tree = makeMenuTree([
+beforeEach(() => {
+    const clientAction = useTestClientAction();
+    defineActions([
+        { ...clientAction, id: 11, params: { description: 'Alpha' } },
+        { ...clientAction, id: 12, params: { description: 'Beta' } },
+    ]);
+    defineMenus([
         {
             id: 1,
             name: 'Alpha',
             xmlid: 'app.alpha',
             actionID: 11,
+            webIconData: 'data:image/png;base64,AAAA',
+        },
+        {
+            id: 2,
+            name: 'Beta',
+            xmlid: 'app.beta',
+            actionID: 12,
+            webIcon: 'fa-b,#fff,#000',
         },
     ]);
-    const menuCalls = [];
-    const service = await appMenuService.start(
-        {},
-        {
-            menu: {
-                getCurrentApp: () => null,
-                getMenuAsTree: () => tree,
-                selectMenu: (app) => menuCalls.push(app),
-            },
+    patchActiveCompany({ has_appsbar_image: false });
+});
+
+test.tags('muk_web_appsbar');
+test('web client renders the installed apps in the sidebar', async () => {
+    await mountWebClient();
+    expect('.o_web_client > .mk_apps_sidebar_panel').toHaveCount(1);
+    expect(queryAllTexts('.mk_apps_sidebar_name')).toEqual(['Alpha', 'Beta']);
+    expect(queryAllAttributes('.mk_apps_sidebar_menu .nav-link', 'href')).toEqual([
+        '/odoo/action-11',
+        '/odoo/action-12',
+    ]);
+    expect(queryAllAttributes('.mk_apps_sidebar_icon', 'data-src')).toEqual([
+        'data:image/png;base64,AAAA',
+        '/base/static/description/icon.png',
+    ]);
+    expect('.mk_apps_sidebar_logo').toHaveCount(0);
+});
+
+test.tags('muk_web_appsbar');
+test('clicking an app opens its action and marks it active', async () => {
+    await mountWebClient();
+    expect('.test_client_action').toHaveText('ClientAction_Alpha');
+    expect('.nav-item.active').toHaveText('Alpha');
+    await contains('.mk_apps_sidebar_menu .nav-link:contains(Beta)').click();
+    await animationFrame();
+    expect('.test_client_action').toHaveText('ClientAction_Beta');
+    expect('.nav-item.active').toHaveText('Beta');
+});
+
+test.tags('muk_web_appsbar');
+test('sidebar follows the home menu order stored in the user settings', async () => {
+    const settings = user.settings;
+    patchWithCleanup(user, {
+        get settings() {
+            return { ...settings, homemenu_config: '["app.beta", "app.alpha"]' };
         },
+    });
+    await mountWebClient();
+    expect(queryAllTexts('.mk_apps_sidebar_name')).toEqual(['Beta', 'Alpha']);
+});
+
+test.tags('muk_web_appsbar');
+test('sidebar shows the image of the active company', async () => {
+    patchActiveCompany({ id: 7, has_appsbar_image: true });
+    await mountWebClient();
+    expect(queryOne('.mk_apps_sidebar_logo img').dataset.src).toInclude(
+        '/web/image?model=res.company&field=appbar_image&id=7',
     );
-    const [app] = service.getAppsMenuItems();
-    service.selectApp(app);
-    expect(menuCalls).toHaveLength(1);
-    expect(menuCalls[0].xmlid).toBe('app.alpha');
 });

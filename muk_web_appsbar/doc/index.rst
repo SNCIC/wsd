@@ -16,7 +16,7 @@ list by clicking on the "Update Apps List" link. Now install the module by
 clicking on the install button.
 
 Upgrade
-============
+=======
 
 To upgrade this module, you need to:
 
@@ -33,10 +33,10 @@ In addition, an image can be added for each company, which is displayed at the
 bottom of the sidebar.
 
 Usage
-=============
+=====
 
-Is the sidebar is activated it will be automatically displayed on the left side of
-the systems UI.
+The sidebar is displayed on the left side of the screen, next to the view. A
+click on an app opens it, and the app currently open is highlighted.
 
 Credits
 =======

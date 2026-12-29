@@ -4,7 +4,7 @@ import { useService } from '@web/core/utils/hooks';
 import { NavBar } from '@web/webclient/navbar/navbar';
 import { AppsMenu } from '@muk_web_theme/webclient/appsmenu/appsmenu';
 
-/** Add the app-menu service to the navbar setup. */
+/** Give the navbar the app-menu service the themed apps menu reads. */
 patch(NavBar.prototype, {
     setup() {
         super.setup();

@@ -18,10 +18,7 @@ class IrHttp(models.AbstractModel):
         if self.env.user._is_internal():
             allowed = result['user_companies']['allowed_companies']
             for company in self.env.user.company_ids.with_context(bin_size=True):
-                if entry := allowed.get(company.id):
-                    entry.update(
-                        {
-                            'has_background_image': bool(company.background_image),
-                        }
-                    )
+                allowed[company.id]['has_background_image'] = bool(
+                    company.background_image
+                )
         return result

@@ -3,19 +3,19 @@
     'summary': 'Adds options for the dialogs',
     'description': """
         This module adds an option to dialogs to expand it to full screen mode.
-        Each user can the initial state of the dialogs in their preferences.
+        Each user can set the initial state of the dialogs in their preferences.
     """,
-    'version': '19.0.1.0.8',
+    'version': '20.0.1.0.20',
     'category': 'Tools/UI',
     'license': 'LGPL-3',
     'author': 'MuK IT',
     'website': 'http://www.mukit.at',
-    'live_test_url': 'https://youtu.be/QCSJugQC-O4',
+    'live_test_url': 'https://youtu.be/ZGW6hBjcces',
     'contributors': [
         'Mathias Markl <mathias.markl@mukit.at>',
     ],
     'depends': [
-        'web',
+        'mail',
     ],
     'data': [
         'views/res_users.xml',
@@ -25,7 +25,7 @@
             (
                 'after',
                 'web/static/src/scss/primary_variables.scss',
-                'muk_web_dialog/static/src/scss/variables.scss',
+                'muk_web_dialog/static/src/views/form/variables.scss',
             ),
         ],
         'web.assets_backend': [
@@ -36,18 +36,13 @@
             ),
             (
                 'after',
-                'web/static/src/core/dialog/dialog.scss',
-                'muk_web_dialog/static/src/core/dialog/dialog.scss',
-            ),
-            (
-                'after',
                 'web/static/src/core/dialog/dialog.xml',
                 'muk_web_dialog/static/src/core/dialog/dialog.xml',
             ),
             (
                 'after',
-                'web/static/src/views/view_dialogs/select_create_dialog.js',
-                'muk_web_dialog/static/src/views/view_dialogs/select_create_dialog.js',
+                'mail/static/src/core/web/action_dialog_patch.js',
+                'muk_web_dialog/static/src/webclient/actions/action_dialog.js',
             ),
         ],
         'web.assets_unit_tests': [

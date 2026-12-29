@@ -4,12 +4,12 @@
     'description': """
         This module gives you options to customize the theme colors.
     """,
-    'version': '19.0.1.0.8',
+    'version': '20.0.1.0.25',
     'category': 'Tools/UI',
     'license': 'LGPL-3',
     'author': 'MuK IT',
     'website': 'http://www.mukit.at',
-    'live_test_url': 'https://youtu.be/yNKoA8768m8',
+    'live_test_url': 'https://youtu.be/TmJeE5YjEs4',
     'contributors': [
         'Mathias Markl <mathias.markl@mukit.at>',
     ],
@@ -23,18 +23,18 @@
     ],
     'assets': {
         'web._assets_primary_variables': [
-            ('prepend', 'muk_web_colors/static/src/scss/colors.scss'),
+            ('prepend', 'muk_web_colors/static/src/colors/theme/theme.scss'),
             (
                 'before',
-                'muk_web_colors/static/src/scss/colors.scss',
-                'muk_web_colors/static/src/scss/colors_light.scss',
+                'muk_web_colors/static/src/colors/theme/theme.scss',
+                'muk_web_colors/static/src/colors/light/light.scss',
             ),
         ],
         'web.assets_web_dark': [
             (
-                'after',
-                'muk_web_colors/static/src/scss/colors.scss',
-                'muk_web_colors/static/src/scss/colors_dark.scss',
+                'before',
+                'muk_web_colors/static/src/colors/theme/theme.scss',
+                'muk_web_colors/static/src/colors/dark/dark.scss',
             ),
         ],
     },

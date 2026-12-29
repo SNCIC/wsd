@@ -1,26 +1,24 @@
 from __future__ import annotations
 
-import base64
-
 from odoo.api import Environment
-from odoo.tools import file_open
+from odoo.tools import BinaryBytes, file_open
 
 from . import models
 
 
 def _setup_module(env: Environment) -> None:
     """Seed the main company favicon and apps-menu background image."""
-    if env.ref('base.main_company', False):
-        with file_open('web/static/img/favicon.ico', 'rb') as file:
-            env.ref('base.main_company').write(
-                {'favicon': base64.b64encode(file.read())}
-            )
-        with file_open('muk_web_theme/static/src/img/background.png', 'rb') as file:
-            env.ref('base.main_company').write(
-                {'background_image': base64.b64encode(file.read())}
-            )
+    company = env.ref('base.main_company', False)
+    if not company:
+        return
+    with file_open('web/static/img/favicon.ico', 'rb') as file:
+        company.favicon = BinaryBytes(file.read(), filename='favicon.ico')
+    with file_open(
+        'muk_web_theme/static/src/webclient/appsmenu/background.png', 'rb'
+    ) as file:
+        company.background_image = BinaryBytes(file.read(), filename='background.png')
 
 
 def _uninstall_cleanup(env: Environment) -> None:
-    """Reset the theme color assets on module uninstall."""
-    env['res.config.settings']._reset_theme_color_assets()
+    """Reset the theme color asset on module uninstall."""
+    env['res.config.settings']._reset_color_assets('theme')

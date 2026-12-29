@@ -36,6 +36,10 @@ Usage
 The design improvements are automatically activated as soon as the module
 is installed.
 
+Messages and internal notes share the same recipient fields. An internal
+note reaches every follower with an internal user account, and anyone added
+to its recipients is notified on the note itself.
+
 Credits
 =======
 

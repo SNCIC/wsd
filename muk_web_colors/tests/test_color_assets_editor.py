@@ -1,13 +1,8 @@
-from __future__ import annotations
-
-import base64
-
-from odoo.tests.common import TransactionCase, tagged
+from odoo.addons.muk_web_colors.tests.common import ColorsCase
 
 
-@tagged('post_install', '-at_install')
-class TestColorAssetsEditor(TransactionCase):
-    """Test reading, writing, and resetting customized color assets."""
+class TestColorAssetsEditor(ColorsCase):
+    """Test reading, writing and resetting the customized color assets."""
 
     # ----------------------------------------------------------
     # Setup
@@ -15,91 +10,79 @@ class TestColorAssetsEditor(TransactionCase):
 
     @classmethod
     def setUpClass(cls) -> None:
+        """Resolve the light and dark color assets."""
         super().setUpClass()
-        cls.editor = cls.env['muk_web_colors.color_assets_editor']
-        cls.light_url = '/muk_web_colors/static/src/scss/colors_light.scss'
-        cls.light_bundle = 'web._assets_primary_variables'
-        cls.light_custom_url = cls.editor._get_custom_colors_url(
-            cls.light_url,
-            cls.light_bundle,
-        )
-        cls.variables = [
-            {'name': 'color_brand', 'value': '#112233'},
-            {'name': 'color_primary', 'value': '#445566'},
+        cls.light_url, cls.light_bundle, cls.names = cls.settings_model.COLOR_ASSETS[
+            'light'
         ]
-
-    # ----------------------------------------------------------
-    # Helper
-    # ----------------------------------------------------------
-
-    def _cleanup_custom_asset(self) -> None:
-        """Remove any existing customized attachment and asset for the test URL."""
-        self.env['ir.attachment'].search([('url', '=', self.light_custom_url)]).unlink()
-        self.env['ir.asset'].search([('path', '=', self.light_custom_url)]).unlink()
+        cls.dark_url, cls.dark_bundle, _names = cls.settings_model.COLOR_ASSETS['dark']
 
     # ----------------------------------------------------------
     # Tests
     # ----------------------------------------------------------
-    def test_replace_creates_ir_asset_and_attachment(self):
-        self._cleanup_custom_asset()
-        self.editor.replace_color_variables_values(
-            self.light_url,
-            self.light_bundle,
-            self.variables,
-        )
-        attachment = self.env['ir.attachment'].search(
-            [('url', '=', self.light_custom_url)]
-        )
-        self.assertEqual(len(attachment), 1)
-        asset = self.env['ir.asset'].search([('path', '=', self.light_custom_url)])
-        self.assertEqual(len(asset), 1)
-        self.assertEqual(asset.directive, 'replace')
-        self.assertEqual(asset.target, self.light_url)
-        self.assertTrue(asset.bundle)
-        raw = attachment.datas or b''
-        if isinstance(raw, str):
-            raw = raw.encode('ascii')
-        content = base64.b64decode(raw).decode('utf-8')
-        self.assertIn('color_brand: #112233;', content)
-        self.assertIn('color_primary: #445566;', content)
-        self.editor.replace_color_variables_values(
-            self.light_url,
-            self.light_bundle,
-            [{'name': 'color_brand', 'value': '#AABBCC'}],
-        )
-        attachment_2 = self.env['ir.attachment'].search(
-            [('url', '=', self.light_custom_url)]
-        )
-        asset_2 = self.env['ir.asset'].search([('path', '=', self.light_custom_url)])
-        self.assertEqual(len(attachment_2), 1)
-        self.assertEqual(len(asset_2), 1)
 
-    def test_get_values_reads_customized_file(self):
-        self._cleanup_custom_asset()
-        self.editor.replace_color_variables_values(
-            self.light_url,
-            self.light_bundle,
-            self.variables,
+    def test_read_falls_back_to_the_module_file(self):
+        values = self.editor.read_colors(
+            self.light_url, self.light_bundle, ['color_brand', 'color_unknown']
         )
-        values = self.editor.get_color_variables_values(
-            self.light_url,
-            self.light_bundle,
-            ['color_brand', 'color_primary'],
-        )
-        self.assertEqual(values['color_brand'], '#112233')
-        self.assertEqual(values['color_primary'], '#445566')
+        self.assertEqual(values, {'color_brand': '#243742', 'color_unknown': False})
 
-    def test_reset_removes_ir_asset_and_attachment(self):
-        self._cleanup_custom_asset()
-        self.editor.replace_color_variables_values(
+    def test_writes_update_one_customization_and_keep_other_colors(self):
+        defaults = self.editor.read_colors(
+            self.light_url, self.light_bundle, self.names
+        )
+        dark = self.editor.read_colors(self.dark_url, self.dark_bundle, self.names)
+        self.editor.write_colors(
             self.light_url,
             self.light_bundle,
-            self.variables,
+            {'color_brand': '#112233', 'color_primary': '#445566'},
         )
-        self.editor.reset_color_asset(self.light_url, self.light_bundle)
-        attachment = self.env['ir.attachment'].search(
-            [('url', '=', self.light_custom_url)]
+        self.editor.write_colors(
+            self.light_url, self.light_bundle, {'color_brand': '#AABBCC'}
         )
-        asset = self.env['ir.asset'].search([('path', '=', self.light_custom_url)])
-        self.assertFalse(attachment)
-        self.assertFalse(asset)
+        self.assertEqual(self._customization('light'), (1, 1))
+        self.assertEqual(self._customization('dark'), (0, 0))
+        self.assertEqual(
+            self.editor.read_colors(self.light_url, self.light_bundle, self.names),
+            {**defaults, 'color_brand': '#AABBCC', 'color_primary': '#445566'},
+        )
+        self.assertEqual(
+            self.editor.read_colors(self.dark_url, self.dark_bundle, self.names), dark
+        )
+
+    def test_reset_restores_the_module_file(self):
+        self.editor.reset_colors(self.light_url, self.light_bundle)
+        self.editor.write_colors(
+            self.light_url, self.light_bundle, {'color_brand': '#112233'}
+        )
+        self.editor.reset_colors(self.light_url, self.light_bundle)
+        self.assertEqual(self._customization('light'), (0, 0))
+        values = self.editor.read_colors(
+            self.light_url, self.light_bundle, ['color_brand']
+        )
+        self.assertEqual(values, {'color_brand': '#243742'})
+
+    def test_the_dark_asset_overrides_the_light_one_in_the_dark_bundle(self):
+        paths = self._bundle_paths(self.dark_bundle)
+        order = [
+            self.light_url,
+            self.dark_url,
+            '/muk_web_colors/static/src/colors/theme/theme.scss',
+            '/web/static/src/scss/primary_variables.scss',
+        ]
+        indexes = [paths.index(path) for path in order]
+        self.assertEqual(indexes, sorted(indexes))
+
+    def test_the_customized_light_asset_replaces_it_in_both_bundles(self):
+        self.editor.write_colors(
+            self.light_url, self.light_bundle, {'color_brand': '#112233'}
+        )
+        custom_url = self.editor._get_custom_colors_url(
+            self.light_url, self.light_bundle
+        )
+        for bundle in (self.light_bundle, self.dark_bundle):
+            with self.subTest(bundle=bundle):
+                paths = self._bundle_paths(bundle)
+                self.assertIn(custom_url, paths)
+                self.assertNotIn(self.light_url, paths)
+        self.assertLess(paths.index(custom_url), paths.index(self.dark_url))
