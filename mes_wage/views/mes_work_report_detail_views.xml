@@ -20,6 +20,7 @@
                 <field name="qty_good" string="合格数量"/>
                 <field name="employee_id" widget="many2one_avatar_user"/>
                 <field name="piece_unit_price" optional="show"/>
+                <field name="weight" optional="show"/>
                 <field name="piece_amount" string="Line Total" sum="Total"/>
                 <field name="product_uom_id" optional="show"/>
                 <field name="team_id" string="Production Team" optional="show"/>
@@ -37,7 +38,6 @@
                 <field name="material_specification" optional="hide"/>
                 <field name="qty_ng" optional="hide"/>
                 <field name="qty_scrap" optional="hide"/>
-                <field name="piece_rate_factor" optional="hide"/>
                 <field name="shift" optional="hide"/>
                 <field name="synced_to_erp" optional="hide"/>
                 <field name="is_aggregated_from_pass" optional="hide"/>

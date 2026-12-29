@@ -943,7 +943,6 @@ def phase_work_reports(env, state):
                 * (1.0 if as_percent else 100.0),
                 'piece_unit_price': unit_price,
                 'node_rate_id': rate.id if rate else False,
-                'piece_rate_factor': 1.0,
             }) for line in lines if line['employee_id']]})
         report_action(env, 'mes.work.report', key, report, state, 'work_reports')
         state.count('work_report_lines', 'created', len(lines))

@@ -15,7 +15,7 @@ class TestMesReworkRelease(TransactionCase):
     separate planner-opened rework order) of an order that passed the defect
     trigger station, send the whole batch back to an upstream return node with
     a batch repair order as voucher, and pay the re-run stations at the normal
-    node price with a factor of 1.0."""
+    node price."""
 
     @classmethod
     def setUpClass(cls):
@@ -351,10 +351,10 @@ class TestMesReworkRelease(TransactionCase):
         normal_rep.action_confirm()
         self.assertEqual(normal_rep.state, 'confirmed')
 
-    def test_05_rework_piece_rate_pays_node_price_full_factor(self):
+    def test_05_rework_piece_rate_pays_node_price(self):
         """Piece rate of the re-run: the rework report lines carry the node
-        rate version of the report date with a factor of 1.0, so the amount is
-        operator qty x normal unit price x 1.0."""
+        rate version of the report date, so the amount is
+        operator qty x normal unit price."""
         if 'mes.team' not in self.env:
             self.skipTest('mes_team not installed')
         price = 0.4
@@ -400,9 +400,8 @@ class TestMesReworkRelease(TransactionCase):
         for line in rework_rep.line_ids:
             self.assertEqual(line.node_rate_id, rate)
             self.assertAlmostEqual(line.piece_unit_price, price, places=4)
-            self.assertAlmostEqual(line.piece_rate_factor, 1.0, places=4)
             line.piece_qty = 2.0
-            # amount = operator qty x unit price x factor = 2 x price x 1.0
+            # amount = operator qty x unit price = 2 x price
             self.assertAlmostEqual(line.piece_amount, round(2.0 * price, 2), places=2)
 
     def test_06_release_rechecks_the_circle_at_release_time(self):

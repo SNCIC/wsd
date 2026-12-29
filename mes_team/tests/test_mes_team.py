@@ -299,7 +299,7 @@ class TestMesWorkReportWeightSplit(TransactionCase):
 
     def test_02_operator_qty_drives_amount(self):
         """Each operator line carries its own quantity; the amount is derived
-        from it: quantity x unit price x rate factor (the weight only splits
+        from it: quantity x unit price (the weight only splits
         the crew, it no longer enters the amount)."""
         rep = self._draft_report(qty_good=10.0)
         rep.action_confirm()
@@ -317,9 +317,29 @@ class TestMesWorkReportWeightSplit(TransactionCase):
         self.assertAlmostEqual(line_a.piece_amount, 6.0 * 0.25, places=2)
 
     def test_03_confirm_rejects_weight_sum_below_100(self):
-        """Confirming a report whose operator weights do not cover 100% is
-        blocked before any wage is computed."""
+        """Confirming a report whose split-by-weight operator weights do not
+        cover 100% is blocked before any wage is computed. By-quantity lines
+        carry no meaningful weights, so their sum is not checked."""
         rep = self.env['mes.work.report'].create({
+            'mo_id': self.mo.id,
+            'node_id': self.node.id,
+            'workcenter_id': self.wc.id,
+            'qty_good': 10.0,
+            'line_ids': [
+                fields.Command.create({
+                    'employee_id': self.emp_a.id, 'weight': 60.0,
+                    'qty_calc_mode': 'weight'}),
+                fields.Command.create({
+                    'employee_id': self.emp_b.id, 'weight': 30.0,
+                    'qty_calc_mode': 'weight'}),
+            ],
+        })
+        with self.assertRaisesRegex(UserError, 'must add up to 100'):
+            rep.action_confirm()
+        self.assertEqual(rep.state, 'draft')
+        # by-quantity lines share the good quantity instead: their weights
+        # are just the crew reference and never block the confirm
+        rep2 = self.env['mes.work.report'].create({
             'mo_id': self.mo.id,
             'node_id': self.node.id,
             'workcenter_id': self.wc.id,
@@ -329,9 +349,8 @@ class TestMesWorkReportWeightSplit(TransactionCase):
                 fields.Command.create({'employee_id': self.emp_b.id, 'weight': 30.0}),
             ],
         })
-        with self.assertRaisesRegex(UserError, 'must add up to 100'):
-            rep.action_confirm()
-        self.assertEqual(rep.state, 'draft')
+        rep2.action_confirm()
+        self.assertEqual(rep2.state, 'confirmed')
 
     def test_04_form_edit_locks_line_and_shares_rest(self):
         """Same smart split as the team form: typing a weight locks the
@@ -369,7 +388,7 @@ class TestMesWorkReportWeightSplit(TransactionCase):
             self.assertAlmostEqual(line.piece_amount, 5.0 * 0.25, places=2)
 
     def test_06_rework_report_defaults_node_unit_price(self):
-        """Rework reports pay the normal node price with a factor of 1.0
+        """Rework reports pay the normal node price
         (same piece-rate rules as a normal report)."""
         normal = self._draft_report(qty_good=8.0)
         normal.write({'qty_ng': 2.0})
@@ -379,7 +398,6 @@ class TestMesWorkReportWeightSplit(TransactionCase):
         self.assertTrue(rework.line_ids)
         for line in rework.line_ids:
             self.assertAlmostEqual(line.piece_unit_price, 0.25, places=4)
-            self.assertAlmostEqual(line.piece_rate_factor, 1.0, places=4)
             line.piece_qty = 1.0
             self.assertAlmostEqual(line.piece_amount, 1.0 * 0.25, places=4)
 
@@ -510,7 +528,7 @@ class TestMesTeamOnDutyAndAllocation(TransactionCase):
         # quantities split by weight: 30 x 40% / 30% / 30%
         for line, qty in zip(rep.line_ids, (12.0, 9.0, 9.0)):
             line.piece_qty = qty
-        # amount = operator qty x unit price (the factor is 1.0 here)
+        # amount = operator qty x unit price
         self.assertAlmostEqual(leader_line.piece_amount, 12.0 * 0.5, places=2)
         self.assertAlmostEqual(
             sum(rep.line_ids.mapped('piece_amount')), round(30.0 * 0.5, 2), places=2)
@@ -659,41 +677,37 @@ class TestMesWorkReportPieceAmount(TransactionCase):
             # quantities are typed per operator line
             self.assertAlmostEqual(line.piece_qty, 0.0, places=4)
             self.assertAlmostEqual(line.weight, 50.0, places=2)
-            # normal report: factor 1.0
-            self.assertAlmostEqual(line.piece_rate_factor, 1.0, places=4)
             self.assertAlmostEqual(line.piece_amount, 0.0, places=4)
         for line in report.line_ids:
             line.piece_qty = 5.0
         for line in report.line_ids:
-            # amount = operator qty x unit price x rate factor = 5 x 0.5 x 1.0
+            # amount = operator qty x unit price = 5 x 0.5
             self.assertAlmostEqual(line.piece_amount, 5.0 * 0.5, places=4)
 
-        # Direct line formula, factor kept with 3 decimals
+        # Direct line formula
         line = self.env['mes.work.report.line'].create({
             'report_id': report.id,
             'employee_id': self.team.member_ids[:1].employee_id.id,
             'weight': 100.0,
             'piece_qty': 8.0,
             'piece_unit_price': 1.25,
-            'piece_rate_factor': 1.125,
         })
         # the quantity typed on the line is kept as-is
         self.assertAlmostEqual(line.piece_qty, 8.0, places=4)
-        self.assertAlmostEqual(line.piece_amount, 8.0 * 1.25 * 1.125, places=4)
+        self.assertAlmostEqual(line.piece_amount, 8.0 * 1.25, places=4)
 
-    def test_03_rework_pays_node_price_full_factor(self):
+    def test_03_rework_pays_node_price(self):
         # A normal report with 2 NG builds the pending NG pool (2) first
         normal = self._create_report(report_type='normal', qty_good=4.0)
         normal.write({'qty_ng': 2.0})
         normal.action_confirm()
-        # Rework report recovering the 2 NG: normal node unit price and a
-        # factor of 1.0 -> each recovered piece is paid like a normal piece
+        # Rework report recovering the 2 NG: normal node unit price ->
+        # each recovered piece is paid like a normal piece
         rework = self._create_report(report_type='rework', qty_good=2.0)
         rework.action_confirm()
         self.assertTrue(rework.line_ids)
         for line in rework.line_ids:
-            self.assertAlmostEqual(line.piece_rate_factor, 1.0, places=4)
             self.assertAlmostEqual(line.piece_unit_price, 0.5, places=4)
             line.piece_qty = 1.0
-            # amount = operator qty x unit price x factor = 1 x 0.5 x 1.0
+            # amount = operator qty x unit price = 1 x 0.5
             self.assertAlmostEqual(line.piece_amount, 1.0 * 0.5, places=4)

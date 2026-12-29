@@ -584,6 +584,11 @@ msgid "Check & Trigger PM"
 msgstr "检查并触发 PM"
 
 #. module: mes_eam
+#: model:ir.model.fields,help:mes_eam.field_eam_pm_line__qualified
+msgid "Check this box to judge the item as qualified."
+msgstr "勾选此项表示判定该保养项目合格。"
+
+#. module: mes_eam
 #: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check__check_date
 msgid "Check Date"
 msgstr "点检日期"
@@ -1018,11 +1023,6 @@ msgstr "默认供应商"
 #: model:ir.model.fields,help:mes_eam.field_eam_spare_part_line__uom_id
 msgid "Default unit of measure used for all stock operations."
 msgstr "所有库存操作使用的默认计量单位。"
-
-#. module: mes_eam
-#: model:ir.model.fields,help:mes_eam.field_eam_pm_line__result
-msgid "Defaults to Pass: operators only mark the items that fail."
-msgstr "默认为合格：操作工只需标记不合格的项目。"
 
 #. module: mes_eam
 #: model:ir.model.fields,field_description:mes_eam.field_eam_oee_batch_line__design_capacity
@@ -1577,7 +1577,6 @@ msgstr "出厂编号"
 
 #. module: mes_eam
 #: model:ir.model.fields.selection,name:mes_eam.selection__eam_daily_check_line__result__fail
-#: model:ir.model.fields.selection,name:mes_eam.selection__eam_pm_line__result__fail
 #: model_terms:ir.ui.view,arch_db:mes_eam.eam_calibration_record_view_search
 msgid "Fail"
 msgstr "不合格"
@@ -1812,9 +1811,6 @@ msgstr "初始校准日期"
 #. module: mes_eam
 #: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__value_type
 #: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template_item__value_type
-#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_template_item__value_type
-#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan_item__value_type
-#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_line__value_type
 msgid "Input Type"
 msgstr "录入类型"
 
@@ -2253,9 +2249,6 @@ msgstr "规格型号"
 #. module: mes_eam
 #: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__max_val
 #: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template_item__max_val
-#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_template_item__max_val
-#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan_item__max_val
-#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_line__max_val
 msgid "Max Value"
 msgstr "最大值"
 
@@ -2273,7 +2266,6 @@ msgstr "基于已关闭故障维修请求计算的平均修复时间（分钟）
 
 #. module: mes_eam
 #: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__measured_val
-#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_line__measured_val
 msgid "Measured Value"
 msgstr "实测值"
 
@@ -2346,9 +2338,6 @@ msgstr "中班"
 #. module: mes_eam
 #: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__min_val
 #: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template_item__min_val
-#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_template_item__min_val
-#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan_item__min_val
-#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_line__min_val
 msgid "Min Value"
 msgstr "最小值"
 
@@ -2361,6 +2350,7 @@ msgstr "项目 %s 的最小值不能大于最大值。"
 
 #. module: mes_eam
 #: model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__model
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_request__equipment_model
 msgid "Model / Specification"
 msgstr "型号/规格"
 
@@ -2513,9 +2503,6 @@ msgstr "发送失败的消息数"
 #. module: mes_eam
 #: model:ir.model.fields.selection,name:mes_eam.selection__eam_daily_check_line__value_type__numeric
 #: model:ir.model.fields.selection,name:mes_eam.selection__eam_daily_check_template_item__value_type__numeric
-#: model:ir.model.fields.selection,name:mes_eam.selection__eam_pm_template_item__value_type__numeric
-#: model:ir.model.fields.selection,name:mes_eam.selection__eam_pm_plan_item__value_type__numeric
-#: model:ir.model.fields.selection,name:mes_eam.selection__eam_pm_line__value_type__numeric
 msgid "Numeric Range"
 msgstr "数值范围"
 
@@ -2737,7 +2724,6 @@ msgstr "部分成功"
 
 #. module: mes_eam
 #: model:ir.model.fields.selection,name:mes_eam.selection__eam_daily_check_line__result__pass
-#: model:ir.model.fields.selection,name:mes_eam.selection__eam_pm_line__result__pass
 #: model_terms:ir.ui.view,arch_db:mes_eam.eam_calibration_record_view_search
 msgid "Pass"
 msgstr "合格"
@@ -2751,9 +2737,6 @@ msgstr "合格（通过）"
 #. module: mes_eam
 #: model:ir.model.fields.selection,name:mes_eam.selection__eam_daily_check_line__value_type__pass_fail
 #: model:ir.model.fields.selection,name:mes_eam.selection__eam_daily_check_template_item__value_type__pass_fail
-#: model:ir.model.fields.selection,name:mes_eam.selection__eam_pm_template_item__value_type__pass_fail
-#: model:ir.model.fields.selection,name:mes_eam.selection__eam_pm_plan_item__value_type__pass_fail
-#: model:ir.model.fields.selection,name:mes_eam.selection__eam_pm_line__value_type__pass_fail
 msgid "Pass / Fail"
 msgstr "合格 / 不合格"
 
@@ -2766,7 +2749,6 @@ msgstr "已通过"
 #. module: mes_eam
 #: model:ir.model.fields.selection,name:mes_eam.selection__eam_cal_task__state__pending
 #: model:ir.model.fields.selection,name:mes_eam.selection__eam_daily_check_line__result__pending
-#: model:ir.model.fields.selection,name:mes_eam.selection__eam_pm_line__result__pending
 #: model:ir.model.fields.selection,name:mes_eam.selection__eam_spare_part_line__state__draft
 #: model_terms:ir.ui.view,arch_db:mes_eam.eam_cal_task_view_search
 msgid "Pending"
@@ -2872,6 +2854,11 @@ msgstr "生产设备"
 #: model:ir.model.fields.selection,name:mes_eam.selection__eam_location__kind__line
 msgid "Production Line"
 msgstr "生产线"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_line__qualified
+msgid "Qualified"
+msgstr "合格"
 
 #. module: mes_eam
 #: model:ir.model.fields,field_description:mes_eam.field_eam_oee_batch_line__qualified_qty
@@ -3022,7 +3009,6 @@ msgstr "负责人"
 #. module: mes_eam
 #: model:ir.model.fields,field_description:mes_eam.field_eam_cal_task__result
 #: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__result
-#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_line__result
 msgid "Result"
 msgstr "结果"
 
@@ -3592,9 +3578,6 @@ msgstr "车间终端和测试治具使用的唯一编码。"
 #: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__uom
 #: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template_item__uom
 #: model:ir.model.fields,field_description:mes_eam.field_eam_spare_part_line__uom_id
-#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_template_item__uom
-#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan_item__uom
-#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_line__uom
 msgid "Unit"
 msgstr "单品"
 
@@ -3620,7 +3603,6 @@ msgstr "有效"
 
 #. module: mes_eam
 #: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__has_measured_val
-#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_line__has_measured_val
 msgid "Value Entered"
 msgstr "录入值"
 

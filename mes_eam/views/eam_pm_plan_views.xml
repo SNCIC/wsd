@@ -69,10 +69,6 @@
                                     <field name="name"/>
                                     <field name="check_method"/>
                                     <field name="standard_desc"/>
-                                    <field name="value_type"/>
-                                    <field name="min_val"/>
-                                    <field name="max_val"/>
-                                    <field name="uom"/>
                                     <field name="is_mandatory"/>
                                 </list>
                             </field>
@@ -156,10 +152,6 @@
                                     <field name="name"/>
                                     <field name="check_method"/>
                                     <field name="standard_desc"/>
-                                    <field name="value_type"/>
-                                    <field name="min_val"/>
-                                    <field name="max_val"/>
-                                    <field name="uom"/>
                                     <field name="is_mandatory"/>
                                 </list>
                             </field>

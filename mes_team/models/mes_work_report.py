@@ -49,7 +49,7 @@ class MesWorkReport(models.Model):
         """One operator line dict per active team member: the team is the
         template, so weight / weight_fixed are copied as-is and the piece
         unit price defaults from the rate version in force on the report date
-        (rework reports pay the normal node price with a factor of 1.0)."""
+        (rework reports pay the normal node price)."""
         rate = self._piece_rate()
         unit_price = rate.price if rate else (self.node_id.piece_unit_price or 0.0)
         return [
@@ -58,7 +58,6 @@ class MesWorkReport(models.Model):
                 'weight': member.weight,
                 'weight_fixed': member.weight_fixed,
                 'work_hours': self.machine_hours or 0.0,
-                'piece_rate_factor': 1.0,
                 'piece_unit_price': unit_price,
                 'node_rate_id': rate.id if rate else False,
             }
@@ -103,7 +102,7 @@ class MesWorkReport(models.Model):
         typed hours yet.
 
         Piece quantities are typed per operator line: the piece amount is
-        computed from that quantity (qty x unit price x rate factor), while the
+        computed from that quantity (qty x unit price), while the
         weight percentage remains the crew allocation reference and must still
         total 100% on confirm."""
         for rep in self:

@@ -49,25 +49,7 @@ class EamPmTemplateItem(models.Model):
     name = fields.Char(string='PM Item', required=True)
     check_method = fields.Char(string='Check Method')
     standard_desc = fields.Char(string='Standard / Criteria')
-    value_type = fields.Selection(
-        [
-            ('pass_fail', 'Pass / Fail'),
-            ('numeric', 'Numeric Range'),
-        ],
-        string='Input Type',
-        default='pass_fail',
-        required=True,
-    )
-    min_val = fields.Float(string='Min Value', digits=(16, 4))
-    max_val = fields.Float(string='Max Value', digits=(16, 4))
-    uom = fields.Char(string='Unit')
     is_mandatory = fields.Boolean(string='Mandatory', default=True)
-
-    @api.constrains('value_type', 'min_val', 'max_val')
-    def _check_numeric_range(self):
-        for item in self:
-            if item.value_type == 'numeric' and item.min_val > item.max_val:
-                raise ValidationError(_('Min value cannot be greater than max value on item %s.', item.name))
 
 
 class EamPmPlan(models.Model):
@@ -218,10 +200,6 @@ class EamPmPlan(models.Model):
                 'name': item.name,
                 'check_method': item.check_method,
                 'standard_desc': item.standard_desc,
-                'value_type': item.value_type,
-                'min_val': item.min_val,
-                'max_val': item.max_val,
-                'uom': item.uom,
                 'is_mandatory': item.is_mandatory,
             })
             for item in self.template_id.item_ids
@@ -239,10 +217,6 @@ class EamPmPlan(models.Model):
                         'name': item.name,
                         'check_method': item.check_method,
                         'standard_desc': item.standard_desc,
-                        'value_type': item.value_type,
-                        'min_val': item.min_val,
-                        'max_val': item.max_val,
-                        'uom': item.uom,
                         'is_mandatory': item.is_mandatory,
                     })
                     for item in template.item_ids
@@ -300,10 +274,6 @@ class EamPmPlan(models.Model):
                                 'name': i.name,
                                 'check_method': i.check_method,
                                 'standard_desc': i.standard_desc,
-                                'value_type': i.value_type,
-                                'min_val': i.min_val,
-                                'max_val': i.max_val,
-                                'uom': i.uom,
                                 'is_mandatory': i.is_mandatory,
                             })
                             for i in plan.item_ids
@@ -361,22 +331,4 @@ class EamPmPlanItem(models.Model):
     name = fields.Char(string='PM Item', required=True)
     check_method = fields.Char(string='Check Method')
     standard_desc = fields.Char(string='Standard / Criteria')
-    value_type = fields.Selection(
-        [
-            ('pass_fail', 'Pass / Fail'),
-            ('numeric', 'Numeric Range'),
-        ],
-        string='Input Type',
-        default='pass_fail',
-        required=True,
-    )
-    min_val = fields.Float(string='Min Value', digits=(16, 4))
-    max_val = fields.Float(string='Max Value', digits=(16, 4))
-    uom = fields.Char(string='Unit')
     is_mandatory = fields.Boolean(string='Mandatory', default=True)
-
-    @api.constrains('value_type', 'min_val', 'max_val')
-    def _check_numeric_range(self):
-        for item in self:
-            if item.value_type == 'numeric' and item.min_val > item.max_val:
-                raise ValidationError(_('Min value cannot be greater than max value on item %s.', item.name))

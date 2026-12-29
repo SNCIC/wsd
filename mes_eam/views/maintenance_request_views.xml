@@ -24,6 +24,7 @@
             </button>
             <field name="equipment_id" position="after">
                 <field name="workcenter_id"/>
+                <field name="equipment_model"/>
                 <field name="mo_id"/>
                 <field name="pm_plan_id" readonly="1" invisible="not pm_plan_id"/>
                 <field name="auto_create_downtime" invisible="maintenance_type != 'corrective'"/>
@@ -52,14 +53,10 @@
                         <list editable="bottom">
                             <field name="sequence" widget="handle"/>
                             <field name="name"/>
+                            <field name="check_method"/>
                             <field name="standard_desc"/>
-                            <field name="value_type"/>
-                            <field name="min_val"/>
-                            <field name="max_val"/>
-                            <field name="measured_val"/>
-                            <field name="uom"/>
-                            <field name="result"/>
                             <field name="is_mandatory"/>
+                            <field name="qualified"/>
                             <field name="note"/>
                         </list>
                     </field>

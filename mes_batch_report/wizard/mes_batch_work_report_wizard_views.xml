@@ -53,7 +53,6 @@
                                             <field name="work_hours" invisible="1"/>
                                             <field name="wage_type" invisible="1"/>
                                             <field name="piece_unit_price" invisible="1"/>
-                                            <field name="piece_rate_factor" invisible="1"/>
                                             <field name="node_rate_id" invisible="1"/>
                                         </list>
                                     </field>
@@ -70,7 +69,7 @@
                                         string="Reset by Team" class="btn-secondary"/>
                                 <button name="action_equal_split_employees" type="object"
                                         string="Equal Split" class="btn-secondary"/>
-                                <span class="text-muted ms-2">The weights of each row must total 100.000%; when splitting by quantity every operator must exactly share the whole good qty of the process (under- or over-allocation blocks submit); when splitting by ratio the amount = qty × unit price × pay ratio × weight%</span>
+                                <span class="text-muted ms-2">The weights of each row must total 100.000%; when splitting by quantity every operator must exactly share the whole good qty of the process (under- or over-allocation blocks submit); when splitting by weight the amount = qty × unit price × weight%</span>
                             </div>
                             <field name="employee_line_ids" widget="process_grouped">
                                 <list editable="bottom">

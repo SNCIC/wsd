@@ -488,7 +488,7 @@ class MesBatchWorkReportWizard(models.TransientModel):
             members = line.team_id.member_ids.filtered('active')
             if not members:
                 continue
-            rate, price, factor = line._mes_rate_and_price()
+            rate, price = line._mes_rate_and_price()
             for member, qty in zip(members, _employee_qty_shares(line, members)):
                 vals_list.append({
                     'wizard_id': self.id,
@@ -500,7 +500,6 @@ class MesBatchWorkReportWizard(models.TransientModel):
                     'work_hours': 0.0,
                     'wage_type': 'piece',
                     'piece_unit_price': price,
-                    'piece_rate_factor': factor,
                     'node_rate_id': rate.id if rate else False,
                 })
         Employee = self.env['mes.batch.work.report.employee']
@@ -613,7 +612,7 @@ class MesBatchWorkReportWizard(models.TransientModel):
             rows = _mes_line_crew_rows(self, line)
             if not rows:
                 continue
-            rate, price, factor = line._mes_rate_and_price()
+            rate, price = line._mes_rate_and_price()
             weights = equal_split_weights(WEIGHT_TOTAL, len(rows))
             if line.qty_calc_mode == 'weight':
                 quantities = [line.qty_good or 0.0] * len(rows)
@@ -627,7 +626,6 @@ class MesBatchWorkReportWizard(models.TransientModel):
                 row.weight = weight
                 row.weight_fixed = False
                 row.piece_unit_price = price
-                row.piece_rate_factor = factor
                 row.node_rate_id = rate
 
     def _mes_line_employee_error(self, line, rows):
@@ -863,7 +861,7 @@ class MesBatchWorkReportWizard(models.TransientModel):
     @api.model
     def _mes_wizard_line_dict(self, line):
         """Plain line values for the OWL batch report console."""
-        rate, price, factor = line._mes_rate_and_price()
+        rate, price = line._mes_rate_and_price()
         return {
             'mo_id': line.mo_id.id,
             'mo_name': line.mo_id.display_name,
@@ -874,7 +872,6 @@ class MesBatchWorkReportWizard(models.TransientModel):
             'workcenter_id': line.workcenter_id.id,
             'workcenter_name': line.workcenter_id.display_name,
             'piece_unit_price': line.piece_unit_price,
-            'pay_ratio': factor,
             'rate_id': rate.id if rate else False,
             'track_mode': line.track_mode,
             'product_id': line.product_id.id,
@@ -907,7 +904,6 @@ class MesBatchWorkReportWizard(models.TransientModel):
             'work_hours': row.work_hours,
             'wage_type': row.wage_type,
             'piece_unit_price': row.piece_unit_price,
-            'piece_rate_factor': row.piece_rate_factor,
             'piece_amount': row.piece_amount,
         }
 
@@ -930,10 +926,6 @@ class MesBatchWorkReportWizard(models.TransientModel):
             if line.node_id else self.env['mes.node.rate']
         )
         price = rate.price if rate else (line.node_id.piece_unit_price or 0.0)
-        if line.qty_calc_mode == 'weight':
-            factor = rate.piece_rate_factor if rate else 0.0
-        else:
-            factor = 1.0
         rows = Employee
         for member, qty in zip(members, _employee_qty_shares(line, members)):
             rows |= Employee.new({
@@ -946,7 +938,6 @@ class MesBatchWorkReportWizard(models.TransientModel):
                 'work_hours': 0.0,
                 'wage_type': 'piece',
                 'piece_unit_price': price,
-                'piece_rate_factor': factor,
                 'node_rate_id': rate.id if rate else False,
             })
         return rows
@@ -1156,7 +1147,7 @@ class MesBatchWorkReportWizard(models.TransientModel):
     def _mes_wizard_state_line_vals(self, line_state, wizard_vals):
         """One order line vals and its plain employee row vals from the
         console state, as ``(line_vals, employee_vals)``. The crew pay
-        (unit price, pay ratio, rate version) is resolved SERVER SIDE from
+        (unit price, rate version) is resolved SERVER SIDE from
         the rate version in force on the report date: the client never
         prices a row."""
         mode = wizard_vals.get('qty_calc_mode') or 'qty'
@@ -1183,15 +1174,17 @@ class MesBatchWorkReportWizard(models.TransientModel):
             if node else self.env['mes.node.rate']
         )
         price = rate.price if rate else (node.piece_unit_price or 0.0)
-        factor = (
-            (rate.piece_rate_factor if rate else 0.0)
-            if mode == 'weight' else 1.0
-        )
         employee_vals = []
         for emp in line_state.get('employees') or []:
             employee_vals.append({
                 'employee_id': int(emp['employee_id']),
-                'qty': float(emp.get('qty') or 0.0),
+                # weight mode: every row carries the WHOLE good quantity of
+                # its line (the weights share the amount) — a hand-added
+                # operator row arrives with qty 0 and must never zero the
+                # crew pay, so the server quantity wins over the client's
+                'qty': (
+                    line_vals['qty_good'] if mode == 'weight'
+                    else float(emp.get('qty') or 0.0)),
                 'qty_hand_fixed': bool(emp.get('qty_hand_fixed')),
                 'weight': float(emp.get('weight') or 0.0),
                 'weight_fixed': bool(emp.get('weight_fixed')),
@@ -1199,7 +1192,6 @@ class MesBatchWorkReportWizard(models.TransientModel):
                 'wage_type': emp.get('wage_type') or 'piece',
                 'wage_type': 'piece',
                 'piece_unit_price': price,
-                'piece_rate_factor': factor,
                 'node_rate_id': rate.id if rate else False,
             })
         return line_vals, employee_vals
@@ -1300,7 +1292,7 @@ class MesBatchWorkReportWizard(models.TransientModel):
                 if message and total > 0:
                     error = message
             shares = [
-                row.qty * row.piece_unit_price * row.piece_rate_factor * (
+                row.qty * row.piece_unit_price * (
                     row.weight / 100.0 if row.qty_calc_mode == 'weight' else 1.0)
                 for row in rows
             ]
@@ -1337,7 +1329,7 @@ class MesBatchWorkReportWizard(models.TransientModel):
     def mes_wizard_submit(self, state):
         """Public RPC entry: strict batch submit of the console state: the whole state lands on
         a real transient wizard (inside a savepoint) and runs the exact
-        native validations — pending quantities, ratio totals, pay ratios,
+        native validations — pending quantities, ratio totals,
         chain caps, per-order receipt verification. Any error rolls the
         whole batch back and leaves the console state untouched so the
         flagged order / process can be fixed and resubmitted."""
@@ -1422,7 +1414,6 @@ class MesBatchWorkReportWizard(models.TransientModel):
         # meaningful weights
         self._mes_check_employee_weights(
             lines.filtered(lambda line: line.qty_calc_mode == 'weight'))
-        self._mes_check_rate_factors(lines)
         # The crew rows must share their line good quantity EXACTLY: a
         # pending or exceeded quantity blocks the submit instead of being
         # silently rescaled (the input is kept, the operator allocates).
@@ -1486,7 +1477,6 @@ class MesBatchWorkReportWizard(models.TransientModel):
                         'weight': row.weight,
                         'weight_fixed': row.weight_fixed,
                         'work_hours': row.work_hours,
-                        'piece_rate_factor': row.piece_rate_factor,
                         'piece_unit_price': row.piece_unit_price,
                         'node_rate_id': rate.id if rate else False,
                     } for row in rows])
@@ -1512,28 +1502,6 @@ class MesBatchWorkReportWizard(models.TransientModel):
             'view_mode': 'list,form',
             'target': 'current',
         }
-
-    def _mes_check_rate_factors(self, lines):
-        """Ratio (split by weight) reporting pays good qty x unit price x the
-        pay ratio of the rate version in force on the report date. A version
-        without a maintained ratio must never silently settle at 100%: the
-        submit names the process and the date instead. Quantity mode ignores
-        the ratio (it pays qty x price with a factor of 1.0)."""
-        for line in lines:
-            rows = self.employee_line_ids.filtered(lambda row: row.line_id == line)
-            if not rows or line.qty_calc_mode != 'weight':
-                continue
-            _rate, _price, factor = line._mes_rate_and_price()
-            if factor <= 0.0:
-                date = fields.Date.context_today(self, self.start_time)
-                raise UserError(_(
-                    'The pay ratio of process %(node)s is not maintained on '
-                    'the piece rate version in force on %(date)s: ratio '
-                    'reporting is blocked. Maintain the pay ratio on the '
-                    'version (or report this batch by quantity).',
-                    node=line.node_id.display_name,
-                    date=date,
-                ))
 
     def _mes_verify_batch_receipts(self, reports, produced_before):
         """Per-order receipt check of the batch: every order reporting good
@@ -1755,15 +1723,11 @@ class MesBatchWorkReportLine(models.TransientModel):
         _summary = self.employee_summary
 
     def _mes_rate_and_price(self):
-        """Current piece rate, unit price and factor of this line.
+        """Current piece rate and unit price of this line.
 
         Shared by the team rebuild and by the defaults of a row added by hand,
-        so both carry the same pay. By quantity pays qty x unit price with a
-        factor of 1.0 (rework reports pay the normal node price too); ratio
-        (split by weight) pays qty x unit price x the pay ratio of the rate
-        version in force on the report date — a version without a maintained
-        ratio returns 0.0 so the submit blocks instead of silently paying
-        the full amount."""
+        so both carry the same pay: every mode pays qty x unit price (rework
+        reports pay the normal node price too)."""
         wizard = self.wizard_id._origin if self.wizard_id else self.wizard_id
         today = fields.Date.context_today(self, wizard.start_time if wizard else False)
         rate = (
@@ -1771,10 +1735,7 @@ class MesBatchWorkReportLine(models.TransientModel):
             if self.node_id else self.env['mes.node.rate']
         )
         price = rate.price if rate else (self.node_id.piece_unit_price or 0.0)
-        factor = 1.0
-        if self.qty_calc_mode == 'weight':
-            factor = rate.piece_rate_factor if rate else 0.0
-        return rate, price, factor
+        return rate, price
 
     def _mes_rebuild_line_employees(self):
         """Rebuild this line's employee rows from its team (virtual-safe).
@@ -1795,7 +1756,7 @@ class MesBatchWorkReportLine(models.TransientModel):
         if not members:
             return
         wizard = self.wizard_id._origin if self.wizard_id else self.wizard_id
-        rate, price, factor = self._mes_rate_and_price()
+        rate, price = self._mes_rate_and_price()
         self.employee_line_ids = [Command.create({
             # The client applies the create command as-is on save: without
             # the parent wizard_id the new row fails the required check.
@@ -1807,7 +1768,6 @@ class MesBatchWorkReportLine(models.TransientModel):
             'work_hours': 0.0,
             'wage_type': 'piece',
             'piece_unit_price': price,
-            'piece_rate_factor': factor,
             'node_rate_id': rate.id if rate else False,
         }) for member, qty in zip(members, _employee_qty_shares(self, members))]
 
@@ -1893,11 +1853,6 @@ class MesBatchWorkReportEmployee(models.TransientModel):
         digits='Product Price',
         default=lambda self: self._mes_default_piece_rate()[1],
     )
-    piece_rate_factor = fields.Float(
-        string='Piece Rate Factor',
-        digits=(16, 3),
-        default=lambda self: self._mes_default_piece_rate()[2],
-    )
     node_rate_id = fields.Many2one(
         'mes.node.rate',
         string='Piece Rate Version',
@@ -1949,10 +1904,10 @@ class MesBatchWorkReportEmployee(models.TransientModel):
     @api.model
     def _mes_default_piece_rate(self):
         """Default rate of a row added by hand: the same rate the team rebuild
-        would give it. Returns ``(rate, unit price, factor)``."""
+        would give it. Returns ``(rate, unit price)``."""
         line_id = self.env.context.get('default_line_id')
         if not isinstance(line_id, int):
-            return self.env['mes.node.rate'], 0.0, 1.0
+            return self.env['mes.node.rate'], 0.0
         return self.env['mes.batch.work.report.line'].browse(
             line_id)._mes_rate_and_price()
 
@@ -1971,11 +1926,10 @@ class MesBatchWorkReportEmployee(models.TransientModel):
                 vals['node_rate_id'] = rate.id
         return super().create(vals_list)
 
-    @api.depends('qty', 'piece_unit_price', 'piece_rate_factor', 'weight',
+    @api.depends('qty', 'piece_unit_price', 'weight',
                  'line_id.qty_calc_mode',
                  'line_id.employee_line_ids.qty',
                  'line_id.employee_line_ids.piece_unit_price',
-                 'line_id.employee_line_ids.piece_rate_factor',
                  'line_id.employee_line_ids.weight',
                  'line_id.employee_line_ids.qty_calc_mode')
     def _compute_piece_amount(self):
@@ -1984,8 +1938,8 @@ class MesBatchWorkReportEmployee(models.TransientModel):
         so the amounts add up to the process amount and no cent is lost
         between the rows (largest-remainder split, ties from the last row
         to the first — the same rule the created work report lines settle
-        with). By ratio the process amount is good qty x unit price x the
-        pay ratio, shared proportionally by the weights."""
+        with). By ratio the process amount is good qty x unit price,
+        shared proportionally by the weights."""
         groups = {}
         for row in self:
             key = row.line_id
@@ -1993,7 +1947,7 @@ class MesBatchWorkReportEmployee(models.TransientModel):
             groups[key] |= row
         for rows in groups.values():
             shares = [
-                row.qty * row.piece_unit_price * row.piece_rate_factor * (
+                row.qty * row.piece_unit_price * (
                     row.weight / 100.0 if row.qty_calc_mode == 'weight' else 1.0)
                 for row in rows
             ]

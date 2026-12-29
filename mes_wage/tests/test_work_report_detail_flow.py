@@ -104,11 +104,17 @@ class TestWorkReportDetailFlow(TransactionCase):
         rows = self._detail_rows(report)
         self.assertEqual(len(rows), 2)
         totals = {}
+        qty_by_employee = {}
         for row in rows:
             self.assertAlmostEqual(row.piece_unit_price, 10.0)
-            self.assertAlmostEqual(row.qty_good, 100.0)
+            # the detail qty is the operator qty (piece_qty), not the
+            # report-level good quantity repeated on every row
+            qty_by_employee[row.employee_id] = (
+                qty_by_employee.get(row.employee_id, 0.0) + row.qty_good)
             totals[row.employee_id] = (
                 totals.get(row.employee_id, 0.0) + row.piece_amount)
+        self.assertAlmostEqual(qty_by_employee[self.emp1], 60.0)
+        self.assertAlmostEqual(qty_by_employee[self.emp2], 40.0)
         self.assertAlmostEqual(totals[self.emp1], 600.0, places=2)
         self.assertAlmostEqual(totals[self.emp2], 400.0, places=2)
         self.assertAlmostEqual(sum(totals.values()), 1000.0, places=2)

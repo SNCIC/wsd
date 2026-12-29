@@ -198,11 +198,6 @@ class MesWorkReportWageFixWizardLine(models.TransientModel):
         readonly=True,
     )
     piece_qty = fields.Float(related='line_id.piece_qty', string='Piece Qty', readonly=True)
-    piece_rate_factor = fields.Float(
-        related='line_id.piece_rate_factor',
-        string='Rate Factor',
-        readonly=True,
-    )
     qty_calc_mode = fields.Selection(
         related='line_id.qty_calc_mode',
         string='Qty Calc Mode',
@@ -223,10 +218,10 @@ class MesWorkReportWageFixWizardLine(models.TransientModel):
         compute='_compute_piece_amount_new',
     )
 
-    @api.depends('piece_qty', 'piece_unit_price', 'piece_rate_factor', 'weight',
+    @api.depends('piece_qty', 'piece_unit_price', 'weight',
                  'qty_calc_mode')
     def _compute_piece_amount_new(self):
-        """Same formula as the stored amount: quantity x unit price x factor,
+        """Same formula as the stored amount: quantity x unit price,
         x the operator weight as well for lines split by weight.
 
         By-quantity lines ignore the weight (it stays the crew allocation
@@ -236,7 +231,7 @@ class MesWorkReportWageFixWizardLine(models.TransientModel):
         for line in self:
             factor = line.weight / 100.0 if line.qty_calc_mode == 'weight' else 1.0
             line.piece_amount_new = round(
-                line.piece_qty * line.piece_unit_price * line.piece_rate_factor * factor, 2)
+                line.piece_qty * line.piece_unit_price * factor, 2)
 
     @api.onchange('line_id')
     def _onchange_line_id(self):

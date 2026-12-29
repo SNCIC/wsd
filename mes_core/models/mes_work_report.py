@@ -708,8 +708,8 @@ class MesWorkReportLine(models.Model):
         default=0.0,
         help='Quantity this operator did of the good quantity reported by '
              'the report. The piece amount is computed from this quantity '
-             '(qty x unit price x rate factor, x the operator weight as '
-             'well for weight-split lines). The operators of one report '
+             '(qty x unit price, x the operator weight as well for '
+             'weight-split lines). The operators of one report '
              'share the reported good quantity: the batch wizard splits it '
              'across them by their weights (By Quantity mode) or gives '
              'every row the whole quantity and splits the amount by weight '
@@ -736,26 +736,14 @@ class MesWorkReportLine(models.Model):
         digits='Product Price',
         compute='_compute_piece_amount',
         store=True,
-        help='Piece amount = operator qty x unit price x rate factor, x the '
-             'operator weight as well for lines split by weight.',
-    )
-    piece_rate_factor = fields.Float(
-        string='Piece Rate Factor',
-        digits=(16, 3),
-        default=1.0,
-        help='Multiplier for piece-rate payroll. Quantity mode and rework '
-             'reports keep the default 1.0; ratio (split by weight) batch '
-             'reporting stores the pay ratio of the rate version in force on '
-             'the report date, so a later ratio change never rewrites the '
-             'settled amounts; kept with 3 decimals so a ratio such as '
-             '0.4 stays exact.',
+        help='Piece amount = operator qty x unit price, x the operator '
+             'weight as well for lines split by weight.',
     )
 
-    @api.depends('piece_qty', 'piece_unit_price', 'piece_rate_factor',
+    @api.depends('piece_qty', 'piece_unit_price',
                  'weight', 'qty_calc_mode',
                  'report_id.line_ids.piece_qty',
                  'report_id.line_ids.piece_unit_price',
-                 'report_id.line_ids.piece_rate_factor',
                  'report_id.line_ids.weight',
                  'report_id.line_ids.qty_calc_mode')
     def _compute_piece_amount(self):
@@ -766,8 +754,8 @@ class MesWorkReportLine(models.Model):
         the last row to the first).
 
         By quantity the process amount is the sum of the row amounts; by
-        ratio (weight mode) it is good qty x unit price x the pay ratio —
-        the weights (which total 100% on a valid report) share that amount
+        ratio (weight mode) it is good qty x unit price — the weights
+        (which total 100% on a valid report) share that amount
         proportionally, so a row with 20% of the weights gets 20% of the
         process amount whatever the other rows carry."""
         groups = {}
@@ -777,7 +765,7 @@ class MesWorkReportLine(models.Model):
             groups[key] |= line
         for lines in groups.values():
             shares = [
-                line.piece_qty * line.piece_unit_price * line.piece_rate_factor * (
+                line.piece_qty * line.piece_unit_price * (
                     line.weight / 100.0 if line.qty_calc_mode == 'weight' else 1.0)
                 for line in lines
             ]

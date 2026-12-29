@@ -249,11 +249,6 @@ msgid "Piece Rate"
 msgstr "计件"
 
 #. module: mes_batch_report
-#: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_employee__piece_rate_factor
-msgid "Piece Rate Factor"
-msgstr "计件系数"
-
-#. module: mes_batch_report
 #: model:ir.model.fields,field_description:mes_batch_report.field_mes_batch_work_report_employee__node_rate_id
 msgid "Piece Rate Version"
 msgstr "计件费率版本"
@@ -471,9 +466,9 @@ msgstr "数量"
 #: model:ir.model.fields,help:mes_batch_report.field_mes_batch_work_report_employee__qty
 msgid ""
 "Quantity this operator actually did. It may go up to the good quantity its "
-"line reports this time, so the operator quantities of one process may add up "
-"to more than that quantity (e.g. 500 reported, 500 done by one operator and "
-"300 by another)."
+"line reports this time, so the operator quantities of one process may add up"
+" to more than that quantity (e.g. 500 reported, 500 done by one operator and"
+" 300 by another)."
 msgstr ""
 "该操作员实际完成的数量。可以超过本行本次报工的良品数量，因此同一工序各操作员数量之和可能大于报工数量（例如报工 500，一人完成 500、另一人完成 "
 "300）。"
@@ -566,8 +561,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/mes_batch_report/wizard/mes_batch_work_report_wizard.py:0
 msgid ""
-"%(mo)s / %(node)s: no upstream good output to work on (%(upstream)s). Report "
-"the upstream operations first."
+"%(mo)s / %(node)s: no upstream good output to work on (%(upstream)s). Report"
+" the upstream operations first."
 msgstr "%(mo)s / %(node)s：前道无可用良品产出（%(upstream)s）。请先报前道工序。"
 
 #. module: mes_batch_report
@@ -666,8 +661,8 @@ msgstr ""
 #: model:ir.model.fields,help:mes_batch_report.field_mes_batch_work_report_employee__qty_calc_mode
 #: model:ir.model.fields,help:mes_batch_report.field_mes_batch_work_report_line__qty_calc_mode
 msgid ""
-"Carried from the wizard calc mode; the employee rows of this line price their"
-" piece amount from it."
+"Carried from the wizard calc mode; the employee rows of this line price "
+"their piece amount from it."
 msgstr "随向导计算方式带出；本工序员工行按此计算计件金额。"
 
 #. module: mes_batch_report
@@ -777,10 +772,10 @@ msgstr "手工调整的数量保持不变；提交前剩余量必须分配完。
 #. module: mes_batch_report
 #: model:ir.model.fields,help:mes_batch_report.field_mes_batch_work_report_wizard__qty_calc_mode
 msgid ""
-"How the operator piece amount is derived from the reported good quantity, for"
-" every order of this batch: by quantity (amount = qty x unit price) or split "
-"by weight (amount = qty x unit price x operator weight%). One mode per "
-"wizard: report orders needing the other mode in a separate wizard."
+"How the operator piece amount is derived from the reported good quantity, "
+"for every order of this batch: by quantity (amount = qty x unit price) or "
+"split by weight (amount = qty x unit price x operator weight%). One mode per"
+" wizard: report orders needing the other mode in a separate wizard."
 msgstr ""
 "本批所有订单的员工计件金额计算方式：按数量（金额 = 数量 × 单价）或按比例分摊（金额 = 数量 × 单价 × "
 "员工权重%）。每个向导只能一种方式：需其他方式的订单请另开一批报工。"
@@ -880,12 +875,6 @@ msgstr "计件 / ¥"
 #. module: mes_batch_report
 #. odoo-javascript
 #: code:addons/mes_batch_report/static/src/batch_workbench/workbench.xml:0
-msgid "Pay ratio"
-msgstr "计薪比例"
-
-#. module: mes_batch_report
-#. odoo-javascript
-#: code:addons/mes_batch_report/static/src/batch_workbench/workbench.xml:0
 msgid "Personal qty"
 msgstr "个人数量"
 
@@ -917,10 +906,10 @@ msgstr "生产退库"
 #: model:ir.model.fields,help:mes_batch_report.field_mes_batch_work_report_employee__qty
 msgid ""
 "Quantity this operator did of the good quantity its line reports this time. "
-"The operators of one line share that quantity: the team rebuild splits it by "
-"the operator weights (By Quantity mode) or leaves every row the whole "
-"quantity and lets the weights split the amount (Split by Weight mode), and a "
-"row added by hand defaults to what its line still has left to share."
+"The operators of one line share that quantity: the team rebuild splits it by"
+" the operator weights (By Quantity mode) or leaves every row the whole "
+"quantity and lets the weights split the amount (Split by Weight mode), and a"
+" row added by hand defaults to what its line still has left to share."
 msgstr ""
 "该员工完成的本次工序报工良品量中的数量。同一工序的员工共享该数量：按数量模式重建班组时按员工权重分摊数量，按比例分摊模式每行持有全部数量、金额按权重分摊；手工添加的员工行默认取本工序尚可分配的数量。"
 
@@ -958,9 +947,9 @@ msgstr "移除"
 #. odoo-python
 #: code:addons/mes_batch_report/models/mes_work_report.py:0
 msgid ""
-"Report %s confirmed, but no finished goods receipt was created for its order:"
-" the goods are in the post-production location without a transfer. Check the "
-"order's finished move links before receiving again."
+"Report %s confirmed, but no finished goods receipt was created for its "
+"order: the goods are in the post-production location without a transfer. "
+"Check the order's finished move links before receiving again."
 msgstr "报工单 %s 已确认，但未生成订单成品入库单：货物已在完工库位但没有调拨单。请先检查订单的完工移动关联再重新入库。"
 
 #. module: mes_batch_report
@@ -1026,8 +1015,8 @@ msgstr "员工个人数量合计超出本次报工良品量 %(diff)s。"
 #: model:ir.model.fields,help:mes_batch_report.field_mes_batch_work_report_employee__qty_hand_fixed
 msgid ""
 "The operator typed this quantity by hand: the row keeps it when the line "
-"quantity or the crew changes, and the rows never hand-adjusted re-share what "
-"is left."
+"quantity or the crew changes, and the rows never hand-adjusted re-share what"
+" is left."
 msgstr "该数量为员工手工录入：工序数量或人员变动时该行保持不变，未手工调整的行重新均分剩余数量。"
 
 #. module: mes_batch_report
@@ -1035,16 +1024,6 @@ msgstr "该数量为员工手工录入：工序数量或人员变动时该行保
 #: code:addons/mes_batch_report/wizard/mes_batch_work_report_wizard.py:0
 msgid "The operator weights add up to %(total)s%%, not 100%%."
 msgstr "员工权重合计为 %(total)s%%，不等于 100%%。"
-
-#. module: mes_batch_report
-#. odoo-python
-#: code:addons/mes_batch_report/wizard/mes_batch_work_report_wizard.py:0
-msgid ""
-"The pay ratio of process %(node)s is not maintained on the piece rate version"
-" in force on %(date)s: ratio reporting is blocked. Maintain the pay ratio on "
-"the version (or report this batch by quantity)."
-msgstr ""
-"工序 %(node)s 在 %(date)s 生效的计件单价版本上未维护工序计薪比例：按比例报工被阻断。请在该版本上维护计薪比例（或本批按数量报工）。"
 
 #. module: mes_batch_report
 #. odoo-python
@@ -1132,8 +1111,8 @@ msgstr "提交"
 #. module: mes_batch_report
 #: model_terms:ir.ui.view,arch_db:mes_batch_report.mes_batch_work_report_wizard_view_form
 msgid ""
-"All non-rework operations of the route are pre-filled (both batch report and "
-"pass operations). Pass operations pre-fill the unreported pass quantities: "
+"All non-rework operations of the route are pre-filled (both batch report and"
+" pass operations). Pass operations pre-fill the unreported pass quantities: "
 "they can be reported in smaller batches but never over-reported. Only the "
 "last operation counts as finished goods and generates the receipt."
 msgstr ""
@@ -1157,14 +1136,13 @@ msgstr "平均分配"
 #. module: mes_batch_report
 #: model_terms:ir.ui.view,arch_db:mes_batch_report.mes_batch_work_report_wizard_view_form
 msgid ""
-"<span class=\"text-muted ms-2\">The weights of each row must total 100.000%; "
-"when splitting by quantity every operator must exactly share the whole good "
-"qty of the process (under- or over-allocation blocks submit); when splitting "
-"by ratio the amount = qty × unit price × pay ratio × weight%</span>"
+"<span class=\"text-muted ms-2\">The weights of each row must total 100.000%;"
+" when splitting by quantity every operator must exactly share the whole good"
+" qty of the process (under- or over-allocation blocks submit); when "
+"splitting by weight the amount = qty × unit price × weight%</span>"
 msgstr ""
 "<span class=\"text-muted ms-2\">每行权重合计必须 = "
-"100.000%；按数量分时各员工必须恰好分完本工序良品量（不足或超出都不能提交）；按比例分时金额 = 数量 × 单价 × 工序计薪比例 × "
-"权重%</span>"
+"100.000%；按数量分时各员工必须恰好分完本工序良品量（不足或超出都不能提交）；按权重分时金额 = 数量 × 单价 × 权重%</span>"
 
 #. module: mes_batch_report
 #: model_terms:ir.ui.view,arch_db:mes_batch_report.mes_batch_work_report_wizard_view_form

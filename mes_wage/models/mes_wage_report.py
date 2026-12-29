@@ -64,7 +64,6 @@ class MesWageReport(models.Model):
     synced_to_erp = fields.Boolean(string='Synced to ERP', readonly=True)
     piece_qty = fields.Float(string='Piece Qty', readonly=True, digits='Product Unit')
     piece_unit_price = fields.Float(string='Unit Price', readonly=True, digits='Product Price')
-    piece_rate_factor = fields.Float(string='Piece Rate Factor', readonly=True, digits=(16, 3))
     work_hours = fields.Float(string='Work Hours', readonly=True, digits=(16, 4))
     piece_amount = fields.Float(string='Piece Amount', readonly=True, digits='Product Price')
 
@@ -102,7 +101,6 @@ class MesWageReport(models.Model):
                     r.synced_to_erp                        AS synced_to_erp,
                     l.piece_qty                            AS piece_qty,
                     l.piece_unit_price                     AS piece_unit_price,
-                    l.piece_rate_factor                    AS piece_rate_factor,
                     l.work_hours                           AS work_hours,
                     l.piece_amount                         AS piece_amount
                 FROM mes_work_report_line l
@@ -138,7 +136,6 @@ class MesWageReport(models.Model):
                     False                                  AS synced_to_erp,
                     0.0                                    AS piece_qty,
                     0.0                                    AS piece_unit_price,
-                    0.0                                    AS piece_rate_factor,
                     0.0                                    AS work_hours,
                     al.amount                              AS piece_amount
                 FROM mes_wage_adjustment_line al
