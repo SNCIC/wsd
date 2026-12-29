@@ -3,7 +3,7 @@
 CLOSED_ORDER_LINE_FIELDS = (
     'product_id', 'product_template_id', 'product_uom_qty', 'product_uom_id',
     'price_unit', 'discount', 'tax_ids', 'name', 'sequence', 'display_type',
-    'sn_delivery_date', 'note',
+    'sn_delivery_date', 'note', 'sn_is_gift',
 )
 
 from odoo import _, api, fields, models
@@ -88,6 +88,13 @@ class SaleOrderLine(models.Model):
         help='Date printed in the delivery date column of the dot-matrix '
              'order sheet. Left empty, the order commitment date is printed.',
     )
+    sn_is_gift = fields.Boolean(
+        string='Gift',
+        copy=True,
+        help='Accessories such as connection fees, screws or glass given to '
+             'the customer free of charge: the unit price is zero and the '
+             'zero price check lets the line through.',
+    )
 
     def action_open_order(self):
         """Open the sale order of the line.
@@ -126,6 +133,38 @@ class SaleOrderLine(models.Model):
             return 0.0
         return super()._get_display_price_ignore_combo()
 
+    @api.depends('product_id', 'product_uom_id', 'product_uom_qty', 'sn_is_gift')
+    def _compute_price_unit(self):
+        """A gift line is free of charge: it keeps a zero unit price.
+
+        The standard computation quotes the product from the pricelist of the
+        order; the lines flagged as gifts are taken out of it, so the price
+        stays zero whatever the product, the quantity or the pricelist.
+        """
+        gift_lines = self.filtered(
+            lambda line: line.sn_is_gift
+            and not line.is_downpayment
+            and not line._is_global_discount())
+        for line in gift_lines:
+            line.price_unit = 0.0
+            line.technical_price_unit = 0.0
+        remaining = self - gift_lines
+        if remaining:
+            super(SaleOrderLine, remaining)._compute_price_unit()
+
+    @api.depends('product_id', 'product_uom_id', 'product_uom_qty', 'sn_is_gift')
+    def _compute_discount(self):
+        """A gift line carries no discount: its zero price is the discount."""
+        gift_lines = self.filtered(
+            lambda line: line.sn_is_gift
+            and not line.is_downpayment
+            and not line._is_global_discount())
+        for line in gift_lines:
+            line.discount = 0.0
+        remaining = self - gift_lines
+        if remaining:
+            super(SaleOrderLine, remaining)._compute_discount()
+
     def _sn_check_closed_order(self):
         """Refuse a change of the lines of a closed order."""
         orders = self.mapped('order_id').filtered('sn_closed')
@@ -140,11 +179,16 @@ class SaleOrderLine(models.Model):
         order_ids = [vals.get('order_id') for vals in vals_list if vals.get('order_id')]
         if order_ids:
             self.env['sale.order'].browse(order_ids)._sn_check_closed_order()
+        for vals in vals_list:
+            if vals.get('sn_is_gift'):
+                vals.update(price_unit=0.0, technical_price_unit=0.0, discount=0.0)
         return super().create(vals_list)
 
     def write(self, vals):
         if any(field in vals for field in CLOSED_ORDER_LINE_FIELDS):
             self._sn_check_closed_order()
+        if vals.get('sn_is_gift'):
+            vals = dict(vals, price_unit=0.0, technical_price_unit=0.0, discount=0.0)
         return super().write(vals)
 
     def unlink(self):

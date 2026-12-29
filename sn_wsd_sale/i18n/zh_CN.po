@@ -664,3 +664,22 @@ msgstr "已关闭的订单%(order)s必须先整单反关闭，才能重置为草
 #: code:addons/sn_wsd_sale/models/sale_order_line.py:0
 msgid "The order %(order)s is closed: its lines cannot be changed."
 msgstr "订单%(order)s已关闭，不能修改其明细行。"
+
+#. module: sn_wsd_sale
+#: model:ir.model.fields,field_description:sn_wsd_sale.field_sale_order_line__sn_is_gift
+msgid "Gift"
+msgstr "赠品"
+
+#. module: sn_wsd_sale
+#: model:ir.model.fields,help:sn_wsd_sale.field_sale_order_line__sn_is_gift
+msgid ""
+"Accessories such as connection fees, screws or glass given to the customer "
+"free of charge: the unit price is zero and the zero price check lets the "
+"line through."
+msgstr ""
+"接入费、螺丝、玻璃等配件赠送给客户时勾选：单价为零，零元单价校验放行该行。"
+
+#. module: sn_wsd_sale
+#: model_terms:ir.ui.view,arch_db:sn_wsd_sale.view_sn_sale_detail_search
+msgid "Gift Lines"
+msgstr "赠品行"

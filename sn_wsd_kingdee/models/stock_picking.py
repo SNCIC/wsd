@@ -3672,6 +3672,15 @@ class StockPicking(models.Model):
             entry["FOwnerTypeID"] = owner_type
             entry["FOwnerID"] = owner
             self._kd_put(entry, "FEntrynote", row["note"])
+            # A row shipped only from gift lines of the sales order is a gift:
+            # a row mixing gift and paid moves keeps the paid amount and is
+            # not flagged. The gift field is optional on the sale order line
+            # (sn_wsd_sale), read the same way as its other line fields.
+            sale_lines = (
+                row["moves"].sale_line_id
+                if "sale_line_id" in row["moves"]._fields else False)
+            entry["FIsFree"] = bool(sale_lines) and all(
+                getattr(line, "sn_is_gift", False) for line in sale_lines)
             entries.append(entry)
         self._kd_put(header, "FEntity", entries)
         return header

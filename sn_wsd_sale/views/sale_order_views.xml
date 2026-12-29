@@ -270,4 +270,58 @@
             </xpath>
         </field>
     </record>
+
+    <!-- Gift lines: accessories given free of charge carry a second price
+         column, the gift box. A gift line is priced at zero, which the zero
+         price check lets through and which Kingdee receives as IsFree. -->
+    <record id="view_sale_order_form_line_gift" model="ir.ui.view">
+        <field name="name">sale.order.form.line.gift</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="priority">94</field>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='order_line']//list/field[@name='price_unit']" position="attributes">
+                <attribute name="readonly">sn_is_gift or qty_invoiced &gt; 0</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']//list/field[@name='discount']" position="attributes">
+                <attribute name="readonly">sn_is_gift</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']//list/field[@name='price_total'][not(@optional)]" position="after">
+                <field name="sn_is_gift" optional="show" invisible="display_type or is_downpayment"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']//form//field[@name='price_unit']" position="attributes">
+                <attribute name="readonly">sn_is_gift</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']//form//field[@name='price_unit']" position="after">
+                <field name="sn_is_gift" invisible="display_type or is_downpayment"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']//form//field[@name='discount']" position="attributes">
+                <attribute name="readonly">sn_is_gift</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_sale_order_line_tree_gift" model="ir.ui.view">
+        <field name="name">sale.order.line.list.gift</field>
+        <field name="model">sale.order.line</field>
+        <field name="inherit_id" ref="sale.view_order_line_tree"/>
+        <field name="priority">94</field>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='price_subtotal']" position="after">
+                <field name="sn_is_gift" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_sale_order_line_form_gift" model="ir.ui.view">
+        <field name="name">sale.order.line.form.gift</field>
+        <field name="model">sale.order.line</field>
+        <field name="inherit_id" ref="sale.sale_order_line_view_form_readonly"/>
+        <field name="priority">94</field>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='price_unit']" position="after">
+                <field name="sn_is_gift"/>
+            </xpath>
+        </field>
+    </record>
 </odoo>

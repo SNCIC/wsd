@@ -227,6 +227,62 @@ class SaleOrder(models.Model):
             for entry in entries
         ]
 
+    def _kingdee_bill_gift_flags(self):
+        """Gift flags of the lines that are sent, in the order they are sent."""
+        self.ensure_one()
+        return [
+            bool(getattr(line, "sn_is_gift", False))
+            for line in self.order_line
+            if line.product_uom_qty and not line.display_type
+        ]
+
+    @staticmethod
+    def _kd_readback_flag(entry, *keys):
+        """First boolean value of a read-back entry among ``keys``."""
+        for key in keys:
+            value = entry.get(key)
+            if isinstance(value, str):
+                return value.strip().lower() in ("1", "true", "yes")
+            if value is not None:
+                return bool(value)
+        return False
+
+    def _kingdee_readback_gift_flags(self, data):
+        """Gift flags the account holds on the lines of the order."""
+        entries = self._kingdee_readback_ordered_entries(data)
+        if not entries:
+            return None
+        return [
+            self._kd_readback_flag(entry, "IsFree", "FIsFree")
+            for entry in entries
+        ]
+
+    def _kingdee_gift_difference(self, data):
+        """Message for gift flags the account does not hold as they were sent."""
+        expected = self._kingdee_bill_gift_flags()
+        read = self._kingdee_readback_gift_flags(data)
+        if read is None or len(expected) != len(read):
+            return ""
+        for index, (sent, held) in enumerate(zip(expected, read), start=1):
+            if sent != held:
+                return _(
+                    "The gift flag of line %(line)s differs from what was sent: "
+                    "sent %(sent)s, Kingdee holds %(held)s."
+                ) % {
+                    "line": index,
+                    "sent": "yes" if sent else "no",
+                    "held": "yes" if held else "no",
+                }
+        return ""
+
+    def _kingdee_amount_difference(self, data):
+        """Amounts, prices, tax rates and gift flags the account holds."""
+        difference = super()._kingdee_amount_difference(data)
+        gift_difference = self._kingdee_gift_difference(data)
+        if gift_difference:
+            return (difference + " " + gift_difference).strip()
+        return difference
+
     def _kingdee_store_readback(self, data):
         """Keep the internal id of the order and of its Kingdee lines.
 
@@ -340,6 +396,10 @@ class SaleOrder(models.Model):
             entry["FTaxPrice"] = tax_price
             entry["FAmount"] = line.price_subtotal
             entry["FAllAmount"] = line.price_total
+            # A gift line keeps its zero prices and amounts above; Kingdee
+            # flags it as a gift so its delivery notice and outbound follow.
+            # Sent even when False: unchecking the gift clears the flag.
+            entry["FIsFree"] = bool(getattr(line, "sn_is_gift", False))
             entries.append(entry)
         self._kd_put(header, "FSaleOrderEntry", entries)
         return header
@@ -574,6 +634,7 @@ class SaleOrderLine(models.Model):
     _kingdee_change_watched_fields = (
         "product_id", "product_uom_qty", "product_uom_id", "price_unit",
         "discount", "tax_ids", "sn_delivery_date", "sequence", "display_type",
+        "sn_is_gift",
     )
 
     kingdee_entry_id = fields.Integer(

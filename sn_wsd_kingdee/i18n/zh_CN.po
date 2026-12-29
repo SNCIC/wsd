@@ -13174,3 +13174,11 @@ msgid ""
 "The prices were applied. Synchronization is disabled for the Kingdee "
 "account of %(company)s, so nothing was pushed."
 msgstr "价格已生效。公司 %(company)s 的金蝶账套已关闭同步，未推送到金蝶。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/sale_order.py:0
+msgid ""
+"The gift flag of line %(line)s differs from what was sent: sent %(sent)s, "
+"Kingdee holds %(held)s."
+msgstr "第 %(line)s 行赠品标识与发送值不一致：发送 %(sent)s，金蝶为 %(held)s。"

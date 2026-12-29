@@ -37,6 +37,7 @@
                      quantity, not the untaxed subtotal of the line. -->
                 <field name="price_total" string="Tax Included Amount"
                        sum="Total" widget="monetary"/>
+                <field name="sn_is_gift" optional="show"/>
                 <field name="note"/>
                 <field name="currency_id" column_invisible="1"/>
                 <field name="company_id" groups="base.group_multi_company"/>
@@ -73,6 +74,9 @@
                 <filter name="my_orders"
                         string="My Orders"
                         domain="[('salesman_id', '=', uid)]"/>
+                <filter name="gift_lines"
+                        string="Gift Lines"
+                        domain="[('sn_is_gift', '=', True)]"/>
                 <group>
                     <filter name="group_order" string="Order" context="{'group_by': 'order_id'}"/>
                     <filter name="group_partner" string="Customer" context="{'group_by': 'order_partner_id'}"/>
