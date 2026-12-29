@@ -1,26 +1,25 @@
-import { Component, onMounted, onWillStart, onWillUnmount, proxy } from "@odoo/owl";
+import { Component, onMounted, onWillStart, onWillUnmount, proxy, signal, t, useProps } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { Mutex } from "@web/core/utils/concurrency";
 import { useService } from "@web/core/utils/hooks";
 import { playPdaBeep } from "@mes_core/pda_workbench/pda_audio";
-import { useRef } from "@web/owl2/utils";
 
 const COUNTDOWN_TICK_MS = 30000;
 
 export class MesPdaPasteApp extends Component {
     static template = "mes_smt.PdaPasteApp";
-    static props = {
-        pdaContext: { type: Object, optional: true },
-        scannerMode: { type: Boolean, optional: true },
-        soundEnabled: { type: Boolean, optional: true },
-        onNavigate: { type: Function, optional: true },
-    };
+    props = useProps({
+        pdaContext: t.object().optional(),
+        scannerMode: t.boolean().optional(),
+        soundEnabled: t.boolean().optional(),
+        onNavigate: t.function().optional(),
+    });
+    lotInputRef = signal.ref();
 
     setup() {
         this.orm = useService("orm");
         this.actionMutex = new Mutex();
-        this.lotInputRef = useRef("lotInputRef");
         this.fetchedAtMs = 0;
         this.countdownTimer = null;
 
@@ -80,7 +79,7 @@ export class MesPdaPasteApp extends Component {
     }
 
     focusLotInput() {
-        const el = this.lotInputRef.el;
+        const el = this.lotInputRef();
         if (el) {
             el.focus();
             el.select();

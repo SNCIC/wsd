@@ -98,7 +98,7 @@
 
                 <!-- Center Canvas -->
                 <div class="o_dag_canvas_wrap"
-                     t-custom-ref="canvasWrapRef"
+                     t-ref="this.canvasWrapRef"
                      t-on-dragover="this.onCanvasDragOver"
                      t-on-drop="this.onCanvasDrop"
                      t-on-click="this.clearSelection">

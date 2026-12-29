@@ -2,17 +2,11 @@
 
 import { browser } from "@web/core/browser/browser";
 import { _t } from "@web/core/l10n/translation";
-import {
-    onMounted,
-    onPatched,
-    onWillStart,
-    onWillUnmount,
-    usePlugin,
-} from "@odoo/owl";
+import { onMounted, onPatched, onWillStart, onWillUnmount, useListener, usePlugin } from "@odoo/owl";
 import { NotificationPlugin } from "@web/core/notifications/notification_plugin";
 import { useService } from "@web/core/utils/hooks";
 import { patch } from "@web/core/utils/patch";
-import { useExternalListener } from "@web/owl2/utils";
+import { render } from "@web/owl2/utils";
 import { ListRenderer } from "@web/views/list/list_renderer";
 import { ListLayoutStore } from "./layout_store";
 
@@ -65,9 +59,9 @@ patch(ListRenderer.prototype, {
                 this.saveColumnWidths();
             });
         };
-        useExternalListener(window, "pointerup", stopLayoutResize);
-        useExternalListener(window, "pointerdown", stopLayoutResize);
-        useExternalListener(window, "keydown", stopLayoutResize);
+        useListener(window, "pointerup", stopLayoutResize);
+        useListener(window, "pointerdown", stopLayoutResize);
+        useListener(window, "keydown", stopLayoutResize);
         const originalResetWidths = this.columnWidths.resetWidths.bind(this.columnWidths);
         this.columnWidths.resetWidths = () => {
             this.layoutStore.save({ widths: {}, tableWidth: null });
@@ -123,7 +117,7 @@ patch(ListRenderer.prototype, {
      * subclasses with their own template are covered as well.
      */
     mountColumnDrag() {
-        const table = this.tableRef && this.tableRef.el;
+        const table = this.tableRef && this.tableRef();
         if (!table) {
             return;
         }
@@ -146,7 +140,7 @@ patch(ListRenderer.prototype, {
             return;
         }
         const startX = ev.clientX;
-        const table = this.tableRef.el;
+        const table = this.tableRef();
         let dragging = false;
         const move = (moveEv) => {
             if (!dragging) {
@@ -183,7 +177,7 @@ patch(ListRenderer.prototype, {
      *          this.columns, null when the pointer is outside the headers
      */
     getDropTarget(clientX) {
-        const table = this.tableRef.el;
+        const table = this.tableRef();
         const headers = [...table.querySelectorAll("thead th")];
         const offset = this.getHeaderOffset();
         for (let index = 0; index < headers.length; index++) {
@@ -205,7 +199,7 @@ patch(ListRenderer.prototype, {
 
     updateColumnDropIndicator(clientX) {
         this.clearColumnDropIndicator();
-        const table = this.tableRef.el;
+        const table = this.tableRef();
         const headers = [...table.querySelectorAll("thead th")];
         const target = this.getDropTarget(clientX);
         if (!target) {
@@ -216,7 +210,7 @@ patch(ListRenderer.prototype, {
     },
 
     clearColumnDropIndicator() {
-        const table = this.tableRef && this.tableRef.el;
+        const table = this.tableRef && this.tableRef();
         if (!table) {
             return;
         }
@@ -228,7 +222,7 @@ patch(ListRenderer.prototype, {
     },
 
     finishColumnDrag(th, clientX) {
-        const table = this.tableRef.el;
+        const table = this.tableRef();
         const headers = [...table.querySelectorAll("thead th")];
         const from = headers.indexOf(th) - this.getHeaderOffset();
         const target = this.getDropTarget(clientX);
@@ -245,7 +239,7 @@ patch(ListRenderer.prototype, {
         const [moved] = this.columns.splice(from, 1);
         this.columns.splice(to, 0, moved);
         this.layoutStore.save(this.buildLayoutSnapshot());
-        this.render();
+        render(this);
     },
 
     // ------------------------------------------------------------------
@@ -306,7 +300,7 @@ patch(ListRenderer.prototype, {
     // ------------------------------------------------------------------
 
     applyStoredColumnWidths() {
-        const table = this.tableRef && this.tableRef.el;
+        const table = this.tableRef && this.tableRef();
         if (!table) {
             return;
         }
@@ -335,7 +329,7 @@ patch(ListRenderer.prototype, {
     },
 
     collectColumnWidths() {
-        const table = this.tableRef && this.tableRef.el;
+        const table = this.tableRef && this.tableRef();
         if (!table) {
             return null;
         }
@@ -540,14 +534,14 @@ patch(ListRenderer.prototype, {
     async selectListLayout(layoutId) {
         await this.layoutStore.flush();
         await this.layoutStore.select(layoutId);
-        this.render();
+        render(this);
     },
 
     async saveLayoutAsNew(name) {
         this.layoutStore.save(this.buildLayoutSnapshot());
         await this.layoutStore.saveAsNew(name);
         this.notificationService.add(_t("Layout saved."), { type: "success" });
-        this.render();
+        render(this);
     },
 
     async shareListLayout(layoutId, shared) {
@@ -562,12 +556,12 @@ patch(ListRenderer.prototype, {
         await this.layoutStore.removeLayout(layoutId);
         this.closeLayoutMenu();
         if (wasSelected) {
-            this.render();
+            render(this);
         }
     },
 
     async clearListLayoutSelection() {
         await this.layoutStore.clearSelection();
-        this.render();
+        render(this);
     },
 });

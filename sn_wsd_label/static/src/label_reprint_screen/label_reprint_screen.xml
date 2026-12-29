@@ -47,8 +47,8 @@
                         <label class="form-label" for="sn_label_reprint_query" t-out="this.queryInputLabel"/>
                         <form t-on-submit="this.submitQuery">
                             <div class="o_sn_label_reprint_input_row">
-                                <input t-ref="queryInput" id="sn_label_reprint_query"
-                                       t-custom-model="this.state.query"
+                                <input t-ref="this.queryInputRef" id="sn_label_reprint_query"
+                                       t-model.proxy="this.state.query"
                                        t-att-placeholder="this.queryInputPlaceholder"
                                        class="form-control o_sn_label_reprint_input"
                                        t-att-disabled="this.busy ? 'disabled' : null"/>
@@ -103,8 +103,8 @@
                         <label class="form-label" for="sn_label_reprint_log_query" t-out="this.logQueryLabel"/>
                         <form t-on-submit="this.submitLogQuery">
                             <div class="o_sn_label_reprint_input_row">
-                                <input t-ref="logQueryInput" id="sn_label_reprint_log_query"
-                                       t-custom-model="this.state.logQuery"
+                                <input t-ref="this.logQueryInputRef" id="sn_label_reprint_log_query"
+                                       t-model.proxy="this.state.logQuery"
                                        t-att-placeholder="this.logQueryPlaceholder"
                                        class="form-control o_sn_label_reprint_input"
                                        t-att-disabled="this.busy ? 'disabled' : null"/>

@@ -23,7 +23,7 @@
                 <div class="o_sn_label_pda_form">
                     <label class="form-label" for="sn_label_pda_template" t-out="this.templateLabel"/>
                     <select id="sn_label_pda_template" class="form-select o_sn_label_pda_select"
-                            t-custom-model="this.state.templateId"
+                            t-model.proxy="this.state.templateId"
                             t-on-change="this.onTemplateChange"
                             t-att-disabled="this.state.loading ? 'disabled' : null">
                         <option t-if="!this.state.templateId" value=""
@@ -36,7 +36,7 @@
                     <label class="form-label" for="sn_label_pda_sn" t-out="this.snLabel"/>
                     <form t-on-submit="this.submitSn">
                         <div class="o_sn_label_pda_sn_row">
-                            <input t-ref="snInput" id="sn_label_pda_sn" t-custom-model="this.state.sn"
+                            <input t-ref="this.snInputRef" id="sn_label_pda_sn" t-model.proxy="this.state.sn"
                                    class="form-control o_sn_label_pda_input"
                                    t-att-disabled="this.state.loading ? 'disabled' : null"/>
                             <button type="submit" class="btn btn-secondary o_sn_label_pda_btn"
@@ -47,7 +47,7 @@
 
                     <label class="form-label" for="sn_label_pda_copies" t-out="this.copiesLabel"/>
                     <input id="sn_label_pda_copies" type="number" min="1" step="1"
-                           t-custom-model.number="this.state.copies"
+                           t-model.proxy.number="this.state.copies"
                            class="form-control o_sn_label_pda_copies"
                            t-att-disabled="this.state.loading ? 'disabled' : null"/>
                 </div>

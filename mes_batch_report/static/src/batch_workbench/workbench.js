@@ -1,13 +1,12 @@
-import { Component, onWillStart, proxy, usePlugin } from "@odoo/owl";
+import { Component, onWillStart, proxy, signal, t, usePlugin, useProps } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { NotificationPlugin } from "@web/core/notifications/notification_plugin";
 import { registry } from "@web/core/registry";
 import { Dialog } from "@web/core/dialog/dialog";
 import { SelectCreateDialog } from "@web/views/view_dialogs/select_create_dialog";
-import { useChildRef } from "@web/core/utils/hooks";
 import { Mutex } from "@web/core/utils/concurrency";
 import { useService } from "@web/core/utils/hooks";
-import { ActionManagerPlugin, standardActionServiceProps } from "@web/webclient/actions/action_plugin";
+import { ActionPlugin, standardActionServiceProps } from "@web/webclient/actions/action_plugin";
 
 const WEIGHT_TOTAL = 100.0;
 
@@ -34,19 +33,16 @@ function equalSplitQuantities(total, count, rounding = 1.0) {
 export class WorkbenchConfirmDialog extends Component {
     static template = "mes_batch_report.WorkbenchConfirmDialog";
     static components = { Dialog };
-    static props = {
-        close: Function,
-        title: String,
-        body: String,
-        confirmLabel: String,
-        cancelLabel: String,
-        onConfirm: Function,
-        onCancel: Function,
-    };
-
-    setup() {
-        this.modalRef = useChildRef();
-    }
+    props = useProps({
+        close: t.function(),
+        title: t.string(),
+        body: t.string(),
+        confirmLabel: t.string(),
+        cancelLabel: t.string(),
+        onConfirm: t.function(),
+        onCancel: t.function(),
+    });
+    modalRef = signal.ref();
 
     confirm() {
         this.props.onConfirm?.();
@@ -62,13 +58,13 @@ export class WorkbenchConfirmDialog extends Component {
 export class MesBatchReportWorkbench extends Component {
     static template = "mes_batch_report.Workbench";
     static components = { WorkbenchConfirmDialog };
-    static props = { ...standardActionServiceProps };
+    props = useProps(standardActionServiceProps);
 
     setup() {
         this.orm = useService("orm");
         this.notification = usePlugin(NotificationPlugin);
         this.dialog = useService("dialog");
-        this.action = usePlugin(ActionManagerPlugin);
+        this.action = usePlugin(ActionPlugin);
         this.submitMutex = new Mutex();
         this.previewMutex = new Mutex();
         this.previewRequest = 0;

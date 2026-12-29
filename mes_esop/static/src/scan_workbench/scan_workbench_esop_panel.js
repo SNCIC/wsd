@@ -1,4 +1,4 @@
-import { Component, markup, proxy } from "@odoo/owl";
+import { Component, markup, proxy, t, useProps } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
@@ -15,7 +15,7 @@ import { useLayoutEffect } from "@web/owl2/utils";
  */
 export class ScanWorkbenchEsopPanel extends Component {
     static template = "mes_esop.ScanWorkbenchEsopPanel";
-    static props = { workbench: { type: Object } };
+    props = useProps({ workbench: t.object() });
 
     setup() {
         this.orm = useService("orm");

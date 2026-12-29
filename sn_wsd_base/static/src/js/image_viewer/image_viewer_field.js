@@ -1,3 +1,4 @@
+import { t, useProps } from "@odoo/owl";
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
@@ -8,6 +9,7 @@ import {
     fileTypeMagicWordMap,
     ImageField,
     imageField,
+    imageFieldProps,
 } from "@web/views/fields/image/image_field";
 import { ImageViewerDialog } from "./image_viewer_dialog";
 
@@ -22,10 +24,10 @@ import { ImageViewerDialog } from "./image_viewer_dialog";
  */
 export class ImageViewerField extends ImageField {
     static template = "sn_wsd_base.ImageViewerField";
-    static props = {
-        ...ImageField.props,
-        viewerImage: { type: String, optional: true },
-    };
+    props = useProps({
+        ...imageFieldProps,
+        viewerImage: t.string().optional(),
+    });
 
     setup() {
         super.setup();

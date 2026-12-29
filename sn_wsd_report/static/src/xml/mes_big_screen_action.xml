@@ -29,31 +29,31 @@
                                     <div class="o_panel_heading">
                                         <span class="o_heading_mark"/>
                                         <span>当月生产指标</span>
-                                        <small>截止 <t t-esc="(this.summary.refresh_time || '').slice(11)"/></small>
+                                        <small>截止 <t t-out="(this.summary.refresh_time || '').slice(11)"/></small>
                                     </div>
                                     <div class="o_ring_metric_grid">
                                         <div class="o_ring_metric">
-                                            <div class="o_ring o_ring_cyan"><span><t t-esc="this.formatNumber(this.summary.production_count || 0)"/></span></div>
+                                            <div class="o_ring o_ring_cyan"><span><t t-out="this.formatNumber(this.summary.production_count || 0)"/></span></div>
                                             <label>制令总数</label>
                                         </div>
                                         <div class="o_ring_metric">
-                                            <div class="o_ring o_ring_green"><span><t t-esc="this.formatNumber(this.summary.today_output_total || 0)"/></span></div>
+                                            <div class="o_ring o_ring_green"><span><t t-out="this.formatNumber(this.summary.today_output_total || 0)"/></span></div>
                                             <label>今日出站</label>
                                         </div>
                                         <div class="o_ring_metric">
-                                            <div class="o_ring o_ring_blue"><span><t t-esc="this.formatNumber(this.summary.today_pass_total || 0)"/></span></div>
+                                            <div class="o_ring o_ring_blue"><span><t t-out="this.formatNumber(this.summary.today_pass_total || 0)"/></span></div>
                                             <label>今日良品</label>
                                         </div>
                                         <div class="o_ring_metric">
-                                            <div class="o_ring o_ring_amber"><span><t t-esc="this.formatNumber(this.summary.today_test_count || 0)"/></span></div>
+                                            <div class="o_ring o_ring_amber"><span><t t-out="this.formatNumber(this.summary.today_test_count || 0)"/></span></div>
                                             <label>测试笔数</label>
                                         </div>
                                     </div>
                                     <div class="o_left_card_grid">
                                         <div t-foreach="this.progressCards" t-as="item" t-key="item.production_name" class="o_small_metric_card" t-att-class="this.traceRowClass(item.progress_status)">
-                                            <span><t t-esc="item.production_name || '-'"/></span>
-                                            <strong><t t-esc="this.formatNumber(item.qty_output_total || 0)"/></strong>
-                                            <em><t t-esc="this.formatNumber(item.progress_rate || 0, 1)"/>%</em>
+                                            <span><t t-out="item.production_name || '-'"/></span>
+                                            <strong><t t-out="this.formatNumber(item.qty_output_total || 0)"/></strong>
+                                            <em><t t-out="this.formatNumber(item.progress_rate || 0, 1)"/>%</em>
                                         </div>
                                     </div>
                                 </div>
@@ -66,25 +66,25 @@
                                     </div>
                                     <div class="o_hex_summary">
                                         <div class="o_hex_side">
-                                            <strong><t t-esc="this.formatNumber(this.summary.today_pass_total || 0)"/></strong>
+                                            <strong><t t-out="this.formatNumber(this.summary.today_pass_total || 0)"/></strong>
                                             <span>已完成</span>
-                                            <em><t t-esc="this.passRate"/>%</em>
+                                            <em><t t-out="this.passRate"/>%</em>
                                         </div>
                                         <div class="o_hex_core">
-                                            <strong><t t-esc="this.formatNumber(this.summary.today_output_total || 0)"/></strong>
+                                            <strong><t t-out="this.formatNumber(this.summary.today_output_total || 0)"/></strong>
                                             <span>今日累计出站</span>
                                         </div>
                                         <div class="o_hex_side">
-                                            <strong><t t-esc="this.formatNumber(this.summary.station_alert_count || 0)"/></strong>
+                                            <strong><t t-out="this.formatNumber(this.summary.station_alert_count || 0)"/></strong>
                                             <span>异常工位</span>
-                                            <em><t t-esc="this.formatNumber(this.summary.open_progress_count || 0)"/></em>
+                                            <em><t t-out="this.formatNumber(this.summary.open_progress_count || 0)"/></em>
                                         </div>
                                     </div>
                                     <div class="o_quad_status">
                                         <div t-foreach="this.operationCards" t-as="item" t-key="`${item.report_date}-${item.station_code}-${item.operation_type}`" class="o_status_chip">
-                                            <label><t t-esc="item.station_code || '-'"/></label>
-                                            <strong><t t-esc="this.formatNumber(item.pass_rate || 0, 1)"/>%</strong>
-                                            <span>不良 <t t-esc="this.formatNumber(item.abnormal_qty || 0)"/></span>
+                                            <label><t t-out="item.station_code || '-'"/></label>
+                                            <strong><t t-out="this.formatNumber(item.pass_rate || 0, 1)"/>%</strong>
+                                            <span>不良 <t t-out="this.formatNumber(item.abnormal_qty || 0)"/></span>
                                         </div>
                                     </div>
                                 </div>
@@ -94,14 +94,14 @@
                                 <div class="o_center_frame">
                                     <div class="o_center_top_bar">
                                         <span/>
-                                        <strong><t t-esc="this.summary.today_date || ''"/></strong>
+                                        <strong><t t-out="this.summary.today_date || ''"/></strong>
                                         <span/>
                                     </div>
                                     <div class="o_center_body">
                                         <div class="o_side_counter_list">
                                             <div t-foreach="this.progressCards.slice(0, 4)" t-as="item" t-key="`left-${item.production_name}`" class="o_side_counter">
-                                                <strong><t t-esc="this.formatNumber(item.qty_pass || 0)"/></strong>
-                                                <span><t t-esc="item.production_name || '-'"/></span>
+                                                <strong><t t-out="this.formatNumber(item.qty_pass || 0)"/></strong>
+                                                <span><t t-out="item.production_name || '-'"/></span>
                                             </div>
                                         </div>
                                         <div class="o_gauge_block">
@@ -114,34 +114,34 @@
                                                 <div class="o_g3d_ring o_g3d_ring_c"/>
                                                 <div class="o_g3d_disc" t-att-style="this.gaugeStyle"/>
                                                 <div class="o_gauge_value">
-                                                    <strong><t t-esc="this.centerProgressRate"/>%</strong>
+                                                    <strong><t t-out="this.centerProgressRate"/>%</strong>
                                                     <span>今日完成任务</span>
                                                 </div>
                                             </div>
                                             <div class="o_center_lines">
                                                 <div>
                                                     <span>生产记录A</span>
-                                                    <strong><t t-esc="this.formatNumber(this.summary.today_output_total || 0)"/></strong>
+                                                    <strong><t t-out="this.formatNumber(this.summary.today_output_total || 0)"/></strong>
                                                     <em>产品名称 / SN</em>
                                                 </div>
                                                 <div>
                                                     <span>生产记录B</span>
-                                                    <strong><t t-esc="this.formatNumber(this.summary.today_pass_total || 0)"/></strong>
+                                                    <strong><t t-out="this.formatNumber(this.summary.today_pass_total || 0)"/></strong>
                                                     <em>良品数 / 通过</em>
                                                 </div>
                                             </div>
                                         </div>
                                         <div class="o_side_counter_list">
                                             <div t-foreach="this.alertStations.slice(0, 4)" t-as="item" t-key="`right-${item.station_code}`" class="o_side_counter" t-att-class="this.stationRowClass(item.alert_level)">
-                                                <strong><t t-esc="this.formatNumber(item.backlog_qty || 0)"/></strong>
-                                                <span><t t-esc="item.station_code || '-'"/></span>
+                                                <strong><t t-out="this.formatNumber(item.backlog_qty || 0)"/></strong>
+                                                <span><t t-out="item.station_code || '-'"/></span>
                                             </div>
                                         </div>
                                     </div>
                                     <div class="o_flip_total">
                                         <span>今日车间完成数量</span>
                                         <div class="o_flip_digits">
-                                            <b t-foreach="this.completedDigits" t-as="digit" t-key="digit_index"><t t-esc="digit"/></b>
+                                            <b t-foreach="this.completedDigits" t-as="digit" t-key="digit_index"><t t-out="digit"/></b>
                                         </div>
                                     </div>
                                 </div>
@@ -160,12 +160,12 @@
                                 <div class="o_top_stat_grid">
                                     <div class="o_cylinder_card">
                                         <span>环比变化 +43.2%</span>
-                                        <strong><t t-esc="this.formatNumber(this.summary.today_test_count || 0)"/></strong>
+                                        <strong><t t-out="this.formatNumber(this.summary.today_test_count || 0)"/></strong>
                                         <em>日测试量</em>
                                     </div>
                                     <div class="o_cylinder_card">
                                         <span>环比变化 +43.2%</span>
-                                        <strong><t t-esc="this.formatNumber(this.summary.today_output_total || 0)"/></strong>
+                                        <strong><t t-out="this.formatNumber(this.summary.today_output_total || 0)"/></strong>
                                         <em>日出站量</em>
                                     </div>
                                 </div>
@@ -174,13 +174,13 @@
                                     <div class="o_panel_heading">
                                         <span class="o_heading_mark"/>
                                         <span>车间日产量</span>
-                                        <small>截止 <t t-esc="(this.summary.refresh_time || '').slice(11)"/></small>
+                                        <small>截止 <t t-out="(this.summary.refresh_time || '').slice(11)"/></small>
                                     </div>
                                     <div class="o_bar_rank_list">
                                         <div t-foreach="this.outputBars" t-as="item" t-key="`${item.report_date}-${item.station_code}`" class="o_bar_rank_row">
                                             <div class="o_bar_rank_label">
-                                                <span><t t-esc="item.station_code || '-'"/></span>
-                                                <strong><t t-esc="this.formatNumber(item.qty_out || 0)"/></strong>
+                                                <span><t t-out="item.station_code || '-'"/></span>
+                                                <strong><t t-out="this.formatNumber(item.qty_out || 0)"/></strong>
                                             </div>
                                             <div class="o_bar_rank_track">
                                                 <i t-att-style="this.progressBarStyle(item.qty_out || 0, this.summary.today_output_total || 0)"/>
@@ -209,10 +209,10 @@
                                             class="o_trace_table_row"
                                             t-att-class="this.traceRowClass(item.status)"
                                         >
-                                            <span><t t-esc="item.event_time"/></span>
-                                            <span><t t-esc="item.serial_no"/></span>
-                                            <span><t t-esc="item.station_code"/></span>
-                                            <span><t t-esc="item.result"/></span>
+                                            <span><t t-out="item.event_time"/></span>
+                                            <span><t t-out="item.serial_no"/></span>
+                                            <span><t t-out="item.station_code"/></span>
+                                            <span><t t-out="item.result"/></span>
                                         </div>
                                     </div>
                                 </div>
@@ -237,11 +237,11 @@
                                     t-att-class="this.state.autoRefresh ? 'o_is_active' : ''"
                                     t-on-click="this.toggleAutoRefresh"
                                 >
-                                    <t t-esc="this.state.autoRefresh ? `ON ${this.state.countdown}s` : 'OFF'"/>
+                                    <t t-out="this.state.autoRefresh ? `ON ${this.state.countdown}s` : 'OFF'"/>
                                 </button>
                             </div>
                             <button class="btn o_screen_button o_primary" t-on-click="this.manualRefresh" t-att-disabled="this.state.refreshing">
-                                <t t-esc="this.state.refreshing ? '刷新中' : '立即刷新'"/>
+                                <t t-out="this.state.refreshing ? '刷新中' : '立即刷新'"/>
                             </button>
                         </footer>
                     </div>

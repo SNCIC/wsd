@@ -2,8 +2,8 @@ import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 
-import { Component, onWillUnmount, proxy } from "@odoo/owl";
-import { useLayoutEffect, useRef } from "@web/owl2/utils";
+import { Component, onWillUnmount, proxy, signal, useProps } from "@odoo/owl";
+import { useLayoutEffect } from "@web/owl2/utils";
 import { standardFieldProps } from "@web/views/fields/standard_field_props";
 
 const ELEMENT_TYPE_LABELS = {
@@ -42,11 +42,11 @@ const NEW_ELEMENT_DEFAULTS = {
  */
 export class LabelDesignerField extends Component {
     static template = "sn_wsd_label.LabelDesignerField";
-    static props = { ...standardFieldProps };
+    props = useProps(standardFieldProps);
+    rootRef = signal.ref();
 
     setup() {
         this.orm = useService("orm");
-        this.rootRef = useRef("root");
         // template-facing strings and constants (no _t/ELEMENT_TYPE_LABELS
         // in template scope)
         this.typeLabels = ELEMENT_TYPE_LABELS;
@@ -228,7 +228,7 @@ export class LabelDesignerField extends Component {
     }
 
     fitZoom() {
-        const root = this.rootRef.el;
+        const root = this.rootRef();
         const node = root && root.querySelector(".o_label_designer_canvas");
         if (!node) {
             return;
@@ -411,7 +411,7 @@ export class LabelDesignerField extends Component {
         const baseTop = snapshot.y * zoom;
         const baseWidth = (snapshot.width || 2) * zoom;
         const baseHeight = (snapshot.height || 2) * zoom;
-        const readout = this.rootRef.el && this.rootRef.el.querySelector(".o_label_designer_selection");
+        const readout = this.rootRef() && this.rootRef().querySelector(".o_label_designer_selection");
         const label = this.elementLabel(element);
         this._gesture = { id: element.id, mode, dxPx: 0, dyPx: 0 };
         document.body.classList.add("o_label_designer_dragging");

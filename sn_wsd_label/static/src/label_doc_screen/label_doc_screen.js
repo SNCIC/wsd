@@ -5,8 +5,7 @@ import { rpc } from "@web/core/network/rpc";
 import { NotificationPlugin } from "@web/core/notifications/notification_plugin";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
-import { Component, onMounted, proxy, usePlugin } from "@odoo/owl";
-import { useRef } from "@web/owl2/utils";
+import { Component, onMounted, proxy, signal, usePlugin, useProps } from "@odoo/owl";
 import { standardActionServiceProps } from "@web/webclient/actions/action_plugin";
 
 // 连续唤起 PrintServer URL scheme 时的间隔（ms），避免 Android WebView 吞掉前一次跳转
@@ -15,13 +14,13 @@ const BATCH_PRINT_DELAY_MS = 300;
 // PDA 单据标签打印屏：扫/输单据号（调拨单或制令单）→ 列出批次码 → 勾选连打或逐张打，
 // 同时提供扫码重打入口。全部走 PrintServer APP 的 printserver:cpcl?content= 机制。
 export class LabelDocScreen extends Component {
-    static props = { ...standardActionServiceProps };
+    props = useProps(standardActionServiceProps);
+    docInputRef = signal.ref();
     static template = "sn_wsd_label.LabelDocScreen";
 
     setup() {
         this.orm = useService("orm");
         this.notification = usePlugin(NotificationPlugin);
-        this.docInputRef = useRef("docInput");
         this.state = proxy({
             docRef: "",
             doc: null,
@@ -176,7 +175,7 @@ export class LabelDocScreen extends Component {
     }
 
     focusDocInput() {
-        setTimeout(() => this.docInputRef.el?.focus(), 0);
+        setTimeout(() => this.docInputRef()?.focus(), 0);
     }
 
     errorMessage(error) {

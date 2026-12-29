@@ -5,8 +5,7 @@ import { rpc } from "@web/core/network/rpc";
 import { NotificationPlugin } from "@web/core/notifications/notification_plugin";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
-import { Component, onMounted, proxy, usePlugin } from "@odoo/owl";
-import { useRef } from "@web/owl2/utils";
+import { Component, onMounted, proxy, signal, usePlugin, useProps } from "@odoo/owl";
 import { standardActionServiceProps } from "@web/webclient/actions/action_plugin";
 
 // PDA 无码查盘补打 & 打印日志屏（2026-12-01）：
@@ -15,14 +14,14 @@ import { standardActionServiceProps } from "@web/webclient/actions/action_plugin
 // - Tab 2（打印日志）：看近期批次打印记录（首打/补打、通道、最新在手数），
 //   支持行内按最新账面数量一键 K300 补打（在手为 0 时拦截提醒）。
 export class LabelReprintScreen extends Component {
-    static props = { ...standardActionServiceProps };
+    props = useProps(standardActionServiceProps);
+    queryInputRef = signal.ref();
+    logQueryInputRef = signal.ref();
     static template = "sn_wsd_label.LabelReprintScreen";
 
     setup() {
         this.orm = useService("orm");
         this.notification = usePlugin(NotificationPlugin);
-        this.queryInputRef = useRef("queryInput");
-        this.logQueryInputRef = useRef("logQueryInput");
         this.state = proxy({
             activeTab: "lookup",
             // Tab 1: no-code lot lookup
@@ -176,9 +175,9 @@ export class LabelReprintScreen extends Component {
     focusActiveInput() {
         setTimeout(() => {
             if (this.state.activeTab === "logs") {
-                this.logQueryInputRef.el?.focus();
+                this.logQueryInputRef()?.focus();
             } else {
-                this.queryInputRef.el?.focus();
+                this.queryInputRef()?.focus();
             }
         }, 0);
     }

@@ -1,6 +1,6 @@
 /** @odoo-module */
 
-import { Component, onMounted, onWillDestroy, onWillStart, proxy, signal } from "@odoo/owl";
+import { Component, onMounted, onWillDestroy, onWillStart, proxy, signal, useProps } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { Layout } from "@web/search/layout";
 import { loadBundle } from "@web/core/assets";
@@ -30,7 +30,7 @@ const COLORS = {
 export class SnWsdAiScreenAction extends Component {
     static template = "sn_wsd_report.AiScreenAction";
     static components = { Layout };
-    static props = { ...standardActionServiceProps };
+    props = useProps(standardActionServiceProps);
 
     setup() {
         this.orm = useService("orm");

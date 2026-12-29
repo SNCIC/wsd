@@ -1,14 +1,15 @@
-import { Component, onMounted, onWillStart, proxy, usePlugin } from "@odoo/owl";
+import { Component, onMounted, onWillStart, proxy, signal, usePlugin, useProps } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { Mutex } from "@web/core/utils/concurrency";
 import { useService } from "@web/core/utils/hooks";
-import { useRef } from "@web/owl2/utils";
-import { ActionManagerPlugin, standardActionServiceProps } from "@web/webclient/actions/action_plugin";
+import { ActionPlugin, standardActionServiceProps } from "@web/webclient/actions/action_plugin";
 
 export class MesScanWorkbench extends Component {
     static template = "mes_core.ScanWorkbench";
-    static props = { ...standardActionServiceProps };
+    props = useProps(standardActionServiceProps);
+    scanInputRef = signal.ref();
+    moScanInputRef = signal.ref();
 
     static MO_FIELDS = [
         "id", "name", "product_id", "product_qty",
@@ -18,10 +19,8 @@ export class MesScanWorkbench extends Component {
 
     setup() {
         this.orm = useService("orm");
-        this.action = usePlugin(ActionManagerPlugin);
+        this.action = usePlugin(ActionPlugin);
         this.scanMutex = new Mutex();
-        this.scanInputRef = useRef("scanInputRef");
-        this.moScanInputRef = useRef("moScanInputRef");
         this.panels = this.collectPanels();
 
         this.state = proxy({
@@ -293,7 +292,7 @@ export class MesScanWorkbench extends Component {
         if (this.state.panelExpanded) {
             return;
         }
-        const el = this.scanInputRef.el;
+        const el = this.scanInputRef();
         if (el) {
             el.focus();
             el.select();

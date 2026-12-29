@@ -1,24 +1,23 @@
-import { Component, onMounted, proxy } from "@odoo/owl";
+import { Component, onMounted, proxy, signal, t, useProps } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { Mutex } from "@web/core/utils/concurrency";
 import { useService } from "@web/core/utils/hooks";
 import { playPdaBeep } from "@mes_core/pda_workbench/pda_audio";
-import { useRef } from "@web/owl2/utils";
 
 export class MesPdaClearPassApp extends Component {
     static template = "mes_clear_log.PdaClearPassApp";
-    static props = {
-        pdaContext: { type: Object, optional: true },
-        scannerMode: { type: Boolean, optional: true },
-        soundEnabled: { type: Boolean, optional: true },
-        onNavigate: { type: Function, optional: true },
-    };
+    props = useProps({
+        pdaContext: t.object().optional(),
+        scannerMode: t.boolean().optional(),
+        soundEnabled: t.boolean().optional(),
+        onNavigate: t.function().optional(),
+    });
+    scanInputRef = signal.ref();
 
     setup() {
         this.orm = useService("orm");
         this.clearMutex = new Mutex();
-        this.scanInputRef = useRef("scanInputRef");
 
         this.state = proxy({
             snInput: "",
@@ -41,7 +40,7 @@ export class MesPdaClearPassApp extends Component {
     }
 
     focusInput() {
-        const el = this.scanInputRef.el;
+        const el = this.scanInputRef();
         if (el) {
             el.focus();
             el.select();

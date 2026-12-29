@@ -2,29 +2,29 @@
 <templates xml:space="preserve">
 
 <t t-name="sn_wsd_label.LabelDesignerField">
-    <div t-custom-ref="root" class="o_label_designer d-flex flex-column gap-2" t-attf-class="{{ this.props.readonly ? 'o_readonly' : '' }}">
+    <div t-ref="this.rootRef" class="o_label_designer d-flex flex-column gap-2" t-attf-class="{{ this.props.readonly ? 'o_readonly' : '' }}">
         <div class="o_label_designer_toolbar d-flex flex-wrap gap-2 align-items-center small">
             <div class="btn-group btn-group-sm" role="toolbar" t-if="!this.props.readonly">
                 <button type="button" class="btn btn-outline-secondary"
                         t-on-click="() => this.addElement('text')"
-                        t-att-title="this.labels.addText">+ <t t-esc="this.typeLabels.text"/></button>
+                        t-att-title="this.labels.addText">+ <t t-out="this.typeLabels.text"/></button>
                 <button type="button" class="btn btn-outline-secondary"
                         t-on-click="() => this.addElement('qrcode')"
-                        t-att-title="this.labels.addQrcode">+ <t t-esc="this.typeLabels.qrcode"/></button>
+                        t-att-title="this.labels.addQrcode">+ <t t-out="this.typeLabels.qrcode"/></button>
                 <button type="button" class="btn btn-outline-secondary"
                         t-on-click="() => this.addElement('barcode')"
-                        t-att-title="this.labels.addBarcode">+ <t t-esc="this.typeLabels.barcode"/></button>
+                        t-att-title="this.labels.addBarcode">+ <t t-out="this.typeLabels.barcode"/></button>
                 <button type="button" class="btn btn-outline-secondary"
                         t-on-click="() => this.addElement('line')"
-                        t-att-title="this.labels.addLine">+ <t t-esc="this.typeLabels.line"/></button>
+                        t-att-title="this.labels.addLine">+ <t t-out="this.typeLabels.line"/></button>
                 <button type="button" class="btn btn-outline-secondary"
                         t-on-click="() => this.addElement('box')"
-                        t-att-title="this.labels.addBox">+ <t t-esc="this.typeLabels.box"/></button>
+                        t-att-title="this.labels.addBox">+ <t t-out="this.typeLabels.box"/></button>
             </div>
             <button type="button" class="btn btn-outline-secondary btn-sm"
                     t-if="!this.props.readonly" t-on-click="this.normalizeElements"
                     t-att-title="this.labels.normalize">
-                <t t-esc="this.labels.normalize"/>
+                <t t-out="this.labels.normalize"/>
             </button>
             <div class="btn-group btn-group-sm" role="group">
                 <button type="button" class="btn btn-outline-secondary" t-on-click="this.zoomOut"
@@ -35,11 +35,11 @@
                         t-att-title="this.labels.zoomIn">+</button>
             </div>
             <span class="text-muted">
-                <span t-esc="this.width"/> × <span t-esc="this.height"/>
-                (<t t-esc="this.mmSize"/> @ <t t-esc="this.dpi"/> dpi)
+                <span t-out="this.width"/> × <span t-out="this.height"/>
+                (<t t-out="this.mmSize"/> @ <t t-out="this.dpi"/> dpi)
             </span>
             <span class="o_label_designer_selection text-truncate fw-bold flex-grow-1 text-end"
-                  t-esc="this.selectionInfo"/>
+                  t-out="this.selectionInfo"/>
         </div>
         <div class="o_label_designer_body d-flex gap-3">
             <div class="o_label_designer_canvas_wrap flex-grow-1 d-flex justify-content-center">
@@ -57,7 +57,7 @@
                              t-on-pointerdown="(ev) => this.onElementPointerDown(ev, element)"
                              t-on-mousedown="(ev) => this.onElementMouseDown(ev, element)">
                             <span class="o_label_designer_tag badge text-bg-secondary"
-                                  t-esc="this.elementLabel(element)"/>
+                                  t-out="this.elementLabel(element)"/>
                             <span class="o_label_designer_handle position-absolute"
                                   t-on-pointerdown="(ev) => this.onResizePointerDown(ev, element)"
                                   t-on-mousedown="(ev) => this.onResizeMouseDown(ev, element)"/>
@@ -68,41 +68,41 @@
             <div class="o_label_designer_panel flex-shrink-0" t-if="!this.props.readonly">
                 <div class="o_label_designer_panel_empty text-muted small"
                      t-if="!this.selectedElement">
-                    <t t-esc="this.labels.clickToEdit"/>
+                    <t t-out="this.labels.clickToEdit"/>
                     <ul class="list-unstyled mt-2 mb-0">
-                        <li>← → ↑ ↓ : <t t-esc="this.labels.nudge"/></li>
-                        <li>Del : <t t-esc="this.labels.removeSelected"/></li>
+                        <li>← → ↑ ↓ : <t t-out="this.labels.nudge"/></li>
+                        <li>Del : <t t-out="this.labels.removeSelected"/></li>
                     </ul>
                 </div>
                 <div class="o_label_designer_panel_form d-flex flex-column gap-2" t-if="this.selectedElement">
-                    <div class="fw-bold small text-truncate" t-esc="this.selectionInfo"/>
+                    <div class="fw-bold small text-truncate" t-out="this.selectionInfo"/>
                     <t t-if="['text', 'qrcode', 'barcode'].includes(this.selectedElement.data.element_type)">
                         <label class="col-form-label-sm mb-0 d-block">
-                            <t t-esc="this.labels.content"/>
+                            <t t-out="this.labels.content"/>
                             <select class="form-select form-select-sm"
                                     t-on-change="(ev) => this.onPanelSelect('content', ev.target.value)">
                                 <option value="fixed" t-att-selected="this.selectedElement.data.content === 'fixed'">
-                                    <t t-esc="this.labels.fixedText"/>
+                                    <t t-out="this.labels.fixedText"/>
                                 </option>
                                 <option value="field" t-att-selected="this.selectedElement.data.content === 'field'">
-                                    <t t-esc="this.labels.field"/>
+                                    <t t-out="this.labels.field"/>
                                 </option>
                             </select>
                         </label>
                         <label class="col-form-label-sm mb-0 d-block" t-if="this.selectedElement.data.content === 'fixed'">
-                            <t t-esc="this.labels.fixedText"/>
+                            <t t-out="this.labels.fixedText"/>
                             <input type="text" class="form-control form-control-sm"
                                    t-att-value="this.selectedElement.data.fixed_text || ''"
                                    t-on-input="(ev) => this.updateSelected({ fixed_text: ev.target.value })"/>
                         </label>
                         <label class="col-form-label-sm mb-0 d-block" t-if="this.selectedElement.data.content === 'field'">
-                            <t t-esc="this.labels.field"/>
+                            <t t-out="this.labels.field"/>
                             <select class="form-select form-select-sm"
                                     t-on-change="(ev) => this.updateSelected({ field_path: ev.target.value })">
                                 <t t-foreach="this.state.fieldOptions" t-as="option" t-key="option[0]">
                                     <option t-att-value="option[0]"
                                             t-att-selected="this.selectedElement.data.field_path === option[0]">
-                                        <t t-esc="option[1]"/>
+                                        <t t-out="option[1]"/>
                                     </option>
                                 </t>
                             </select>
@@ -112,7 +112,7 @@
                         <div class="row g-2">
                             <div class="col-6">
                                 <label class="col-form-label-sm mb-0 d-block">
-                                    <t t-esc="this.labels.fontSize"/>
+                                    <t t-out="this.labels.fontSize"/>
                                     <input type="number" class="form-control form-control-sm"
                                            t-att-value="this.selectedElement.data.font_size"
                                            t-on-input="(ev) => this.onPanelNumber('font_size', ev.target.value)"/>
@@ -120,7 +120,7 @@
                             </div>
                             <div class="col-6">
                                 <label class="col-form-label-sm mb-0 d-block">
-                                    <t t-esc="this.labels.maxLines"/>
+                                    <t t-out="this.labels.maxLines"/>
                                     <input type="number" class="form-control form-control-sm" min="1"
                                            t-att-value="this.selectedElement.data.max_lines"
                                            t-on-input="(ev) => this.onPanelNumber('max_lines', ev.target.value)"/>
@@ -128,28 +128,28 @@
                             </div>
                         </div>
                         <label class="col-form-label-sm mb-0 d-block">
-                            <t t-esc="this.labels.align"/>
+                            <t t-out="this.labels.align"/>
                             <select class="form-select form-select-sm"
                                     t-on-change="(ev) => this.onPanelSelect('align', ev.target.value)">
-                                <option value="left" t-att-selected="this.selectedElement.data.align === 'left'"><t t-esc="this.labels.left"/></option>
-                                <option value="center" t-att-selected="this.selectedElement.data.align === 'center'"><t t-esc="this.labels.center"/></option>
-                                <option value="right" t-att-selected="this.selectedElement.data.align === 'right'"><t t-esc="this.labels.right"/></option>
+                                <option value="left" t-att-selected="this.selectedElement.data.align === 'left'"><t t-out="this.labels.left"/></option>
+                                <option value="center" t-att-selected="this.selectedElement.data.align === 'center'"><t t-out="this.labels.center"/></option>
+                                <option value="right" t-att-selected="this.selectedElement.data.align === 'right'"><t t-out="this.labels.right"/></option>
                             </select>
                         </label>
                     </t>
                     <t t-if="this.selectedElement.data.element_type === 'qrcode'">
                         <label class="col-form-label-sm mb-0 d-block">
-                            <t t-esc="this.labels.rendering"/>
+                            <t t-out="this.labels.rendering"/>
                             <select class="form-select form-select-sm"
                                     t-on-change="(ev) => this.onPanelSelect('rendering', ev.target.value)">
-                                <option value="native" t-att-selected="this.selectedElement.data.rendering === 'native'"><t t-esc="this.labels.native"/></option>
-                                <option value="bitmap" t-att-selected="this.selectedElement.data.rendering === 'bitmap'"><t t-esc="this.labels.bitmap"/></option>
+                                <option value="native" t-att-selected="this.selectedElement.data.rendering === 'native'"><t t-out="this.labels.native"/></option>
+                                <option value="bitmap" t-att-selected="this.selectedElement.data.rendering === 'bitmap'"><t t-out="this.labels.bitmap"/></option>
                             </select>
                         </label>
                     </t>
                     <t t-if="['box', 'line'].includes(this.selectedElement.data.element_type)">
                         <label class="col-form-label-sm mb-0 d-block">
-                            <t t-esc="this.labels.thickness"/>
+                            <t t-out="this.labels.thickness"/>
                             <input type="number" class="form-control form-control-sm" min="1"
                                    t-att-value="this.selectedElement.data.thickness"
                                    t-on-input="(ev) => this.onPanelNumber('thickness', ev.target.value)"/>
@@ -188,12 +188,12 @@
                     <button type="button" class="btn btn-sm btn-outline-danger"
                             t-if="this.selectionDeletable"
                             t-on-click="this.removeSelected">
-                        <t t-esc="this.labels.deleteElement"/>
+                        <t t-out="this.labels.deleteElement"/>
                     </button>
                 </div>
             </div>
         </div>
-        <div class="o_label_designer_hint small text-muted" t-if="!this.props.readonly" t-esc="this.saveHint"/>
+        <div class="o_label_designer_hint small text-muted" t-if="!this.props.readonly" t-out="this.saveHint"/>
     </div>
 </t>
 

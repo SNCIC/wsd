@@ -1,6 +1,6 @@
 /** @odoo-module **/
 
-import { Component, onMounted, onWillDestroy, onWillStart, proxy, signal } from "@odoo/owl";
+import { Component, onMounted, onWillDestroy, onWillStart, proxy, signal, useProps } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { loadBundle } from "@web/core/assets";
 import { useService } from "@web/core/utils/hooks";
@@ -12,7 +12,7 @@ const BUNDLE = "sn_wsd_report.assets_warehouse_3d";
 
 export class SnWsdWarehouse3DScreenAction extends Component {
     static template = "sn_wsd_report.Warehouse3DScreenAction";
-    static props = { ...standardActionServiceProps };
+    props = useProps(standardActionServiceProps);
 
     setup() {
         this.orm = useService("orm");

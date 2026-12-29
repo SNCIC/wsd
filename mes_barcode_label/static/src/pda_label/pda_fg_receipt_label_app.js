@@ -1,4 +1,4 @@
-import { Component, onWillStart, proxy } from "@odoo/owl";
+import { Component, onWillStart, proxy, t, useProps } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { KeepLast, Mutex } from "@web/core/utils/concurrency";
@@ -8,12 +8,12 @@ import { dispatchBluetoothLabel } from "./pda_bluetooth_bridge";
 
 export class MesPdaFgReceiptLabelApp extends Component {
     static template = "mes_barcode_label.PdaFgReceiptLabelApp";
-    static props = {
-        pdaContext: { type: Object, optional: true },
-        scannerMode: { type: Boolean, optional: true },
-        soundEnabled: { type: Boolean, optional: true },
-        onNavigate: { type: Function, optional: true },
-    };
+    props = useProps({
+        pdaContext: t.object().optional(),
+        scannerMode: t.boolean().optional(),
+        soundEnabled: t.boolean().optional(),
+        onNavigate: t.function().optional(),
+    });
 
     setup() {
         this.orm = useService("orm");

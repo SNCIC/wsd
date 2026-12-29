@@ -26,8 +26,8 @@
                     <label class="form-label" for="sn_label_doc_ref" t-out="this.docInputLabel"/>
                     <form t-on-submit="this.submitDoc">
                         <div class="o_sn_label_doc_input_row">
-                            <input t-ref="docInput" id="sn_label_doc_ref"
-                                   t-custom-model="this.state.docRef"
+                            <input t-ref="this.docInputRef" id="sn_label_doc_ref"
+                                   t-model.proxy="this.state.docRef"
                                    t-att-placeholder="this.docInputPlaceholder"
                                    class="form-control o_sn_label_doc_input"
                                    t-att-disabled="this.busy ? 'disabled' : null"/>
@@ -51,7 +51,7 @@
                             <span t-out="this.showPrintedLabel"/>
                         </label>
                         <input type="search"
-                               t-custom-model="this.state.listQuery"
+                               t-model.proxy="this.state.listQuery"
                                t-att-placeholder="this.listSearchPlaceholder"
                                class="form-control o_sn_label_doc_list_search"/>
                     </div>

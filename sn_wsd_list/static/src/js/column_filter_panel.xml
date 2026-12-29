@@ -4,17 +4,17 @@
     <t t-name="sn_wsd_list.ColumnFilterPanel">
         <div class="o_column_filter_panel" t-on-click.stop="">
             <div class="o_column_filter_header">
-                <span class="o_column_filter_title text-truncate" t-esc="this.props.column.label"/>
+                <span class="o_column_filter_title text-truncate" t-out="this.props.column.label"/>
                 <div class="btn-group btn-group-sm o_column_filter_mode">
                     <button class="btn"
                             t-att-class="this.state.mode === 'include' ? 'btn-primary' : 'btn-light'"
                             t-on-click="() => this.setMode('include')">
-                        <t t-esc="this.labels.include"/>
+                        <t t-out="this.labels.include"/>
                     </button>
                     <button class="btn"
                             t-att-class="this.state.mode === 'exclude' ? 'btn-primary' : 'btn-light'"
                             t-on-click="() => this.setMode('exclude')">
-                        <t t-esc="this.labels.exclude"/>
+                        <t t-out="this.labels.exclude"/>
                     </button>
                 </div>
             </div>
@@ -33,13 +33,13 @@
                 </div>
                 <div t-if="this.showQuickRanges" class="o_column_filter_quick">
                     <button class="btn btn-link btn-sm" t-on-click="(ev) => this.setQuickRange('today', ev)">
-                        <t t-esc="this.labels.today"/>
+                        <t t-out="this.labels.today"/>
                     </button>
                     <button class="btn btn-link btn-sm" t-on-click="(ev) => this.setQuickRange('month', ev)">
-                        <t t-esc="this.labels.thisMonth"/>
+                        <t t-out="this.labels.thisMonth"/>
                     </button>
                     <button class="btn btn-link btn-sm" t-on-click="(ev) => this.setQuickRange('year', ev)">
-                        <t t-esc="this.labels.thisYear"/>
+                        <t t-out="this.labels.thisYear"/>
                     </button>
                 </div>
             </t>
@@ -48,38 +48,38 @@
                 <div class="o_column_filter_search">
                     <input class="form-control form-control-sm"
                            t-att-placeholder="this.labels.search"
-                           t-custom-model="this.state.search"
+                           t-model.proxy="this.state.search"
                            t-on-input="(ev) => this.onSearchInput(ev)"/>
                     <i class="oi" data-icon="search"/>
                 </div>
                 <div t-if="this.state.search.trim() and !this.state.selected.length and !this.state.empty and !this.state.nonEmpty"
                      class="o_column_filter_hint">
-                    <t t-esc="this.labels.keywordHint"/>
+                    <t t-out="this.labels.keywordHint"/>
                 </div>
                 <div class="o_column_filter_values">
                     <label class="o_column_filter_value" t-att-data-tooltip="this.labels.emptyHelp">
                         <input type="checkbox"
                                t-att-checked="this.state.empty"
                                t-on-change="() => this.toggleSpecial('empty')"/>
-                        <span class="text-truncate" t-esc="this.labels.empty"/>
+                        <span class="text-truncate" t-out="this.labels.empty"/>
                     </label>
                     <label class="o_column_filter_value" t-att-data-tooltip="this.labels.nonEmptyHelp">
                         <input type="checkbox"
                                t-att-checked="this.state.nonEmpty"
                                t-on-change="() => this.toggleSpecial('nonEmpty')"/>
-                        <span class="text-truncate" t-esc="this.labels.nonEmpty"/>
+                        <span class="text-truncate" t-out="this.labels.nonEmpty"/>
                     </label>
                     <t t-foreach="this.visibleGroups" t-as="group" t-key="group.key">
                         <label class="o_column_filter_value">
                             <input type="checkbox"
                                    t-att-checked="this.isSelected(group.key)"
                                    t-on-change="() => this.toggleValue(group.key, group.label)"/>
-                            <span class="text-truncate flex-grow-1" t-esc="group.label"/>
-                            <span class="o_column_filter_count" t-esc="group.count"/>
+                            <span class="text-truncate flex-grow-1" t-out="group.label"/>
+                            <span class="o_column_filter_count" t-out="group.count"/>
                         </label>
                     </t>
                     <div t-if="!this.visibleGroups.length and !this.state.loading" class="o_column_filter_no_result">
-                        <t t-esc="this.labels.noResults"/>
+                        <t t-out="this.labels.noResults"/>
                     </div>
                     <div t-if="this.state.loading" class="o_column_filter_loading">
                         <i class="oi oi-spin" data-icon="progress_activity"/>
@@ -87,17 +87,17 @@
                     <button t-if="this.state.hasMore and !this.state.loading"
                             class="btn btn-link btn-sm o_column_filter_load_more"
                             t-on-click="this.onLoadMore">
-                        <t t-esc="this.labels.loadMore"/>
+                        <t t-out="this.labels.loadMore"/>
                     </button>
                 </div>
             </t>
 
             <div class="o_column_filter_footer">
                 <button class="btn btn-link btn-sm" t-on-click="this.onClear">
-                    <t t-esc="this.labels.clear"/>
+                    <t t-out="this.labels.clear"/>
                 </button>
                 <button class="btn btn-primary btn-sm" t-on-click="this.onClose">
-                    <t t-esc="this.labels.apply"/>
+                    <t t-out="this.labels.apply"/>
                 </button>
             </div>
         </div>

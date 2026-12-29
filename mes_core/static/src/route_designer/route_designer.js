@@ -1,10 +1,9 @@
-import { Component, onWillStart, onWillUnmount, proxy, usePlugin } from "@odoo/owl";
+import { Component, onWillStart, onWillUnmount, proxy, signal, usePlugin, useProps } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { NotificationPlugin } from "@web/core/notifications/notification_plugin";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
-import { useRef } from "@web/owl2/utils";
-import { ActionManagerPlugin, standardActionServiceProps } from "@web/webclient/actions/action_plugin";
+import { ActionPlugin, standardActionServiceProps } from "@web/webclient/actions/action_plugin";
 
 const NODE_WIDTH = 204;
 const NODE_HEIGHT = 84;
@@ -40,13 +39,13 @@ const TEMPLATE_CATEGORY_META = [
 
 export class MesRouteDesigner extends Component {
     static template = "mes_core.RouteDesigner";
-    static props = { ...standardActionServiceProps };
+    props = useProps(standardActionServiceProps);
+    canvasWrapRef = signal.ref();
 
     setup() {
         this.orm = useService("orm");
-        this.action = usePlugin(ActionManagerPlugin);
+        this.action = usePlugin(ActionPlugin);
         this.notification = usePlugin(NotificationPlugin);
-        this.canvasWrapRef = useRef("canvasWrapRef");
 
         this.nodeTypeMeta = NODE_TYPE_META;
         this.edgeStyleMeta = EDGE_STYLE_META;
@@ -314,7 +313,7 @@ export class MesRouteDesigner extends Component {
     }
 
     _toCanvasCoords(ev) {
-        const wrap = this.canvasWrapRef.el;
+        const wrap = this.canvasWrapRef();
         if (!wrap) {
             return { x: 80, y: 80 };
         }

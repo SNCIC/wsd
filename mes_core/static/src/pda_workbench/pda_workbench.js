@@ -1,13 +1,13 @@
-import { Component, proxy, usePlugin } from "@odoo/owl";
+import { Component, proxy, usePlugin, useProps } from "@odoo/owl";
 import { registry } from "@web/core/registry";
-import { ActionManagerPlugin, standardActionServiceProps } from "@web/webclient/actions/action_plugin";
+import { ActionPlugin, standardActionServiceProps } from "@web/webclient/actions/action_plugin";
 
 export class MesPdaWorkbench extends Component {
     static template = "mes_core.PdaWorkbench";
-    static props = { ...standardActionServiceProps };
+    props = useProps(standardActionServiceProps);
 
     setup() {
-        this.action = usePlugin(ActionManagerPlugin);
+        this.action = usePlugin(ActionPlugin);
         const apps = this.collectApps();
         const ctx = this.props.action?.context || {};
         const requestedApp = ctx.default_pda_app || "";

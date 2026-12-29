@@ -1,6 +1,6 @@
 /** @odoo-module **/
 
-import { Component, proxy } from "@odoo/owl";
+import { Component, proxy, t, useProps } from "@odoo/owl";
 import { Dialog } from "@web/core/dialog/dialog";
 import { _t } from "@web/core/l10n/translation";
 
@@ -15,16 +15,12 @@ const ZOOM_STEP = 1.25;
 export class ImageViewerDialog extends Component {
     static template = "sn_wsd_base.ImageViewerDialog";
     static components = { Dialog };
-    static props = {
-        title: { type: String, optional: true },
-        url: String,
-        filename: { type: String, optional: true },
-        close: { type: Function, optional: true },
-    };
-    static defaultProps = {
-        title: _t("Image"),
-        filename: "image.png",
-    };
+    props = useProps({
+        title: t.string().optional(() => _t("Image")),
+        url: t.string(),
+        filename: t.string().optional("image.png"),
+        close: t.function().optional(),
+    });
 
     setup() {
         this.state = proxy({

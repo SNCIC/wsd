@@ -15,10 +15,10 @@
                                 <div class="o_header_title_inner">
                                     <h1>车间生产展示大屏</h1>
                                     <div class="o_ws_subtitle">
-                                        <span t-esc="this.summary.workshop_name || '-'"/>
-                                        <em t-if="this.summary.workshop_code">（<t t-esc="this.summary.workshop_code"/>）</em>
+                                        <span t-out="this.summary.workshop_name || '-'"/>
+                                        <em t-if="this.summary.workshop_code">（<t t-out="this.summary.workshop_code"/>）</em>
                                         <span class="o_ws_divider">|</span>
-                                        <span t-esc="this.summary.line_names || '-'"/>
+                                        <span t-out="this.summary.line_names || '-'"/>
                                     </div>
                                 </div>
                             </div>
@@ -35,17 +35,17 @@
                                 <select t-on-change="this.onWorkshopChange">
                                     <t t-foreach="this.workshops" t-as="item" t-key="item.id">
                                         <option t-att-value="item.id" t-att-selected="item.id === this.workshop.id">
-                                            <t t-esc="item.name"/>
+                                            <t t-out="item.name"/>
                                         </option>
                                     </t>
                                 </select>
                                 <span class="o_ws_data_date">
-                                    数据日期 <t t-esc="this.summary.data_date || '-'"/>
+                                    数据日期 <t t-out="this.summary.data_date || '-'"/>
                                     <em t-if="this.summary.is_today === false">（最近生产日）</em>
                                 </span>
                             </div>
                             <div class="o_ws_toolbar_right">
-                                <span>刷新于 <t t-esc="(this.summary.refresh_time || '').slice(11)"/></span>
+                                <span>刷新于 <t t-out="(this.summary.refresh_time || '').slice(11)"/></span>
                             </div>
                         </div>
 
@@ -56,23 +56,23 @@
                                     <div class="o_panel_heading">
                                         <span class="o_heading_mark"/>
                                         <span>车间实时指标</span>
-                                        <small>工位 <t t-esc="this.summary.station_count || 0"/></small>
+                                        <small>工位 <t t-out="this.summary.station_count || 0"/></small>
                                     </div>
                                     <div class="o_ring_metric_grid o_ring_metric_grid_compact">
                                         <div class="o_ring_metric">
-                                            <div class="o_ring o_ring_cyan"><span><t t-esc="this.formatNumber(this.summary.line_count || 0)"/></span></div>
+                                            <div class="o_ring o_ring_cyan"><span><t t-out="this.formatNumber(this.summary.line_count || 0)"/></span></div>
                                             <label>生产线</label>
                                         </div>
                                         <div class="o_ring_metric">
-                                            <div class="o_ring o_ring_green"><span><t t-esc="this.formatNumber(this.summary.station_count || 0)"/></span></div>
+                                            <div class="o_ring o_ring_green"><span><t t-out="this.formatNumber(this.summary.station_count || 0)"/></span></div>
                                             <label>工位数</label>
                                         </div>
                                         <div class="o_ring_metric">
-                                            <div class="o_ring o_ring_blue"><span><t t-esc="this.formatNumber(this.summary.active_order_count || 0)"/></span></div>
+                                            <div class="o_ring o_ring_blue"><span><t t-out="this.formatNumber(this.summary.active_order_count || 0)"/></span></div>
                                             <label>在产任务</label>
                                         </div>
                                         <div class="o_ring_metric">
-                                            <div class="o_ring o_ring_amber"><span><t t-esc="this.formatNumber(this.summary.wip_total || 0)"/></span></div>
+                                            <div class="o_ring o_ring_amber"><span><t t-out="this.formatNumber(this.summary.wip_total || 0)"/></span></div>
                                             <label>在制数量</label>
                                         </div>
                                     </div>
@@ -89,19 +89,19 @@
                                         <div t-foreach="this.salesProgress" t-as="item" t-key="item.name"
                                              class="o_ws_order_row o_is_running">
                                             <div class="o_ws_order_head">
-                                                <strong><t t-esc="item.name"/></strong>
-                                                <em><t t-esc="item.state_label"/></em>
+                                                <strong><t t-out="item.name"/></strong>
+                                                <em><t t-out="item.state_label"/></em>
                                             </div>
                                             <div class="o_ws_order_meta">
-                                                <span><t t-esc="item.partner"/></span>
-                                                <span><t t-esc="this.formatNumber(item.produced)"/> / <t t-esc="this.formatNumber(item.qty)"/></span>
+                                                <span><t t-out="item.partner"/></span>
+                                                <span><t t-out="this.formatNumber(item.produced)"/> / <t t-out="this.formatNumber(item.qty)"/></span>
                                             </div>
                                             <div class="o_ws_order_track">
                                                 <i t-att-style="this.progressBarStyle(item.progress, 100)"/>
                                             </div>
                                             <div class="o_ws_order_foot">
-                                                <span>交付进度 <t t-esc="this.formatNumber(item.progress, 1)"/>%</span>
-                                                <span><t t-esc="item.date || '-'"/></span>
+                                                <span>交付进度 <t t-out="this.formatNumber(item.progress, 1)"/>%</span>
+                                                <span><t t-out="item.date || '-'"/></span>
                                             </div>
                                         </div>
                                     </div>
@@ -111,26 +111,26 @@
                                     <div class="o_panel_heading">
                                         <span class="o_heading_mark"/>
                                         <span>生产任务</span>
-                                        <small>共 <t t-esc="this.summary.order_count || 0"/> 张</small>
+                                        <small>共 <t t-out="this.summary.order_count || 0"/> 张</small>
                                     </div>
                                     <div class="o_ws_order_list">
                                         <div t-if="!this.orders.length" class="o_ws_empty">当前车间暂无生产任务</div>
                                         <div t-foreach="this.orders" t-as="item" t-key="item.name"
                                              class="o_ws_order_row" t-att-class="this.orderStateClass(item.state)">
                                             <div class="o_ws_order_head">
-                                                <strong><t t-esc="item.name"/></strong>
-                                                <em><t t-esc="item.state_label"/></em>
+                                                <strong><t t-out="item.name"/></strong>
+                                                <em><t t-out="item.state_label"/></em>
                                             </div>
                                             <div class="o_ws_order_meta">
-                                                <span><t t-esc="item.product"/></span>
-                                                <span><t t-esc="this.formatNumber(item.output_qty)"/> / <t t-esc="this.formatNumber(item.plan_qty)"/></span>
+                                                <span><t t-out="item.product"/></span>
+                                                <span><t t-out="this.formatNumber(item.output_qty)"/> / <t t-out="this.formatNumber(item.plan_qty)"/></span>
                                             </div>
                                             <div class="o_ws_order_track">
                                                 <i t-att-style="this.progressBarStyle(item.progress, 100)"/>
                                             </div>
                                             <div class="o_ws_order_foot">
-                                                <span>进度 <t t-esc="this.formatNumber(item.progress, 1)"/>%</span>
-                                                <span><t t-esc="item.date_plan || '-'"/></span>
+                                                <span>进度 <t t-out="this.formatNumber(item.progress, 1)"/>%</span>
+                                                <span><t t-out="item.date_plan || '-'"/></span>
                                             </div>
                                         </div>
                                     </div>
@@ -142,14 +142,14 @@
                                 <div class="o_center_frame">
                                     <div class="o_center_top_bar">
                                         <span/>
-                                        <strong><t t-esc="this.summary.workshop_name || ''"/></strong>
+                                        <strong><t t-out="this.summary.workshop_name || ''"/></strong>
                                         <span/>
                                     </div>
                                     <div class="o_center_body">
                                         <div class="o_side_counter_list">
                                             <div t-foreach="this.wipCounters" t-as="item" t-key="`wip-${item.id}`" class="o_side_counter">
-                                                <strong><t t-esc="this.formatNumber(item.wip)"/></strong>
-                                                <span><t t-esc="item.code"/></span>
+                                                <strong><t t-out="this.formatNumber(item.wip)"/></strong>
+                                                <span><t t-out="item.code"/></span>
                                             </div>
                                         </div>
                                         <div class="o_gauge_block">
@@ -162,34 +162,34 @@
                                                 <div class="o_g3d_ring o_g3d_ring_c"/>
                                                 <div class="o_g3d_disc" t-att-style="this.gaugeStyle"/>
                                                 <div class="o_gauge_value">
-                                                    <strong><t t-esc="this.passRate"/>%</strong>
+                                                    <strong><t t-out="this.passRate"/>%</strong>
                                                     <span>当日一次通过率</span>
                                                 </div>
                                             </div>
                                             <div class="o_center_lines">
                                                 <div>
                                                     <span>计划数量</span>
-                                                    <strong><t t-esc="this.formatNumber(this.summary.plan_qty)"/></strong>
+                                                    <strong><t t-out="this.formatNumber(this.summary.plan_qty)"/></strong>
                                                     <em>在产任务合计</em>
                                                 </div>
                                                 <div>
                                                     <span>已产出</span>
-                                                    <strong><t t-esc="this.formatNumber(this.summary.plan_done)"/></strong>
+                                                    <strong><t t-out="this.formatNumber(this.summary.plan_done)"/></strong>
                                                     <em>按产出工序计数</em>
                                                 </div>
                                             </div>
                                         </div>
                                         <div class="o_side_counter_list">
                                             <div t-foreach="this.outputCounters" t-as="item" t-key="`out-${item.id}`" class="o_side_counter">
-                                                <strong><t t-esc="this.formatNumber(item.ok)"/></strong>
-                                                <span><t t-esc="item.code"/></span>
+                                                <strong><t t-out="this.formatNumber(item.ok)"/></strong>
+                                                <span><t t-out="item.code"/></span>
                                             </div>
                                         </div>
                                     </div>
                                     <div class="o_flip_total">
                                         <span>当日车间过站数量</span>
                                         <div class="o_flip_digits">
-                                            <b t-foreach="this.completedDigits" t-as="digit" t-key="digit_index"><t t-esc="digit"/></b>
+                                            <b t-foreach="this.completedDigits" t-as="digit" t-key="digit_index"><t t-out="digit"/></b>
                                         </div>
                                     </div>
                                 </div>
@@ -204,7 +204,7 @@
                                         <div class="o_ws_rate_block">
                                             <div class="o_ws_rate_caption">
                                                 <span>日产出趋势</span>
-                                                <strong><t t-esc="this.formatNumber(this.trendTotal)"/></strong>
+                                                <strong><t t-out="this.formatNumber(this.trendTotal)"/></strong>
                                                 <em>8 天累计（件）</em>
                                             </div>
                                             <div class="o_ws_rate_stage"><canvas t-ref="this.rateCanvasRef"/></div>
@@ -223,7 +223,7 @@
                                     </div>
                                     <div class="o_ws_check_body">
                                         <div class="o_ws_check_head">
-                                            <strong><t t-esc="this.formatNumber(this.check.rate, 1)"/>%</strong>
+                                            <strong><t t-out="this.formatNumber(this.check.rate, 1)"/>%</strong>
                                             <div class="o_ws_check_track">
                                                 <i t-att-style="this.progressBarStyle(this.check.rate, 100)"/>
                                             </div>
@@ -234,8 +234,8 @@
                                                  class="o_ws_check_row" t-att-class="this.checkStatusClass(item.status)">
                                                 <i class="o_ws_chk_dot"/>
                                                 <div class="o_ws_check_name">
-                                                    <strong><t t-esc="item.name"/></strong>
-                                                    <em><t t-esc="item.code"/></em>
+                                                    <strong><t t-out="item.name"/></strong>
+                                                    <em><t t-out="item.code"/></em>
                                                 </div>
                                                 <div class="o_ws_check_progress">
                                                     <div class="o_ws_check_track">
@@ -251,7 +251,7 @@
                                     <div class="o_panel_heading">
                                         <span class="o_heading_mark"/>
                                         <span>近 8 天 TOP5 不良</span>
-                                        <small>合计 <t t-esc="this.formatNumber(this.defectTotal)"/> 件</small>
+                                        <small>合计 <t t-out="this.formatNumber(this.defectTotal)"/> 件</small>
                                     </div>
                                     <div class="o_ws_pie_body">
                                         <div t-if="!this.defectTop.length" class="o_ws_empty">近 8 天无不良记录</div>
@@ -269,11 +269,11 @@
                                     </div>
                                     <div class="o_ws_quality_body">
                                         <div class="o_ws_quality_head">
-                                            <strong><t t-esc="this.formatNumber(this.quality.pass_rate, 1)"/>%</strong>
+                                            <strong><t t-out="this.formatNumber(this.quality.pass_rate, 1)"/>%</strong>
                                             <div class="o_ws_quality_meta">
-                                                检验单 <t t-esc="this.formatNumber(this.quality.inspections)"/> 张
-                                                · 抽检 <t t-esc="this.formatNumber(this.quality.sample_qty)"/> 件
-                                                · 不良 <t t-esc="this.formatNumber(this.quality.defect_qty)"/> 件
+                                                检验单 <t t-out="this.formatNumber(this.quality.inspections)"/> 张
+                                                · 抽检 <t t-out="this.formatNumber(this.quality.sample_qty)"/> 件
+                                                · 不良 <t t-out="this.formatNumber(this.quality.defect_qty)"/> 件
                                             </div>
                                         </div>
                                         <div class="o_ws_chart_stage"><canvas t-ref="this.qualityCanvasRef"/></div>
@@ -288,11 +288,11 @@
                                 <button class="btn o_screen_button"
                                         t-att-class="this.state.autoRefresh ? 'o_is_active' : ''"
                                         t-on-click="this.toggleAutoRefresh">
-                                    <t t-esc="this.state.autoRefresh ? `ON ${this.state.countdown}s` : 'OFF'"/>
+                                    <t t-out="this.state.autoRefresh ? `ON ${this.state.countdown}s` : 'OFF'"/>
                                 </button>
                             </div>
                             <button class="btn o_screen_button o_primary" t-on-click="this.manualRefresh" t-att-disabled="this.state.refreshing">
-                                <t t-esc="this.state.refreshing ? '刷新中' : '立即刷新'"/>
+                                <t t-out="this.state.refreshing ? '刷新中' : '立即刷新'"/>
                             </button>
                         </footer>
                     </div>

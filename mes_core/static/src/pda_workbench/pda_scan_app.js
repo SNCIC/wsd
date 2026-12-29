@@ -1,19 +1,20 @@
-import { Component, onMounted, onWillStart, proxy } from "@odoo/owl";
+import { Component, onMounted, onWillStart, proxy, signal, t, useProps } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { Mutex } from "@web/core/utils/concurrency";
 import { useService } from "@web/core/utils/hooks";
 import { playPdaBeep } from "./pda_audio";
-import { useRef } from "@web/owl2/utils";
 
 export class MesPdaScanApp extends Component {
     static template = "mes_core.PdaScanApp";
-    static props = {
-        pdaContext: { type: Object, optional: true },
-        scannerMode: { type: Boolean, optional: true },
-        soundEnabled: { type: Boolean, optional: true },
-        onNavigate: { type: Function, optional: true },
-    };
+    props = useProps({
+        pdaContext: t.object().optional(),
+        scannerMode: t.boolean().optional(),
+        soundEnabled: t.boolean().optional(),
+        onNavigate: t.function().optional(),
+    });
+    scanInputRef = signal.ref();
+    moScanInputRef = signal.ref();
 
     static MO_FIELDS = [
         "id", "name", "product_id", "product_qty",
@@ -24,8 +25,6 @@ export class MesPdaScanApp extends Component {
     setup() {
         this.orm = useService("orm");
         this.scanMutex = new Mutex();
-        this.scanInputRef = useRef("scanInputRef");
-        this.moScanInputRef = useRef("moScanInputRef");
 
         this.state = proxy({
             mos: [],
@@ -194,7 +193,7 @@ export class MesPdaScanApp extends Component {
     }
 
     focusInput() {
-        const el = this.scanInputRef.el;
+        const el = this.scanInputRef();
         if (el) {
             el.focus();
             el.select();
