@@ -269,13 +269,13 @@ export default class BarcodePickingModel extends BarcodeModel {
             // If the product scan is mandatory, a line can't be selected if its product isn't
             // scanned first (as we can't keep track of each line's product scanned state, we
             // consider a product was scanned if the line has a qty. greater than zero).
-            if (product.tracking === "none" || !this.config.restrict_scan_tracking_number) {
+            if (!product.tracking || !this.config.restrict_scan_tracking_number) {
                 return (
                     !this.getQtyDemand(line) ||
                     this.getQtyDone(line) ||
                     (this.lastScanned.product && this.lastScanned.product.id === line.product_id.id)
                 );
-            } else if (product.tracking != "none") {
+            } else if (Boolean(product.tracking)) {
                 return line.lot_name || (line.lot_id && line.qty_done);
             }
         }
@@ -292,7 +292,7 @@ export default class BarcodePickingModel extends BarcodeModel {
             return false;
         }
         if (
-            line.product_id.tracking !== "none" &&
+            Boolean(line.product_id.tracking) &&
             this.config.restrict_scan_tracking_number &&
             !((line.lot_id && line.qty_done) || line.lot_name)
         ) {
@@ -589,7 +589,7 @@ export default class BarcodePickingModel extends BarcodeModel {
 
         // About tracking numbers.
         if (
-            product.tracking !== "none" &&
+            Boolean(product.tracking) &&
             (this.record.picking_type_id.use_create_lots ||
                 this.record.picking_type_id.use_existing_lots)
         ) {
@@ -989,7 +989,7 @@ export default class BarcodePickingModel extends BarcodeModel {
             if (
                 this._lineIsNotComplete(line) ||
                 this._lineNeedsToBePacked(line) ||
-                (line.product_id.tracking != "none" && !(line.lot_id || line.lot_name))
+                (Boolean(line.product_id.tracking) && !(line.lot_id || line.lot_name))
             ) {
                 return false;
             }
@@ -1828,7 +1828,7 @@ export default class BarcodePickingModel extends BarcodeModel {
             // Grouped lines/package lines have multiple sublines.
             for (const subline of line.lines) {
                 // For tracked product, a line with `qty_done` but no tracking number is considered as not complete.
-                if (subline.product_id.tracking != "none") {
+                if (Boolean(subline.product_id.tracking)) {
                     if (subline.qty_done && !(subline.lot_id || subline.lot_name)) {
                         return false;
                     }
@@ -1845,7 +1845,7 @@ export default class BarcodePickingModel extends BarcodeModel {
 
     _lineIsNotComplete(line) {
         const currentLine =
-            (line.product_id.tracking !== "none" && this._getParentLine(line)) || line;
+            (Boolean(line.product_id.tracking) && this._getParentLine(line)) || line;
         let isNotComplete =
             currentLine.reserved_uom_qty && currentLine.qty_done < currentLine.reserved_uom_qty;
         // if we're using the parent line we don't want to return true if the parent line is incomplete but not the line
@@ -1856,7 +1856,7 @@ export default class BarcodePickingModel extends BarcodeModel {
             // Grouped lines/package lines have multiple sublines.
             for (const subline of currentLine.lines) {
                 // For tracked product, a line with `qty_done` but no tracking number is considered as not complete.
-                if (subline.product_id.tracking != "none") {
+                if (Boolean(subline.product_id.tracking)) {
                     if (subline.qty_done && !(subline.lot_id || subline.lot_name)) {
                         return true;
                     }
@@ -1992,7 +1992,7 @@ export default class BarcodePickingModel extends BarcodeModel {
         if (this.selectedPackageLine?.lines) {
             lines = this.selectedPackageLine.lines;
         }
-        if (configScanDest === "mandatory" && this.selectedLine?.product_id?.tracking !== "none") {
+        if (configScanDest === "mandatory" && Boolean(this.selectedLine?.product_id?.tracking)) {
             // When we assign the location to only the last scanned line, if the selected line is
             // tracked, we want to assign the destination to its scanned sibling lines too.
             const parentLine = this._getParentLine(this.selectedLine);

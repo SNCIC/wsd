@@ -150,11 +150,11 @@ export default class BarcodeQuantModel extends BarcodeModel {
             const { tracking } = line.product_id;
             const trackingNumber = this.getlotName(line);
             if (this._lineIsNotComplete(line)) {
-                if (tracking !== "none") {
+                if (tracking) {
                     return tracking === "lot" ? messages.scanLot : messages.scanSerial;
                 }
                 return messages.scanProduct;
-            } else if (tracking !== "none" && !trackingNumber) {
+            } else if (tracking && !trackingNumber) {
                 // Line's quantity is fulfilled but still waiting a tracking number.
                 return tracking === "lot" ? messages.scanLot : messages.scanSerial;
             } else {
@@ -370,7 +370,7 @@ export default class BarcodeQuantModel extends BarcodeModel {
         const location_id = this.location.id;
         const { lot_id, lot_name, owner_id, package_id } = params.fieldsParams;
         let quants = [];
-        if (!params.fieldsParams.packaging || product.tracking === "none") {
+        if (!params.fieldsParams.packaging || !product.tracking) {
             if (!lot_id && !lot_name && !package_id && !owner_id) {
                 quants = await this.cache.getQuants(product, location_id);
             } else {
@@ -380,7 +380,7 @@ export default class BarcodeQuantModel extends BarcodeModel {
         }
         if (
             quants.length === 1 &&
-            (product.tracking === "none" ||
+            (!product.tracking ||
                 params.fieldsParams.lot_name ||
                 params.fieldsParams.lot_id)
         ) {

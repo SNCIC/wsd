@@ -65,7 +65,7 @@
                     </div>
                 </div>
                 <field name="has_tracking" invisible="1"/>
-                <div class="row" groups="stock.group_production_lot" invisible="not product_id or has_tracking == 'none'">
+                <div class="row" groups="stock.group_production_lot" invisible="not product_id or not has_tracking">
                     <div class="col-12 my-2 d-flex align-items-baseline">
                         <i class="oi oi-fw oi-lg me-3" data-icon="barcode" title="Serial/Lot Number"/>
                         <field name="lot_ids" widget="many2many_tags" placeholder="Serial/Lot Number"

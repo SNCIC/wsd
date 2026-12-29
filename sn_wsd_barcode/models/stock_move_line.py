@@ -157,7 +157,7 @@ class StockMoveLine(models.Model):
             if not re.match(r"^\d+$", product_id.barcode):  # length and check digit do not matter
                 move_line_ids.electronic_product_code = self.env._("Error: The product barcode is not a valid Global Trade Item Number, we can't generate an Electronic Product Code for it.")
                 continue
-            if product_id.tracking == 'none':
+            if not product_id.tracking:
                 alphanumeric_tracking = False
                 start_number = int(epc_sequence.next_by_id())
                 tracking_number_list = [i for i in range(start_number, start_number + len(move_line_ids), 1)]

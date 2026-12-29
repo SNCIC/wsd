@@ -49,7 +49,7 @@ export default class GroupedLineComponent extends LineComponent {
             return this.props.line.lines.filter((line) => {
                 return (
                     this.env.model.getQtyDone(line) > 0 ||
-                    line.product_id.tracking == "none" ||
+                    !line.product_id.tracking ||
                     this.env.model.getQtyDemand(line) == 0
                 );
             });

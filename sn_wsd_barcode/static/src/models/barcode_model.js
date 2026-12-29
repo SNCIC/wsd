@@ -212,7 +212,7 @@ export default class BarcodeModel extends EventBus {
 
     lineCannotBeGrouped(line) {
         // Don't try to group a line who is not tracked or is already grouped.
-        return line.product_id.tracking === "none" || line.lines;
+        return !line.product_id.tracking || line.lines;
     }
 
     /**
@@ -336,7 +336,7 @@ export default class BarcodeModel extends EventBus {
     }
 
     lineIsTracked(line) {
-        return this.useTrackingNumber && line.product_id.tracking !== "none";
+        return this.useTrackingNumber && Boolean(line.product_id.tracking);
     }
 
     get location() {
@@ -581,7 +581,7 @@ export default class BarcodeModel extends EventBus {
             }
             line.package_id = package_id;
         }
-        if (args.lot_name && line.product_id.tracking !== "none") {
+        if (args.lot_name && Boolean(line.product_id.tracking)) {
             await this.updateLotName(line, args.lot_name);
             if (line.lot_id?.name != line.lot_name) {
                 line.lot_id = false;
@@ -1102,7 +1102,7 @@ export default class BarcodeModel extends EventBus {
                 // With the GS1 nomenclature, the parsed result is a list.
                 const gs1Filters = await this.getGs1Filters(parsedBarcode);
                 for (const data of parsedBarcode) {
-                    if (data.type === "lot" && result.product?.tracking === "none") {
+                    if (data.type === "lot" && result.product && !result.product.tracking) {
                         continue; // For product not tracked, we don't care about the lot.
                     }
                     const parsedData = await this._processGs1Data(data, gs1Filters);
@@ -1298,7 +1298,7 @@ export default class BarcodeModel extends EventBus {
         // Creates a filter if needed, which can help to get the right record
         // when multiple records have the same model and barcode.
         const filters = {};
-        if (this.selectedLine && this.selectedLine.product_id.tracking !== "none") {
+        if (this.selectedLine && Boolean(this.selectedLine.product_id.tracking)) {
             filters["stock.lot"] = {
                 product_id: this.selectedLine.product_id.id,
             };
@@ -1371,11 +1371,11 @@ export default class BarcodeModel extends EventBus {
         if (!barcodeData.product) {
             if (barcodeData.quantity) {
                 currentLine = this.selectedLine || this.lastScannedLine;
-            } else if (this.selectedLine && this.selectedLine.product_id.tracking !== "none") {
+            } else if (this.selectedLine && Boolean(this.selectedLine.product_id.tracking)) {
                 currentLine = this.selectedLine;
             } else if (
                 this.lastScannedLine &&
-                this.lastScannedLine.product_id.tracking !== "none"
+                Boolean(this.lastScannedLine.product_id.tracking)
             ) {
                 currentLine = this.lastScannedLine;
             }
@@ -1385,7 +1385,7 @@ export default class BarcodeModel extends EventBus {
                 // If the current product is tracked and the barcode doesn't fit
                 // anything else, we assume it's a new lot/serial number.
                 if (
-                    previousProduct.tracking !== "none" &&
+                    Boolean(previousProduct.tracking) &&
                     !barcodeData.match &&
                     this.canCreateNewLot
                 ) {
@@ -1437,7 +1437,7 @@ export default class BarcodeModel extends EventBus {
         // Default quantity set to 1 by default if the product is untracked or
         // if there is a scanned tracking number.
         if (
-            product.tracking === "none" ||
+            !product.tracking ||
             barcodeData.lot ||
             barcodeData.lotName ||
             this._incrementTrackedLine()
@@ -1562,7 +1562,7 @@ export default class BarcodeModel extends EventBus {
             // If line found, can it be incremented ?
             let exceedingQuantity = 0;
             // Checks the quantity doesn't exceed the line's remaining quantity.
-            if (currentLine.reserved_uom_qty && product.tracking === "none") {
+            if (currentLine.reserved_uom_qty && !product.tracking) {
                 const remainingQty = currentLine.reserved_uom_qty - currentLine.qty_done;
                 if (
                     barcodeData.quantity > remainingQty &&
@@ -1857,7 +1857,7 @@ export default class BarcodeModel extends EventBus {
                 continue; // Not the expected package.
             }
             if (
-                line.product_id.tracking !== "none" &&
+                Boolean(line.product_id.tracking) &&
                 !this._canOverrideTrackingNumber(line, dataLotName)
             ) {
                 continue; // Not the same lot.
@@ -1873,7 +1873,7 @@ export default class BarcodeModel extends EventBus {
                 (!dataLotName || !lineLotName || dataLotName !== lineLotName) &&
                 line.qty_done &&
                 line.qty_done >= line.reserved_uom_qty &&
-                (line.product_id.tracking === "none" || lineLotName) &&
+                (!line.product_id.tracking || lineLotName) &&
                 line.id &&
                 (!this.selectedLine || line.virtual_id != this.selectedLine.virtual_id)
             ) {
@@ -1891,7 +1891,7 @@ export default class BarcodeModel extends EventBus {
                     foundLine = line;
                     if (
                         this.lineIsInTheCurrentLocation(line) &&
-                        (line.product_id.tracking === "none" ||
+                        (!line.product_id.tracking ||
                             !dataLotName ||
                             dataLotName === lineLotName) &&
                         ((line.uom_id.id === uomId && !line.packaging_uom_id) ||

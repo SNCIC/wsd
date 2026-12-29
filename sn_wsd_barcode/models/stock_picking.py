@@ -68,10 +68,14 @@ class StockPicking(models.Model):
         """
         self.ensure_one()
         # 20.0: the stock.return.picking wizard is gone; the picking creates
-        # its return itself, in draft and with every move set to its done
-        # quantity. Keep the former wizard behaviour: drop the moves with
-        # nothing to return, then confirm and reserve the return.
+        # its return itself (draft, quantities at 0). Keep the 19 behaviour of
+        # this button: unreserve the destination moves, return every move's
+        # done quantity, drop the moves with nothing to return, then confirm
+        # and reserve the return.
+        self.move_ids.move_dest_ids.filtered(lambda m: m.state not in ('done', 'cancel'))._do_unreserve()
         new_picking = self._create_return()
+        for move in new_picking.move_ids:
+            move.product_uom_qty = move.origin_returned_move_id.quantity
         new_picking.move_ids.filtered(lambda move: move.uom_id.is_zero(move.product_uom_qty)).unlink()
         if not new_picking.move_ids:
             raise UserError(_("Please specify at least one non-zero quantity."))
