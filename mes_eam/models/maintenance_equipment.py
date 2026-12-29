@@ -391,7 +391,7 @@ class MaintenanceEquipment(models.Model):
         today = fields.Date.context_today(self)
         for eq in self:
             done_corrective = eq.maintenance_ids.filtered(
-                lambda r: r.maintenance_type == 'corrective' and r.done
+                lambda r: r.maintenance_type == 'corrective' and r.state == 'done'
             )
             if not done_corrective:
                 eq.eam_mttr_min = 0.0

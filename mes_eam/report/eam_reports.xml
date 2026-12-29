@@ -6,7 +6,6 @@
         <field name="model">maintenance.request</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">mes_eam.report_eam_repair_order</field>
-        <field name="report_file">mes_eam.report_eam_repair_order</field>
         <field name="print_report_name">'Repair-%s' % (object.name or object.id)</field>
         <field name="binding_model_id" ref="maintenance.model_maintenance_request"/>
         <field name="binding_type">report</field>
@@ -23,13 +22,13 @@
                                 <td><strong>Equipment</strong></td>
                                 <td><span t-field="doc.equipment_id"/></td>
                                 <td><strong>Requested On</strong></td>
-                                <td><span t-field="doc.request_date"/></td>
+                                <td><span t-field="doc.create_date" t-options="{'widget': 'date'}"/></td>
                             </tr>
                             <tr>
                                 <td><strong>Requested By</strong></td>
                                 <td><span t-field="doc.owner_user_id"/></td>
                                 <td><strong>Responsible</strong></td>
-                                <td><span t-field="doc.user_id"/></td>
+                                <td><span t-field="doc.user_ids"/></td>
                             </tr>
                             <tr>
                                 <td><strong>Team</strong></td>
@@ -80,7 +79,6 @@
         <field name="model">eam.calibration.record</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">mes_eam.report_eam_calibration_certificate</field>
-        <field name="report_file">mes_eam.report_eam_calibration_certificate</field>
         <field name="print_report_name">'Calibration-%s' % (object.name or object.id)</field>
         <field name="binding_model_id" ref="mes_eam.model_eam_calibration_record"/>
         <field name="binding_type">report</field>

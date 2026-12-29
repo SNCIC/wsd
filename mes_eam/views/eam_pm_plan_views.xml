@@ -83,7 +83,7 @@
                                     <field name="schedule_date"/>
                                     <field name="close_date"/>
                                     <field name="stage_id"/>
-                                    <field name="archive" optional="hide"/>
+                                    <field name="state" optional="hide"/>
                                 </list>
                             </field>
                         </page>
