@@ -1399,8 +1399,14 @@ msgstr "设备类别"
 #. module: mes_eam
 #: model:ir.model.fields,field_description:mes_eam.field_eam_oee_record__equipment_code
 #: model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__equipment_code
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_request__equipment_code
 msgid "Equipment Code"
 msgstr "设备编码"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_request__equipment_name
+msgid "Equipment Name"
+msgstr "设备名称"
 
 #. module: mes_eam
 #: model:ir.model.fields,field_description:mes_eam.field_eam_location__equipment_count
@@ -2351,8 +2357,8 @@ msgstr "项目 %s 的最小值不能大于最大值。"
 #. module: mes_eam
 #: model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__model
 #: model:ir.model.fields,field_description:mes_eam.field_maintenance_request__equipment_model
-msgid "Model / Specification"
-msgstr "型号/规格"
+msgid "Equipment Model"
+msgstr "设备型号"
 
 #. module: mes_eam
 #: model:ir.model.fields,help:mes_eam.field_maintenance_equipment__model
