@@ -18,8 +18,7 @@
     </template>
 
     <template id="portal_my_toll_orders" name="My Toll Manufacturing Orders">
-        <t t-call="portal.portal_layout">
-            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+        <t t-call="portal.portal_layout" breadcrumbs_searchbar="True">
             <div class="row align-items-center mb-3">
                 <div class="col-12">
                     <h3 class="mb-0">Toll Manufacturing Orders</h3>
@@ -65,8 +64,7 @@
     </template>
 
     <template id="portal_my_toll_order_detail" name="My Toll Manufacturing Order">
-        <t t-call="portal.portal_layout">
-            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+        <t t-call="portal.portal_layout" breadcrumbs_searchbar="True">
             <div class="row mb-3">
                 <div class="col-12">
                     <a href="/my/toll/orders" class="btn btn-link ps-0">&lt; Back to orders</a>

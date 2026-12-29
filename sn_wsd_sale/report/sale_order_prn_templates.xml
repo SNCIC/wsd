@@ -53,12 +53,11 @@
         <t t-call="web.html_container">
             <meta charset="utf-8"/>
             <t t-foreach="docs" t-as="o">
-                <t t-call="sn_wsd_sale.report_sale_order_prn_document">
+                <t t-call="sn_wsd_sale.report_sale_order_prn_document" last_document="o_last">
                     <!-- Every band asks for the break that starts the next one,
                          except the last band of the last order: a batch of
                          orders printed from the list then starts each order on
                          its own form instead of stacking them on one page. -->
-                    <t t-set="last_document" t-value="o_last"/>
                 </t>
             </t>
         </t>
@@ -236,13 +235,13 @@
                                  missing on the order by hand. -->
                             <tr t-foreach="o._sn_get_dot_matrix_blank_rows(band)"
                                 t-as="blank_row">
-                                <td class="center">&#160;</td>
-                                <td>&#160;</td>
-                                <td>&#160;</td>
-                                <td>&#160;</td>
-                                <td>&#160;</td>
-                                <td>&#160;</td>
-                                <td>&#160;</td>
+                                <td class="center"> </td>
+                                <td> </td>
+                                <td> </td>
+                                <td> </td>
+                                <td> </td>
+                                <td> </td>
+                                <td> </td>
                             </tr>
                             <!-- The total is printed once, on the last band of
                                  the form: it is the total of the order, not the
@@ -252,7 +251,7 @@
                             <tr t-if="band_last" class="center">
                                 <td colspan="5" class="total-label">Total Quantity</td>
                                 <td class="center"><t t-out="o._sn_get_dot_matrix_totals()['quantity']"/></td>
-                                <td>&#160;</td>
+                                <td> </td>
                             </tr>
                         </tbody>
                     </table>
