@@ -8,6 +8,7 @@ old behavior (strict lookup, AOI live-MO fallback + dynamic claim)."""
 
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Command
+from odoo import fields
 from odoo.tests import TransactionCase, tagged
 
 from odoo.addons.sn_wsd_api.models.api_scan_pass import ApiNotFound
@@ -99,11 +100,15 @@ class TestScanPassCrossMo(TransactionCase):
         cls.route_dip.action_activate()
 
         cls.mo_smt = cls.env['mrp.production'].create({
+            # MO confirmation requires a planned start (mes_core)
+            'date_start': fields.Datetime.now(),
             'product_id': cls.pcba_smt.id, 'product_qty': 10,
             'mes_route_id': cls.route_smt.id, 'company_id': cls.company.id,
         })
         cls.mo_smt.action_confirm()
         cls.mo_dip = cls.env['mrp.production'].create({
+            # MO confirmation requires a planned start (mes_core)
+            'date_start': fields.Datetime.now(),
             'product_id': cls.pcba_dip.id, 'product_qty': 10,
             'bom_id': cls.bom_dip.id,
             'mes_route_id': cls.route_dip.id, 'company_id': cls.company.id,
@@ -201,6 +206,8 @@ class TestScanPassCrossMo(TransactionCase):
     def test_04_pre_assigned_mo_rejects_foreign_sn(self):
         self._create_done_smt_unit('XAPI0000004')
         mo_dip2 = self.env['mrp.production'].create({
+            # MO confirmation requires a planned start (mes_core)
+            'date_start': fields.Datetime.now(),
             'product_id': self.pcba_dip.id, 'product_qty': 5,
             'bom_id': self.bom_dip.id,
             'mes_route_id': self.route_dip.id, 'company_id': self.company.id,
