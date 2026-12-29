@@ -1,6 +1,6 @@
 /** @odoo-module */
 
-import { Component, onMounted, onWillDestroy, onWillStart, proxy } from "@odoo/owl";
+import { Component, onMounted, onWillDestroy, onWillStart, proxy, useProps } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { Layout } from "@web/search/layout";
 import { useService } from "@web/core/utils/hooks";
@@ -12,7 +12,7 @@ const BODY_FULLSCREEN_CLASS = "o_sn_wsd_warehouse_screen_fullscreen";
 export class SnWsdWarehouseScreenAction extends Component {
     static template = "sn_wsd_report.WarehouseScreenAction";
     static components = { Layout };
-    static props = { ...standardActionServiceProps };
+    props = useProps(standardActionServiceProps);
 
     setup() {
         this.orm = useService("orm");
