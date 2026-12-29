@@ -91,7 +91,7 @@
             <field name="weight">1.1</field>
             <field name="tracking">lot</field>
             <field name="uom_id" ref="uom.product_uom_unit"/>
-            <field name="image_1920" type="base64" file="stock/static/img/cable_management.jpg"/>
+            <field name="image_1920" type="bytes" file="stock/static/img/cable_management.jpg"/>
             <field name="barcode">06016478556677</field>
         </record>
         <record id="product_custom_cabinet_usa" model="product.product">
@@ -103,7 +103,7 @@
             <field name="weight">2</field>
             <field name="uom_id" ref="uom.product_uom_cubic_foot"/>
             <field name="default_code">E-COM99</field>
-            <field name="image_1920" type="base64" file="product/static/img/product_product_10-image.jpg"/>
+            <field name="image_1920" type="bytes" file="product/static/img/product_product_10-image.jpg"/>
             <field name="barcode">06016478559999</field>
         </record>
         <record id="product_custom_cabinet_metric" model="product.product">
@@ -115,7 +115,7 @@
             <field name="weight">2</field>
             <field name="uom_id" ref="uom.product_uom_litre"/>
             <field name="default_code">E-COM98</field>
-            <field name="image_1920" type="base64" file="product/static/img/product_product_10-image.jpg"/>
+            <field name="image_1920" type="bytes" file="product/static/img/product_product_10-image.jpg"/>
             <field name="barcode">06016478559982</field>
         </record>
 
