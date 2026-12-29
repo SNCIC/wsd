@@ -497,7 +497,7 @@ msgid "Attachment Count"
 msgstr "附件数量"
 
 #. module: sn_wsd_kingdee
-#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.mrp_bom_form_view_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.product_template_form_view_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_partner_form_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.mrp_bom_form_view_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.product_template_form_view_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_mes_operation_template_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_partner_form_kingdee
 msgid "Audit"
 msgstr "审核"
 
@@ -4164,7 +4164,7 @@ msgid "Subcontracting Operation"
 msgstr "工序委外"
 
 #. module: sn_wsd_kingdee
-#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.mrp_bom_form_view_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.product_template_form_view_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_partner_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_order_change_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.mrp_bom_form_view_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.product_template_form_view_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_mes_operation_template_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_partner_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_sn_purchase_order_change_form
 msgid "Submit"
 msgstr "提交"
 
@@ -4686,7 +4686,7 @@ msgid "Type of the exception activity on record."
 msgstr "记录中异常活动的类型。"
 
 #. module: sn_wsd_kingdee
-#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.mrp_bom_form_view_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.product_template_form_view_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_partner_form_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.mrp_bom_form_view_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.product_template_form_view_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_mes_operation_template_form_kingdee model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_partner_form_kingdee
 msgid "Un-audit"
 msgstr "反审核"
 
