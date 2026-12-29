@@ -1,6 +1,5 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
-from odoo.tools import float_compare, float_is_zero
 
 
 class StockPickingMeterSn(models.Model):
@@ -91,8 +90,7 @@ class MeterSnRegister(models.TransientModel):
                 move.move_line_ids.filtered(lambda l: l.lot_id)
                 .mapped('quantity'))
             remaining = move.product_uom_qty - registered
-            if float_compare(remaining, len(sns),
-                             precision_rounding=product.uom_id.rounding) < 0:
+            if product.uom_id.compare(remaining, len(sns)) < 0:
                 raise ValidationError(_(
                     'Only %(remaining)s unit(s) left to register on '
                     '%(move)s.', remaining=remaining, move=move.display_name))
@@ -100,12 +98,10 @@ class MeterSnRegister(models.TransientModel):
             # 把待登记台数从无码行里抠出来，再按台建带码行
             to_carve = float(len(sns))
             for line in move.move_line_ids.filtered(lambda l: not l.lot_id):
-                if float_is_zero(to_carve, precision_rounding=product.uom_id.rounding):
+                if product.uom_id.is_zero(to_carve):
                     break
                 take = min(to_carve, line.quantity)
-                if float_compare(
-                        line.quantity - take, 0,
-                        precision_rounding=product.uom_id.rounding) <= 0:
+                if product.uom_id.compare(line.quantity - take, 0) <= 0:
                     line.unlink()
                 else:
                     line.quantity = line.quantity - take
@@ -135,7 +131,7 @@ class MeterSnRegister(models.TransientModel):
                     'move_id': move.id,
                     'picking_id': picking.id,
                     'product_id': product.id,
-                    'product_uom_id': move.product_uom.id,
+                    'uom_id': move.uom_id.id,
                     'quantity': 1,
                     'quantity_product_uom': 1,
                     'lot_id': lot.id,

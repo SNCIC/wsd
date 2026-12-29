@@ -176,7 +176,7 @@ class TestIncomingLabelRefactor(TransactionCase):
             {
                 'picking_id': picking.id,
                 'product_id': self.product.id,
-                'product_uom_id': self.product.uom_id.id,
+                'uom_id': self.product.uom_id.id,
                 'quantity': 1,
                 'location_id': source_location.id,
                 'location_dest_id': first_location.id,
@@ -185,7 +185,7 @@ class TestIncomingLabelRefactor(TransactionCase):
             {
                 'picking_id': picking.id,
                 'product_id': self.product.id,
-                'product_uom_id': self.product.uom_id.id,
+                'uom_id': self.product.uom_id.id,
                 'quantity': 1,
                 'location_id': source_location.id,
                 'location_dest_id': second_location.id,

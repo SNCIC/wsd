@@ -1,6 +1,5 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
-from odoo.tools.float_utils import float_is_zero
 
 
 class StockPicking(models.Model):
@@ -416,9 +415,7 @@ class StockMove(models.Model):
         while remaining > quantity_per_label:
             quantities.append(quantity_per_label)
             remaining -= quantity_per_label
-        if not float_is_zero(
-            remaining, precision_rounding=self.product_id.uom_id.rounding,
-        ):
+        if not self.product_id.uom_id.is_zero(remaining):
             quantities.append(remaining)
         return quantities
 
@@ -452,9 +449,9 @@ class StockMove(models.Model):
             'picking_id': self.picking_id.id,
             'company_id': self.company_id.id,
             'product_id': self.product_id.id,
-            'product_uom_id': source_line.product_uom_id.id,
+            'uom_id': source_line.uom_id.id,
             'quantity': self.product_id.uom_id._compute_quantity(
-                quantity, source_line.product_uom_id,
+                quantity, source_line.uom_id,
             ),
             'picked': source_line.picked,
             'lot_id': lot.id,
@@ -573,7 +570,7 @@ class StockMoveLine(models.Model):
             and item.product_id.tracking == 'lot'
         ):
             lot = line.lot_id
-            quantity = line.product_uom_id._compute_quantity(
+            quantity = line.uom_id._compute_quantity(
                 line.quantity, line.product_id.uom_id,
             )
             if line.product_id.uom_id.compare(

@@ -43,9 +43,6 @@ class StockPicking(models.Model):
             'context': {'default_picking_id': self.id},
         }
 
-    def _can_return(self):
-        return not self.sn_reversal_source_id and super()._can_return()
-
     def _sn_check_reverse_validation(self):
         self.ensure_one()
         if not self.env.user.has_group('stock.group_stock_manager'):
@@ -59,7 +56,7 @@ class StockPicking(models.Model):
                 or self.return_ids.filtered(lambda picking: picking.state != 'cancel')
                 or self.backorder_id or self.backorder_ids.filtered(lambda picking: picking.state != 'cancel')):
             raise UserError(_('Resolve linked transfers, returns or backorders before reversing validation.'))
-        if not moves.move_line_ids or any(move.is_inventory or move.scrap_id for move in moves):
+        if not moves.move_line_ids or any(move.is_inventory or move.is_scrap for move in moves):
             raise UserError(_('This transfer has no supported completed stock movements to reverse.'))
         return moves
 
@@ -102,7 +99,7 @@ class StockPicking(models.Model):
     def _sn_reversal_lines(self, move, reverse=False):
         return [{
             'product_id': line.product_id.id,
-            'product_uom_id': line.product_uom_id.id,
+            'uom_id': line.uom_id.id,
             'quantity': line.quantity,
             'location_id': (line.location_dest_id if reverse else line.location_id).id,
             'location_dest_id': (line.location_id if reverse else line.location_dest_id).id,
@@ -112,7 +109,7 @@ class StockPicking(models.Model):
             'owner_id': line.owner_id.id,
             'supplier_batch_no': line.supplier_batch_no,
             'picked': reverse,
-        } for line in move.move_line_ids if line.product_uom_id.compare(line.quantity, 0) > 0]
+        } for line in move.move_line_ids if line.uom_id.compare(line.quantity, 0) > 0]
 
     def _sn_copy_reversal_move(self, move, picking, reverse=False):
         line_values = self._sn_reversal_lines(move, reverse=reverse)
@@ -123,7 +120,7 @@ class StockPicking(models.Model):
             'product_uom_qty': move.quantity,
             'location_id': (move.location_dest_id if reverse else move.location_id).id,
             'location_dest_id': (move.location_id if reverse else move.location_dest_id).id,
-            'location_final_id': False,
+            'forecasted_location_id': False,
             'procure_method': 'make_to_stock',
             'rule_id': False,
             'origin_returned_move_id': move.id if reverse else False,

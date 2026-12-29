@@ -109,7 +109,7 @@
                 <field name="material_specification"/>
                 <field name="product_uom_qty"/>
                 <field name="quantity" sum="Total Quantity"/>
-                <field name="product_uom" groups="uom.group_uom"/>
+                <field name="uom_id" groups="uom.group_uom"/>
                 <field name="sn_lot_names" optional="show"/>
                 <field name="sn_supplier_batch_no" optional="hide"/>
                 <field name="sn_receive_type_id" optional="show"/>
@@ -154,7 +154,7 @@
                 <field name="material_specification"/>
                 <field name="product_uom_qty"/>
                 <field name="quantity" sum="Total Quantity"/>
-                <field name="product_uom" groups="uom.group_uom"/>
+                <field name="uom_id" groups="uom.group_uom"/>
                 <field name="sn_lot_names" optional="show"/>
                 <field name="sn_supplier_batch_no" optional="hide"/>
                 <field name="sn_issue_type_id" optional="show"/>
@@ -199,7 +199,7 @@
                 <field name="material_specification"/>
                 <field name="product_uom_qty"/>
                 <field name="quantity" sum="Total Quantity"/>
-                <field name="product_uom" groups="uom.group_uom"/>
+                <field name="uom_id" groups="uom.group_uom"/>
                 <field name="sn_lot_names" optional="show"/>
                 <field name="sn_supplier_batch_no" optional="hide"/>
                 <field name="location_id" optional="hide"/>
@@ -238,7 +238,7 @@
                 <field name="material_specification"/>
                 <field name="product_uom_qty"/>
                 <field name="quantity" sum="Total Quantity"/>
-                <field name="product_uom" groups="uom.group_uom"/>
+                <field name="uom_id" groups="uom.group_uom"/>
                 <field name="sn_lot_names" optional="show"/>
                 <field name="sn_supplier_batch_no" optional="hide"/>
                 <field name="sn_inventory_stock_location_id" optional="show"/>
@@ -300,7 +300,7 @@
                 <field name="material_specification"/>
                 <field name="product_uom_qty"/>
                 <field name="quantity" sum="Total Quantity"/>
-                <field name="product_uom" groups="uom.group_uom"/>
+                <field name="uom_id" groups="uom.group_uom"/>
                 <field name="sn_lot_names" optional="show"/>
                 <field name="sn_supplier_batch_no" optional="hide"/>
                 <field name="location_id" optional="hide"/>
@@ -333,7 +333,7 @@
                 <field name="material_specification"/>
                 <field name="product_uom_qty"/>
                 <field name="quantity" sum="Total Quantity"/>
-                <field name="product_uom" groups="uom.group_uom"/>
+                <field name="uom_id" groups="uom.group_uom"/>
                 <field name="sn_lot_names" optional="show"/>
                 <field name="location_id" optional="hide"/>
                 <field name="location_dest_id" string="Destination Location"

@@ -22,7 +22,7 @@
         <field name="model">stock.picking</field>
         <field name="inherit_id" ref="sn_wsd_stock.view_picking_form_other_operation"/>
         <field name="arch" type="xml">
-            <xpath expr="//header/button[@name='%(stock.act_stock_return_picking)d']" position="attributes">
+            <xpath expr="//header/button[@name='action_return']" position="attributes">
                 <attribute name="invisible" add="sn_reversal_source_id" separator=" or "/>
             </xpath>
             <xpath expr="//header" position="inside">

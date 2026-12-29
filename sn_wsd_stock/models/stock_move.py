@@ -497,7 +497,7 @@ class StockMove(models.Model):
         self.ensure_one()
         return (
             not self.is_inventory
-            and not self.scrap_id
+            and not self.is_scrap
             and self.location_dest_usage == 'inventory'
             and self.location_dest_id._sn_is_other_operation_location()
         )
