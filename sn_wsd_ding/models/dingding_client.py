@@ -16,10 +16,10 @@ class SnWsdDingClient(models.AbstractModel):
     _description = "DingTalk API Client"
 
     def _get_param(self, key, default=None):
-        return self.env["ir.config_parameter"].sudo().get_param(key, default=default)
+        return self.env["ir.config_parameter"].sudo().get_str(key, default=default)
 
     def _set_param(self, key, value):
-        return self.env["ir.config_parameter"].sudo().set_param(key, value)
+        return self.env["ir.config_parameter"].sudo().set_str(key, value)
 
     def _dingding_base_url(self):
         return "https://oapi.dingtalk.com"

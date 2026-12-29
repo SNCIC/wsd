@@ -21,7 +21,7 @@ class MrpProductionSplit(models.TransientModel):
                 commands = [Command.clear()]
                 if rec.production_id:
                     qty = rec.product_qty
-                    if rec.product_uom_id.compare(rec.max_batch_size, 0) > 0:
+                    if rec.uom_id.compare(rec.max_batch_size, 0) > 0:
                         qty = min(rec.max_batch_size, rec.product_qty)
                     commands.append(Command.create({
                         'quantity': qty,
@@ -39,13 +39,13 @@ class MrpProductionSplit(models.TransientModel):
             if not wizard.production_detailed_vals_ids:
                 continue
             total = sum(wizard.production_detailed_vals_ids.mapped('quantity'))
-            if wizard.product_uom_id.compare(total, 0) <= 0:
+            if wizard.uom_id.compare(total, 0) <= 0:
                 continue
             if wizard.allow_partial:
-                wizard.valid_details = wizard.product_uom_id.compare(
+                wizard.valid_details = wizard.uom_id.compare(
                     total, wizard.product_qty) <= 0
             else:
-                wizard.valid_details = wizard.product_uom_id.compare(
+                wizard.valid_details = wizard.uom_id.compare(
                     total, wizard.product_qty) == 0
 
     def action_split(self):
@@ -56,7 +56,7 @@ class MrpProductionSplit(models.TransientModel):
             # to the newly created backorders.
             total = sum(self.production_detailed_vals_ids.mapped('quantity'))
             remaining = self.product_qty - total
-            if self.product_uom_id.compare(remaining, 0) > 0:
+            if self.uom_id.compare(remaining, 0) > 0:
                 wizard = self.with_context(split_keep_original=True)
                 amounts = [remaining] + [d.quantity for d in self.production_detailed_vals_ids]
                 productions = wizard.production_id._split_productions(

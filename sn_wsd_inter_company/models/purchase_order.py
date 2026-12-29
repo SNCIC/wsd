@@ -248,9 +248,9 @@ class PurchaseOrder(models.Model):
         price = line.price_unit or 0.0
         quantity = line.product_qty
         if source_product:
-            quantity = line.product_uom_id._compute_quantity(
+            quantity = line.uom_id._compute_quantity(
                 quantity, source_product.uom_id)
-            price = line.product_uom_id._compute_price(
+            price = line.uom_id._compute_price(
                 price, source_product.uom_id)
         quantity = quantity * ratio
         if agreement and agreement.price_policy == 'pricelist' and product:
@@ -266,7 +266,7 @@ class PurchaseOrder(models.Model):
             'product_uom_qty': quantity,
             'product_id': product.id,
             # A text line still needs a unit: keep the one of the purchase line.
-            'product_uom_id': (product.uom_id or line.product_uom_id).id,
+            'product_uom_id': (product.uom_id or line.uom_id).id,
             'price_unit': price,
             'discount': line.discount or 0.0,
             'company_id': company.id,
@@ -468,9 +468,9 @@ class PurchaseOrder(models.Model):
         quantity = line.product_qty
         price = line.price_unit
         if line.product_id:
-            quantity = line.product_uom_id._compute_quantity(
+            quantity = line.uom_id._compute_quantity(
                 quantity, line.product_id.uom_id)
-            price = line.product_uom_id._compute_price(
+            price = line.uom_id._compute_price(
                 price, line.product_id.uom_id)
         quantity = quantity * ratio
         if agreement:

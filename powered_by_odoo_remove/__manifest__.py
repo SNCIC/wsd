@@ -22,7 +22,7 @@
 #############################################################################
 {
     'name': 'Remove Powered by Odoo',
-    'version': '1.0.0',
+    'version': '20.0.1.0.0',
     'summary': """Remove Powered by Odoo from Login, Portal and Brand Promotion from website footer. Remove Odoo branding from the footer of portal pages. Connect with your software Removing the 'Powered by' block entirely Remove from the portal sidebar.  Remove from the login page.  Remove from the brand promotion.  Remove Odoo branding from the footer of portal pages.  Remove branding  De branding Odoo  Hide Powered by odoo  login page  connect with your software  odoo signin page  odoo signup page  odoo sign screen  hide connect with your software
     """,
     'description': """ Remove Powered by Odoo from Portal

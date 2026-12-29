@@ -74,13 +74,13 @@ class IrModuleModule(models.Model):
         try:
             params = self.env['ir.config_parameter'].sudo()
             signature = f'{po_signature()}|{module_marker(self.env)}'
-            if params.get_param(SIGNATURE_PARAM) != signature:
+            if params.get_str(SIGNATURE_PARAM) != signature:
                 langs = [code for code, _name in self.env['res.lang'].get_installed()]
                 if langs:
                     self.env['ir.module.module']._load_module_terms(
                         [MODULE_NAME], langs, overwrite=True)
                 code_translation_overlay.refresh()
-                params.set_param(SIGNATURE_PARAM, signature)
+                params.set_str(SIGNATURE_PARAM, signature)
         except Exception:
             # A broken overlay must not keep the registry from loading: the
             # translations that did make it are still in the database.
