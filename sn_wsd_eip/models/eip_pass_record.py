@@ -470,8 +470,14 @@ class EipPassRecord(models.Model):
                         company_id=result.company_id.id)
                     if equipment:
                         vals['equipment_id'] = equipment.id
-                    vals['device_no'] = (
-                        result.equipment_code or rows[:1].device_no)
+                    if row.info_type_code not in ZONE_PACKET_MODELS:
+                        # zone rows (1009/1010) join temperature packets
+                        # by the oven device captured from the work
+                        # center -- the report device (e.g. the AOI
+                        # tester upstream of the oven) must not
+                        # overwrite it
+                        vals['device_no'] = (
+                            result.equipment_code or rows[:1].device_no)
                 rows.write(vals)
             records |= rows
             for row in rows:

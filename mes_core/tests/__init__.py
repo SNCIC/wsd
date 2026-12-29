@@ -14,4 +14,5 @@ from . import test_mes_cross_mo_claim
 from . import test_mrp_production_pick_defer
 from . import test_mrp_production_cancel_cleanup
 from . import test_mrp_production_removed_components
+from . import test_mrp_production_sequence_month
 from . import test_forecasted_perf

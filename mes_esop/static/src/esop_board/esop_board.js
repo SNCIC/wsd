@@ -297,6 +297,7 @@ export class MesEsopBoard extends Component {
                 res_model: "mes.esop",
                 res_id: this.previewEsopId,
                 view_mode: "form",
+                views: [[false, "form"]],
             });
         } else {
             this.action.doAction("mes_esop.mes_esop_action");
