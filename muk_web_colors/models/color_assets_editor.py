@@ -91,7 +91,7 @@ class ColorAssetsEditor(models.AbstractModel):
         custom_attachment = self._get_colors_attachment(custom_url)
         if custom_attachment:
             custom_attachment.write({'datas': datas})
-            self.env.registry.clear_cache('assets')
+            self.env.transaction.invalidate_ormcache('assets')
         else:
             attachment_values = {
                 'name': url.rsplit('/', maxsplit=1)[-1],
