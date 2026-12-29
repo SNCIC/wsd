@@ -278,7 +278,7 @@ class TestMesEsopStructuredSteps(TransactionCase):
         self.assertEqual(esop_v2.step_count, 3)
         self.assertEqual(esop_v2.step_ids[0].title, 'Load PCB panel onto conveyor')
         self.assertEqual(esop_v2.step_ids[0].key_params, '炉温:245±5℃ | 链速:85cm/min')
-        self.assertEqual(esop_v2.step_ids[2].image_1920, esop.step_ids[2].image_1920)
+        self.assertEqual(esop_v2.step_ids[2].image_1920.content, esop.step_ids[2].image_1920.content)
         self.assertTrue(esop_v2.step_ids[2].image_1920)
         self.assertNotEqual(esop_v2.step_ids[0].id, esop.step_ids[0].id)
         # steps on the draft revision remain editable

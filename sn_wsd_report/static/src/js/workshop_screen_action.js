@@ -1,8 +1,7 @@
 /** @odoo-module */
 
-import { Component, onMounted, onWillDestroy, onWillStart, proxy } from "@odoo/owl";
+import { Component, onMounted, onWillDestroy, onWillStart, proxy, signal } from "@odoo/owl";
 import { registry } from "@web/core/registry";
-import { useRef } from "@web/owl2/utils";
 import { Layout } from "@web/search/layout";
 import { loadBundle } from "@web/core/assets";
 import { useService } from "@web/core/utils/hooks";
@@ -29,10 +28,10 @@ export class SnWsdWorkshopScreenAction extends Component {
 
     setup() {
         this.orm = useService("orm");
-        this.trendCanvasRef = useRef("trendCanvas");
-        this.rateCanvasRef = useRef("rateCanvas");
-        this.defectCanvasRef = useRef("defectCanvas");
-        this.qualityCanvasRef = useRef("qualityCanvas");
+        this.trendCanvasRef = signal.ref();
+        this.rateCanvasRef = signal.ref();
+        this.defectCanvasRef = signal.ref();
+        this.qualityCanvasRef = signal.ref();
         this.state = proxy({
             loading: true,
             data: null,
@@ -313,7 +312,7 @@ export class SnWsdWorkshopScreenAction extends Component {
     renderRateChart() {
         const items = this.state.data?.trend || [];
         const totals = items.map((item) => (item.ok || 0) + (item.ng || 0));
-        const canvas = this.rateCanvasRef.el;
+        const canvas = this.rateCanvasRef();
         let fill = "rgba(255, 176, 32, 0.18)";
         if (canvas) {
             const gradient = canvas.getContext("2d").createLinearGradient(0, 0, 0, 140);
@@ -434,7 +433,7 @@ export class SnWsdWorkshopScreenAction extends Component {
                 },
             },
         };
-        this.upsertChart("trend", this.trendCanvasRef.el, config);
+        this.upsertChart("trend", this.trendCanvasRef(), config);
     }
 
     renderDefectChart() {
@@ -484,7 +483,7 @@ export class SnWsdWorkshopScreenAction extends Component {
                 },
             },
         };
-        this.upsertChart("defect", this.defectCanvasRef.el, config);
+        this.upsertChart("defect", this.defectCanvasRef(), config);
     }
 
     renderQualityChart() {
@@ -561,7 +560,7 @@ export class SnWsdWorkshopScreenAction extends Component {
                 },
             },
         };
-        this.upsertChart("quality", this.qualityCanvasRef.el, config);
+        this.upsertChart("quality", this.qualityCanvasRef(), config);
     }
 
     // ------------------------------------------------------------- helpers

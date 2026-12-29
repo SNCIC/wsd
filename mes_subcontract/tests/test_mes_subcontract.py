@@ -108,7 +108,7 @@ class TestMesSubcontract(TransactionCase):
                 Command.create({
                     'product_id': self.resistor.id,
                     'product_uom_qty': 5000.0,
-                    'product_uom': self.resistor.uom_id.id,
+                    'uom_id': self.resistor.uom_id.id,
                     'location_id': self.stock_loc.id,
                     'location_dest_id': self.subcon_loc.id,
                 }),
@@ -159,7 +159,7 @@ class TestMesSubcontract(TransactionCase):
                 Command.create({
                     'product_id': self.pcba_product.id,
                     'product_uom_qty': 10.0,
-                    'product_uom': self.pcba_product.uom_id.id,
+                    'uom_id': self.pcba_product.uom_id.id,
                     'location_id': self.supplier_loc.id,
                     'location_dest_id': self.stock_loc.id,
                 }),
@@ -183,7 +183,7 @@ class TestMesSubcontract(TransactionCase):
                 Command.create({
                     'product_id': self.pcba_product.id,
                     'product_uom_qty': 20.0,
-                    'product_uom': self.pcba_product.uom_id.id,
+                    'uom_id': self.pcba_product.uom_id.id,
                     'location_id': self.supplier_loc.id,
                     'location_dest_id': self.stock_loc.id,
                 }),

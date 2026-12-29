@@ -1,8 +1,7 @@
 /** @odoo-module */
 
-import { Component, onMounted, onWillDestroy, onWillStart, proxy } from "@odoo/owl";
+import { Component, onMounted, onWillDestroy, onWillStart, proxy, signal } from "@odoo/owl";
 import { registry } from "@web/core/registry";
-import { useRef } from "@web/owl2/utils";
 import { Layout } from "@web/search/layout";
 import { loadBundle } from "@web/core/assets";
 import { useService } from "@web/core/utils/hooks";
@@ -18,8 +17,8 @@ export class SnWsdOrderFlowScreenAction extends Component {
 
     setup() {
         this.orm = useService("orm");
-        this.gaugeCanvasRef = useRef("gaugeCanvas");
-        this.stationCanvasRef = useRef("stationCanvas");
+        this.gaugeCanvasRef = signal.ref();
+        this.stationCanvasRef = signal.ref();
         this.state = proxy({
             loading: true,
             data: null,
@@ -227,7 +226,7 @@ export class SnWsdOrderFlowScreenAction extends Component {
             const m = String(testNode.title).match(/([\d.]+)%/);
             rate = m ? Number(m[1]) : 0;
         }
-        this.ensureChart("gauge", this.gaugeCanvasRef.el, {
+        this.ensureChart("gauge", this.gaugeCanvasRef(), {
             type: "doughnut",
             data: {
                 datasets: [{
@@ -248,7 +247,7 @@ export class SnWsdOrderFlowScreenAction extends Component {
     // 工序横向条形图
     renderStationChart() {
         const stations = this.stations;
-        this.ensureChart("station", this.stationCanvasRef.el, {
+        this.ensureChart("station", this.stationCanvasRef(), {
             type: "bar",
             data: {
                 labels: stations.map((s) => s.step_code + " " + s.name),

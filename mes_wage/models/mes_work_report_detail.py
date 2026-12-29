@@ -104,7 +104,7 @@ class MesWorkReportDetail(models.Model):
                     mo.name                                AS mo_name,
                     pt.default_code                        AS material_code,
                     pt.material_specification              AS material_specification,
-                    mo.product_uom_id                      AS product_uom_id,
+                    mo.uom_id                              AS product_uom_id,
                     COALESCE(l.piece_qty, r.qty_good)      AS qty_good,
                     r.qty_ng                               AS qty_ng,
                     r.qty_scrap                            AS qty_scrap,

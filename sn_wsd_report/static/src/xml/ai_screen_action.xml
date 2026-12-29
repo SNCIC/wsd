@@ -58,7 +58,7 @@
                                     <span>生产趋势分析</span>
                                     <small>近 12 小时</small>
                                 </div>
-                                <div class="o_ai_chart"><canvas t-custom-ref="trendCanvas"/></div>
+                                <div class="o_ai_chart"><canvas t-ref="this.trendCanvasRef"/></div>
                             </section>
 
                             <section class="o_ai_core">
@@ -106,14 +106,14 @@
                                     <span><t t-esc="this.dimensionLabel"/>产量对比</span>
                                     <small>计划 vs 实际</small>
                                 </div>
-                                <div class="o_ai_chart"><canvas t-custom-ref="capacityCanvas"/></div>
+                                <div class="o_ai_chart"><canvas t-ref="this.capacityCanvasRef"/></div>
                             </section>
                             <section class="o_ai_panel o_ai_panel_quality">
                                 <div class="o_ai_panel_heading">
                                     <span><t t-esc="this.dimensionLabel"/>工时分布</span>
                                     <small>单位 h</small>
                                 </div>
-                                <div class="o_ai_chart"><canvas t-custom-ref="qualityCanvas"/></div>
+                                <div class="o_ai_chart"><canvas t-ref="this.qualityCanvasRef"/></div>
                             </section>
                             <section class="o_ai_panel o_ai_panel_live">
                                 <div class="o_ai_panel_heading"><span>实时动态</span><small>最近 8 条</small></div>

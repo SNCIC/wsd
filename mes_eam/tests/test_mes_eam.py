@@ -91,6 +91,8 @@ class TestMesEam(TransactionCase):
         ])
 
         cls.mo = cls.env['mrp.production'].create({
+            # MO confirmation requires a planned start (mes_core)
+            'date_start': fields.Datetime.now(),
             'product_id': cls.product_fg.id,
             'product_qty': 10.0,
             'mes_route_id': cls.route.id,
@@ -319,12 +321,13 @@ class TestMesEam(TransactionCase):
         # 3. Completing without ticking the mandatory item qualified is blocked
         with self.assertRaises(UserError):
             req.action_complete_maintenance()
-        self.assertFalse(req.done)
+        # 20.0: completion is maintenance.request.state (stage.done is gone)
+        self.assertNotEqual(req.state, 'done')
 
         # 4. Ticking only the mandatory item qualified completes the PM
         lines[0].qualified = True
         req.action_complete_maintenance()
-        self.assertTrue(req.stage_id.done)
+        self.assertEqual(req.state, 'done')
         self.assertEqual(plan.next_pm_date, self.today + timedelta(days=30))
 
     def test_03_breakdown_downtime_mttr_and_spare_parts_issue(self):
@@ -377,8 +380,7 @@ class TestMesEam(TransactionCase):
         # Complete repair -> closes downtime log, computes MTTR, unlocks station
         req.action_complete_maintenance(end_time=end_dt)
         self.assertEqual(req.state, 'done')
-        self.assertTrue(req.done)
-        self.assertTrue(req.stage_id.done)
+        self.assertEqual(req.stage_id, self.env.ref('maintenance.stage_3'))
         self.assertTrue(req.close_date)
         self.assertTrue(req.downtime_log_id.end_time)
         self.assertAlmostEqual(req.downtime_log_id.duration_min, 45.0, delta=0.5)

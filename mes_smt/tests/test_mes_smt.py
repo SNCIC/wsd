@@ -133,6 +133,8 @@ class TestMesSmt(TransactionCase):
             'name': 'Double-Side PCBA Route',
             'code': 'RT-DS-01',
             'version': '1.0',
+            # SN pass route; mes_core ships an ir.default of batch_report
+            'default_track_mode': 'sn_pass',
         })
         cls.node_bot = cls.env['mes.route.node'].create({
             'route_id': cls.route.id,
@@ -166,6 +168,8 @@ class TestMesSmt(TransactionCase):
 
         # Manufacturing Order
         cls.mo = cls.env['mrp.production'].create({
+            # MO confirmation requires a planned start (mes_core)
+            'date_start': fields.Datetime.now(),
             'product_id': cls.pcba_product.id,
             'product_qty': 10.0,
             'bom_id': cls.bom.id,
@@ -531,6 +535,8 @@ class TestMesSmt(TransactionCase):
 
         # Incompatible product blocked
         wrong_mo = self.env['mrp.production'].create({
+            # MO confirmation requires a planned start (mes_core)
+            'date_start': fields.Datetime.now(),
             'product_id': self.other_pcba.id,
             'product_qty': 1.0,
             'mes_route_id': self.route.id,

@@ -1,10 +1,9 @@
 /** @odoo-module **/
 
-import { Component, onMounted, onWillDestroy, onWillStart, proxy } from "@odoo/owl";
+import { Component, onMounted, onWillDestroy, onWillStart, proxy, signal } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { loadBundle } from "@web/core/assets";
 import { useService } from "@web/core/utils/hooks";
-import { useRef } from "@web/owl2/utils";
 import { standardActionServiceProps } from "@web/webclient/actions/action_plugin";
 
 const REFRESH_SEC = 15;
@@ -17,7 +16,7 @@ export class SnWsdAssemblyLine3DScreenAction extends Component {
 
     setup() {
         this.orm = useService("orm");
-        this.sceneRoot = useRef("sceneRoot");
+        this.sceneRoot = signal.ref();
         this.state = proxy({
             loading: true,
             error: null,
@@ -120,7 +119,7 @@ export class SnWsdAssemblyLine3DScreenAction extends Component {
 
     /* ------------------------------------------------------------ 3D */
     mountScene() {
-        const host = this.sceneRoot.el;
+        const host = this.sceneRoot();
         if (!host) {
             return;
         }

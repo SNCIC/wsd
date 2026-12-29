@@ -3,7 +3,7 @@
 
     <t t-name="sn_wsd_report.AssemblyLine3DScreenAction">
         <div class="o_sn_wsd_al3d">
-            <div class="o_al3d_scene" t-custom-ref="sceneRoot"/>
+            <div class="o_al3d_scene" t-ref="this.sceneRoot"/>
 
             <!-- 顶栏 -->
             <header class="o_al3d_top">

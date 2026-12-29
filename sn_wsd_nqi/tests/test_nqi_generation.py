@@ -60,6 +60,8 @@ class TestNqiGeneration(TransactionCase):
 
     def _mo(self, product):
         return self.env['mrp.production'].create({
+            # MO confirmation requires a planned start (mes_core)
+            'date_start': fields.Datetime.now(),
             'product_id': product.id,
             'product_qty': 10,
             'mes_route_id': self.route.id,

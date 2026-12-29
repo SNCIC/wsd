@@ -56,7 +56,7 @@ class SnWsdWarehouseDashboardService(models.AbstractModel):
             'product_code': move.product_id.default_code or '-',
             'spec': spec,
             'qty': move.quantity or move.product_uom_qty or 0.0,
-            'uom': move.product_uom.name or '',
+            'uom': move.uom_id.name or '',
             'user_name': picking.user_id.name or picking.partner_id.name or '-',
             'time': fields.Datetime.to_string(date_done) if date_done else '',
             'state': picking.state,
@@ -73,7 +73,7 @@ class SnWsdWarehouseDashboardService(models.AbstractModel):
             'real_qty': quant.inventory_quantity or 0.0,
             'diff_qty': diff,
             'location_name': quant.location_id.display_name or '-',
-            'uom': quant.product_uom_id.name or '',
+            'uom': quant.uom_id.name or '',
             'alert': abs(diff) >= LOSS_ALERT_THRESHOLD,
         }
 

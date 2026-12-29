@@ -77,27 +77,6 @@ class MaintenanceRequest(models.Model):
         string='Spare Transfers Count',
         compute='_compute_spare_picking_count',
     )
-    # Odoo 19 compatibility: maintenance.request has no native 'state' field in
-    # Odoo 19 (it uses stage_id + stage_id.done + archive). Expose a computed
-    # status so code written against the Odoo 20 API keeps working: 'done' when
-    # the request reached a done stage, 'cancelled' when archived, and
-    # 'in_progress' otherwise.
-    state = fields.Selection(
-        [('in_progress', 'In Progress'), ('done', 'Done'), ('cancelled', 'Cancelled')],
-        string='Status',
-        compute='_compute_state',
-    )
-
-    @api.depends('archive', 'stage_id.done')
-    def _compute_state(self):
-        for req in self:
-            if req.archive:
-                req.state = 'cancelled'
-            elif req.stage_id.done:
-                req.state = 'done'
-            else:
-                req.state = 'in_progress'
-
     @api.depends('pm_item_ids', 'pm_item_ids.qualified')
     def _compute_pm_items_all_qualified(self):
         for req in self:
@@ -126,8 +105,7 @@ class MaintenanceRequest(models.Model):
         requests = super().create(vals_list)
         now = fields.Datetime.now()
         for req in requests:
-            # Odoo 19: closed requests are either archived or in a done stage.
-            if req.done or req.archive or not req.equipment_id:
+            if req.state in ('done', 'cancelled') or not req.equipment_id:
                 continue
             if req.maintenance_type == 'corrective':
                 if req.equipment_id.eam_state not in ('scrapped', 'cal_expired'):
@@ -147,29 +125,24 @@ class MaintenanceRequest(models.Model):
         return requests
 
     def write(self, vals):
-        # Moving a request into a done stage requires every mandatory PM item
+        # Completing a request (state 'done') requires every mandatory PM item
         # to be ticked qualified first.
-        if vals.get('stage_id'):
-            stage = self.env['maintenance.stage'].browse(vals['stage_id'])
-            if stage.done:
-                for req in self:
-                    for line in req.pm_item_ids:
-                        if line.is_mandatory and not line.qualified:
-                            raise UserError(_(
-                                'Mandatory PM item "%(item)s" on %(req)s is not qualified yet.',
-                                item=line.name,
-                                req=req.name,
-                            ))
+        if vals.get('state') == 'done':
+            for req in self:
+                for line in req.pm_item_ids:
+                    if line.is_mandatory and not line.qualified:
+                        raise UserError(_(
+                            'Mandatory PM item "%(item)s" on %(req)s is not qualified yet.',
+                            item=line.name,
+                            req=req.name,
+                        ))
         res = super().write(vals)
-        # Odoo 19 expresses request closure through stage/archive instead of a
-        # 'state' field: writing archive=True cancels the request, while moving
-        # it to a done stage (stage_id.done) completes it.
-        if 'archive' in vals:
-            self.filtered('archive')._handle_maintenance_closed(is_done=False)
-        if 'stage_id' in vals:
-            self.filtered(lambda req: req.stage_id.done and not req.archive)._handle_maintenance_closed(
-                is_done=True
-            )
+        # Since 20.0 request closure is the native 'state' field: 'cancelled'
+        # cancels the request, 'done' completes it.
+        if vals.get('state') == 'cancelled':
+            self._handle_maintenance_closed(is_done=False)
+        elif vals.get('state') == 'done':
+            self._handle_maintenance_closed(is_done=True)
         return res
 
     def _handle_maintenance_closed(self, is_done=True):
@@ -187,7 +160,7 @@ class MaintenanceRequest(models.Model):
             eq = req.equipment_id
             if eq and eq.eam_state in ('repair', 'pm'):
                 other_open = eq.maintenance_ids.filtered(
-                    lambda r: r.id != req.id and not r.done and not r.archive
+                    lambda r: r.id != req.id and r.state not in ('done', 'cancelled')
                 )
                 if not other_open:
                     eq.eam_state = 'idle'
@@ -201,24 +174,23 @@ class MaintenanceRequest(models.Model):
     def action_complete_maintenance(self, end_time=False):
         """Complete maintenance request, close linked OEE downtime log, and update PM/equipment state."""
         now = end_time or fields.Datetime.now()
-        done_stage = self.env['maintenance.stage'].search([('done', '=', True)], limit=1)
+        # 19 moved the request to the first done stage ("Repaired"); 20.0
+        # completes through state='done' and stages no longer carry a done
+        # flag, so keep the kanban column in step with the standard
+        # "Repaired" stage when it exists and applies to the team.
+        repaired_stage = self.env.ref('maintenance.stage_3', raise_if_not_found=False)
         for req in self:
-            if req.done or req.archive:
+            if req.state in ('done', 'cancelled'):
                 continue
-            if done_stage:
-                # Moving to a done stage completes the request; the write() hook
-                # above closes the downtime log and rolls PM plans forward.
-                req.write({
-                    'repair_end_time': now,
-                    'stage_id': done_stage.id,
-                })
-            else:
-                # Defensive fallback when no done stage is configured.
-                req.write({
-                    'repair_end_time': now,
-                    'close_date': fields.Date.context_today(req),
-                })
-                req._handle_maintenance_closed(is_done=True)
+            vals = {'repair_end_time': now, 'state': 'done'}
+            if repaired_stage and (
+                not repaired_stage.maintenance_team_ids
+                or req.maintenance_team_id in repaired_stage.maintenance_team_ids
+            ):
+                vals['stage_id'] = repaired_stage.id
+            # The write() hook above closes the downtime log and rolls PM
+            # plans forward.
+            req.write(vals)
 
     def action_issue_spare_parts(self):
         """Create and validate a stock transfer to issue unissued spare part lines."""

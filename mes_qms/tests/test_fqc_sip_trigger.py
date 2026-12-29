@@ -1,6 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from odoo import Command
+from odoo import Command, fields
 from odoo.tests import TransactionCase, tagged
 
 
@@ -60,6 +60,8 @@ class TestFqcSipTrigger(TransactionCase):
         })
         route.action_activate()
         mo = self.env['mrp.production'].create({
+            # MO confirmation requires a planned start (mes_core)
+            'date_start': fields.Datetime.now(),
             'product_id': self.fg_product.id,
             'product_qty': 10.0,
             'mes_route_id': route.id,

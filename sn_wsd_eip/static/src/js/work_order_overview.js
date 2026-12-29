@@ -4,7 +4,7 @@ import { NotificationPlugin } from "@web/core/notifications/notification_plugin"
 import { registry } from "@web/core/registry";
 import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
-import { useChildSubEnv } from "@web/owl2/utils";
+import { useSubEnv } from "@web/owl2/utils";
 import { ActionManagerPlugin, standardActionServiceProps } from "@web/webclient/actions/action_plugin";
 import { Component, onWillStart, proxy, usePlugin } from "@odoo/owl";
 import { useBus } from "@web/core/utils/hooks";
@@ -46,7 +46,7 @@ export class OverviewSearchArea extends Component {
         this.orm = useService("orm");
         this.searchModel = new SearchModel(this.env, this.env.services);
         // SearchBar reads the model from the child environment
-        useChildSubEnv({ searchModel: this.searchModel });
+        useSubEnv({ searchModel: this.searchModel });
         this.state = proxy({ ready: false });
         useBus(this.searchModel, "update", () =>
             this.props.onSearch(this.searchModel.domain || []));

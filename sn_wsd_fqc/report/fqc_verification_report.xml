@@ -27,7 +27,6 @@
         <field name="model">qms.inspection</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">sn_wsd_fqc.report_fqc_verification</field>
-        <field name="report_file">sn_wsd_fqc.report_fqc_verification</field>
         <field name="paperformat_id" ref="paperformat_fqc_verification"/>
         <field name="print_report_name">'FQC Verification Record - %s' % (object.code)</field>
         <field name="binding_model_id" ref="mes_qms.model_qms_inspection"/>

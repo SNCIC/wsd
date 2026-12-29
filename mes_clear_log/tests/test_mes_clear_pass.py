@@ -93,6 +93,8 @@ class TestMesClearPass(TransactionCase):
             'product_id': self.pcba_product.id,
             'product_qty': qty,
             'mes_route_id': self.route.id,
+            # MO confirmation requires a planned start (mes_core)
+            'date_start': fields.Datetime.now(),
         })
         mo.action_confirm()
         return mo
@@ -225,8 +227,11 @@ class TestMesClearPass(TransactionCase):
         result = unit1.action_clear_pass_records()
         self.assertEqual(result['cleared'], [unit1.sn])
         self.assertTrue(self._node_is_locked(node_smt))
+        # Since mes_core 370e4c98 an execution-locked node keeps only its
+        # operation identity (template/code/name/type) locked; configuration
+        # such as inline_retest_limit stays editable.
         with self.assertRaises(UserError):
-            node_smt.write({'inline_retest_limit': 15})
+            node_smt.write({'code': 'SMT-X'})
 
         # after the second unit is cleared too, the node finally unlocks
         unit2.action_clear_pass_records()

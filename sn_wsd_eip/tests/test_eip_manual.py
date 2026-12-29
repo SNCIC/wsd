@@ -209,10 +209,9 @@ class TestEipManual(TransactionCase):
             'material_batch': 'PC20251126',
         })
         self.assertEqual(report.family, 'meter')
-        import base64
         att = self.env['ir.attachment'].create({
             'name': 'JC20251126-report.pdf',
-            'datas': base64.b64encode(b'%PDF-report'),
+            'raw': b'%PDF-report',
             'type': 'binary',
         })
         report.write({'attachment_ids': [(4, att.id)]})
