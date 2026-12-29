@@ -4,19 +4,19 @@ import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_d
 import { NotificationPlugin } from "@web/core/notifications/notification_plugin";
 import { registry } from "@web/core/registry";
 import { useBus, useService } from "@web/core/utils/hooks";
-import { Component, markup, onWillStart, proxy, usePlugin } from "@odoo/owl";
+import { Component, markup, onWillStart, proxy, usePlugin, useProps } from "@odoo/owl";
 import { ManualBarcodeScanner } from "@barcodes/components/manual_barcode";
-import { ActionManagerPlugin, standardActionServiceProps } from "@web/webclient/actions/action_plugin";
+import { ActionPlugin, standardActionServiceProps } from "@web/webclient/actions/action_plugin";
 import { url } from "@web/core/utils/urls";
 
 export class MainMenu extends Component {
-    static props = { ...standardActionServiceProps };
     static components = {};
     static template = "sn_wsd_barcode.MainMenu";
+    props = useProps(standardActionServiceProps);
 
     setup() {
         const displayDemoMessage = this.props.action.params.message_demo_barcodes;
-        this.actionService = usePlugin(ActionManagerPlugin);
+        this.actionService = usePlugin(ActionPlugin);
         this.dialogService = useService("dialog");
         this.pwaService = useService("pwa");
         this.notificationService = usePlugin(NotificationPlugin);

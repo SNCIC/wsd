@@ -1,4 +1,3 @@
-import base64
 import io
 import logging
 from collections import OrderedDict
@@ -96,7 +95,7 @@ class IrActionsReport(models.Model):
             values = streams[inspection.id]
             if inspection.sn_iqc_agency_certificate:
                 original = values['stream']
-                certificate_data = base64.b64decode(inspection.sn_iqc_agency_certificate)
+                certificate_data = inspection.sn_iqc_agency_certificate.content
                 try:
                     certificate_data = _fit_pages_to_a4(certificate_data)
                 except Exception:  # noqa: BLE001 - an unreadable page still prints as it is

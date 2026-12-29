@@ -3,7 +3,6 @@ import { BackorderDialog } from "../components/backorder_dialog";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { ExtraProductDialog } from "../components/extra_product_dialog";
 import { UIPlugin } from "@web/core/ui/ui_plugin";
-import { Deferred } from "@web/core/utils/concurrency";
 import { _t } from "@web/core/l10n/translation";
 import { user } from "@web/core/user";
 import { markup, proxy, usePlugin } from "@odoo/owl";
@@ -753,6 +752,15 @@ export default class BarcodePickingModel extends BarcodeModel {
     get scrapContext() {
         const context = this._getNewLineDefaultContext();
         delete context.force_fullfil_quantity;
+        // 20.0: the scrap is a stock.move flagged is_scrap. The move line
+        // defaults do not apply to it: the scrap location is computed from
+        // the company and the scrapped quantity starts at one.
+        delete context.default_location_dest_id;
+        delete context.default_qty_done;
+        context.default_is_scrap = true;
+        context.default_quantity = 1;
+        context.default_origin = this.record.name;
+        context.default_state = "draft";
         const moves = this.record.move_ids.map((id) => this.cache.getRecord("stock.move", id));
         context["product_ids"] = moves.map((move) => move.product_id);
         return context;
@@ -1488,7 +1496,7 @@ export default class BarcodePickingModel extends BarcodeModel {
             picking_id: line.picking_id,
             picked: true,
             product_id: line.product_id,
-            product_uom_id: line.product_uom_id,
+            uom_id: line.uom_id,
             quantity: line.qty_done,
             result_package_id: line.result_package_id,
             state: "assigned",
@@ -1513,7 +1521,7 @@ export default class BarcodePickingModel extends BarcodeModel {
         const previousVirtualId = prevLine && prevLine.virtual_id;
         smlData.virtual_id = smlData.dummy_id || previousVirtualId || this._uniqueVirtualId;
         smlData.product_id = this.cache.getRecord("product.product", smlData.product_id);
-        smlData.product_uom_id = this.cache.getRecord("uom.uom", smlData.product_uom_id);
+        smlData.uom_id = this.cache.getRecord("uom.uom", smlData.uom_id);
         smlData.packaging_uom_id =
             smlData.packaging_uom_id && this.cache.getRecord("uom.uom", smlData.packaging_uom_id);
         smlData.location_id = this.cache.getRecord("stock.location", smlData.location_id);
@@ -1541,11 +1549,11 @@ export default class BarcodePickingModel extends BarcodeModel {
                     // The reservation likely changed.
                     smlData.reserved_uom_qty = smlData.quantity;
                 } else {
-                    if (smlData.product_uom_id.id !== prevLine.product_uom_id.id) {
+                    if (smlData.uom_id.id !== prevLine.uom_id.id) {
                         // Compatible but not the same UoM => Need a conversion.
                         const baseQty =
-                            (prevLine.reserved_uom_qty * prevLine.product_uom_id.factor) /
-                            smlData.product_uom_id.factor;
+                            (prevLine.reserved_uom_qty * prevLine.uom_id.factor) /
+                            smlData.uom_id.factor;
                         smlData.reserved_uom_qty = this._parseFloat(baseQty);
                     } else {
                         // The reservation of this line is already known.
@@ -1788,12 +1796,12 @@ export default class BarcodePickingModel extends BarcodeModel {
     _groupSublines() {
         const groupedLine = super._groupSublines(...arguments);
         let [sumQtyDemand, sumQtyDone] = [0, 0];
-        const groupedFactor = groupedLine.product_uom_id.factor;
+        const groupedFactor = groupedLine.uom_id.factor;
         for (const subline of groupedLine.lines) {
             sumQtyDemand +=
-                (this.getQtyDemand(subline) * subline.product_uom_id.factor) / groupedFactor;
+                (this.getQtyDemand(subline) * subline.uom_id.factor) / groupedFactor;
             sumQtyDone +=
-                (this.getQtyDone(subline) * subline.product_uom_id.factor) / groupedFactor;
+                (this.getQtyDone(subline) * subline.uom_id.factor) / groupedFactor;
         }
         groupedLine.reserved_uom_qty = this._parseFloat(sumQtyDemand);
         groupedLine.qty_done = this._parseFloat(sumQtyDone);
@@ -2228,7 +2236,7 @@ export default class BarcodePickingModel extends BarcodeModel {
             barcodeData.error = _t("This package is already scanned.");
             return;
         } else if (alreadyExisting) {
-            const userConfirmation = new Deferred();
+            const userConfirmation = Promise.withResolvers();
             this.dialogService.add(ConfirmationDialog, {
                 body: _t(
                     "You have already scanned %s items of this package. Do you want to scan the whole package?",
@@ -2239,7 +2247,7 @@ export default class BarcodePickingModel extends BarcodeModel {
                 confirm: () => userConfirmation.resolve(true),
                 close: () => userConfirmation.resolve(false),
             });
-            if (!(await userConfirmation)) {
+            if (!(await userConfirmation.promise)) {
                 barcodeData.stopped = true;
                 return;
             }
@@ -2247,7 +2255,7 @@ export default class BarcodePickingModel extends BarcodeModel {
 
         // For each quants, creates or increments a barcode line.
         for (const quant of quants) {
-            const quantUoM = this.cache.getRecord("uom.uom", quant.product_uom_id);
+            const quantUoM = this.cache.getRecord("uom.uom", quant.uom_id);
             const product = this.cache.getRecord("product.product", quant.product_id);
             const quantPackage = this.cache.getRecord("stock.package", quant.package_id);
             const searchLineParams = Object.assign({}, barcodeData, { product, quantPackage });
@@ -2257,7 +2265,7 @@ export default class BarcodePickingModel extends BarcodeModel {
                 const currentLine = this._findLine(searchLineParams);
                 if (currentLine) {
                     // Updates an existing line.
-                    const uomFactor = quantUoM.factor / currentLine.product_uom_id.factor;
+                    const uomFactor = quantUoM.factor / currentLine.uom_id.factor;
                     const lineQtyDiff = currentLine.reserved_uom_qty - currentLine.qty_done;
                     const qtyNeeded = Math.max(lineQtyDiff, 0) / uomFactor;
                     qty_used = qtyNeeded ? Math.min(qtyNeeded, remaining_qty) : remaining_qty;

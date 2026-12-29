@@ -39,7 +39,6 @@
         <field name="model">qms.inspection</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">sn_wsd_iqc.report_sn_iqc_record</field>
-        <field name="report_file">sn_wsd_iqc.report_sn_iqc_record</field>
         <field name="paperformat_id" ref="paperformat_sn_iqc_record"/>
         <field name="print_report_name">'Incoming Inspection Record - %s' % (object.code)</field>
         <field name="binding_model_id" ref="mes_qms.model_qms_inspection"/>
@@ -53,7 +52,6 @@
         <field name="model">qms.inspection</field>
         <field name="report_type">qweb-html</field>
         <field name="report_name">sn_wsd_iqc.report_sn_iqc_record</field>
-        <field name="report_file">sn_wsd_iqc.report_sn_iqc_record</field>
         <field name="paperformat_id" ref="paperformat_sn_iqc_record"/>
         <field name="print_report_name">'Incoming Inspection Record - %s' % (object.code)</field>
     </record>
@@ -63,7 +61,6 @@
         <field name="model">stock.picking</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">sn_wsd_iqc.report_sn_iqc_inspection_request</field>
-        <field name="report_file">sn_wsd_iqc.report_sn_iqc_inspection_request</field>
         <field name="paperformat_id" ref="paperformat_sn_iqc_request"/>
         <field name="print_report_name">'Incoming Inspection Request - %s' % (object.name)</field>
         <field name="binding_model_id" ref="model_stock_picking"/>

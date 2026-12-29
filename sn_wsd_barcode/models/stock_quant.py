@@ -130,7 +130,7 @@ class StockQuant(models.Model):
                 "uom.uom": uoms.read(uoms._get_fields_sn_wsd_barcode(), load=False),
             },
             "nomenclature_id": [self.env.company.nomenclature_id.id],
-            "show_quantity_count": self.env['ir.config_parameter'].sudo().get_param('stock.show_expected_quantity_count', default='False') == 'True',
+            "show_quantity_count": self.env['ir.config_parameter'].sudo().get_bool('stock.show_expected_quantity_count'),
             "user_id": self.env.user.id,
         }
         return data
@@ -143,7 +143,7 @@ class StockQuant(models.Model):
             'inventory_quantity',
             'inventory_quantity_set',
             'quantity',
-            'product_uom_id',
+            'uom_id',
             'lot_id',
             'package_id',
             'owner_id',

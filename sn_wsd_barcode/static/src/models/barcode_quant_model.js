@@ -436,7 +436,7 @@ export default class BarcodeQuantModel extends BarcodeModel {
         args.owner && (params.owner_id = args.owner);
         args.package && (params.package_id = args.package);
         args.product && (params.product_id = args.product);
-        args.product && args.product.uom_id && (params.product_uom_id = args.product.uom_id);
+        args.product && args.product.uom_id && (params.uom_id = args.product.uom_id);
         args.packaging && (params.packaging = args.packaging);
         return params;
     }
@@ -683,7 +683,7 @@ export default class BarcodeQuantModel extends BarcodeModel {
         }
         if (args.inventory_quantity) {
             if (args.uom) {
-                const lineUOM = line.product_uom_id;
+                const lineUOM = line.uom_id;
                 if (args.uom.factor !== lineUOM.factor) {
                     // Convert the scanned qty into the product UoM.
                     const factor = args.uom.factor / lineUOM.factor;
@@ -746,7 +746,7 @@ export default class BarcodeQuantModel extends BarcodeModel {
             quant.dummy_id = quant.dummy_id && Number(quant.dummy_id);
             quant.virtual_id = quant.dummy_id || previousVirtualId || this._uniqueVirtualId;
             quant.product_id = this.cache.getRecord("product.product", quant.product_id);
-            quant.product_uom_id = this.cache.getRecord("uom.uom", quant.product_uom_id);
+            quant.uom_id = this.cache.getRecord("uom.uom", quant.uom_id);
             quant.location_id = this.cache.getRecord("stock.location", quant.location_id);
             quant.lot_id = quant.lot_id && this.cache.getRecord("stock.lot", quant.lot_id);
             quant.package_id =

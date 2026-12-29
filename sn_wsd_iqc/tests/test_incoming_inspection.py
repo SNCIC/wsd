@@ -57,7 +57,7 @@ class TestIncomingInspection(TransactionCase):
                 fields.Command.create({
                     'product_id': cls.product.id,
                     'product_uom_qty': 20.0,
-                    'product_uom': cls.product.uom_id.id,
+                    'uom_id': cls.product.uom_id.id,
                     'location_id': cls.warehouse.wh_input_stock_loc_id.id,
                     'location_dest_id': cls.warehouse.wh_qc_stock_loc_id.id,
                 }),

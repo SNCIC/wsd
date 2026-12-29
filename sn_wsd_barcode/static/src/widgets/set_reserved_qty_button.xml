@@ -8,7 +8,7 @@
             <t t-if="this.props.record.data[this.props.name]">
                 / <span name="product_uom_qty" class="ms-1" t-out="this.props.record.data[this.props.name]"/>
             </t>
-            <span t-if="this.displayUOM" name="product_uom_id" class="text-capitalize ms-1" t-out="this.uom.name"/>
+            <span t-if="this.displayUOM" name="uom_id" class="text-capitalize ms-1" t-out="this.uom.name"/>
         </button>
     </t>
 

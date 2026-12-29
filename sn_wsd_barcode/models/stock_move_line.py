@@ -9,6 +9,9 @@ class StockMoveLine(models.Model):
     _inherit = 'stock.move.line'
 
     product_barcode = fields.Char(related='product_id.barcode')
+    # 20.0 dropped the native stock.move.line.product_category_name; the
+    # barcode client still sorts its lines by the category complete name.
+    product_category_name = fields.Char(related='product_id.categ_id.complete_name', string='Product Category')
     formatted_product_barcode = fields.Char(compute="_compute_product_barcode")
     location_processed = fields.Boolean()
     dummy_id = fields.Char(compute='_compute_dummy_id', inverse='_inverse_dummy_id')
@@ -127,7 +130,7 @@ class StockMoveLine(models.Model):
             'qty_done',
             'quantity',
             'display_name',
-            'product_uom_id',
+            'uom_id',
             'product_barcode',
             'owner_id',
             'lot_id',

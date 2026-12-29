@@ -1,15 +1,15 @@
 import { Dialog } from "@web/core/dialog/dialog";
-import { Component } from "@odoo/owl";
+import { Component, t, useProps } from "@odoo/owl";
 
 export class BackorderDialog extends Component {
     static components = { Dialog };
-    static props = {
-        displayUoM: Boolean,
-        uncompletedLines: Array,
-        onApply: Function,
-        close: Function,
-    };
     static template = "sn_wsd_barcode.BackorderDialog";
+    props = useProps({
+        displayUoM: t.boolean(),
+        uncompletedLines: t.array(),
+        onApply: t.function(),
+        close: t.function(),
+    });
 
     async _onApply() {
         await this.props.onApply();

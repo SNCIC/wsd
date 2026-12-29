@@ -1,5 +1,5 @@
 import { _t } from "@web/core/l10n/translation";
-import { Chatter } from "@mail/chatter/web_portal/chatter";
+import { Chatter } from "@mail/chatter/web_portal_project/chatter";
 import { COMMANDS } from "@barcodes/barcode_handlers";
 import BarcodePickingModel from "@sn_wsd_barcode/models/barcode_picking_model";
 import BarcodeQuantModel from "@sn_wsd_barcode/models/barcode_quant_model";
@@ -12,14 +12,14 @@ import { registry } from "@web/core/registry";
 import { useService, useBus } from "@web/core/utils/hooks";
 import { Mutex } from "@web/core/utils/concurrency";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
-import { useSubEnv } from "@web/owl2/utils";
+import { render, useSubEnv } from "@web/owl2/utils";
 import { View } from "@web/views/view";
 import {
     BarcodeVideoScanner,
     isBarcodeScannerSupported,
 } from "@web/core/barcode/barcode_video_scanner";
 import { url } from "@web/core/utils/urls";
-import { utils as uiUtils } from "@web/core/ui/ui_service";
+import { utils as uiUtils } from "@web/core/ui/ui_utils";
 import {
     Component,
     EventBus,
@@ -27,11 +27,13 @@ import {
     onWillStart,
     onWillUnmount,
     proxy,
+    t,
     usePlugin,
+    useProps,
 } from "@odoo/owl";
 import { standardWidgetProps } from "@web/views/widgets/standard_widget_props";
-import { ActionManagerPlugin, standardActionServiceProps } from "@web/webclient/actions/action_plugin";
-import { BarcodeInput } from "@barcodes/components/manual_barcode";
+import { ActionPlugin, standardActionServiceProps } from "@web/webclient/actions/action_plugin";
+import { BarcodeInput } from "@barcodes/components/barcode_input";
 import { CountScreenRFID } from "./count_screen_rfid";
 
 // Lets `barcodeGenericHandlers` knows those commands exist so it doesn't warn when scanned.
@@ -42,7 +44,7 @@ const bus = new EventBus();
 
 class StockBarcodeUnlinkButton extends Component {
     static template = "sn_wsd_barcode.UnlinkButton";
-    static props = { ...standardWidgetProps };
+    props = useProps(standardWidgetProps);
     setup() {
         this.orm = useService("orm");
     }
@@ -60,11 +62,11 @@ registry.category("view_widgets").add("sn_wsd_barcode_unlink_button", {
  * TODO: sn_wsd_barcode should not depend on base_import.
  */
 export class ImportBlockUI extends Component {
-    static props = {
-        message: { type: String, optional: true },
-        blockComponent: { type: Object, optional: true },
-    };
     static template = "sn_wsd_barcode.BlockUI";
+    props = useProps({
+        message: t.string().optional(),
+        blockComponent: t.object().optional(),
+    });
 }
 
 /**
@@ -74,7 +76,6 @@ export class ImportBlockUI extends Component {
  */
 
 class MainComponent extends Component {
-    static props = { ...standardActionServiceProps };
     static template = "sn_wsd_barcode.MainComponent";
     static components = {
         BarcodeInput,
@@ -87,6 +88,7 @@ class MainComponent extends Component {
         PackageLineComponent,
         View,
     };
+    props = useProps(standardActionServiceProps);
 
     //--------------------------------------------------------------------------
     // Lifecycle
@@ -96,7 +98,7 @@ class MainComponent extends Component {
         this.orm = useService("orm");
         this.notification = usePlugin(NotificationPlugin);
         this.dialog = useService("dialog");
-        this.action = usePlugin(ActionManagerPlugin);
+        this.action = usePlugin(ActionPlugin);
         this.actionMutex = new Mutex();
         this.resModel = this.props.action.res_model;
         this.resId = this.props.action.context.active_id || false;
@@ -201,7 +203,7 @@ class MainComponent extends Component {
 
     unblockUI() {
         this.state.uiBlocked = false;
-        this.render(true);
+        render(this, true);
     }
 
     playSound(ev) {
@@ -254,7 +256,7 @@ class MainComponent extends Component {
         this.env.model.addEventListener("refresh", (ev) => this._onRefreshState(ev.detail));
         this.env.model.addEventListener("update", () => {
             if (!this.state.uiBlocked) {
-                this.render(true);
+                render(this, true);
             }
         });
         this.env.model.addEventListener("history-back", () => this._exit());
@@ -398,7 +400,7 @@ class MainComponent extends Component {
             }
         } else {
             const message = _t("Please, Scan again!");
-            this.env.services.notification.add(message, { type: "warning" });
+            this.notification.add(message, { type: "warning" });
         }
     }
 
@@ -622,7 +624,8 @@ class MainComponent extends Component {
     get scrapViewProps() {
         const context = this.env.model.scrapContext;
         return {
-            resModel: "stock.scrap",
+            // 20.0: a scrap is a stock.move flagged is_scrap.
+            resModel: "stock.move",
             context: context,
             viewId: this.env.model.scrapViewId,
             display: { controlPanel: false },
@@ -653,7 +656,7 @@ class MainComponent extends Component {
             const result = await rpc(route, params);
             await this.env.model.refreshCache(result.data.records);
             await this.toggleBarcodeLines(lineId);
-            this.render();
+            render(this);
         });
     }
 
@@ -664,7 +667,7 @@ class MainComponent extends Component {
      */
     _onWarning(ev) {
         const { title, message } = ev.detail;
-        this.env.services.dialog.add(ConfirmationDialog, { title, body: message });
+        this.dialog.add(ConfirmationDialog, { title, body: message });
     }
 }
 

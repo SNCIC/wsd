@@ -548,7 +548,7 @@ export default class BarcodeModel extends EventBus {
         }
         if (!line.product_id && args.product_id) {
             line.product_id = args.product_id;
-            line.product_uom_id = this.cache.getRecord(
+            line.uom_id = this.cache.getRecord(
                 "uom.uom",
                 args.uom?.id || args.product_id.uom_id
             );
@@ -1530,7 +1530,7 @@ export default class BarcodeModel extends EventBus {
             barcodeData.uom ? barcodeData.uom.id : barcodeData.product?.uom_id
         );
         const expressedInPackagingUom =
-            currentLine && barcodeDataUom && barcodeDataUom.id !== currentLine.product_uom_id.id;
+            currentLine && barcodeDataUom && barcodeDataUom.id !== currentLine.uom_id.id;
         if (expressedInPackagingUom) {
             const lotName = barcodeData.lotName || barcodeData.lot?.name;
             if (
@@ -1541,8 +1541,8 @@ export default class BarcodeModel extends EventBus {
             } else {
                 barcodeData.quantity =
                     (barcodeData.quantity * barcodeDataUom.factor) /
-                    currentLine.product_uom_id.factor;
-                barcodeData.uom = currentLine.product_uom_id;
+                    currentLine.uom_id.factor;
+                barcodeData.uom = currentLine.uom_id;
             }
         }
         const expressedInDifferentUom =
@@ -1845,9 +1845,9 @@ export default class BarcodeModel extends EventBus {
             }
             if (
                 line.packaging_uom_id &&
-                line.packaging_uom_id.id !== line.product_uom_id.id &&
+                line.packaging_uom_id.id !== line.uom_id.id &&
                 line.packaging_uom_id.id !== uomId &&
-                line.product_uom_id.id !== uomId
+                line.uom_id.id !== uomId
             ) {
                 // If the packaging UoM is different from the UoM of the move we should
                 // only find the line if the barcode Uom is either of these
@@ -1894,7 +1894,7 @@ export default class BarcodeModel extends EventBus {
                         (line.product_id.tracking === "none" ||
                             !dataLotName ||
                             dataLotName === lineLotName) &&
-                        ((line.product_uom_id.id === uomId && !line.packaging_uom_id) ||
+                        ((line.uom_id.id === uomId && !line.packaging_uom_id) ||
                             line.packaging_uom_id.id === uomId)
                     ) {
                         // In case of tracked product, stop searching only if no
@@ -1946,7 +1946,7 @@ export default class BarcodeModel extends EventBus {
             } else if (this._lineIsNotComplete(line)) {
                 // If previous line is completed and current one is not, prioritize the current one.
                 foundLine = line;
-            } else if (foundLine.product_uom_id.id !== uomId && line.product_uom_id.id === uomId) {
+            } else if (foundLine.uom_id.id !== uomId && line.uom_id.id === uomId) {
                 // If previous line does not have the perfect uom and the current does, prioritize the current one.
                 foundLine = line;
             } else if (

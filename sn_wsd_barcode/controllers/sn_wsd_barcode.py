@@ -106,14 +106,14 @@ class StockBarcodeController(http.Controller):
         data = target_record._get_sn_wsd_barcode_data()
         data['records'].update(self._get_barcode_nomenclature())
         data['precision'] = request.env['decimal.precision'].precision_get('Product Unit')
-        mute_sound = request.env['ir.config_parameter'].sudo().get_param('sn_wsd_barcode.mute_sound_notifications')
+        params = request.env['ir.config_parameter'].sudo()
         data['config'] = data.get('config', {})
-        data['config']['play_sound'] = bool(not mute_sound or mute_sound == "False")
-        data['config']['barcode_separator_regex'] = request.env['ir.config_parameter'].sudo().get_param('sn_wsd_barcode.barcode_separator_regex', '.^')
-        data['config']['barcode_rfid_batch_time'] = int(request.env['ir.config_parameter'].sudo().get_param('sn_wsd_barcode.barcode_rfid_batch_time', 1000))
-        delay_between_scan = request.env['ir.config_parameter'].sudo().get_param('sn_wsd_barcode.delay_between_scan')
-        if delay_between_scan and delay_between_scan.isnumeric():
-            data['config']['delay_between_scan'] = int(delay_between_scan)
+        data['config']['play_sound'] = not params.get_bool('sn_wsd_barcode.mute_sound_notifications')
+        data['config']['barcode_separator_regex'] = params.get_str('sn_wsd_barcode.barcode_separator_regex', '.^')
+        data['config']['barcode_rfid_batch_time'] = params.get_int('sn_wsd_barcode.barcode_rfid_batch_time', 1000)
+        delay_between_scan = params.get_int('sn_wsd_barcode.delay_between_scan', -1)
+        if delay_between_scan >= 0:
+            data['config']['delay_between_scan'] = delay_between_scan
         return {
             'data': data,
             'groups': self._get_groups_data(),
@@ -137,8 +137,7 @@ class StockBarcodeController(http.Controller):
             ("inventory_date", "<=", fields.Date.context_today(user)),
             ("inventory_quantity_set", "=", False),
         ])
-        mute_sound = request.env['ir.config_parameter'].sudo().get_param('sn_wsd_barcode.mute_sound_notifications')
-        play_sound = bool(not mute_sound or mute_sound == "False")
+        play_sound = not request.env['ir.config_parameter'].sudo().get_bool('sn_wsd_barcode.mute_sound_notifications')
         return {
             'groups': groups,
             'play_sound': play_sound,
@@ -430,17 +429,25 @@ class StockBarcodeController(http.Controller):
 
         if 'operation_types' in barcode_type:
             # get picking types barcodes
+            # 20.0: the operation type / location label reports are gone; the
+            # labels are printed through the generic product label sheet.
             picking_type_ids = request.env['stock.picking.type'].search(domain)
+            label_layout = request.env['stock.picking.type.label.layout']
             for picking_type_batch in split_every(112, picking_type_ids.ids):
-                picking_types_pdf, _content_type = request.env['ir.actions.report']._render_qweb_pdf('stock.action_report_picking_type_label', picking_type_batch)
+                data = label_layout._prepare_report_data_for_picking_types(picking_type_batch, '4x7')
+                picking_types_pdf, _content_type = request.env['ir.actions.report']._render_qweb_pdf(
+                    'product.action_report_product_label_pdf', data=data)
                 if picking_types_pdf:
                     barcode_pdfs.append(picking_types_pdf)
 
         # get locations barcodes
         if barcode_type == 'locations' and request.env.user.has_group('stock.group_stock_multi_locations'):
             locations_ids = request.env['stock.location'].search(domain)
+            label_layout = request.env['stock.location.label.layout']
             for location_ids_batch in split_every(112, locations_ids.ids):
-                locations_pdf, _content_type = request.env['ir.actions.report']._render_qweb_pdf('stock.action_report_location_barcode', location_ids_batch)
+                data = label_layout._prepare_report_data_for_locations(location_ids_batch, '4x7')
+                locations_pdf, _content_type = request.env['ir.actions.report']._render_qweb_pdf(
+                    'product.action_report_product_label_pdf', data=data)
                 if locations_pdf:
                     barcode_pdfs.append(locations_pdf)
         return barcode_pdfs

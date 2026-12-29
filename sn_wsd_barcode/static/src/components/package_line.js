@@ -1,8 +1,12 @@
-import LineComponent from "./line";
+import { t, useProps } from "@odoo/owl";
+import LineComponent, { lineComponentProps } from "./line";
 
 export default class PackageLineComponent extends LineComponent {
-    static props = ["displayUOM", "line", "openPackage"];
     static template = "sn_wsd_barcode.PackageLineComponent";
+    props = useProps({
+        ...lineComponentProps,
+        openPackage: t.function(),
+    });
 
     get isComplete() {
         return this.qtyDemand ? this.qtyDone == this.qtyDemand : this.qtyDone > 0;

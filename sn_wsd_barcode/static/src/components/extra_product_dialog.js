@@ -1,23 +1,25 @@
-import { onWillStart } from "@odoo/owl";
+import { onWillStart, t, useProps } from "@odoo/owl";
 import { CheckBox } from "@web/core/checkbox/checkbox";
-import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
+import {
+    ConfirmationDialog,
+    confirmationDialogProps,
+} from "@web/core/confirmation_dialog/confirmation_dialog";
 import { _t } from "@web/core/l10n/translation";
 import { user } from "@web/core/user";
 
 export class ExtraProductDialog extends ConfirmationDialog {
     static template = "sn_wsd_barcode.ExtraProductDialog";
     static components = { ...ConfirmationDialog.components, CheckBox };
-    static props = {
-        ...ConfirmationDialog.props,
-        products: Map,
-    };
-    static defaultProps = {
-        ...ConfirmationDialog.defaultProps,
-        body: _t(
-            "Following scanned products are not reserved for this transfer. Are you sure you want to add them?"
+    props = useProps({
+        ...confirmationDialogProps,
+        body: t.string().optional(
+            _t(
+                "Following scanned products are not reserved for this transfer. Are you sure you want to add them?"
+            )
         ),
-        title: _t("Add extra product?"),
-    };
+        title: t.any().optional(_t("Add extra product?")),
+        products: t.instanceOf(Map),
+    });
 
     setup() {
         super.setup();
