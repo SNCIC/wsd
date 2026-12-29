@@ -110,7 +110,7 @@ class TestMrpProductionRemovedComponents(TransactionCase):
         mo.write({'move_raw_ids': [fields.Command.create({
             'product_id': extra.id,
             'product_uom_qty': 1.0,
-            'product_uom': extra.uom_id.id,
+            'uom_id': extra.uom_id.id,
         })]})
         self._delete_component(mo, self.component_b)
 

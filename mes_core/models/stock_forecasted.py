@@ -89,7 +89,7 @@ class StockForecasted_Product_Product(models.AbstractModel):
         the stock implementation). A Query passed through by an upstream
         caller (``_get_forecast_availability_outgoing``) is returned as-is.
         """
-        from odoo.tools.query import Query
+        from odoo.models import Query
         if isinstance(wh_location_ids, Query):
             return wh_location_ids
         if not wh_location_ids or len(wh_location_ids) < 2:
