@@ -89,7 +89,7 @@ class MrpProduction(models.Model):
                     confirmed_good = sum(confirmed_terminal.mapped('qty_good'))
                     report_cap = max(
                         0.0,
-                        mo.product_uom_id.round(confirmed_good - mo.qty_produced),
+                        mo.uom_id.round(confirmed_good - mo.qty_produced),
                     )
                     qty = min(qty, report_cap)
                 if qty <= 0.0:

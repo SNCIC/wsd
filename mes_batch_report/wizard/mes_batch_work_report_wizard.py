@@ -35,6 +35,13 @@ def equal_split_quantities(total, count, rounding=1.0):
     return shares
 
 
+def _uom_step(env):
+    """Smallest quantity step of a unit of measure. Odoo 20 dropped
+    ``uom.uom.rounding``; in 19 it was computed as 10 ** -digits of the
+    'Product Unit' decimal precision, shared by every unit."""
+    return 10 ** -env['decimal.precision'].precision_get('Product Unit')
+
+
 def _trim_line_qty(line, cap):
     """Trim a report line total (good, then ng, then scrap) down to ``cap``.
 
@@ -595,7 +602,7 @@ class MesBatchWorkReportWizard(models.TransientModel):
                 continue
             hand_total = sum((rows - auto).mapped('qty'))
             left = (line.qty_good or 0.0) - hand_total
-            rounding = line.mo_id.product_uom_id.rounding or 1.0
+            rounding = _uom_step(self.env)
             for row, qty in zip(auto, equal_split_quantities(
                     max(left, 0.0), len(auto), rounding)):
                 row.qty = qty
@@ -617,7 +624,7 @@ class MesBatchWorkReportWizard(models.TransientModel):
             if line.qty_calc_mode == 'weight':
                 quantities = [line.qty_good or 0.0] * len(rows)
             else:
-                rounding = line.mo_id.product_uom_id.rounding or 1.0
+                rounding = _uom_step(self.env)
                 quantities = equal_split_quantities(
                     line.qty_good or 0.0, len(rows), rounding)
             for row, qty, weight in zip(rows, quantities, weights):
@@ -879,7 +886,7 @@ class MesBatchWorkReportWizard(models.TransientModel):
             'plan_qty': line.plan_qty,
             'reported_qty': line.reported_qty,
             'remaining_qty': line.remaining_qty,
-            'uom_rounding': line.mo_id.product_uom_id.rounding or 1.0,
+            'uom_rounding': _uom_step(self.env),
             'qty_good': line.qty_good,
             'qty_ng': line.qty_ng,
             'qty_scrap': line.qty_scrap,

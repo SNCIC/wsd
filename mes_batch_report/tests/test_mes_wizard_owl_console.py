@@ -23,6 +23,11 @@ class TestMesWizardOwlConsole(TransactionCase):
     def _setup_base_data(self):
         env = self.env
         warehouse = env['stock.warehouse'].search([], limit=1)
+        # The submit opens the Store Finished Product picking of a 3-step
+        # warehouse: set it explicitly (as the other suites of this module
+        # do) instead of relying on the database's warehouse configuration.
+        env.user.group_ids += env.ref('stock.group_adv_location')
+        warehouse.manufacture_steps = 'pbm_sam'
         component = env['product.product'].create({
             'name': 'Owl Component', 'type': 'consu', 'is_storable': True})
         product = env['product.product'].create({
