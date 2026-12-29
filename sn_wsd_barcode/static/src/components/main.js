@@ -30,8 +30,7 @@ import {
     usePlugin,
 } from "@odoo/owl";
 import { standardWidgetProps } from "@web/views/widgets/standard_widget_props";
-import { ActionManagerPlugin } from "@web/webclient/actions/action_plugin";
-import { standardActionServiceProps } from "@web/webclient/actions/action_service";
+import { ActionManagerPlugin, standardActionServiceProps } from "@web/webclient/actions/action_plugin";
 import { BarcodeInput } from "@barcodes/components/manual_barcode";
 import { CountScreenRFID } from "./count_screen_rfid";
 

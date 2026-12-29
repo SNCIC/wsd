@@ -4,8 +4,7 @@ import { registry } from "@web/core/registry";
 import { Mutex } from "@web/core/utils/concurrency";
 import { useService } from "@web/core/utils/hooks";
 import { useRef } from "@web/owl2/utils";
-import { ActionManagerPlugin } from "@web/webclient/actions/action_plugin";
-import { standardActionServiceProps } from "@web/webclient/actions/action_service";
+import { ActionManagerPlugin, standardActionServiceProps } from "@web/webclient/actions/action_plugin";
 
 export class MesScanWorkbench extends Component {
     static template = "mes_core.ScanWorkbench";

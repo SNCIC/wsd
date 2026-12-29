@@ -6,7 +6,7 @@ import { NotificationPlugin } from "@web/core/notifications/notification_plugin"
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { Layout } from "@web/search/layout";
-import { standardActionServiceProps } from "@web/webclient/actions/action_service";
+import { standardActionServiceProps } from "@web/webclient/actions/action_plugin";
 
 export class SnIqcSamplingMatrixAction extends Component {
     static template = "sn_wsd_iqc.SamplingMatrixAction";

@@ -1,7 +1,6 @@
 import { Component, proxy, usePlugin } from "@odoo/owl";
 import { registry } from "@web/core/registry";
-import { ActionManagerPlugin } from "@web/webclient/actions/action_plugin";
-import { standardActionServiceProps } from "@web/webclient/actions/action_service";
+import { ActionManagerPlugin, standardActionServiceProps } from "@web/webclient/actions/action_plugin";
 
 export class MesPdaWorkbench extends Component {
     static template = "mes_core.PdaWorkbench";

@@ -4,7 +4,7 @@ import { Component, onMounted, onWillDestroy, onWillStart, proxy } from "@odoo/o
 import { registry } from "@web/core/registry";
 import { Layout } from "@web/search/layout";
 import { useService } from "@web/core/utils/hooks";
-import { standardActionServiceProps } from "@web/webclient/actions/action_service";
+import { standardActionServiceProps } from "@web/webclient/actions/action_plugin";
 
 const REFRESH_INTERVAL_SEC = 60;
 const BODY_FULLSCREEN_CLASS = "o_sn_wsd_warehouse_screen_fullscreen";

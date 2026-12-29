@@ -6,7 +6,7 @@ import { useRef } from "@web/owl2/utils";
 import { Layout } from "@web/search/layout";
 import { loadBundle } from "@web/core/assets";
 import { useService } from "@web/core/utils/hooks";
-import { standardActionServiceProps } from "@web/webclient/actions/action_service";
+import { standardActionServiceProps } from "@web/webclient/actions/action_plugin";
 
 const REFRESH_INTERVAL_SEC = 60;
 const BODY_FULLSCREEN_CLASS = "o_sn_wsd_order_flow_fullscreen";

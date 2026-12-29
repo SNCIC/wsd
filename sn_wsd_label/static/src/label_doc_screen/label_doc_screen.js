@@ -7,7 +7,7 @@ import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { Component, onMounted, proxy, usePlugin } from "@odoo/owl";
 import { useRef } from "@web/owl2/utils";
-import { standardActionServiceProps } from "@web/webclient/actions/action_service";
+import { standardActionServiceProps } from "@web/webclient/actions/action_plugin";
 
 // 连续唤起 PrintServer URL scheme 时的间隔（ms），避免 Android WebView 吞掉前一次跳转
 const BATCH_PRINT_DELAY_MS = 300;

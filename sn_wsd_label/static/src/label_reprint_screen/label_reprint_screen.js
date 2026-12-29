@@ -7,7 +7,7 @@ import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { Component, onMounted, proxy, usePlugin } from "@odoo/owl";
 import { useRef } from "@web/owl2/utils";
-import { standardActionServiceProps } from "@web/webclient/actions/action_service";
+import { standardActionServiceProps } from "@web/webclient/actions/action_plugin";
 
 // PDA 无码查盘补打 & 打印日志屏（2026-12-01）：
 // - Tab 1（无码查盘）：物料SN标签贴外包装、拆包即弃，无码可扫时按料号 / 库位 / SN

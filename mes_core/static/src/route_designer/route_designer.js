@@ -4,8 +4,7 @@ import { NotificationPlugin } from "@web/core/notifications/notification_plugin"
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { useRef } from "@web/owl2/utils";
-import { ActionManagerPlugin } from "@web/webclient/actions/action_plugin";
-import { standardActionServiceProps } from "@web/webclient/actions/action_service";
+import { ActionManagerPlugin, standardActionServiceProps } from "@web/webclient/actions/action_plugin";
 
 const NODE_WIDTH = 204;
 const NODE_HEIGHT = 84;

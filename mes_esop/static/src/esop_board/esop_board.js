@@ -3,8 +3,7 @@ import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { KeepLast } from "@web/core/utils/concurrency";
 import { useService } from "@web/core/utils/hooks";
-import { ActionManagerPlugin } from "@web/webclient/actions/action_plugin";
-import { standardActionServiceProps } from "@web/webclient/actions/action_service";
+import { ActionManagerPlugin, standardActionServiceProps } from "@web/webclient/actions/action_plugin";
 
 export class MesEsopBoard extends Component {
     static template = "mes_esop.EsopBoard";

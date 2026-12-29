@@ -7,8 +7,7 @@ import { SelectCreateDialog } from "@web/views/view_dialogs/select_create_dialog
 import { useChildRef } from "@web/core/utils/hooks";
 import { Mutex } from "@web/core/utils/concurrency";
 import { useService } from "@web/core/utils/hooks";
-import { ActionManagerPlugin } from "@web/webclient/actions/action_plugin";
-import { standardActionServiceProps } from "@web/webclient/actions/action_service";
+import { ActionManagerPlugin, standardActionServiceProps } from "@web/webclient/actions/action_plugin";
 
 const WEIGHT_TOTAL = 100.0;
 

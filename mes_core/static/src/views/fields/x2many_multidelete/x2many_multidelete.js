@@ -6,7 +6,7 @@ import { registry } from "@web/core/registry";
 import { _t } from "@web/core/l10n/translation";
 import { patch } from "@web/core/utils/patch";
 import { StaticList } from "@web/model/relational_model/static_list";
-import { x2ManyCommands } from "@web/core/orm_service";
+import { x2ManyCommands } from "@web/core/orm_plugin";
 
 /**
  * Embedded x2many lists are StaticList datapoints, which unlike DynamicList

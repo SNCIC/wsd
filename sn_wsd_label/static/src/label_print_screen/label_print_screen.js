@@ -8,7 +8,7 @@ import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { Component, onMounted, proxy, usePlugin } from "@odoo/owl";
 import { useRef } from "@web/owl2/utils";
-import { standardActionServiceProps } from "@web/webclient/actions/action_service";
+import { standardActionServiceProps } from "@web/webclient/actions/action_plugin";
 
 // PDA 标签打印屏（决策 7）：选模板 → 按模板 sn_field 扫/输 SN 定位记录 →
 // 取 CPCL-JSON 指令 → base64 拼进 printserver:cpcl scheme 唤起 PrintServer

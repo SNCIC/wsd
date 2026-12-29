@@ -6,8 +6,7 @@ import { registry } from "@web/core/registry";
 import { useBus, useService } from "@web/core/utils/hooks";
 import { Component, markup, onWillStart, proxy, usePlugin } from "@odoo/owl";
 import { ManualBarcodeScanner } from "@barcodes/components/manual_barcode";
-import { ActionManagerPlugin } from "@web/webclient/actions/action_plugin";
-import { standardActionServiceProps } from "@web/webclient/actions/action_service";
+import { ActionManagerPlugin, standardActionServiceProps } from "@web/webclient/actions/action_plugin";
 import { url } from "@web/core/utils/urls";
 
 export class MainMenu extends Component {

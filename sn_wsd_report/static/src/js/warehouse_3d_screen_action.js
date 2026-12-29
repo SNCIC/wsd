@@ -5,7 +5,7 @@ import { registry } from "@web/core/registry";
 import { loadBundle } from "@web/core/assets";
 import { useService } from "@web/core/utils/hooks";
 import { useRef } from "@web/owl2/utils";
-import { standardActionServiceProps } from "@web/webclient/actions/action_service";
+import { standardActionServiceProps } from "@web/webclient/actions/action_plugin";
 
 const REFRESH_SEC = 15;
 const BODY_CLASS = "o_sn_wsd_w3d_fullscreen";
