@@ -108,7 +108,7 @@ patch(ListRenderer.prototype, {
      * Inject (or refresh) the filter buttons in the header cells.
      */
     mountColumnFilters() {
-        const table = this.tableRef && this.tableRef.el;
+        const table = this.tableRef && this.tableRef();
         if (!table) {
             return;
         }

@@ -2,7 +2,7 @@
 
 import { browser } from "@web/core/browser/browser";
 import { _t } from "@web/core/l10n/translation";
-import { Component, onWillDestroy, onWillStart, proxy } from "@odoo/owl";
+import { Component, onWillDestroy, onWillStart, proxy, t, useProps } from "@odoo/owl";
 import { useService } from "@web/core/utils/hooks";
 import {
     formatValueLabel,
@@ -26,18 +26,18 @@ function toISODate(date) {
 
 export class ColumnFilterPanel extends Component {
     static template = "sn_wsd_list.ColumnFilterPanel";
-    static props = {
-        column: Object,
-        field: Object,
-        filter: Object,
-        resModel: String,
-        list: Object,
-        isRootList: Boolean,
-        getBaseDomain: Function,
-        applyFilter: Function,
-        clearFilter: Function,
-        close: Function,
-    };
+    props = useProps({
+        column: t.object(),
+        field: t.object(),
+        filter: t.object(),
+        resModel: t.string(),
+        list: t.object(),
+        isRootList: t.boolean(),
+        getBaseDomain: t.function(),
+        applyFilter: t.function(),
+        clearFilter: t.function(),
+        close: t.function(),
+    });
 
     setup() {
         this.orm = useService("orm");
