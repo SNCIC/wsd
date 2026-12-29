@@ -1,9 +1,9 @@
-import { onWillUnmount, untrack, useEffect, useScope } from "@odoo/owl";
+import { onWillUnmount, untrack, useListener, useScope } from "@odoo/owl";
 import { getEndOfLocalWeek, getStartOfLocalWeek } from "@web/core/l10n/dates";
 import { makePopover, usePopover } from "@web/core/popover/popover_hook";
 import { makeDraggableHook } from "@web/core/utils/draggable_hook_builder_owl";
 import { useService } from "@web/core/utils/hooks";
-import { useVirtualGrid } from "@web/core/virtual_grid_hook";
+import { useThrottleForAnimation } from "@web/core/utils/timing";
 import { clamp } from "@web/core/utils/numbers";
 import { isObject, pick, shallowEqual } from "@web/core/utils/objects";
 import { closest as getClosest } from "@web/core/utils/ui";
@@ -892,12 +892,64 @@ export function useGanttResponsivePopover(dialogTitle, component, options = {}) 
 }
 
 
+const VIRTUAL_GRID_BUFFER_COEFFICIENT = 1;
+
 /**
- * Adapter around the signal based 20.0 `useVirtualGrid` hook exposing the
- * imperative API the renderer was written against (19.0 hook): index pairs read
- * on demand, `setColumnsWidths` / `setRowsHeights`, and an `onChange` callback
- * fired when the visible indexes change (scroll, window resize) compared to the
- * last values the renderer read.
+ * Indexes of the first and last items to render along one axis.
+ *
+ * @param {Object} params
+ * @param {number[]} [params.sizes] cumulative sizes of the items
+ * @param {number} params.start scroll position (pixels)
+ * @param {number} params.span visible size (pixels)
+ * @param {number} [params.prevStartIndex]
+ * @param {number} [params.bufferCoef]
+ * @returns {number[]} [] or [firstIndex, lastIndex]
+ */
+function getVirtualIndexes({
+    sizes,
+    start,
+    span,
+    prevStartIndex,
+    bufferCoef = VIRTUAL_GRID_BUFFER_COEFFICIENT,
+}) {
+    if (!sizes || !sizes.length) {
+        return [];
+    }
+    if (sizes.at(-1) < span) {
+        // all items could be displayed
+        return [0, sizes.length - 1];
+    }
+    const bufferSize = Math.round(span * bufferCoef);
+    const bufferStart = start - bufferSize;
+    const bufferEnd = start + span + bufferSize;
+
+    // a stale start index (items list shrunk) must not be reused
+    let startIndex = Math.min(prevStartIndex ?? 0, sizes.length - 1);
+    // first index such that sizes[index] > bufferStart
+    while (startIndex > 0 && sizes[startIndex] > bufferStart) {
+        startIndex--;
+    }
+    while (startIndex < sizes.length - 1 && sizes[startIndex] <= bufferStart) {
+        startIndex++;
+    }
+    // last index such that (sizes[index - 1] ?? 0) < bufferEnd
+    let endIndex = startIndex;
+    while (endIndex < sizes.length - 1 && (sizes[endIndex - 1] ?? 0) < bufferEnd) {
+        endIndex++;
+    }
+    while (endIndex > startIndex && (sizes[endIndex - 1] ?? 0) >= bufferEnd) {
+        endIndex--;
+    }
+    return [startIndex, endIndex];
+}
+
+/**
+ * Imperative virtual grid used by the gantt renderer (the 20.0 core
+ * `useVirtualGrid` is signal based and keeps a stale start index when the
+ * number of columns shrinks, e.g. when switching from quarter to month).
+ * Indexes are read on demand, sizes are given with `setColumnsWidths` /
+ * `setRowsHeights`, and `onChange` is called when the visible indexes change
+ * because of a scroll or a window resize.
  *
  * @param {Object} params
  * @param {() => HTMLElement | null} params.scrollableRef signal ref
@@ -906,45 +958,88 @@ export function useGanttResponsivePopover(dialogTitle, component, options = {}) 
  * @param {(changed: { columnsIndexes?: number[], rowsIndexes?: number[] }) => void} params.onChange
  */
 export function useGanttVirtualGrid({ scrollableRef, initialScroll, bufferCoef, onChange }) {
-    const grid = useVirtualGrid({ scrollableRef, initialScroll, bufferCoef });
-    const toPair = (first, last) => (first === null || first === undefined ? [] : [first, last]);
-    const readColumns = () => toPair(grid.firstColumn(), grid.lastColumn());
-    const readRows = () => toPair(grid.firstRow(), grid.lastRow());
-    const current = { columnsIndexes: [], rowsIndexes: [] };
-    const sameIndexes = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
-    useEffect(() => {
-        const columnsIndexes = readColumns();
-        const rowsIndexes = readRows();
-        untrack(() => {
-            const changed = {};
-            if (!sameIndexes(columnsIndexes, current.columnsIndexes)) {
-                current.columnsIndexes = columnsIndexes;
-                changed.columnsIndexes = columnsIndexes;
-            }
-            if (!sameIndexes(rowsIndexes, current.rowsIndexes)) {
-                current.rowsIndexes = rowsIndexes;
-                changed.rowsIndexes = rowsIndexes;
-            }
-            if (Object.keys(changed).length) {
-                onChange(changed);
-            }
+    const current = {
+        columnsIndexes: [],
+        rowsIndexes: [],
+        scroll: { top: 0, left: 0, ...initialScroll },
+    };
+    const computeColumnsIndexes = () =>
+        getVirtualIndexes({
+            sizes: current.summedColumnsWidths,
+            start: Math.abs(current.scroll.left),
+            span: window.innerWidth,
+            prevStartIndex: current.columnsIndexes?.[0],
+            bufferCoef,
         });
-    });
+    const computeRowsIndexes = () =>
+        getVirtualIndexes({
+            sizes: current.summedRowsHeights,
+            start: current.scroll.top,
+            span: window.innerHeight,
+            prevStartIndex: current.rowsIndexes?.[0],
+            bufferCoef,
+        });
+    const computeVirtualIndexes = () => {
+        const changed = {};
+        const columnsIndexes = computeColumnsIndexes();
+        if (!shallowEqual(columnsIndexes, current.columnsIndexes)) {
+            current.columnsIndexes = columnsIndexes;
+            changed.columnsIndexes = columnsIndexes;
+        }
+        const rowsIndexes = computeRowsIndexes();
+        if (!shallowEqual(rowsIndexes, current.rowsIndexes)) {
+            current.rowsIndexes = rowsIndexes;
+            changed.rowsIndexes = rowsIndexes;
+        }
+        if (Object.keys(changed).length) {
+            onChange(changed);
+        }
+    };
+    const throttledCompute = useThrottleForAnimation(computeVirtualIndexes);
+    let isFirstScrollable = true;
+    useLayoutEffect(
+        (el) => {
+            if (!el) {
+                return;
+            }
+            if (!isFirstScrollable) {
+                // The scrollable element has been replaced (or re-attached):
+                // start from its actual scroll position.
+                current.scroll.left = el.scrollLeft;
+                current.scroll.top = el.scrollTop;
+            }
+            isFirstScrollable = false;
+            computeVirtualIndexes();
+            const scrollListener = ({ currentTarget }) => {
+                current.scroll.left = currentTarget.scrollLeft;
+                current.scroll.top = currentTarget.scrollTop;
+                throttledCompute();
+            };
+            el.addEventListener("scroll", scrollListener);
+            return () => el.removeEventListener("scroll", scrollListener);
+        },
+        // untracked: reading the ref must not subscribe the render to it
+        () => [untrack(scrollableRef)]
+    );
+    useListener(window, "resize", throttledCompute);
     return {
         get columnsIndexes() {
-            // untracked: the renderer re-renders through onChange only
-            current.columnsIndexes = untrack(readColumns);
             return current.columnsIndexes;
         },
         get rowsIndexes() {
-            current.rowsIndexes = untrack(readRows);
             return current.rowsIndexes;
         },
         setColumnsWidths(widths) {
-            grid.setColumnWidths(widths);
+            let acc = 0;
+            current.summedColumnsWidths = widths.map((w) => (acc += w));
+            delete current.columnsIndexes;
+            current.columnsIndexes = computeColumnsIndexes();
         },
         setRowsHeights(heights) {
-            grid.setRowHeights(heights);
+            let acc = 0;
+            current.summedRowsHeights = heights.map((h) => (acc += h));
+            delete current.rowsIndexes;
+            current.rowsIndexes = computeRowsIndexes();
         },
     };
 }
