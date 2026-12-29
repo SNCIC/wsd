@@ -38,7 +38,7 @@ class SnExpenseItem(models.Model):
     _description = "Kingdee Expense Item"
     _inherit = ["sn.wsd.kingdee.sync.mixin"]
     _order = "kingdee_number, name"
-    _rec_names_search = ["name", "kingdee_number"]
+    _rec_names_search = ("name", "kingdee_number")
 
     _kingdee_form_id = EXPENSE_FORM_ID
     _kingdee_query_fields = KINGDEE_EXPENSE_FIELDS

@@ -18,10 +18,10 @@ class MesRoute(models.Model):
     _description = 'MES Manufacturing Route (DAG)'
     _inherit = ['mail.thread']
     _order = 'code, version desc, id desc'
-    _rec_names_search = ['name', 'code']
+    _rec_names_search = ('name', 'code')
     _check_company_auto = True
 
-    _rec_names_search = ['code', 'name']
+    _rec_names_search = ('code', 'name')
 
     _code_version_company_uniq = models.Constraint(
         'unique (code, version, company_id)',
