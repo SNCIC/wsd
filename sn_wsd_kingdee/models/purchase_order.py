@@ -54,7 +54,6 @@ import logging
 
 from odoo import Command, _, api, fields, models
 from odoo.exceptions import UserError
-from odoo.tools import float_compare
 
 from .kingdee_sync_mixin import CLIENT_MODEL
 
@@ -400,7 +399,7 @@ class PurchaseOrder(models.Model):
         """
         self.ensure_one()
         pairs = self._kingdee_line_allocations(line)
-        po_uom = line.product_uom_id or line.product_id.uom_id
+        po_uom = line.uom_id or line.product_id.uom_id
 
         def convert_qty(quantity, request_line):
             request_uom = (
@@ -418,9 +417,8 @@ class PurchaseOrder(models.Model):
             total += qty
             requested = request_line.product_qty or qty_request
             weights.append(max(convert_qty(requested, request_line), 0.0))
-        if (po_uom and shares and float_compare(
-                total, line.product_qty,
-                precision_rounding=po_uom.rounding) != 0):
+        if (po_uom and shares
+                and po_uom.compare(total, line.product_qty) != 0):
             total_weight = sum(weights)
             if total_weight <= 0:
                 weights = [share[1] for share in shares]
@@ -750,12 +748,14 @@ class PurchaseOrder(models.Model):
         """Whether a request line can still supply a quantity from Kingdee."""
         self.ensure_one()
         request = request_line.request_id
-        po_uom = line.product_uom_id or line.product_id.uom_id
+        po_uom = line.uom_id or line.product_id.uom_id
         base_uom = line.product_id.uom_id or po_uom
         needed_base = (
             po_uom._compute_quantity(qty_po, base_uom)
             if po_uom and base_uom and po_uom != base_uom else qty_po)
-        precision = (base_uom.rounding if base_uom else 0.0) or 0.000001
+        # uom.uom has no rounding since 20.0: quantities use the 'Product Unit'
+        # precision.
+        precision = 10 ** -self.env["decimal.precision"].precision_get("Product Unit")
         entry_id = getattr(request_line, "kingdee_entry_id", 0) or 0
         if request.kingdee_skip_push:
             if request.kingdee_sync_state != "audited":
@@ -877,7 +877,7 @@ class PurchaseOrder(models.Model):
                 or fields.Datetime.now())
             planned = (fields.Date.to_date(planned_text)
                        if planned_text else purchase_date)
-            uom = line.product_uom_id or line.product_id.uom_id
+            uom = line.uom_id or line.product_id.uom_id
             line_vals.append({
                 "name": line.name or line.product_id.display_name,
                 "product_id": line.product_id.id,
@@ -937,10 +937,9 @@ class PurchaseOrder(models.Model):
                         client, line, request_line, qty, open_cache):
                     keep_request_lines |= request_line
                     usable_qty += qty
-            po_uom = line.product_uom_id or line.product_id.uom_id
+            po_uom = line.uom_id or line.product_id.uom_id
             missing = line.product_qty - usable_qty
-            if po_uom and float_compare(
-                    missing, 0.0, precision_rounding=po_uom.rounding) <= 0:
+            if po_uom and po_uom.compare(missing, 0.0) <= 0:
                 missing = 0.0
             keep_ids = set(keep_request_lines.ids)
             allocations = self._kingdee_line_allocation_records(line)
@@ -987,8 +986,9 @@ class PurchaseOrder(models.Model):
             ])
             for plan in requested_plans:
                 line = plan["line"]
-                po_uom = line.product_uom_id or line.product_id.uom_id
-                precision = (po_uom.rounding if po_uom else 0.0) or 0.000001
+                po_uom = line.uom_id or line.product_id.uom_id
+                precision = 10 ** -self.env["decimal.precision"].precision_get(
+                    "Product Unit")
                 matches = existing.filtered(
                     lambda generated: (
                         generated.sn_kingdee_generated_order_line_id == line
@@ -1047,7 +1047,7 @@ class PurchaseOrder(models.Model):
             stale_allocations = plan["stale_allocations"]
             if generated_line:
                 desired_lines |= generated_line
-                po_uom = line.product_uom_id or line.product_id.uom_id
+                po_uom = line.uom_id or line.product_id.uom_id
                 generated_uom = (
                     generated_line.product_uom_id
                     or generated_line.product_id.uom_id)
@@ -1694,8 +1694,8 @@ class PurchaseOrder(models.Model):
                 "mo": production.display_name,
                 "mo_product": production.product_id.display_name,
             })
-        product_uom = line.product_uom_id or line.product_id.uom_id
-        production_uom = production.product_uom_id or production.product_id.uom_id
+        product_uom = line.uom_id or line.product_id.uom_id
+        production_uom = production.uom_id or production.product_id.uom_id
         line_qty = product_uom._compute_quantity(line.product_qty, production_uom)
         if production_uom.compare(line_qty, production.product_qty) != 0:
             raise UserError(_(
@@ -2052,7 +2052,7 @@ class PurchaseOrder(models.Model):
         self._kd_put(entry, "FMaterialId",
                      self._kd_ref(self._kd_product_number(line.product_id)))
         entry["FQty"] = quantity
-        uom_number = self._kd_uom_number(line.product_uom_id)
+        uom_number = self._kd_uom_number(line.uom_id)
         self._kd_put(entry, "FUnitId", self._kd_ref(uom_number))
         self._kd_put(entry, "FPriceUnitId", self._kd_ref(uom_number))
         self._kd_put(entry, "FStockUnitID", self._kd_ref(uom_number))
@@ -2247,7 +2247,7 @@ class PurchaseOrderLine(models.Model):
     # Fields the purchase order payload reads from a line (the two display price
     # fields belong to sn_wsd_purchase: editing them rewrites price_unit).
     _kingdee_change_watched_fields = (
-        "product_id", "product_qty", "product_uom_id", "price_unit", "tax_ids",
+        "product_id", "product_qty", "uom_id", "price_unit", "tax_ids",
         "discount", "date_planned", "price_unit_tax_included",
         "price_unit_tax_excluded",
     )

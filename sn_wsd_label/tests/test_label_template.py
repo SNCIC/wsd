@@ -1,4 +1,3 @@
-import base64
 
 from odoo import Command
 from odoo.exceptions import AccessError, ValidationError
@@ -162,7 +161,7 @@ class TestLabelTemplate(TransactionCase):
         self.assertEqual(template._preview_record(), self.partner)
         png_bytes = template._preview_png_bytes()
         self.assertTrue(png_bytes.startswith(b'\x89PNG'))
-        decoded = base64.b64decode(template.preview_image)
+        decoded = template.preview_image.content
         self.assertTrue(decoded.startswith(b'\x89PNG'))
 
     def test_placeholder_png(self):

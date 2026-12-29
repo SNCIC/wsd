@@ -1,4 +1,4 @@
-from odoo import Command
+from odoo import Command, fields
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests import TransactionCase, tagged
 
@@ -27,7 +27,7 @@ class TestUnbuildMaterialSn(TransactionCase):
         })
         cls.screw = cls.env['product.product'].create({
             'name': 'Screw M2x4', 'default_code': 'SCRW-M2X4',
-            'tracking': 'none', 'is_storable': True,
+            'tracking': False, 'is_storable': True,
         })
         cls.finished = cls.env['product.product'].create({
             'name': 'FT2 Meter', 'default_code': 'FT2-METER',
@@ -35,7 +35,7 @@ class TestUnbuildMaterialSn(TransactionCase):
         })
         cls.bom = cls.env['mrp.bom'].create({
             'product_tmpl_id': cls.finished.product_tmpl_id.id,
-            'product_qty': 1, 'type': 'normal', 'consumption': 'flexible',
+            'product_qty': 1, 'type': 'normal',
             'bom_line_ids': [
                 Command.create({'product_id': cls.comp1.id, 'product_qty': 1}),
                 Command.create({'product_id': cls.comp2.id, 'product_qty': 1}),
@@ -64,7 +64,7 @@ class TestUnbuildMaterialSn(TransactionCase):
             'location_dest_id': self.wh.lot_stock_id.id,
         }
         if lot:
-            vals['lot_id'] = lot.id
+            vals['lot_ids'] = [Command.set(lot.ids)]
         return self.env['mrp.unbuild'].create(vals)
 
     def test_lot_candidates_open_to_in_stock_lots(self):
@@ -155,7 +155,8 @@ class TestUnbuildMaterialSn(TransactionCase):
             'product_id': self.finished.id,
             'bom_id': self.bom.id,
             'product_qty': 1,
-            'product_uom_id': self.finished.uom_id.id,
+            'uom_id': self.finished.uom_id.id,
+            'date_start': fields.Datetime.now(),
         })
         mo.action_confirm()
         mo.action_assign()
@@ -170,14 +171,15 @@ class TestUnbuildMaterialSn(TransactionCase):
             lambda m: m.product_id == self.comp1)
         pcb_move.move_line_ids.lot_id = comp_lot
         mo.move_raw_ids.picked = True
-        mo.button_mark_done()
+        # 20.0 dropped mrp.bom.consumption: 'flexible' is now skip_consumption
+        mo.with_context(skip_consumption=True).button_mark_done()
         self.assertEqual(mo.state, 'done')
 
         order = self.env['mrp.unbuild'].create({
             'product_id': self.finished.id,
             'mo_id': mo.id,
             'product_qty': 1,
-            'lot_id': finished_lot.id,
+            'lot_ids': [Command.set(finished_lot.ids)],
             'location_id': self.wh.lot_stock_id.id,
             'location_dest_id': self.wh.lot_stock_id.id,
         })

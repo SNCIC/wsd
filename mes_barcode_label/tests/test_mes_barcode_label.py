@@ -31,6 +31,8 @@ class TestMesBarcodeLabel(TransactionCase):
             'product_ids': [fields.Command.link(cls.product.id)],
         })
         cls.mo = cls.env['mrp.production'].create({
+            # MO confirmation requires a planned start (mes_core)
+            'date_start': fields.Datetime.now(),
             'product_id': cls.product.id,
             'product_qty': 10.0,
         })

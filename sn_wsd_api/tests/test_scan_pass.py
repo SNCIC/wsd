@@ -79,6 +79,8 @@ class MesApiFixture:
         })
         cls.route.action_activate()
         cls.mo = cls.env['mrp.production'].create({
+            # MO confirmation requires a planned start (mes_core)
+            'date_start': fields.Datetime.now(),
             'product_id': cls.product.id, 'product_qty': 100,
             'mes_route_id': cls.route.id, 'company_id': cls.company.id,
         })

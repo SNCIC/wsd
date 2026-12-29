@@ -55,7 +55,7 @@ class TestDocLabelFinishedSn(TransactionCase):
         self.env['stock.move'].create({
             'product_id': production.product_id.id,
             'product_uom_qty': qty,
-            'product_uom': production.product_id.uom_id.id,
+            'uom_id': production.product_id.uom_id.id,
             'picking_id': picking.id,
             'location_id': picking.location_id.id,
             'location_dest_id': picking.location_dest_id.id,

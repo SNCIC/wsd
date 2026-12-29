@@ -2,7 +2,7 @@
 import base64
 import os
 
-from odoo import tests
+from odoo import tests, fields
 
 from odoo.addons.sn_wsd_fqc.models.fqc_record_parser import (
     FqcRecordParseError,
@@ -79,7 +79,7 @@ class TestFqcInspectionImport(tests.TransactionCase):
     def _upload(self, inspection, path):
         raw = open(path, 'rb').read()
         inspection.write({
-            'sn_fqc_file': base64.b64encode(raw),
+            'sn_fqc_file': base64.b64encode(raw).decode(),
             'sn_fqc_filename': os.path.basename(path),
         })
         inspection.action_upload_and_parse()
@@ -114,6 +114,8 @@ class TestFqcInspectionImport(tests.TransactionCase):
         })
         route.action_activate()
         mo = self.env['mrp.production'].create({
+            # MO confirmation requires a planned start (mes_core)
+            'date_start': fields.Datetime.now(),
             'product_id': product.id, 'product_qty': 5.0, 'mes_route_id': route.id,
         })
         unit = self.env['mes.unit'].create({
@@ -164,7 +166,7 @@ class TestFqcInspectionImport(tests.TransactionCase):
     def test_15_non_fqc_stage_rejected(self):
         from odoo.exceptions import UserError
         insp = self._create_fqc()
-        raw = base64.b64encode(open(SAMPLE_XLSX, 'rb').read())
+        raw = base64.b64encode(open(SAMPLE_XLSX, 'rb').read()).decode()
         insp.write({'sn_fqc_file': raw, 'sn_fqc_filename': 'fqc.xlsx', 'stage': 'iqc'})
         with self.assertRaises(UserError):
             insp.action_upload_and_parse()
@@ -188,6 +190,8 @@ class TestFqcInspectionImport(tests.TransactionCase):
         })
         route.action_activate()
         mo = self.env['mrp.production'].create({
+            # MO confirmation requires a planned start (mes_core)
+            'date_start': fields.Datetime.now(),
             'product_id': product.id, 'product_qty': 5.0, 'mes_route_id': route.id,
         })
         self.env['mes.unit'].create({

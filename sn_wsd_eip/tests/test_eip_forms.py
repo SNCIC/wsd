@@ -14,6 +14,7 @@ import datetime
 from psycopg2 import IntegrityError
 
 from odoo.exceptions import UserError
+from odoo import fields
 from odoo.tests import tagged
 from odoo.tools import mute_logger
 
@@ -61,6 +62,8 @@ class TestEipForms(EipOrderCase):
         product = self.env['product.product'].create({
             'name': 'P-%s' % suffix, 'default_code': 'DWG-%s' % suffix})
         mo = self.env['mrp.production'].create({
+            # MO confirmation requires a planned start (mes_core)
+            'date_start': fields.Datetime.now(),
             'product_id': product.id, 'product_qty': 5})
         mo.name = 'MO-%s' % suffix
         return mo

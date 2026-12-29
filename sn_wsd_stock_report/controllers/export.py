@@ -5,7 +5,8 @@ import xlsxwriter
 from werkzeug.exceptions import BadRequest, Forbidden
 
 from odoo import fields, http
-from odoo.http import content_disposition, request
+from odoo.http import request
+from odoo.http.stream import content_disposition
 from odoo.tools import osutil
 
 REPORT_MODEL = 'sn.wsd.stock.balance.report'

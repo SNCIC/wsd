@@ -1006,8 +1006,8 @@ class ResPartner(models.Model):
         """
         if "bank_ids" not in self._fields:
             return ""
-        bank = self.bank_ids.filtered(lambda item: (item.acc_number or "").strip())[:1]
-        return (bank.acc_number or "").strip() if bank else ""
+        bank = self.bank_ids.filtered(lambda item: (item.account_number or "").strip())[:1]
+        return (bank.account_number or "").strip() if bank else ""
 
     def _kingdee_supplier_payload(self, client):
         """Return the vendor Save payload.
@@ -1191,14 +1191,16 @@ class ResPartner(models.Model):
             return []
         rows = []
         for bank in self.bank_ids:
-            account = (bank.acc_number or "").strip()
+            account = (bank.account_number or "").strip()
             if not account:
                 continue
             row = {
                 "FBankCode": account,
                 "FBankHolder": (self.name or "").strip(),
             }
-            bank_name = (bank.bank_id.name or "").strip() if bank.bank_id else ""
+            # 20.0 merged res.bank into res.partner.bank: the bank is the free text
+            # bank_name of the account.
+            bank_name = (bank.bank_name or "").strip()
             if bank_name:
                 row["FOpenBankName"] = bank_name
             rows.append(row)
@@ -1571,11 +1573,11 @@ class ResPartner(models.Model):
         """Link the invoicing bank account of the row to the contact.
 
         The number identifies the account inside the contact (Odoo keeps
-        ``sanitized_acc_number`` unique per partner), which makes a second run
+        ``sanitized_account_number`` unique per partner), which makes a second run
         update the same record instead of adding another one. The bank name the
-        account carries is the branch the customer banks at, while ``res.bank``
-        holds the bank itself: only an exact match is claimed and no bank is
-        created, otherwise every customer branch would become a bank.
+        account carries (the branch the customer banks at) is kept as the free text
+        ``bank_name`` of the account (20.0 has no bank catalogue any more); an empty
+        name never clears the one Odoo holds.
         """
         account = ((data or {}).get("FINVOICEBANKACCOUNT") or "").strip()
         if not account:
@@ -1585,18 +1587,16 @@ class ResPartner(models.Model):
             sn_skip_supplier_finance_check=True).sudo()
         existing = Bank.search([
             ("partner_id", "=", self.id),
-            ("acc_number", "=", account),
+            ("account_number", "=", account),
         ], limit=1)
-        bank = (self.env["res.bank"].search([("name", "=", bank_name)], limit=1)
-                if bank_name else self.env["res.bank"].browse())
         if existing:
-            if bank and existing.bank_id != bank:
-                existing.write({"bank_id": bank.id})
+            if bank_name and existing.bank_name != bank_name:
+                existing.write({"bank_name": bank_name})
             return
         Bank.create({
             "partner_id": self.id,
-            "acc_number": account,
-            "bank_id": bank.id if bank else False,
+            "account_number": account,
+            "bank_name": bank_name or False,
         })
 
     def _kingdee_store_supplier_banks(self, data):
@@ -1604,9 +1604,8 @@ class ResPartner(models.Model):
 
         The account number is the identity inside the partner (one bank account
         per partner and number), so a second run updates the same record. The
-        branch name is the free text ``FOpenBankName``: only a ``res.bank`` of the
-        exact same name is claimed, none is created (same rule as a customer's
-        invoicing bank).
+        branch name is the free text ``FOpenBankName``, kept as the ``bank_name`` of
+        the account (same rule as a customer's invoicing bank).
         """
         rows = (data or {}).get("_kingdee_supplier_banks")
         if not rows:
@@ -1621,7 +1620,6 @@ class ResPartner(models.Model):
             return
         BankAccount = self.env["res.partner.bank"].with_context(
             sn_skip_supplier_finance_check=True, sn_kingdee_syncing=True).sudo()
-        Bank = self.env["res.bank"].sudo()
         for row in rows:
             account = ((row or {}).get("FBankCode") or "").strip()
             if not account:
@@ -1630,19 +1628,17 @@ class ResPartner(models.Model):
                 with self.env.cr.savepoint():
                     existing = BankAccount.search([
                         ("partner_id", "=", self.id),
-                        ("acc_number", "=", account),
+                        ("account_number", "=", account),
                     ], limit=1)
                     bank_name = ((row.get("FOpenBankName") or "").strip())
-                    bank = (Bank.search([("name", "=", bank_name)], limit=1)
-                            if bank_name else Bank.browse())
                     if existing:
-                        if bank and existing.bank_id != bank:
-                            existing.write({"bank_id": bank.id})
+                        if bank_name and existing.bank_name != bank_name:
+                            existing.write({"bank_name": bank_name})
                         continue
                     BankAccount.create({
                         "partner_id": self.id,
-                        "acc_number": account,
-                        "bank_id": bank.id if bank else False,
+                        "account_number": account,
+                        "bank_name": bank_name or False,
                     })
             except Exception as err:  # noqa: BLE001 - reported, the row must be kept
                 _logger.warning(

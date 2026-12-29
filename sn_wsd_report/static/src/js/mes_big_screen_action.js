@@ -1,8 +1,7 @@
 ﻿/** @odoo-module */
 
-import { Component, onMounted, onWillDestroy, onWillStart, proxy } from "@odoo/owl";
+import { Component, onMounted, onWillDestroy, onWillStart, proxy, signal } from "@odoo/owl";
 import { registry } from "@web/core/registry";
-import { useRef } from "@web/owl2/utils";
 import { Layout } from "@web/search/layout";
 import { loadBundle } from "@web/core/assets";
 import { useService } from "@web/core/utils/hooks";
@@ -27,14 +26,14 @@ export class SnWsdMesBigScreenAction extends Component {
 
     setup() {
         this.orm = useService("orm");
-        this.progressCanvasRef = useRef("progressCanvas");
-        this.yieldCanvasRef = useRef("yieldCanvas");
-        this.testCanvasRef = useRef("testCanvas");
-        this.agingCanvasRef = useRef("agingCanvas");
-        this.efficiencyCanvasRef = useRef("efficiencyCanvas");
-        this.congestionCanvasRef = useRef("congestionCanvas");
-        this.repairCanvasRef = useRef("repairCanvas");
-        this.traceCanvasRef = useRef("traceCanvas");
+        this.progressCanvasRef = signal.ref();
+        this.yieldCanvasRef = signal.ref();
+        this.testCanvasRef = signal.ref();
+        this.agingCanvasRef = signal.ref();
+        this.efficiencyCanvasRef = signal.ref();
+        this.congestionCanvasRef = signal.ref();
+        this.repairCanvasRef = signal.ref();
+        this.traceCanvasRef = signal.ref();
         this.state = proxy({
             loading: true,
             data: null,
@@ -216,7 +215,7 @@ export class SnWsdMesBigScreenAction extends Component {
 
     renderProgressChart() {
         const items = this.state.data.production_progress || [];
-        this.ensureChart("progress", this.progressCanvasRef.el, {
+        this.ensureChart("progress", this.progressCanvasRef(), {
             type: "bar",
             data: {
                 labels: items.map((item) => item.production_name),
@@ -258,7 +257,7 @@ export class SnWsdMesBigScreenAction extends Component {
 
     renderYieldChart() {
         const items = this.state.data.operation_daily || [];
-        this.ensureChart("yield", this.yieldCanvasRef.el, {
+        this.ensureChart("yield", this.yieldCanvasRef(), {
             type: "bar",
             data: {
                 labels: items.map((item) => item.station_code || "-"),
@@ -286,7 +285,7 @@ export class SnWsdMesBigScreenAction extends Component {
 
     renderTestChart() {
         const items = this.state.data.test_pass_rates || [];
-        this.ensureChart("test", this.testCanvasRef.el, {
+        this.ensureChart("test", this.testCanvasRef(), {
             type: "line",
             data: {
                 labels: items.map((item) => `${item.test_type || "-"}-${item.station_code || "-"}`),
@@ -319,7 +318,7 @@ export class SnWsdMesBigScreenAction extends Component {
 
     renderAgingChart() {
         const items = this.state.data.aging_losses || [];
-        this.ensureChart("aging", this.agingCanvasRef.el, {
+        this.ensureChart("aging", this.agingCanvasRef(), {
             type: "bar",
             data: {
                 labels: items.map((item) => item.batch_name || "-"),
@@ -352,7 +351,7 @@ export class SnWsdMesBigScreenAction extends Component {
 
     renderEfficiencyChart() {
         const items = this.state.data.station_efficiency || [];
-        this.ensureChart("efficiency", this.efficiencyCanvasRef.el, {
+        this.ensureChart("efficiency", this.efficiencyCanvasRef(), {
             type: "line",
             data: {
                 labels: items.map((item) => item.station_code || "-"),
@@ -384,7 +383,7 @@ export class SnWsdMesBigScreenAction extends Component {
 
     renderCongestionChart() {
         const items = this.state.data.station_congestion || [];
-        this.ensureChart("congestion", this.congestionCanvasRef.el, {
+        this.ensureChart("congestion", this.congestionCanvasRef(), {
             type: "bar",
             data: {
                 labels: items.map((item) => item.station_code || "-"),
@@ -418,7 +417,7 @@ export class SnWsdMesBigScreenAction extends Component {
 
     renderRepairChart() {
         const items = this.state.data.repair_closures || [];
-        this.ensureChart("repair", this.repairCanvasRef.el, {
+        this.ensureChart("repair", this.repairCanvasRef(), {
             type: "bar",
             data: {
                 labels: items.map((item) => `${item.report_date || ""}-${item.repair_mode || ""}`),
@@ -446,7 +445,7 @@ export class SnWsdMesBigScreenAction extends Component {
 
     renderTraceChart() {
         const items = this.state.data.test_history || [];
-        this.ensureChart("trace", this.traceCanvasRef.el, {
+        this.ensureChart("trace", this.traceCanvasRef(), {
             type: "bar",
             data: {
                 labels: items.map((item) => item.serial_no || "-"),

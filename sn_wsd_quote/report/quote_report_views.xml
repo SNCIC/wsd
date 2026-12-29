@@ -276,7 +276,6 @@
         <field name="model">sn.wsd.quote</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">sn_wsd_quote.report_sn_quote_document</field>
-        <field name="report_file">sn_wsd_quote.report_sn_quote_document</field>
         <field name="print_report_name">'Quotation Estimate - %s' % object.name</field>
         <field name="binding_model_id" ref="model_sn_wsd_quote"/>
         <field name="binding_type">report</field>

@@ -188,7 +188,7 @@ class StockPickingFinishedSn(models.Model):
                     'move_id': move.id,
                     'picking_id': self.id,
                     'product_id': move.product_id.id,
-                    'product_uom_id': move.product_uom.id,
+                    'uom_id': move.uom_id.id,
                     'quantity': qty,
                     'lot_id': lot.id,
                     'lot_name': lot.name,

@@ -41,7 +41,7 @@ class TestMaterialLabelPutaway(TransactionCase):
         move = self.env['stock.move'].create({
             'product_id': self.product.id,
             'product_uom_qty': quantity,
-            'product_uom': self.product.uom_id.id,
+            'uom_id': self.product.uom_id.id,
             'picking_id': picking.id,
             'location_id': location.id,
             'location_dest_id': location_dest.id,
@@ -54,7 +54,7 @@ class TestMaterialLabelPutaway(TransactionCase):
             'move_id': move.id,
             'picking_id': move.picking_id.id,
             'product_id': self.product.id,
-            'product_uom_id': self.product.uom_id.id,
+            'uom_id': self.product.uom_id.id,
             'quantity': quantity,
             'location_id': move.location_id.id,
             'location_dest_id': move.location_dest_id.id,
@@ -276,7 +276,7 @@ class TestMaterialLabelPutaway(TransactionCase):
         move = self.env['stock.move'].create({
             'product_id': self.product.id,
             'product_uom_qty': 12,
-            'product_uom': self.product.uom_id.id,
+            'uom_id': self.product.uom_id.id,
             'picking_id': picking.id,
             'location_id': picking.location_id.id,
             'location_dest_id': picking.location_dest_id.id,
@@ -307,7 +307,7 @@ class TestMaterialLabelPutaway(TransactionCase):
         move = self.env['stock.move'].create({
             'product_id': self.product.id,
             'product_uom_qty': quantity,
-            'product_uom': self.product.uom_id.id,
+            'uom_id': self.product.uom_id.id,
             'picking_id': picking.id,
             'location_id': picking.location_id.id,
             'location_dest_id': picking.location_dest_id.id,

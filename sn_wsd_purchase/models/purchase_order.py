@@ -273,10 +273,51 @@ class PurchaseOrder(models.Model):
             order.amount_untaxed_chinese = cncurrency(order.amount_untaxed, prefix=True)
             order.amount_tax_chinese = cncurrency(order.amount_tax, prefix=True)
 
+    def _prepare_supplier_info(self, partner, line, price, currency):
+        """Vendor pricelist entry created for an unknown vendor of a line."""
+        return {
+            'partner_id': partner.id,
+            'sequence': max(line.product_id.seller_ids.mapped('sequence')) + 1
+            if line.product_id.seller_ids else 1,
+            'min_qty': 1.0,
+            'price': price,
+            'currency_id': currency.id,
+            'discount': line.discount,
+            'delay': 0,
+        }
+
     def _add_supplier_to_product(self):
-        res = super()._add_supplier_to_product()
+        """Register the vendor of the order on its products when confirmed.
+
+        20.0 no longer adds the vendor to the product on confirmation; this
+        company relies on it, so the 19.0 behaviour is kept here: an unknown
+        vendor (limited to 10 vendors per product) is added with the price of
+        the line, then the manually changed prices are synced to the vendor
+        pricelist.
+        """
+        for order in self:
+            for line in order.order_line:
+                # Do not add a contact as a supplier
+                partner = order.partner_id.parent_id or order.partner_id
+                already_seller = (partner | order.partner_id) & line.product_id.seller_ids.partner_id
+                if line.product_id and not already_seller and len(line.product_id.seller_ids) <= 10:
+                    price = line.price_unit
+                    # The vendor price is expressed in the template unit.
+                    default_uom = line.product_id.product_tmpl_id.uom_id
+                    if line.uom_id and default_uom != line.uom_id:
+                        price = line.uom_id._compute_price(price, default_uom)
+                    supplierinfo = order._prepare_supplier_info(partner, line, price, line.currency_id)
+                    # When the order partner is a contact address, the entry is
+                    # created on the parent company with the product name and code.
+                    if line.selected_seller_id:
+                        supplierinfo['product_name'] = line.selected_seller_id.product_name
+                        supplierinfo['product_code'] = line.selected_seller_id.product_code
+                        supplierinfo['uom_id'] = line.uom_id.id
+                    # The vendor is added regardless of the user access rights.
+                    line.product_id.product_tmpl_id.sudo().write({
+                        'seller_ids': [Command.create(supplierinfo)],
+                    })
         self._sync_vendor_pricelist_prices()
-        return res
 
     def _sync_vendor_pricelist_prices(self):
         """Remember the prices changed on the order as the default vendor prices."""
@@ -306,6 +347,10 @@ class PurchaseOrder(models.Model):
 
     def button_confirm(self):
         """Remember who reviewed the order: the user who confirms it."""
+        for order in self:
+            if order.state not in ('draft', 'sent') or order._confirmation_error_message():
+                continue
+            order._add_supplier_to_product()
         result = super().button_confirm()
         reviewed = self.filtered(lambda order: order.state in ('purchase', 'to approve'))
         if reviewed:
@@ -339,7 +384,7 @@ class PurchaseOrder(models.Model):
                     lambda picking: picking.state not in ('done', 'cancel')))
             )
             has_missing_qty = any(
-                line.product_uom_id.compare(line.product_qty - line.qty_received, 0.0) > 0
+                line.uom_id.compare(line.product_qty - line.qty_received, 0.0) > 0
                 for line in order.order_line
                 if not line.display_type and line.product_id.type == 'consu'
             )
@@ -827,8 +872,8 @@ class PurchaseOrderLine(models.Model):
             )
             if not warehouse:
                 continue
-            quantity = move.product_uom._compute_quantity(
-                move.quantity, line.product_uom_id,
+            quantity = move.uom_id._compute_quantity(
+                move.quantity, line.uom_id,
                 rounding_method='HALF-UP')
             if line._sn_is_qc_in(move, warehouse):
                 totals[line.id]['qc'] += quantity
@@ -912,7 +957,7 @@ class PurchaseOrderLine(models.Model):
             precision_rounding=self.currency_id.rounding,
             rounding_method='round_globally',
             product=self.product_id,
-            product_uom=self.product_uom_id,
+            product_uom=self.uom_id,
             special_mode=special_mode,
         )
 
@@ -943,7 +988,7 @@ class PurchaseOrderLine(models.Model):
             special_mode='total_excluded',
         )['total_included']
 
-    @api.onchange('price_unit', 'tax_ids', 'product_id', 'product_uom_id', 'currency_id')
+    @api.onchange('price_unit', 'tax_ids', 'product_id', 'uom_id', 'currency_id')
     def _onchange_price_unit_tax_values(self):
         for line in self:
             line.price_unit_tax_included, line.price_unit_tax_excluded = line._get_display_values_from_price_unit(
@@ -1002,7 +1047,7 @@ class PurchaseOrderLine(models.Model):
             return super().write(vals)
         if not (display_fields & vals.keys()):
             result = super().write(vals)
-            if result and ('price_unit' in vals or {'tax_ids', 'product_id', 'product_uom_id', 'currency_id'} & vals.keys()):
+            if result and ('price_unit' in vals or {'tax_ids', 'product_id', 'uom_id', 'currency_id'} & vals.keys()):
                 self._sync_display_price_values()
             return result
         for line in self:
@@ -1060,8 +1105,8 @@ class PurchaseOrderLine(models.Model):
         """Return the ordered quantity expressed in the unit of the vendor pricelist."""
         self.ensure_one()
         quantity = abs(self.product_qty)
-        if self.product_uom_id and seller.product_uom_id != self.product_uom_id:
-            quantity = self.product_uom_id._compute_quantity(quantity, seller.product_uom_id)
+        if self.uom_id and seller.uom_id != self.uom_id:
+            quantity = self.uom_id._compute_quantity(quantity, seller.uom_id)
         return quantity
 
     def _find_vendor_pricelist_entry(self):
@@ -1156,8 +1201,8 @@ class PurchaseOrderLine(models.Model):
         """Unit price of the line, expressed the way the vendor price is kept."""
         self.ensure_one()
         price = self.price_unit
-        if seller.product_uom_id != self.product_uom_id:
-            price = self.product_uom_id._compute_price(price, seller.product_uom_id)
+        if seller.uom_id != self.uom_id:
+            price = self.uom_id._compute_price(price, seller.uom_id)
         if seller.currency_id != self.currency_id:
             price = self.currency_id._convert(
                 price,

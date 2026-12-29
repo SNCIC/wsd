@@ -460,7 +460,7 @@ class MrpBom(models.Model):
         account reads, it disables the bill there (see ``_kingdee_visibility_target``).
         A bill is one object, so ``form_id`` is not needed.
         """
-        return ("code", "product_tmpl_id", "product_qty", "product_uom_id",
+        return ("code", "product_tmpl_id", "product_qty", "uom_id",
                 "bom_line_ids", "byproduct_ids", "version", "type",
                 "kingdee_bom_use", "remark")
 
@@ -530,7 +530,7 @@ class MrpBom(models.Model):
 
     def _kingdee_component_unit(self, line, client):
         """Kingdee unit of a component: the unit of its Odoo unit of measure."""
-        unit = (line.product_uom_id.kingdee_number or "").strip()
+        unit = (line.uom_id.kingdee_number or "").strip()
         return unit or client.get_setting("unit_number")
 
     @api.model
@@ -575,7 +575,7 @@ class MrpBom(models.Model):
         return ((line.product_id.default_code or "").strip(),
                 round(numerator, 6), denominator,
                 round(line.loss_rate or 0.0, 4),
-                line.product_uom_id.id,
+                line.uom_id.id,
                 remark, skip)
 
     @api.model
@@ -625,7 +625,7 @@ class MrpBom(models.Model):
         """What the account says about one co-product / by-product row."""
         return ((byproduct.product_id.default_code or "").strip(),
                 round(byproduct.product_qty or 0.0, 8),
-                byproduct.product_uom_id.id,
+                byproduct.uom_id.id,
                 round(byproduct.cost_share or 0.0, 4),
                 self._kingdee_byproduct_extras_key(
                     byproduct.kingdee_coby_data))
@@ -665,7 +665,7 @@ class MrpBom(models.Model):
     def _kingdee_payload(self, client):
         """Return the bill of materials Save payload, header and tree in one call."""
         self.ensure_one()
-        parent_unit = ((self.product_uom_id.kingdee_number or "").strip()
+        parent_unit = ((self.uom_id.kingdee_number or "").strip()
                        or client.get_setting("unit_number"))
         bom_use = ((self.kingdee_bom_use or "").strip()
                    or ODOO_BOM_TYPE_KINGDEE_BOM_USE.get(self.type, "")
@@ -734,7 +734,7 @@ class MrpBom(models.Model):
 
     def _kingdee_byproduct_unit(self, byproduct, client):
         """Kingdee unit of a by-product: the unit of its Odoo unit of measure."""
-        unit = (byproduct.product_uom_id.kingdee_number or "").strip()
+        unit = (byproduct.uom_id.kingdee_number or "").strip()
         return unit or client.get_setting("unit_number")
 
     def _kingdee_byproduct_line(self, byproduct, client):
@@ -943,7 +943,7 @@ class MrpBom(models.Model):
         values = {
             "product_tmpl_id": product.id,
             "product_qty": float(header.get("FQty") or 1.0) or 1.0,
-            "product_uom_id": (unit or product.uom_id).id,
+            "uom_id": (unit or product.uom_id).id,
         }
         bom_use = str(header.get("FBOMUSE") or "").strip()
         if bom_use in dict(KINGDEE_BOM_USE_SELECTION):
@@ -975,7 +975,7 @@ class MrpBom(models.Model):
             line_values = {
                 "product_id": child.id,
                 "loss_rate": component["loss_rate"],
-                "product_uom_id": child_unit.id,
+                "uom_id": child_unit.id,
                 "sequence": component.get("sequence", 10),
             }
             if "remark" in line_fields:
@@ -1005,7 +1005,7 @@ class MrpBom(models.Model):
             byproduct_lines.append(Command.create({
                 "product_id": material.id,
                 "product_qty": quantity,
-                "product_uom_id": coby_unit.id,
+                "uom_id": coby_unit.id,
                 "cost_share": cost_share,
                 "sequence": coby.get("sequence", 10),
                 "kingdee_coby_data": coby.get("extras") or {},
@@ -1066,7 +1066,7 @@ class MrpBom(models.Model):
             byproducts_same = current_byproducts == sorted(byproduct_target)
             core_same = (
                 bom.product_tmpl_id.id == product.id
-                and bom.product_uom_id.id == values["product_uom_id"]
+                and bom.uom_id.id == values["uom_id"]
                 and abs((bom.product_qty or 0) - values["product_qty"]) < 1e-6)
             target_bom_use = values.get("kingdee_bom_use")
             remark_same = (

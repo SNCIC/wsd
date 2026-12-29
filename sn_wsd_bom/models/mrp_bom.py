@@ -117,7 +117,7 @@ class MrpBom(models.Model):
             env = self.env
             params = env['ir.config_parameter'].sudo()
             signature = _translation_signature(env)
-            if params.get_param(_TRANSLATION_SIGNATURE_PARAM) != signature:
+            if params.get_str(_TRANSLATION_SIGNATURE_PARAM) != signature:
                 langs = [
                     code for code, _name in env['res.lang'].get_installed()
                     if code != 'en_US'
@@ -125,7 +125,7 @@ class MrpBom(models.Model):
                 if langs:
                     env['ir.module.module'].sudo()._load_module_terms(
                         ['sn_wsd_bom'], langs, overwrite=True)
-                params.set_param(_TRANSLATION_SIGNATURE_PARAM, signature)
+                params.set_str(_TRANSLATION_SIGNATURE_PARAM, signature)
         except Exception:  # noqa: BLE001 - never keep the registry from loading
             _logger.exception("Could not reload the BOM translations")
         return result

@@ -62,7 +62,7 @@
                                     <field name="date" string="Scheduled Date"/>
                                     <field name="location_dest_id"/>
                                     <field name="quantity" string="Reserved" sum="Total Reserved"/>
-                                    <field name="product_uom_id" groups="uom.group_uom"/>
+                                    <field name="uom_id" groups="uom.group_uom"/>
                                     <field name="state"/>
                                 </list>
                             </field>
@@ -75,7 +75,7 @@
                                     <field name="location_id"/>
                                     <field name="location_dest_id"/>
                                     <field name="quantity" string="Quantity"/>
-                                    <field name="product_uom_id" groups="uom.group_uom"/>
+                                    <field name="uom_id" groups="uom.group_uom"/>
                                 </list>
                             </field>
                         </page>

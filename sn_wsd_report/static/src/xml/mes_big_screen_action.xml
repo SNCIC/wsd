@@ -152,7 +152,7 @@
                                         <span>时段生产趋势</span>
                                         <small>制令进度 / 良品</small>
                                     </div>
-                                    <div class="o_chart_stage"><canvas t-custom-ref="progressCanvas"/></div>
+                                    <div class="o_chart_stage"><canvas t-ref="this.progressCanvasRef"/></div>
                                 </div>
                             </section>
 
@@ -218,13 +218,13 @@
                                 </div>
 
                                 <div class="o_tech_panel o_hidden_chart_carrier">
-                                    <canvas t-custom-ref="yieldCanvas"/>
-                                    <canvas t-custom-ref="testCanvas"/>
-                                    <canvas t-custom-ref="agingCanvas"/>
-                                    <canvas t-custom-ref="efficiencyCanvas"/>
-                                    <canvas t-custom-ref="congestionCanvas"/>
-                                    <canvas t-custom-ref="repairCanvas"/>
-                                    <canvas t-custom-ref="traceCanvas"/>
+                                    <canvas t-ref="this.yieldCanvasRef"/>
+                                    <canvas t-ref="this.testCanvasRef"/>
+                                    <canvas t-ref="this.agingCanvasRef"/>
+                                    <canvas t-ref="this.efficiencyCanvasRef"/>
+                                    <canvas t-ref="this.congestionCanvasRef"/>
+                                    <canvas t-ref="this.repairCanvasRef"/>
+                                    <canvas t-ref="this.traceCanvasRef"/>
                                 </div>
                             </section>
                         </main>

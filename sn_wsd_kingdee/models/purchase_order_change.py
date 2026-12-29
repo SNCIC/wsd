@@ -69,7 +69,7 @@ ORDER_CHANGE_FIELDS = (
     "contract_number", "user_id", "order_line",
 )
 LINE_CHANGE_FIELDS = (
-    "product_id", "product_qty", "product_uom_id", "price_unit",
+    "product_id", "product_qty", "uom_id", "price_unit",
     "price_unit_tax_included", "price_unit_tax_excluded", "tax_ids", "discount",
     "date_planned", "sn_weight_pricing", "sn_weight", "sn_weight_price_tax_included",
     "sn_weight_price_tax_excluded", "sn_weight_price",
@@ -477,7 +477,7 @@ class PurchaseOrderLine(models.Model):
             "product_id": self.product_id.id,
             "name": self.name,
             "product_qty": self.product_qty,
-            "product_uom_id": self.product_uom_id.id,
+            "product_uom_id": self.uom_id.id,
             "price_unit": self.price_unit,
             "price_unit_tax_included": self.price_unit_tax_included,
             "price_unit_tax_excluded": self.price_unit_tax_excluded,
@@ -487,7 +487,7 @@ class PurchaseOrderLine(models.Model):
             "old_product_id": self.product_id.id,
             "old_name": self.name,
             "old_product_qty": self.product_qty,
-            "old_product_uom_id": self.product_uom_id.id,
+            "old_product_uom_id": self.uom_id.id,
             "old_price_unit": self.price_unit,
             "old_price_unit_tax_included": self.price_unit_tax_included,
             "old_price_unit_tax_excluded": self.price_unit_tax_excluded,
@@ -992,10 +992,12 @@ class SnPurchaseOrderChange(models.Model):
                         "request a new one.",
                         line=order_line.display_name, change=self.display_name,
                     ))
-                rounding = order_line.product_uom_id.rounding if order_line.product_uom_id else 0.000001
+                # uom.uom has no rounding since 20.0: quantities use the
+                # 'Product Unit' precision.
+                digits = self.env["decimal.precision"].precision_get("Product Unit")
                 if float_compare(
                         line.product_qty, order_line.qty_received,
-                        precision_rounding=rounding) < 0:
+                        precision_digits=digits) < 0:
                     raise UserError(_(
                         "Line %(line)s: the new quantity %(qty)s is below the "
                         "received quantity %(received)s.",
@@ -1005,7 +1007,7 @@ class SnPurchaseOrderChange(models.Model):
                     ))
                 if float_compare(
                         line.product_qty, order_line.qty_invoiced,
-                        precision_rounding=rounding) < 0:
+                        precision_digits=digits) < 0:
                     raise UserError(_(
                         "Line %(line)s: the new quantity %(qty)s is below the "
                         "billed quantity %(billed)s.",
@@ -1041,8 +1043,8 @@ class SnPurchaseOrderChange(models.Model):
                         "request a new one.",
                         line=order_line.display_name, change=self.display_name,
                     ))
-                rounding = order_line.product_uom_id.rounding if order_line.product_uom_id else 0.000001
-                if not float_is_zero(order_line.qty_received, precision_rounding=rounding):
+                digits = self.env["decimal.precision"].precision_get("Product Unit")
+                if not float_is_zero(order_line.qty_received, precision_digits=digits):
                     raise UserError(_(
                         "Line %(line)s has received quantity %(received)s: it "
                         "cannot be deleted by a change order.",
@@ -1103,7 +1105,7 @@ class SnPurchaseOrderChange(models.Model):
                 "product_id": line.product_id.id,
                 "name": line.name or line.product_id.display_name,
                 "product_qty": line.product_qty,
-                "product_uom_id": line.product_uom_id.id,
+                "uom_id": line.product_uom_id.id,
                 "price_unit": line.price_unit,
                 "tax_ids": [Command.set(line.tax_ids.ids)],
                 "discount": line.discount,
@@ -1361,7 +1363,7 @@ class SnPurchaseOrderChange(models.Model):
         self.ensure_one()
         order_line = line.order_line_id
         product = order_line.product_id if order_line else line.product_id
-        uom = order_line.product_uom_id if order_line else line.product_uom_id
+        uom = order_line.uom_id if order_line else line.product_uom_id
         quantity = _sn_entry_float(old_entry, "Qty", "FQty")
         price = _sn_entry_float(old_entry, "Price", "FPrice")
         tax_price = _sn_entry_float(old_entry, "TaxPrice", "FTaxPrice")
@@ -1673,7 +1675,7 @@ class SnPurchaseOrderChangeLine(models.Model):
                 continue
             product = line.product_id
             line.name = product.display_name
-            line.product_uom_id = product.uom_po_id or product.uom_id
+            line.product_uom_id = product.uom_id
             taxes = product.supplier_taxes_id.filtered(
                 lambda tax: not tax.company_id
                 or tax.company_id == (line.company_id or self.env.company))
@@ -1698,7 +1700,7 @@ class SnPurchaseOrderChangeLine(models.Model):
             "product_id": product.id if product else False,
             "name": self.name or (product.display_name if product else " ") or " ",
             "product_qty": self.product_qty or 1.0,
-            "product_uom_id": uom.id if uom else False,
+            "uom_id": uom.id if uom else False,
             "price_unit": self.price_unit,
             "tax_ids": [Command.set(self.tax_ids.ids)],
             "discount": self.discount or 0.0,
@@ -1766,11 +1768,10 @@ class SnPurchaseOrderChangeLine(models.Model):
 
     def _sn_differs_from_old(self):
         self.ensure_one()
-        uom = self.product_uom_id or self.old_product_uom_id
-        rounding = uom.rounding if uom else 0.000001
+        digits = self.env["decimal.precision"].precision_get("Product Unit")
         if float_compare(
                 self.product_qty or 0.0, self.old_product_qty or 0.0,
-                precision_rounding=rounding) != 0:
+                precision_digits=digits) != 0:
             return True
         if float_compare(
                 self.price_unit or 0.0, self.old_price_unit or 0.0,
@@ -1795,13 +1796,12 @@ class SnPurchaseOrderChangeLine(models.Model):
         self.ensure_one()
         if self.old_product_id != order_line.product_id:
             return True
-        if self.old_product_uom_id != order_line.product_uom_id:
+        if self.old_product_uom_id != order_line.uom_id:
             return True
-        uom = self.old_product_uom_id or order_line.product_uom_id
-        rounding = uom.rounding if uom else 0.000001
+        digits = self.env["decimal.precision"].precision_get("Product Unit")
         if float_compare(
                 order_line.product_qty, self.old_product_qty,
-                precision_rounding=rounding) != 0:
+                precision_digits=digits) != 0:
             return True
         if float_compare(
                 order_line.price_unit, self.old_price_unit,

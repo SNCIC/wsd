@@ -1,6 +1,5 @@
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
-from odoo.tools import float_compare
 
 
 class StockMove(models.Model):
@@ -80,7 +79,7 @@ class StockMove(models.Model):
     @api.depends(
         'quantity',
         'state',
-        'product_uom',
+        'uom_id',
         'sn_bill_line_ids.quantity',
         'sn_bill_line_ids.product_uom_id',
         'sn_bill_line_ids.display_type',
@@ -96,9 +95,9 @@ class StockMove(models.Model):
                 qty = line.quantity
                 if line.move_id.move_type == 'in_refund':
                     qty = -qty
-                if line.product_uom_id and move.product_uom and line.product_uom_id != move.product_uom:
+                if line.product_uom_id and move.uom_id and line.product_uom_id != move.uom_id:
                     qty = line.product_uom_id._compute_quantity(
-                        qty, move.product_uom, rounding_method='HALF-UP')
+                        qty, move.uom_id, rounding_method='HALF-UP')
                 billed += qty
             move.sn_invoiced_qty = billed
             remaining = move.quantity - billed if move.state == 'done' else 0.0
@@ -119,10 +118,9 @@ class StockMove(models.Model):
             if move.state != 'done' or not move.purchase_line_id:
                 move.sn_bill_status = False
                 continue
-            rounding = move.product_uom.rounding or 0.01
-            if float_compare(move.sn_invoiced_qty, 0.0, precision_rounding=rounding) <= 0:
+            if move.uom_id.compare(move.sn_invoiced_qty, 0.0) <= 0:
                 move.sn_bill_status = 'to_bill'
-            elif float_compare(move.sn_to_bill_qty, 0.0, precision_rounding=rounding) > 0:
+            elif move.uom_id.compare(move.sn_to_bill_qty, 0.0) > 0:
                 move.sn_bill_status = 'partial'
             else:
                 move.sn_bill_status = 'billed'

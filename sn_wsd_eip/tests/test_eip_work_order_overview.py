@@ -42,6 +42,8 @@ class TestEipWorkOrderOverview(TransactionCase):
             'name': 'RT-EIP-IDENTITY', 'code': 'RTEIPID',
             'version': '1.0'})
         self.identity_mo = self.env['mrp.production'].create({
+            # MO confirmation requires a planned start (mes_core)
+            'date_start': fields.Datetime.now(),
             'product_id': self.identity_product.id,
             'product_qty': 1,
             'mes_route_id': self.identity_route.id,
@@ -737,7 +739,9 @@ class TestEipWorkOrderOverview(TransactionCase):
             Model.get_overview(WO)
         self._seed_many(40)
         self.env.flush_all()
-        with self.assertQueryCount(15):
+        # 20.0 counts the live-flag INSERT (19's raw cursor executemany
+        # passthrough was not counted); still independent of the row count
+        with self.assertQueryCount(16):
             data = Model.get_overview(WO)
         self.assertEqual(self._pass_row(data)['units'], 1)
         self.assertEqual(self._pass_row(data)['ng'], 1)
@@ -750,7 +754,9 @@ class TestEipWorkOrderOverview(TransactionCase):
         self.assertEqual((result['total'], len(result['rows'])), (20, 20))
         self._seed_many(40)
         self.env.flush_all()
-        with self.assertQueryCount(8):
+        # 20.0 counts the live-flag INSERT (19's raw cursor executemany
+        # passthrough was not counted); still independent of the row count
+        with self.assertQueryCount(9):
             result = Model.get_detail(WO, 'pass', '1002', 'ng')
         self.assertEqual((result['total'], len(result['rows'])), (60, 60))
 

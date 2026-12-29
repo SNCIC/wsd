@@ -1,10 +1,10 @@
 /** @odoo-module **/
 
-import { proxy } from "@odoo/owl";
+import { proxy, t } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { _t } from "@web/core/l10n/translation";
 import { X2ManyField, x2ManyField } from "@web/views/fields/x2many/x2many_field";
-import { ListRenderer } from "@web/views/list/list_renderer";
+import { ListRenderer, listRendererProps } from "@web/views/list/list_renderer";
 
 /**
  * Employee allocation rows of the batch work report, shown one block per
@@ -32,9 +32,12 @@ import { ListRenderer } from "@web/views/list/list_renderer";
 
 const NO_PROCESS_KEY = "none";
 
+// OWL 3: props are declared on the shared listRendererProps schema; declare
+// the optional parentRecord passed by ProcessGroupedX2ManyField below.
+listRendererProps.parentRecord ??= t.any().optional();
+
 export class ProcessGroupedListRenderer extends ListRenderer {
     static rowsTemplate = "mes_batch_report.ProcessGroupedRows";
-    static props = [...ListRenderer.props, "parentRecord?"];
 
     setup() {
         super.setup();

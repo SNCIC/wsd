@@ -299,8 +299,8 @@ class TestEipCleanIssue(TransactionCase):
                           (4, self.env.ref('sn_wsd_eip.group_eip_user').id)],
         })
         user_env = self.env(user=user)
-        self.assertFalse(user_env['sn.wsd.eip.clean.issue'].check_access_rights(
-            'write', raise_exception=False))
+        self.assertFalse(user_env['sn.wsd.eip.clean.issue'].has_access(
+            'write'))
         row = self._source()
         user_env['sn.wsd.eip.pass.record'].browse(row.id)._eip_clean_rows()
         self.assertEqual(row.state, 'rejected')

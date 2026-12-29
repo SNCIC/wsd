@@ -5,22 +5,22 @@
         <field name="model">maintenance.request</field>
         <field name="inherit_id" ref="maintenance.hr_equipment_request_view_form"/>
         <field name="arch" type="xml">
-            <button name="archive_equipment_request" position="before">
+            <button name="cancel_equipment_request" position="before">
                 <button name="action_start_pm"
                         string="Start PM"
                         type="object"
                         class="btn-secondary"
-                        invisible="maintenance_type != 'preventive' or done or archive"/>
+                        invisible="maintenance_type != 'preventive' or state in ('done', 'cancelled')"/>
                 <button name="action_complete_maintenance"
                         string="Complete Maintenance"
                         type="object"
                         class="btn-primary"
-                        invisible="done or archive"/>
+                        invisible="state in ('done', 'cancelled')"/>
                 <button name="action_issue_spare_parts"
                         string="Issue Spare Parts"
                         type="object"
                         class="btn-secondary"
-                        invisible="not spare_part_ids or archive"/>
+                        invisible="not spare_part_ids or state == 'cancelled'"/>
             </button>
             <field name="equipment_id" position="after">
                 <field name="workcenter_id"/>
@@ -49,7 +49,7 @@
                     </field>
                 </page>
                 <page string="PM Items" name="pm_items">
-                    <field name="pm_item_ids" readonly="done or archive">
+                    <field name="pm_item_ids" readonly="state in ('done', 'cancelled')">
                         <list editable="bottom">
                             <field name="sequence" widget="handle"/>
                             <field name="name"/>

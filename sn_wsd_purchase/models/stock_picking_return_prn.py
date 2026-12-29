@@ -41,7 +41,7 @@ class StockPicking(models.Model):
                 'product_name': move.product_id.name or '',
                 'material_specification':
                     move.product_id.material_specification or '',
-                'uom': move.product_uom.name or '',
+                'uom': move.uom_id.name or '',
                 'quantity': self._sn_prn_number(quantity),
                 'unit_price': self._sn_prn_number(price_incl, 4),
                 'amount': self._sn_prn_number(price_incl * quantity, 2),

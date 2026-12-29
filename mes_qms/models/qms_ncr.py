@@ -212,7 +212,7 @@ class QmsNcr(models.Model):
                         scrap_move = self.env['stock.move'].create({
                             'product_id': ncr.product_id.id,
                             'product_uom_qty': ncr.defect_qty,
-                            'product_uom': ncr.product_id.uom_id.id,
+                            'uom_id': ncr.product_id.uom_id.id,
                             'location_id': src_loc.id,
                             'location_dest_id': dest_loc.id,
                             'origin': ncr.name,

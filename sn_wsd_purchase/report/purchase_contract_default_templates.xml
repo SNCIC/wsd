@@ -121,14 +121,14 @@
                         <td><span class="label">供方：</span> <span class="party-name" t-out="supplier.name"/></td>
                     </tr>
                     <tr>
-                        <td><span class="label">开户行：</span> <span t-out="buyer_bank.bank_id.name if buyer_bank and buyer_bank.bank_id else ''"/></td>
+                        <td><span class="label">开户行：</span> <span t-out="buyer_bank.bank_name if buyer_bank else ''"/></td>
                         <td/>
-                        <td><span class="label">开户行：</span> <span t-out="supplier_bank.bank_id.name if supplier_bank and supplier_bank.bank_id else ''"/></td>
+                        <td><span class="label">开户行：</span> <span t-out="supplier_bank.bank_name if supplier_bank else ''"/></td>
                     </tr>
                     <tr>
-                        <td><span class="label">账号：</span> <span t-out="buyer_bank.acc_number if buyer_bank else ''"/></td>
+                        <td><span class="label">账号：</span> <span t-out="buyer_bank.account_number if buyer_bank else ''"/></td>
                         <td/>
-                        <td><span class="label">账号：</span> <span t-out="supplier_bank.acc_number if supplier_bank else ''"/></td>
+                        <td><span class="label">账号：</span> <span t-out="supplier_bank.account_number if supplier_bank else ''"/></td>
                     </tr>
                 </table>
 
@@ -157,7 +157,7 @@
                                 <td><span t-out="line.product_id.name or line.name"/></td>
                                 <td><span t-out="line.product_id.material_specification or ''"/></td>
                                 <td><span t-out="line.product_id.brand_id.name or ''"/></td>
-                                <td class="center"><span t-out="line.product_uom_id.name or ''"/></td>
+                                <td class="center"><span t-out="line.uom_id.name or ''"/></td>
                                 <td class="amount"><span t-out="o._format_contract_quantity(line.product_qty)"/></td>
                                 <td class="amount"><span t-out="o._format_contract_unit_price(line.price_unit_tax_included)"/></td>
                                 <td class="amount"><span t-out="o._format_contract_amount(line.price_total)"/></td>

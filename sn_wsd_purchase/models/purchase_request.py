@@ -282,11 +282,11 @@ class PurchaseRequestLine(models.Model):
         'purchase_request_allocation_ids.product_uom_id',
         'purchase_request_allocation_ids.purchase_line_id',
         'purchase_request_allocation_ids.purchase_line_id.product_qty',
-        'purchase_request_allocation_ids.purchase_line_id.product_uom_id',
+        'purchase_request_allocation_ids.purchase_line_id.uom_id',
         'purchase_request_allocation_ids.purchase_line_id.state',
         'purchase_lines',
         'purchase_lines.product_qty',
-        'purchase_lines.product_uom_id',
+        'purchase_lines.uom_id',
         'purchase_lines.state',
         'purchase_lines.purchase_request_allocation_ids',
         'purchase_lines.purchase_request_allocation_ids.requested_product_uom_qty',
@@ -411,7 +411,7 @@ class PurchaseRequestLine(models.Model):
         'purchase_lines.tax_ids',
         'purchase_lines.discount',
         'purchase_lines.product_qty',
-        'purchase_lines.product_uom_id',
+        'purchase_lines.uom_id',
         'purchase_lines.order_id',
         'purchase_lines.order_id.currency_id',
         'purchase_lines.order_id.date_order',
@@ -440,7 +440,7 @@ class PurchaseRequestLine(models.Model):
                 amount = self._quantity_in_uom(
                     quantity,
                     line.product_uom_id,
-                    purchase_line.product_uom_id,
+                    purchase_line.uom_id,
                 ) * (purchase_line.price_total / purchase_line.product_qty)
                 if order.currency_id != line.currency_id:
                     amount = order.currency_id._convert(
@@ -479,7 +479,7 @@ class PurchaseRequestLine(models.Model):
         quantities = defaultdict(float)
         purchase_lines = self.purchase_lines.filtered(lambda line: line.state != 'cancel')
         for purchase_line in purchase_lines:
-            purchase_uom = purchase_line.product_uom_id
+            purchase_uom = purchase_line.uom_id
             remaining = purchase_line.product_qty
             covered = set()
             for allocation in purchase_line.purchase_request_allocation_ids.sorted('id'):
@@ -571,7 +571,7 @@ class PurchaseRequestLine(models.Model):
         'purchase_request_allocation_ids.purchase_line_id.qty_received',
         'purchase_lines',
         'purchase_lines.product_qty',
-        'purchase_lines.product_uom_id',
+        'purchase_lines.uom_id',
         'purchase_lines.qty_received',
         'purchase_lines.state',
         'purchased_qty',
@@ -648,7 +648,7 @@ class PurchaseRequestLine(models.Model):
         'purchase_lines',
         'purchase_lines.state',
         'purchase_lines.product_qty',
-        'purchase_lines.product_uom_id',
+        'purchase_lines.uom_id',
         'purchase_lines.qty_received',
         'qty_done',
         'purchased_qty',
@@ -709,11 +709,7 @@ class PurchaseRequestLine(models.Model):
         self.ensure_one()
         target = self.purchased_qty if self.sn_business_closed else self.product_qty
         uom = self.product_uom_id or self.product_id.uom_id
-        return float_compare(
-            self.qty_done,
-            target,
-            precision_rounding=uom.rounding or 0.01,
-        ) >= 0
+        return uom.compare(self.qty_done, target) >= 0
 
     def action_sn_close_business(self):
         """Stop purchasing the quantity left on the selected lines.
@@ -782,7 +778,7 @@ class PurchaseRequestLine(models.Model):
         )
         if not po_line:
             return quantity
-        purchase_uom = po_line.product_uom_id or request_line.product_id.uom_id
+        purchase_uom = po_line.uom_id or request_line.product_id.uom_id
         supplier_min_qty = self._get_supplier_min_qty(
             po_line.product_id,
             po_line.order_id.partner_id,
@@ -792,7 +788,7 @@ class PurchaseRequestLine(models.Model):
             # pending quantity of the request line). Replacing it with the full
             # approved quantity would order the already purchased quantity again
             # (PR00049, line 114: 109011 ordered, 390989 left).
-            initial_quantity = po_line.product_uom_id._compute_quantity(
+            initial_quantity = po_line.uom_id._compute_quantity(
                 po_line.product_qty, purchase_uom
             )
             return max(initial_quantity, supplier_min_qty)

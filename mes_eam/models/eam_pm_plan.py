@@ -257,8 +257,7 @@ class EamPmPlan(models.Model):
                 and eq.total_counter >= plan.next_pm_counter
             )
             if cal_due or cnt_due:
-                # Odoo 19: an open request is neither in a done stage nor archived.
-                open_req = plan.request_ids.filtered(lambda r: not r.done and not r.archive)
+                open_req = plan.request_ids.filtered(lambda r: r.state not in ('done', 'cancelled'))
                 if not open_req:
                     reason = _('Counter threshold %(cur)s / %(thr)s', cur=eq.total_counter, thr=plan.next_pm_counter) if cnt_due else _('Calendar due %(due)s', due=plan.next_pm_date)
                     req_vals = {

@@ -1,6 +1,5 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-import base64
 import csv
 import io
 
@@ -277,7 +276,7 @@ class EamOeeImportWizard(models.TransientModel):
         self.ensure_one()
         if not self.file:
             raise UserError(_('Choose the CSV file to import first.'))
-        content = base64.b64decode(self.file).decode('utf-8-sig')
+        content = self.file.content.decode('utf-8-sig')
         reader = csv.DictReader(io.StringIO(content))
         required = {'equipment_code', 'date'}
         if not required.issubset({(name or '').strip() for name in (reader.fieldnames or [])}):

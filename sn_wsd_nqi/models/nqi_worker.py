@@ -148,13 +148,12 @@ class NqiWorker(models.Model):
     @api.model
     def _get_watermark(self, key):
         param = self.env['ir.config_parameter'].sudo()
-        value = param.get_param('sn_wsd_nqi.watermark.%s' % key, '0')
-        return int(value)
+        return param.get_int('sn_wsd_nqi.watermark.%s' % key, 0)
 
     @api.model
     def _set_watermark(self, key, value):
         param = self.env['ir.config_parameter'].sudo()
-        param.set_param('sn_wsd_nqi.watermark.%s' % key, str(value))
+        param.set_int('sn_wsd_nqi.watermark.%s' % key, int(value))
 
     # ----- birth queue ---------------------------------------------------
 

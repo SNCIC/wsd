@@ -113,7 +113,7 @@ class SnLabelLotPrint(models.AbstractModel):
             'lot_name': lot.name,
             'product_code': lot.product_id.default_code or '',
             'product_name': lot.product_id.display_name,
-            'qty': lot.product_uom_id.round(qty_by_lot.get(lot.id, 0.0)),
+            'qty': lot.uom_id.round(qty_by_lot.get(lot.id, 0.0)),
             'locations': locations_by_lot.get(lot.id, ''),
             'print_count': print_count_by_lot.get(lot.id, 0),
         } for lot in lots]
@@ -177,7 +177,7 @@ class SnLabelLotPrint(models.AbstractModel):
             lot = lot_by_id.get(log.res_id)
             if not lot:
                 continue
-            current_qty = lot.product_uom_id.round(qty_by_lot.get(lot.id, 0.0))
+            current_qty = lot.uom_id.round(qty_by_lot.get(lot.id, 0.0))
             rows.append({
                 'log_id': log.id,
                 'time': fields.Datetime.to_string(

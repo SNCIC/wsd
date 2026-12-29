@@ -546,7 +546,8 @@ class TestWorkReportSplitScenarios(TransactionCase):
         wizard.qty_calc_mode = 'qty'
         wizard._onchange_qty_calc_mode()
         rows = wizard.employee_line_ids
-        rounding = wizard.line_ids[0].mo_id.product_uom_id.rounding or 1.0
+        # 20.0: uom.rounding is gone; the unit step is the 'Product Unit' precision
+        rounding = 10 ** -self.env['decimal.precision'].precision_get('Product Unit')
         base = math.floor((1000.0 + 1e-9) / (rounding * 3)) * rounding
         self.assertEqual(
             rows.mapped('qty'),

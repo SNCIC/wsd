@@ -710,10 +710,16 @@ class EipPassRecordOverview(models.Model):
             if issues:
                 live_issues[row_id] = issues
             flag_rows.append((row_id, has_missing, has_limit, unknown))
-        cr.executemany(
-            "INSERT INTO " + LIVE_FLAG_TABLE + " "
-            "(id, has_missing, has_limit, unknown_limit) "
-            "VALUES (%s, %s, %s, %s)", flag_rows)
+        if flag_rows:
+            # One statement whatever the row count: 20.0's Cursor.executemany
+            # runs one query per row.
+            ids, missing, limit, unknown = (list(col) for col in zip(*flag_rows))
+            cr.execute(
+                "INSERT INTO " + LIVE_FLAG_TABLE + " "
+                "(id, has_missing, has_limit, unknown_limit) "
+                "SELECT * FROM UNNEST(%s::bigint[], %s::boolean[], "
+                "%s::boolean[], %s::boolean[])",
+                (ids, missing, limit, unknown))
         return live_issues
 
     def _detail_spec_values(self, code, ids):

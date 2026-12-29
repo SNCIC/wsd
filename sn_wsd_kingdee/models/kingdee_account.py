@@ -389,8 +389,8 @@ class SnWsdKingdeeAccount(models.Model):
         accounts = self.sudo().search([("active", "=", True)])
         if accounts:
             return any(accounts.mapped("sync_enabled"))
-        return bool(self.env["ir.config_parameter"].sudo().get_param(
-            "sn_wsd_kingdee.enabled"))
+        return self.env["ir.config_parameter"].sudo().get_bool(
+            "sn_wsd_kingdee.enabled")
 
     @api.model
     def _production(self):

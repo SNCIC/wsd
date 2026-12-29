@@ -29,7 +29,7 @@ from odoo.exceptions import AccessError, UserError, ValidationError
 
 # Fields whose change needs a new approval before the price reaches Kingdee.
 APPROVAL_RESET_FIELDS = (
-    "partner_id", "product_tmpl_id", "product_id", "product_uom_id",
+    "partner_id", "product_tmpl_id", "product_id", "uom_id",
     "currency_id", "company_id", "min_qty", "price", "discount",
     "date_start", "date_end", "sn_to_qty", "sn_tax_price",
     "sn_price_exclude_tax", "sn_tax_rate", "sn_up_price", "sn_down_price",
@@ -211,7 +211,7 @@ class ProductSupplierinfo(models.Model):
                     vendor=line.partner_id.display_name,
                 ))
 
-    @api.depends("product_tmpl_id", "partner_id", "product_uom_id", "price",
+    @api.depends("product_tmpl_id", "partner_id", "uom_id", "price",
                  "currency_id", "date_start", "date_end", "min_qty")
     def _compute_display_name(self):
         """Label of a vendor price: material, unit, price and validity.
@@ -221,8 +221,8 @@ class ProductSupplierinfo(models.Model):
         """
         for line in self:
             parts = [line.product_tmpl_id.display_name or line.product_name or "-"]
-            if line.product_uom_id:
-                parts.append(line.product_uom_id.name)
+            if line.uom_id:
+                parts.append(line.uom_id.name)
             if line.currency_id:
                 parts.append("%s %s" % (line.price, line.currency_id.name))
             else:

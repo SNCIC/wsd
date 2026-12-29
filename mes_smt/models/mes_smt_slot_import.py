@@ -9,7 +9,6 @@ file to an existing SMT program, preview the parsed rows against product
 master data, then write the slots in one shot (replace or merge by slot no.).
 """
 
-import base64
 import csv
 import io
 import re
@@ -300,7 +299,7 @@ class MesSmtSlotImportWizard(models.TransientModel):
         self.ensure_one()
         if not self.file:
             raise UserError(_('Please select an .xlsx or .csv slot table file first.'))
-        return base64.b64decode(self.file)
+        return self.file.content
 
     def _parse_upload(self):
         self.ensure_one()

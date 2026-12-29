@@ -3,7 +3,8 @@ import json
 from werkzeug.exceptions import BadRequest, Forbidden, NotFound
 
 from odoo import fields, http
-from odoo.http import content_disposition, request
+from odoo.http import request
+from odoo.http.stream import content_disposition
 from odoo.tools import osutil
 
 from ..models.bom_export import (

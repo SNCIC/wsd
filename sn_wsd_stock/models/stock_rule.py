@@ -90,7 +90,7 @@ class StockRule(models.Model):
             )
         return move_values
 
-    def _push_prepare_move_copy_values(self, move_to_copy, new_date):
+    def _push_prepare_move_copy_values(self, move_to_copy):
         """Carry the contact over to the transfer a push rule creates.
 
         The pushed move is built from scratch and the core values leave the
@@ -101,7 +101,7 @@ class StockRule(models.Model):
         contact is copied: a push rule fed by a transfer without one, a plain
         internal transfer for instance, is left untouched.
         """
-        move_values = super()._push_prepare_move_copy_values(move_to_copy, new_date)
+        move_values = super()._push_prepare_move_copy_values(move_to_copy)
         contact = move_to_copy.partner_id or move_to_copy.picking_id.partner_id
         if contact:
             move_values['partner_id'] = contact.id

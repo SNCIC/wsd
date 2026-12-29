@@ -1,8 +1,7 @@
 /** @odoo-module */
 
-import { Component, onMounted, onWillDestroy, onWillStart, proxy } from "@odoo/owl";
+import { Component, onMounted, onWillDestroy, onWillStart, proxy, signal } from "@odoo/owl";
 import { registry } from "@web/core/registry";
-import { useRef } from "@web/owl2/utils";
 import { Layout } from "@web/search/layout";
 import { loadBundle } from "@web/core/assets";
 import { useService } from "@web/core/utils/hooks";
@@ -35,9 +34,9 @@ export class SnWsdAiScreenAction extends Component {
 
     setup() {
         this.orm = useService("orm");
-        this.trendCanvasRef = useRef("trendCanvas");
-        this.capacityCanvasRef = useRef("capacityCanvas");
-        this.qualityCanvasRef = useRef("qualityCanvas");
+        this.trendCanvasRef = signal.ref();
+        this.capacityCanvasRef = signal.ref();
+        this.qualityCanvasRef = signal.ref();
         this.dimensions = DIMENSIONS;
         this.state = proxy({
             loading: true,
@@ -313,7 +312,7 @@ export class SnWsdAiScreenAction extends Component {
 
     renderTrendChart() {
         const t = this.hourlyTrend;
-        this._ensureChart("trend", this.trendCanvasRef.el, {
+        this._ensureChart("trend", this.trendCanvasRef(), {
             type: "bar",
             data: {
                 labels: t.labels,
@@ -353,7 +352,7 @@ export class SnWsdAiScreenAction extends Component {
 
     renderCapacityChart() {
         const c = this.comparison;
-        this._ensureChart("capacity", this.capacityCanvasRef.el, {
+        this._ensureChart("capacity", this.capacityCanvasRef(), {
             type: "bar",
             data: {
                 labels: c.labels,
@@ -381,7 +380,7 @@ export class SnWsdAiScreenAction extends Component {
     renderQualityChart() {
         const q = this.worktimeDist;
         const total = q.values.reduce((a, b) => a + b, 0) || 1;
-        this._ensureChart("quality", this.qualityCanvasRef.el, {
+        this._ensureChart("quality", this.qualityCanvasRef(), {
             type: "doughnut",
             data: {
                 labels: q.labels,

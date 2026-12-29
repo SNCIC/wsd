@@ -85,6 +85,8 @@ def _create_base_mes_fixture(env):
         },
     ])
     mo = env['mrp.production'].create({
+        # MO confirmation requires a planned start (mes_core)
+        'date_start': fields.Datetime.now(),
         'product_id': product.id,
         'product_qty': 10.0,
         'qty_producing': 4.0,

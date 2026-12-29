@@ -9,8 +9,8 @@ purchase_request_manager_rule,Purchase Request Manager,purchase.request,purchase
 purchase_request_approver_rule,Purchase Request Assigned Approver,purchase.request,purchase_request.group_purchase_request_user,ru,"
             ['|',('requested_by','=',user.id),('assigned_to','=',user.id)]
         "
-access_purchase_request_stock_user,purchase.request.stock,purchase.request,stock.group_stock_user,r,
-access_purchase_request_purchase_user,purchase.request,purchase.request,purchase.group_purchase_user,r,
+access_purchase_request_stock_user,purchase.request.stock,purchase.request,stock.group_stock_user,r,"[] if not user.has_group('purchase_request.group_purchase_request_user') else [(0, '=', 1)]"
+access_purchase_request_purchase_user,purchase.request,purchase.request,purchase.group_purchase_user,r,"[] if not user.has_group('purchase_request.group_purchase_request_user') else [(0, '=', 1)]"
 purchase_request_comp_rule,Purchase Request multi-company,purchase.request,,crud,"
             ['|',('company_id','=',False),('company_id', 'in', company_ids)]
         "
@@ -25,8 +25,8 @@ purchase_request_line_approver_rule,Purchase Request Line Assigned Approver,purc
             ['|',('request_id.requested_by','=',user.id),
                   ('request_id.assigned_to','=',user.id)]
         "
-access_purchase_request_line_stock_user,purchase.request.line.stock,purchase.request.line,stock.group_stock_user,cru,
-access_purchase_request_line_purchase_user,purchase.request.line,purchase.request.line,purchase.group_purchase_user,r,
+access_purchase_request_line_stock_user,purchase.request.line.stock,purchase.request.line,stock.group_stock_user,cru,"[] if not user.has_group('purchase_request.group_purchase_request_user') else [(0, '=', 1)]"
+access_purchase_request_line_purchase_user,purchase.request.line,purchase.request.line,purchase.group_purchase_user,r,"[] if not user.has_group('purchase_request.group_purchase_request_user') else [(0, '=', 1)]"
 purchase_request_line_comp_rule,Purchase Request Line multi-company,purchase.request.line,,crud,"
             ['|',('company_id','=',False),('company_id', 'in', company_ids)]
         "

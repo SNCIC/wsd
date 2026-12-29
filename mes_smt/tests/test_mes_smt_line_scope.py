@@ -143,6 +143,8 @@ class TestMesSmtLineScope(TransactionCase):
         cls.route.action_activate()
 
         cls.mo = cls.env['mrp.production'].create({
+            # MO confirmation requires a planned start (mes_core)
+            'date_start': fields.Datetime.now(),
             'product_id': cls.pcba_product.id,
             'product_qty': 10.0,
             'bom_id': cls.bom.id,
@@ -368,6 +370,8 @@ class TestMesSmtLineScope(TransactionCase):
         feed_model = self.env['mes.station.feed']
         now = fields.Datetime.now()
         mo2 = self.env['mrp.production'].create({
+            # MO confirmation requires a planned start (mes_core)
+            'date_start': fields.Datetime.now(),
             'product_id': self.pcba_product.id,
             'product_qty': 5.0,
             'bom_id': self.bom.id,

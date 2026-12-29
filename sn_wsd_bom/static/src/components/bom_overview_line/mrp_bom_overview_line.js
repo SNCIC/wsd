@@ -9,15 +9,5 @@ patch(BomOverviewLine.prototype, {
     },
 });
 
-patch(BomOverviewLine, {
-    props: {
-        ...BomOverviewLine.props,
-        showOptions: {
-            type: Object,
-            shape: {
-                ...BomOverviewLine.props.showOptions.shape,
-                specification: Boolean,
-            },
-        },
-    },
-});
+// OWL 3: the props are declared with useProps and showOptions is a loose
+// t.object(), so the extra specification key needs no props patch.

@@ -236,7 +236,7 @@ class EipPassRecordGap(models.Model):
         workbook.save(buffer)
         attachment = self.env['ir.attachment'].create({
             'name': 'gap-%s.xlsx' % (data['work_order_no'] or 'export'),
-            'datas': buffer.getvalue(),
+            'raw': buffer.getvalue(),
             'mimetype':
                 'application/vnd.openxmlformats-officedocument'
                 '.spreadsheetml.sheet',

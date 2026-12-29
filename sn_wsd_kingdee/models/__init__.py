@@ -27,7 +27,6 @@ from . import stock_lot
 from . import hr_employee
 from . import hr_employee_public
 from . import hr_job
-from . import res_bank
 from . import stock_picking
 from . import stock_picking_type
 from . import qms_inspection

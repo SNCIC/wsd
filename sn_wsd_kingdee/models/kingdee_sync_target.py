@@ -48,7 +48,8 @@ SYNC_METHODS = {
     ("in", "BD_BatchMainFile", "stock.lot"): "_kingdee_import_batches",
     ("in", "BD_Empinfo", "hr.employee"): "_kingdee_import_employees",
     ("in", "HR_ORG_HRPOST", "hr.job"): "_kingdee_import_jobs",
-    ("in", "BD_BANK", "res.bank"): "_kingdee_import_banks",
+    # BD_BANK has no target since 20.0: res.bank was merged into res.partner.bank
+    # and the bank of an account is the free text bank_name (see res_partner.py).
     # The manufacturing master data the MES core owns: an operation template is
     # referenced by every route, and a route (mes.route) carries the piece unit
     # price on its nodes (mes.route.node.piece_unit_price). The routes and their

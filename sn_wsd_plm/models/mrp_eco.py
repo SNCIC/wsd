@@ -205,7 +205,48 @@ class MrpEcoStage(models.Model):
 class MrpEco(models.Model):
     _name = 'mrp.eco'
     _description = 'Engineering Change Order (ECO)'
-    _inherit = ['mail.thread.cc', 'mail.activity.mixin']
+    _inherit = ['mail.thread', 'mail.activity.mixin']
+
+    # mail.thread.cc was removed in 20.0: keep its CC tracking on the ECO
+    email_cc = fields.Char('Email cc')
+
+    def _mail_cc_sanitized_raw_dict(self, cc_string):
+        '''return a dict of sanitize_email:raw_email from a string of cc'''
+        if not cc_string:
+            return {}
+        return {
+            tools.email_normalize(email): tools.formataddr((name, tools.email_normalize(email)))
+            for (name, email) in tools.mail.email_split_tuples(cc_string)
+        }
+
+    @api.model
+    def message_new(self, msg_dict, custom_values=None):
+        if custom_values is None:
+            custom_values = {}
+        cc_values = {
+            'email_cc': ", ".join(self._mail_cc_sanitized_raw_dict(msg_dict.get('cc')).values()),
+        }
+        cc_values.update(custom_values)
+        return super().message_new(msg_dict, cc_values)
+
+    def message_update(self, msg_dict, update_vals=None):
+        # Adds cc email to self.email_cc while trying to keep email as raw as possible but unique
+        if update_vals is None:
+            update_vals = {}
+        cc_values = {}
+        new_cc = self._mail_cc_sanitized_raw_dict(msg_dict.get('cc'))
+        if new_cc:
+            old_cc = self._mail_cc_sanitized_raw_dict(self.email_cc)
+            new_cc.update(old_cc)
+            cc_values['email_cc'] = ", ".join(new_cc.values())
+        cc_values.update(update_vals)
+        return super().message_update(msg_dict, cc_values)
+
+    def _message_add_suggested_recipients(self, force_primary_email=False):
+        suggested = super()._message_add_suggested_recipients(force_primary_email=force_primary_email)
+        for record in self.filtered('email_cc'):
+            suggested[record.id]['email_to_lst'] += tools.mail.email_split_and_format_normalize(record.email_cc)
+        return suggested
 
     @api.model
     def _get_type_selection(self):
@@ -350,7 +391,7 @@ class MrpEco(models.Model):
         reb_conflicts = self.env['mrp.eco.bom.change']
         for reb_line in changes:
             new_line = new_bom_lines.get(reb_line.product_id, None)
-            if new_line and (reb_line.old_operation_id, reb_line.old_uom_id, reb_line.old_product_qty) != (new_line.operation_id, new_line.product_uom_id, new_line.product_qty):
+            if new_line and (reb_line.old_operation_id, reb_line.old_uom_id, reb_line.old_product_qty) != (new_line.operation_id, new_line.uom_id, new_line.product_qty):
                 reb_conflicts |= reb_line
         reb_conflicts.write({'conflict': True})
         return reb_conflicts
@@ -364,14 +405,14 @@ class MrpEco(models.Model):
                 old_line = old_bom_lines.get(new_line._get_sync_values())
                 if old_line:
                     old_bom_lines.pop(old_line._get_sync_values())
-                    if new_line.product_uom_id != old_line.product_uom_id or tools.float_compare(new_line.product_qty, old_line.product_qty, precision_rounding=new_line.product_uom_id.rounding):
+                    if new_line.uom_id != old_line.uom_id or new_line.uom_id.compare(new_line.product_qty, old_line.product_qty):
                         new_bom_commands += [Command.create({
                             'change_type': 'update',
                             'product_id': new_line.product_id.id,
                             'old_product_qty': old_line.product_qty,
                             'new_product_qty': new_line.product_qty,
-                            'old_uom_id': old_line.product_uom_id.id,
-                            'new_uom_id': new_line.product_uom_id.id,
+                            'old_uom_id': old_line.uom_id.id,
+                            'new_uom_id': new_line.uom_id.id,
                             'old_operation_id': old_line.operation_id.id,
                             'new_operation_id': new_line.operation_id.id,
                             'bom_line_id': new_line.id
@@ -381,7 +422,7 @@ class MrpEco(models.Model):
                         'change_type': 'add',
                         'product_id': new_line.product_id.id,
                         'new_product_qty': new_line.product_qty,
-                        'new_uom_id': new_line.product_uom_id.id,
+                        'new_uom_id': new_line.uom_id.id,
                         'new_operation_id': new_line.operation_id.id,
                         'bom_line_id': new_line.id,
                     })]
@@ -390,7 +431,7 @@ class MrpEco(models.Model):
                     'change_type': 'remove',
                     'product_id': old_line.product_id.id,
                     'old_product_qty': old_line.product_qty,
-                    'old_uom_id': old_line.product_uom_id.id,
+                    'old_uom_id': old_line.uom_id.id,
                     'old_operation_id': old_line.operation_id.id,
                     'bom_line_id': old_line.id,
                 })]
@@ -401,14 +442,14 @@ class MrpEco(models.Model):
                 old_byproduct = old_byproducts.get(new_byproduct._get_sync_values())
                 if old_byproduct:
                     old_byproducts.pop(old_byproduct._get_sync_values())
-                    if new_byproduct.product_uom_id != old_byproduct.product_uom_id or tools.float_compare(new_byproduct.product_qty, old_byproduct.product_qty, precision_rounding=new_byproduct.product_uom_id.rounding):
+                    if new_byproduct.uom_id != old_byproduct.uom_id or new_byproduct.uom_id.compare(new_byproduct.product_qty, old_byproduct.product_qty):
                         new_bom_commands += [Command.create({
                             'change_type': 'update',
                             'product_id': new_byproduct.product_id.id,
                             'old_product_qty': old_byproduct.product_qty,
                             'new_product_qty': new_byproduct.product_qty,
-                            'old_uom_id': old_byproduct.product_uom_id.id,
-                            'new_uom_id': new_byproduct.product_uom_id.id,
+                            'old_uom_id': old_byproduct.uom_id.id,
+                            'new_uom_id': new_byproduct.uom_id.id,
                             'old_operation_id': old_byproduct.operation_id.id,
                             'new_operation_id': new_byproduct.operation_id.id,
                             'byproduct_id': new_byproduct.id
@@ -418,7 +459,7 @@ class MrpEco(models.Model):
                         'change_type': 'add',
                         'product_id': new_byproduct.product_id.id,
                         'new_product_qty': new_byproduct.product_qty,
-                        'new_uom_id': new_byproduct.product_uom_id.id,
+                        'new_uom_id': new_byproduct.uom_id.id,
                         'new_operation_id': new_byproduct.operation_id.id,
                         'byproduct_id': new_byproduct.id,
                     })]
@@ -427,7 +468,7 @@ class MrpEco(models.Model):
                     'change_type': 'remove',
                     'product_id': old_byproduct.product_id.id,
                     'old_product_qty': old_byproduct.product_qty,
-                    'old_uom_id': old_byproduct.product_uom_id.id,
+                    'old_uom_id': old_byproduct.uom_id.id,
                     'old_operation_id': old_byproduct.operation_id.id,
                     'byproduct_id': old_byproduct.id,
                 })]
@@ -448,7 +489,7 @@ class MrpEco(models.Model):
                     # Update line if it exist in new bom.
                     new_bom_line.write({
                         'product_qty': new_bom_line.product_qty + reb_line.upd_product_qty,
-                        'product_uom_id': reb_line.new_uom_id.id,
+                        'uom_id': reb_line.new_uom_id.id,
                         'operation_id': reb_line.new_operation_id.id,
                     })
                 else:
@@ -491,7 +532,7 @@ class MrpEco(models.Model):
         return self.write(vals)
 
     @api.depends('bom_id.bom_line_ids',
-                 'new_bom_id.bom_line_ids', 'new_bom_id.bom_line_ids.product_qty', 'new_bom_id.bom_line_ids.product_uom_id', 'new_bom_id.bom_line_ids.operation_id',
+                 'new_bom_id.bom_line_ids', 'new_bom_id.bom_line_ids.product_qty', 'new_bom_id.bom_line_ids.uom_id', 'new_bom_id.bom_line_ids.operation_id',
                  'bom_id.byproduct_ids',
                  'new_bom_id.byproduct_ids', 'new_bom_id.byproduct_ids.product_qty', 'new_bom_id.bom_line_ids.operation_id')
     def _compute_bom_change_ids(self):
@@ -499,7 +540,7 @@ class MrpEco(models.Model):
         for eco in self:
             eco.bom_change_ids = eco._get_difference_bom_lines(eco.bom_id, eco.new_bom_id)
 
-    @api.depends('bom_id.bom_line_ids', 'current_bom_id.bom_line_ids', 'current_bom_id.bom_line_ids.product_qty', 'current_bom_id.bom_line_ids.product_uom_id', 'current_bom_id.bom_line_ids.operation_id')
+    @api.depends('bom_id.bom_line_ids', 'current_bom_id.bom_line_ids', 'current_bom_id.bom_line_ids.product_qty', 'current_bom_id.bom_line_ids.uom_id', 'current_bom_id.bom_line_ids.operation_id')
     def _compute_previous_bom_change(self):
         for eco in self:
             if eco.current_bom_id:

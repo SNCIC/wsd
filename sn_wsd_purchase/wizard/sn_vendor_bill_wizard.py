@@ -4,7 +4,6 @@ from dateutil.relativedelta import relativedelta
 
 from odoo import Command, _, api, fields, models
 from odoo.exceptions import UserError
-from odoo.tools import float_compare
 
 
 class SnVendorBillWizard(models.TransientModel):
@@ -165,9 +164,8 @@ class SnVendorBillWizard(models.TransientModel):
         """Create one vendor bill from the selected receipt lines."""
         self.ensure_one()
         lines = self.line_ids.filtered(
-            lambda line: line.selected and float_compare(
-                line.quantity, 0.0,
-                precision_rounding=line.product_uom_id.rounding or 0.01) > 0)
+            lambda line: line.selected
+            and line.product_uom_id.compare(line.quantity, 0.0) > 0)
         if not lines:
             raise UserError(_("Select at least one receipt line to bill."))
         moves = lines.move_id
@@ -179,8 +177,7 @@ class SnVendorBillWizard(models.TransientModel):
             (tuple(moves.ids),))
         moves.invalidate_recordset(['sn_invoiced_qty', 'sn_to_bill_qty'])
         for line in lines:
-            rounding = line.product_uom_id.rounding or 0.01
-            if float_compare(line.quantity, line.move_id.sn_to_bill_qty, precision_rounding=rounding) > 0:
+            if line.product_uom_id.compare(line.quantity, line.move_id.sn_to_bill_qty) > 0:
                 raise UserError(_(
                     "%(product)s of %(receipt)s has only %(available)s left to bill.",
                     product=line.product_id.display_name,
@@ -271,7 +268,7 @@ class SnVendorBillWizardLine(models.TransientModel):
     product_uom_id = fields.Many2one(
         comodel_name='uom.uom',
         string='Unit of Measure',
-        related='move_id.product_uom',
+        related='move_id.uom_id',
     )
     received_qty = fields.Float(
         string='Received Quantity',

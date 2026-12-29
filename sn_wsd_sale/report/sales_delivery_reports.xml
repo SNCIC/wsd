@@ -50,7 +50,6 @@
         <field name="model">stock.picking</field>
         <field name="report_type">qweb-html</field>
         <field name="report_name">sn_wsd_sale.report_sales_delivery_preview</field>
-        <field name="report_file">sn_wsd_sale.report_sales_delivery_preview</field>
         <field name="paperformat_id" ref="sn_wsd_sale.paperformat_sale_order_prn"/>
     </record>
 </odoo>

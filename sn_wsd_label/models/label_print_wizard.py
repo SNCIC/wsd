@@ -1,7 +1,7 @@
-import base64
 import json
 
 from odoo import _, api, fields, models
+from odoo.tools import BinaryBytes
 from odoo.exceptions import AccessError, UserError, ValidationError
 
 
@@ -139,7 +139,7 @@ class SnLabelPrintWizard(models.TransientModel):
                 ids = json.loads(wizard.res_ids or '[]')
                 record = model.browse(ids[:1]).exists()
                 if record:
-                    wizard.preview_png = base64.b64encode(
+                    wizard.preview_png = BinaryBytes(
                         renderer.render_png(
                             wizard.template_id._to_layout_dict(), record))
             except (UserError, ValidationError, AccessError, ValueError,

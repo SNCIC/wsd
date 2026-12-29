@@ -2,7 +2,7 @@
 
 """Tests for direct single-MO manual finished goods receipt."""
 
-from odoo import Command
+from odoo import Command, fields
 from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
 
@@ -104,6 +104,8 @@ class TestMesManualReceipt(TransactionCase):
     def _create_mo(self, product, bom, route, qty):
         self._stock_component(qty)
         mo = self.env['mrp.production'].create({
+            # MO confirmation requires a planned start (mes_core)
+            'date_start': fields.Datetime.now(),
             'product_id': product.id,
             'product_qty': qty,
             'bom_id': bom.id,

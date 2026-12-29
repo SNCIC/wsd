@@ -90,7 +90,7 @@ class SnBomLineBatchUpdate(models.TransientModel):
                 raise UserError(_('Choose the component to set.'))
             values.update({
                 'product_id': self.component_id.id,
-                'product_uom_id': self.component_id.uom_id.id,
+                'uom_id': self.component_id.uom_id.id,
             })
         if self.update_usage:
             if not self.qty_denominator:

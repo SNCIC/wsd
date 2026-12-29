@@ -106,6 +106,8 @@ class TestMesSmtReelPokaTracePaste(TransactionCase):
         cls.route.action_activate()
 
         cls.mo = cls.env['mrp.production'].create({
+            # MO confirmation requires a planned start (mes_core)
+            'date_start': fields.Datetime.now(),
             'product_id': cls.pcba_product.id,
             'product_qty': 10.0,
             'bom_id': cls.bom.id,

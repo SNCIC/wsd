@@ -34,14 +34,14 @@ class TestStockBalanceDetail(TransactionCase):
             'default_code': 'BAL-DETAIL-1',
             # 本库把新物料的 tracking 默认设成了 lot，这里显式关掉，
             # 让用例只验证收发口径，不依赖环境里的默认值
-            'tracking': 'none',
+            'tracking': False,
             'is_storable': True,
         })
         # 第二个物料只在期前入库：9 月、10 月都有行，用来验行 id 不随期间漂移
         cls.product_2 = cls.env['product.product'].create({
             'name': 'Balance Detail Product 2',
             'default_code': 'BAL-DETAIL-2',
-            'tracking': 'none',
+            'tracking': False,
             'is_storable': True,
         })
         # 固定流水时间，测试不受执行时刻与时区边界影响
@@ -97,7 +97,7 @@ class TestStockBalanceDetail(TransactionCase):
         move = self.env['stock.move'].create({
             'product_id': product.id,
             'product_uom_qty': quantity,
-            'product_uom': product.uom_id.id,
+            'uom_id': product.uom_id.id,
             'location_id': location.id,
             'location_dest_id': location_dest.id,
             'picking_type_id': picking_type.id,

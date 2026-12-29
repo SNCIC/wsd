@@ -156,6 +156,8 @@ class TestPdaWorkshopLabel(TransactionCase):
             'company_id': self.company.id,
         })
         mo = self.env['mrp.production'].create({
+            # MO confirmation requires a planned start (mes_core)
+            'date_start': fields.Datetime.now(),
             'product_id': product.id,
             'product_qty': qty,
             'bom_id': bom.id,
@@ -180,7 +182,7 @@ class TestPdaWorkshopLabel(TransactionCase):
         })
         move = self.env['stock.move'].create({
             'product_id': product.id,
-            'product_uom': product.uom_id.id,
+            'uom_id': product.uom_id.id,
             'product_uom_qty': qty,
             'picking_id': picking.id,
             'location_id': self.stock_loc.id,
@@ -192,7 +194,7 @@ class TestPdaWorkshopLabel(TransactionCase):
             'move_id': move.id,
             'picking_id': picking.id,
             'product_id': product.id,
-            'product_uom_id': product.uom_id.id,
+            'uom_id': product.uom_id.id,
             'lot_id': lot.id,
             'quantity': qty,
             'location_id': self.stock_loc.id,

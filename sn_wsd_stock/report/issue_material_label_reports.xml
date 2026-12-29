@@ -5,7 +5,6 @@
         <field name="model">stock.move.line</field>
         <field name="report_type">qweb-text</field>
         <field name="report_name">sn_wsd_stock.report_issue_material_label_zpl</field>
-        <field name="report_file">sn_wsd_stock.report_issue_material_label_zpl</field>
         <field name="binding_model_id" ref="stock.model_stock_move_line"/>
         <field name="binding_type">report</field>
         <field name="binding_view_types">list,form</field>

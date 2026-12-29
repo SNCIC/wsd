@@ -232,17 +232,23 @@ class SnWsdKingdeeClient(models.AbstractModel):
     # Configuration
     # ------------------------------------------------------------------
     def _get_param(self, key, default=None):
-        return self.env["ir.config_parameter"].sudo().get_param(
-            "%s.%s" % (PARAM_PREFIX, key), default=default,
+        # 20.0 only keeps the typed ir.config_parameter API: an unset key reads as
+        # ``default`` (``""`` when none is given), as get_param returned False.
+        return self.env["ir.config_parameter"].sudo().get_str(
+            "%s.%s" % (PARAM_PREFIX, key), "" if default is None else default,
+        )
+
+    def _get_bool_param(self, key, default=False):
+        return self.env["ir.config_parameter"].sudo().get_bool(
+            "%s.%s" % (PARAM_PREFIX, key), default,
         )
 
     def _get_int_param(self, key, default=0):
-        raw = self._get_param(key)
-        try:
-            return int(raw) if raw not in (None, "", False) else default
-        except (TypeError, ValueError):
-            _logger.warning("Invalid integer for parameter %s.%s: %r", PARAM_PREFIX, key, raw)
-            return default
+        # get_int returns ``default`` for a missing or non-integer value (the
+        # invalid one is logged by ir.config_parameter itself).
+        return self.env["ir.config_parameter"].sudo().get_int(
+            "%s.%s" % (PARAM_PREFIX, key), default,
+        )
 
     def _get_account(self):
         """Kingdee account of the current company (empty when none is configured).
@@ -268,7 +274,7 @@ class SnWsdKingdeeClient(models.AbstractModel):
         if accounts.search_count([("active", "=", True)]):
             account = self._get_account()
             return bool(account and account.sync_enabled)
-        return bool(self._get_param("enabled"))
+        return self._get_bool_param("enabled")
 
     def get_default_org(self, kind):
         """Return the default organization number used to create/use a material.
