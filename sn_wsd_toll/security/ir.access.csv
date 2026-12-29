@@ -1,0 +1,11 @@
+id,name,model_id,group_id/id,operation,domain
+access_sn_toll_order_user,sn.toll.order user,sn.toll.order,mrp.group_mrp_user,crud,
+sn_toll_order_portal_rule,Toll manufacturing order: portal customer,sn.toll.order,base.group_portal,r,"[('partner_id', '=', user.partner_id.commercial_partner_id.id)]"
+sn_toll_order_comp_rule,Toll manufacturing order: multi-company,sn.toll.order,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_toll_material_line_user,sn.toll.material.line user,sn.toll.material.line,mrp.group_mrp_user,crud,
+sn_toll_material_line_portal_rule,Toll supplied material: portal customer,sn.toll.material.line,base.group_portal,r,"[('order_id.partner_id', '=', user.partner_id.commercial_partner_id.id)]"
+access_sn_toll_loss_user,sn.toll.loss user,sn.toll.loss,mrp.group_mrp_user,crud,
+sn_toll_loss_portal_rule,Toll loss settlement: portal customer,sn.toll.loss,base.group_portal,r,"[('order_id.partner_id', '=', user.partner_id.commercial_partner_id.id)]"
+sn_toll_loss_comp_rule,Toll loss settlement: multi-company,sn.toll.loss,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_toll_loss_line_user,sn.toll.loss.line user,sn.toll.loss.line,mrp.group_mrp_user,crud,
+sn_toll_loss_line_portal_rule,Toll loss line: portal customer,sn.toll.loss.line,base.group_portal,r,"[('loss_id.order_id.partner_id', '=', user.partner_id.commercial_partner_id.id)]"

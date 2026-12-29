@@ -1,0 +1,2 @@
+id,name,model_id,group_id/id,operation,domain
+access_mes_manual_receipt_wizard_user,mes.manual.receipt.wizard user,mes.manual.receipt.wizard,mes_core.mes_core_group_user,crud,

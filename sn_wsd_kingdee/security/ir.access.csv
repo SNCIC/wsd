@@ -1,0 +1,42 @@
+id,name,model_id,group_id/id,operation,domain
+access_sn_wsd_kingdee_sync_log_system,sn.wsd.kingdee.sync.log.system,sn.wsd.kingdee.sync.log,base.group_system,crud,
+access_sn_wsd_kingdee_sync_log_user,sn.wsd.kingdee.sync.log.user,sn.wsd.kingdee.sync.log,base.group_user,r,
+rule_kingdee_sync_log_company,Kingdee Sync Log: multi-company,sn.wsd.kingdee.sync.log,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_kingdee_attachment_system,sn.wsd.kingdee.attachment.system,sn.wsd.kingdee.attachment,base.group_system,crud,
+access_sn_wsd_kingdee_attachment_user,sn.wsd.kingdee.attachment.user,sn.wsd.kingdee.attachment,base.group_user,r,
+access_sn_wsd_kingdee_sync_target,sn.wsd.kingdee.sync.target,sn.wsd.kingdee.sync.target,base.group_system,crud,
+access_sn_wsd_kingdee_account_system,sn.wsd.kingdee.account.system,sn.wsd.kingdee.account,base.group_system,crud,
+access_sn_wsd_kingdee_user_map_system,sn.wsd.kingdee.user.map.system,sn.wsd.kingdee.user.map,base.group_system,crud,
+access_sn_wsd_kingdee_bill_map_system,sn.wsd.kingdee.bill.map.system,sn.wsd.kingdee.bill.map,base.group_system,crud,
+access_sn_wsd_kingdee_bill_map_user,sn.wsd.kingdee.bill.map.user,sn.wsd.kingdee.bill.map,base.group_user,r,
+access_sn_wsd_kingdee_number_rule_system,sn.wsd.kingdee.number.rule.system,sn.wsd.kingdee.number.rule,base.group_system,crud,
+access_sn_wsd_kingdee_number_counter_system,sn.wsd.kingdee.number.counter.system,sn.wsd.kingdee.number.counter,base.group_system,crud,
+access_sn_wsd_kingdee_push_daily_system,sn.wsd.kingdee.push.daily.system,sn.wsd.kingdee.push.daily,base.group_system,crud,
+access_sn_wsd_kingdee_push_daily_user,sn.wsd.kingdee.push.daily.user,sn.wsd.kingdee.push.daily,base.group_user,r,
+access_sn_wsd_kingdee_push_daily_line_system,sn.wsd.kingdee.push.daily.line.system,sn.wsd.kingdee.push.daily.line,base.group_system,crud,
+access_sn_wsd_kingdee_push_daily_line_user,sn.wsd.kingdee.push.daily.line.user,sn.wsd.kingdee.push.daily.line,base.group_user,r,
+access_sn_wsd_kingdee_inventory_compare_system,sn.wsd.kingdee.inventory.compare.system,sn.wsd.kingdee.inventory.compare,base.group_system,crud,
+access_sn_wsd_kingdee_inventory_compare_line_system,sn.wsd.kingdee.inventory.compare.line.system,sn.wsd.kingdee.inventory.compare.line,base.group_system,crud,
+access_sn_wsd_kingdee_settle_type_user,sn.wsd.kingdee.settle.type.user,sn.wsd.kingdee.settle.type,base.group_user,r,
+access_sn_wsd_kingdee_settle_type_system,sn.wsd.kingdee.settle.type.system,sn.wsd.kingdee.settle.type,base.group_system,crud,
+access_sn_wsd_kingdee_pay_condition_user,sn.wsd.kingdee.pay.condition.user,sn.wsd.kingdee.pay.condition,base.group_user,r,
+access_sn_wsd_kingdee_pay_condition_system,sn.wsd.kingdee.pay.condition.system,sn.wsd.kingdee.pay.condition,base.group_system,crud,
+access_sn_expense_item_user,sn.expense.item.user,sn.expense.item,base.group_user,r,
+access_sn_expense_item_system,sn.expense.item.system,sn.expense.item,base.group_system,crud,
+access_sn_purchase_price_list_user,sn.purchase.price.list.user,sn.purchase.price.list,purchase.group_purchase_user,crud,
+rule_sn_purchase_price_list_company,Purchase Price List: multi-company,sn.purchase.price.list,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_purchase_price_adjust_user,sn.purchase.price.adjust.user,sn.purchase.price.adjust,purchase.group_purchase_user,crud,
+rule_sn_purchase_price_adjust_company,Purchase Price Adjustment: multi-company,sn.purchase.price.adjust,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_purchase_price_adjust_line_user,sn.purchase.price.adjust.line.user,sn.purchase.price.adjust.line,purchase.group_purchase_user,crud,
+rule_sn_purchase_price_adjust_line_company,Purchase Price Adjustment Line: multi-company,sn.purchase.price.adjust.line,,crud,"[('company_id', 'in', company_ids)]"
+access_product_supplierinfo_purchase_user,product.supplierinfo purchase_user,product.supplierinfo,purchase.group_purchase_user,crud,
+access_sn_purchase_expense_payable_user,sn.purchase.expense.payable.user,sn.purchase.expense.payable,purchase.group_purchase_user,crud,
+rule_sn_purchase_expense_payable_company,Purchase Expense Payable: multi-company,sn.purchase.expense.payable,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_purchase_expense_payable_line_user,sn.purchase.expense.payable.line.user,sn.purchase.expense.payable.line,purchase.group_purchase_user,crud,
+rule_sn_purchase_expense_payable_line_company,Purchase Expense Payable Line: multi-company,sn.purchase.expense.payable.line,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_purchase_expense_payable_plan_user,sn.purchase.expense.payable.plan.user,sn.purchase.expense.payable.plan,purchase.group_purchase_user,crud,
+rule_sn_purchase_expense_payable_plan_company,Purchase Expense Payable Payment Plan: multi-company,sn.purchase.expense.payable.plan,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_purchase_order_change_user,sn.purchase.order.change.user,sn.purchase.order.change,purchase.group_purchase_user,crud,
+access_sn_purchase_order_change_line_user,sn.purchase.order.change.line.user,sn.purchase.order.change.line,purchase.group_purchase_user,crud,
+access_sn_wsd_kingdee_picker_user,sn.wsd.kingdee.picker.user,sn.wsd.kingdee.picker,base.group_user,crud,
+access_sn_wsd_kingdee_picker_line_user,sn.wsd.kingdee.picker.line.user,sn.wsd.kingdee.picker.line,base.group_user,crud,

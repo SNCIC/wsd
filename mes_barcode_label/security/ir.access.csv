@@ -1,0 +1,18 @@
+id,name,model_id,group_id/id,operation,domain
+access_mes_barcode_rule_user,mes.barcode.rule user,mes.barcode.rule,mes_core.mes_core_group_user,r,
+access_mes_barcode_rule_manager,mes.barcode.rule manager,mes.barcode.rule,mes_core.mes_core_group_manager,crud,
+rule_mes_barcode_rule_company,mes.barcode.rule multi-company,mes.barcode.rule,,crud,"[('company_id', 'in', company_ids)]"
+access_mes_barcode_rule_segment_user,mes.barcode.rule.segment user,mes.barcode.rule.segment,mes_core.mes_core_group_user,r,
+access_mes_barcode_rule_segment_manager,mes.barcode.rule.segment manager,mes.barcode.rule.segment,mes_core.mes_core_group_manager,crud,
+access_mes_sn_pool_user,mes.sn.pool user,mes.sn.pool,mes_core.mes_core_group_user,ru,
+access_mes_sn_pool_manager,mes.sn.pool manager,mes.sn.pool,mes_core.mes_core_group_manager,crud,
+rule_mes_sn_pool_company,mes.sn.pool multi-company,mes.sn.pool,,crud,"[('company_id', 'in', company_ids)]"
+access_mes_sn_pool_line_user,mes.sn.pool.line user,mes.sn.pool.line,mes_core.mes_core_group_user,cru,
+access_mes_sn_pool_line_manager,mes.sn.pool.line manager,mes.sn.pool.line,mes_core.mes_core_group_manager,crud,
+rule_mes_sn_pool_line_company,mes.sn.pool.line multi-company,mes.sn.pool.line,,crud,"[('company_id', 'in', company_ids)]"
+access_mes_label_template_user,mes.label.template user,mes.label.template,mes_core.mes_core_group_user,r,
+access_mes_label_template_manager,mes.label.template manager,mes.label.template,mes_core.mes_core_group_manager,crud,
+rule_mes_label_template_company,mes.label.template multi-company,mes.label.template,,crud,"[('company_id', 'in', company_ids)]"
+access_mes_label_print_log_user,mes.label.print.log user,mes.label.print.log,mes_core.mes_core_group_user,cru,
+access_mes_label_print_log_manager,mes.label.print.log manager,mes.label.print.log,mes_core.mes_core_group_manager,crud,
+rule_mes_label_print_log_company,mes.label.print.log multi-company,mes.label.print.log,,crud,"[('company_id', 'in', company_ids)]"

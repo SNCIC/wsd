@@ -6,7 +6,6 @@
     'depends': ['mrp', 'stock', 'mes_core', 'mes_eam', 'sn_wsd_api'],
     'data': [
         'security/eip_security.xml',
-        'security/ir.model.access.csv',
         'views/eip_menus.xml',
         'views/eip_config_views.xml',
         'views/eip_interface_views.xml',
@@ -36,6 +35,7 @@
         'data/eip_interface_data.xml',
         'data/eip_dictionary_data.xml',
         'data/eip_collect_interface_data.xml',
+        'security/ir.access.csv',
     ],
     'assets': {
         'web.assets_backend': [

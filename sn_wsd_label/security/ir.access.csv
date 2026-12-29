@@ -1,0 +1,9 @@
+id,name,model_id,group_id/id,operation,domain
+access_sn_label_template_designer,sn.label.template designer,sn.label.template,sn_wsd_label.group_designer,crud,
+access_sn_label_template_user,sn.label.template user,sn.label.template,mrp.group_mrp_user,r,
+rule_sn_label_template_company,Label Template: company or global,sn.label.template,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+access_sn_label_element_designer,sn.label.element designer,sn.label.element,sn_wsd_label.group_designer,crud,
+access_sn_label_element_user,sn.label.element user,sn.label.element,mrp.group_mrp_user,r,
+access_sn_label_print_log_designer,sn.label.print.log designer,sn.label.print.log,sn_wsd_label.group_designer,crud,
+rule_sn_label_print_log_company,Label Print Log Multi-company,sn.label.print.log,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+access_sn_label_print_wizard,sn.label.print wizard,sn.label.print.wizard,mrp.group_mrp_user,crud,

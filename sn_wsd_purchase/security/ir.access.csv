@@ -1,0 +1,5 @@
+id,name,model_id,group_id/id,operation,domain
+access_sale_order_purchase_user,sale.order purchase user,sale.order,purchase.group_purchase_user,r,
+access_sn_vendor_bill_wizard_user,sn.vendor.bill.wizard purchase user,sn.vendor.bill.wizard,purchase.group_purchase_user,crud,
+access_sn_vendor_bill_wizard_line_user,sn.vendor.bill.wizard.line purchase user,sn.vendor.bill.wizard.line,purchase.group_purchase_user,crud,
+access_sn_purchase_order_rename_user,sn.purchase.order.rename purchase user,sn.purchase.order.rename,purchase.group_purchase_user,crud,

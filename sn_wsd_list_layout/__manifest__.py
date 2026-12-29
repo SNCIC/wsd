@@ -6,8 +6,7 @@
     'category': 'Hidden',
     'depends': ['web'],
     'data': [
-        'security/ir.model.access.csv',
-        'security/list_column_layout_security.xml',
+        'security/ir.access.csv',
     ],
     'assets': {
         'web.assets_backend': [

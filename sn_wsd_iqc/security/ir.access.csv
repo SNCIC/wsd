@@ -1,0 +1,13 @@
+id,name,model_id,group_id/id,operation,domain
+access_sn_iqc_sampling_standard_user,sn.wsd.iqc.sampling.standard user,sn.wsd.iqc.sampling.standard,mes_core.mes_core_group_user,r,
+access_sn_iqc_sampling_standard_manager,sn.wsd.iqc.sampling.standard manager,sn.wsd.iqc.sampling.standard,mes_core.mes_core_group_manager,crud,
+access_sn_iqc_sampling_lot_range_user,sn.wsd.iqc.sampling.lot.range user,sn.wsd.iqc.sampling.lot.range,mes_core.mes_core_group_user,r,
+access_sn_iqc_sampling_lot_range_manager,sn.wsd.iqc.sampling.lot.range manager,sn.wsd.iqc.sampling.lot.range,mes_core.mes_core_group_manager,crud,
+access_sn_iqc_sampling_plan_user,sn.wsd.iqc.sampling.plan user,sn.wsd.iqc.sampling.plan,mes_core.mes_core_group_user,r,
+access_sn_iqc_sampling_plan_manager,sn.wsd.iqc.sampling.plan manager,sn.wsd.iqc.sampling.plan,mes_core.mes_core_group_manager,crud,
+access_sn_iqc_sample_user,sn.wsd.iqc.sample user,sn.wsd.iqc.sample,mes_core.mes_core_group_user,crud,
+access_sn_iqc_sample_value_user,sn.wsd.iqc.sample.value user,sn.wsd.iqc.sample.value,mes_core.mes_core_group_user,crud,
+access_sn_iqc_item_group_user,sn.wsd.iqc.item.group user,sn.wsd.iqc.item.group,mes_core.mes_core_group_user,r,
+access_sn_iqc_item_group_manager,sn.wsd.iqc.item.group manager,sn.wsd.iqc.item.group,mes_core.mes_core_group_manager,crud,
+access_sn_iqc_measure_wizard_user,sn.wsd.iqc.measure.wizard user,sn.wsd.iqc.measure.wizard,mes_core.mes_core_group_user,crud,
+access_sn_iqc_measure_wizard_line_user,sn.wsd.iqc.measure.wizard.line user,sn.wsd.iqc.measure.wizard.line,mes_core.mes_core_group_user,crud,

@@ -1,0 +1,33 @@
+id,name,model_id,group_id/id,operation,domain
+access_mes_smt_program_user,mes.smt.program user,mes.smt.program,mes_core.mes_core_group_user,r,
+access_mes_smt_program_manager,mes.smt.program manager,mes.smt.program,mes_core.mes_core_group_manager,crud,
+rule_mes_smt_program_company,mes.smt.program multi-company,mes.smt.program,,crud,"[('company_id', 'in', company_ids)]"
+access_mes_feeder_user,mes.feeder user,mes.feeder,mes_core.mes_core_group_user,ru,
+access_mes_feeder_manager,mes.feeder manager,mes.feeder,mes_core.mes_core_group_manager,crud,
+rule_mes_feeder_company,mes.feeder multi-company,mes.feeder,,crud,"[('company_id', 'in', company_ids)]"
+access_mes_smt_slot_user,mes.smt.slot user,mes.smt.slot,mes_core.mes_core_group_user,r,
+access_mes_smt_slot_manager,mes.smt.slot manager,mes.smt.slot,mes_core.mes_core_group_manager,crud,
+access_mes_station_feed_user,mes.station.feed user,mes.station.feed,mes_core.mes_core_group_user,cru,
+access_mes_station_feed_manager,mes.station.feed manager,mes.station.feed,mes_core.mes_core_group_manager,crud,
+rule_mes_station_feed_company,mes.station.feed multi-company,mes.station.feed,,crud,"[('company_id', 'in', company_ids)]"
+access_mes_paste_log_user,mes.paste.log user,mes.paste.log,mes_core.mes_core_group_user,cr,
+access_mes_paste_log_manager,mes.paste.log manager,mes.paste.log,mes_core.mes_core_group_manager,crud,
+rule_mes_paste_log_company,mes.paste.log multi-company,mes.paste.log,,crud,"[('company_id', 'in', company_ids)]"
+access_mes_msl_rule_user,mes.msl.rule user,mes.msl.rule,mes_core.mes_core_group_user,r,
+access_mes_msl_rule_manager,mes.msl.rule manager,mes.msl.rule,mes_core.mes_core_group_manager,crud,
+access_mes_msd_log_user,mes.msd.log user,mes.msd.log,mes_core.mes_core_group_user,cr,
+access_mes_msd_log_manager,mes.msd.log manager,mes.msd.log,mes_core.mes_core_group_manager,crud,
+rule_mes_msd_log_company,mes.msd.log multi-company,mes.msd.log,,crud,"[('company_id', 'in', company_ids)]"
+access_mes_tooling_user,mes.tooling user,mes.tooling,mes_core.mes_core_group_user,ru,
+access_mes_tooling_manager,mes.tooling manager,mes.tooling,mes_core.mes_core_group_manager,crud,
+rule_mes_tooling_company,mes.tooling multi-company,mes.tooling,,crud,"[('company_id', 'in', company_ids)]"
+access_mes_tooling_log_user,mes.tooling.log user,mes.tooling.log,mes_core.mes_core_group_user,cr,
+access_mes_tooling_log_manager,mes.tooling.log manager,mes.tooling.log,mes_core.mes_core_group_manager,crud,
+rule_mes_tooling_log_company,mes.tooling.log multi-company,mes.tooling.log,,crud,"[('company_id', 'in', company_ids)]"
+access_mes_carrier_binding_user,mes.carrier.binding user,mes.carrier.binding,mes_core.mes_core_group_user,cru,
+access_mes_carrier_binding_manager,mes.carrier.binding manager,mes.carrier.binding,mes_core.mes_core_group_manager,crud,
+rule_mes_carrier_binding_company,mes.carrier.binding multi-company,mes.carrier.binding,,crud,"[('company_id', 'in', company_ids)]"
+access_mes_tooling_mount_wizard,mes.tooling.mount.wizard,mes.tooling.mount.wizard,mes_core.mes_core_group_user,crud,
+access_mes_carrier_bind_wizard,mes.carrier.bind.wizard,mes.carrier.bind.wizard,mes_core.mes_core_group_user,crud,
+access_mes_paste_open_wizard,mes.paste.open.wizard,mes.paste.open.wizard,mes_core.mes_core_group_user,crud,
+access_mes_smt_slot_import_wizard,mes.smt.slot.import.wizard,mes.smt.slot.import.wizard,mes_core.mes_core_group_manager,crud,

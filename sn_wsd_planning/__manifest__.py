@@ -20,8 +20,6 @@
     ],
     'data': [
         'security/planning_security.xml',
-        'security/planning_company_rules.xml',
-        'security/ir.model.access.csv',
         'data/mrp_plan_sequences.xml',
         'views/planning_location_scheme_views.xml',
         'views/replenishment_demand_views.xml',
@@ -32,6 +30,7 @@
         'views/production_shortage_views.xml',
         'wizard/mrp_compute_wizard_views.xml',
         'views/res_config_settings_views.xml',
+        'security/ir.access.csv',
     ],
     'post_init_hook': '_post_init_refresh',
     'application': True,

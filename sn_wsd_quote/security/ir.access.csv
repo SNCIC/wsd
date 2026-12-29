@@ -1,0 +1,9 @@
+id,name,model_id,group_id/id,operation,domain
+access_sn_wsd_quote_user,sn.wsd.quote user,sn.wsd.quote,sn_wsd_quote.group_sn_quote_user,cru,
+access_sn_wsd_quote_manager,sn.wsd.quote manager,sn.wsd.quote,sn_wsd_quote.group_sn_quote_manager,crud,
+rule_sn_wsd_quote_company,Quotation Estimate: multi-company,sn.wsd.quote,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+access_sn_wsd_quote_line_user,sn.wsd.quote.line user,sn.wsd.quote.line,sn_wsd_quote.group_sn_quote_user,crud,
+rule_sn_wsd_quote_line_company,Quotation Estimate Line: multi-company,sn.wsd.quote.line,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+access_sn_wsd_quote_tier_user,sn.wsd.quote.tier user,sn.wsd.quote.tier,sn_wsd_quote.group_sn_quote_user,crud,
+rule_sn_wsd_quote_tier_company,Quotation Estimate Tier: multi-company,sn.wsd.quote.tier,,crud,"['|', ('quote_id.company_id', '=', False), ('quote_id.company_id', 'in', company_ids)]"
+access_sn_wsd_quote_generate_user,sn.wsd.quote.generate user,sn.wsd.quote.generate,sn_wsd_quote.group_sn_quote_user,crud,

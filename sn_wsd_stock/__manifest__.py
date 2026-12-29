@@ -5,8 +5,6 @@
     'category': 'Supply Chain/Inventory',
     'depends': ['stock', 'mail', 'resource', 'mes_core', 'sn_wsd_bom', 'sn_wsd_prn', 'sn_wsd_label', 'sn_wsd_list', 'sn_wsd_material'],
     'data': [
-        'security/company_rules.xml',
-        'security/ir.model.access.csv',
         'data/ir_sequence.xml',
         'data/stock_hold_sequence.xml',
         'data/label_template_incoming.xml',
@@ -36,6 +34,7 @@
         'views/sn_other_operation_type_views.xml',
         'views/line_side_stock_views.xml',
         'views/stock_location_line_side_views.xml',
+        'security/ir.access.csv',
     ],
     'assets': {
         'web.assets_backend': [

@@ -6,10 +6,9 @@
     'depends': ['mrp', 'stock', 'mes_core', 'mes_smt', 'mes_qms',
                 'mes_eam', 'mes_barcode_label'],
     'data': [
-        'security/company_rules.xml',
-        'security/ir.model.access.csv',
         'views/api_request_log_views.xml',
         'views/api_event_views.xml',
+        'security/ir.access.csv',
     ],
     'installable': True,
     'application': False,

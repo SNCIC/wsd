@@ -1,0 +1,4 @@
+id,name,model_id,group_id/id,operation,domain
+access_mes_batch_work_report_wizard_user,mes.batch.work.report.wizard user,mes.batch.work.report.wizard,mes_core.mes_core_group_user,crud,
+access_mes_batch_work_report_line_user,mes.batch.work.report.line user,mes.batch.work.report.line,mes_core.mes_core_group_user,crud,
+access_mes_batch_work_report_employee_user,mes.batch.work.report.employee user,mes.batch.work.report.employee,mes_core.mes_core_group_user,crud,

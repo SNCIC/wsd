@@ -7,9 +7,9 @@
     'summary': 'Manager tool to wipe a unit\'s station execution traces (pass logs, test records, repair orders), unlock MO route nodes and re-test, with append-only audit log, back-office wizard and PDA app',
     'depends': ['mes_core'],
     'data': [
-        'security/ir.model.access.csv',
         'wizard/mes_clear_pass_wizard_views.xml',
         'views/mes_clear_log_views.xml',
+        'security/ir.access.csv',
     ],
     'assets': {
         'web.assets_backend': [

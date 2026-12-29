@@ -9,7 +9,6 @@
     ],
     'data': [
         'security/nqi_security.xml',
-        'security/ir.model.access.csv',
         'views/nqi_menus.xml',
         'views/nqi_config_views.xml',
         'views/nqi_dictionary_views.xml',
@@ -32,6 +31,7 @@
         'data/nqi_code_sort_data.xml',
         'data/nqi_code_data.xml',
         'data/sn.wsd.nqi.component.csv',
+        'security/ir.access.csv',
     ],
     'installable': True,
     'application': True,

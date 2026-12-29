@@ -12,7 +12,6 @@ This module enables the barcode scanning feature for the warehouse management sy
     'depends': ['stock', 'web_tour', 'mrp', 'sn_wsd_stock', 'sn_wsd_api',
                 'mes_core', 'mes_smt', 'mes_qms', 'mes_eam'],
     'data': [
-        'security/ir.model.access.csv',
         'data/data.xml',
         'views/stock_inventory_views.xml',
         'views/stock_picking_views.xml',
@@ -24,6 +23,7 @@ This module enables the barcode scanning feature for the warehouse management sy
         'views/stock_location_views.xml',
         'wizard/sn_wsd_barcode_cancel_operation.xml',
         'wizard/stock_backorder_confirmation_views.xml',
+        'security/ir.access.csv',
     ],
     'demo': [
         'data/demo.xml',

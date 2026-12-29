@@ -19,8 +19,6 @@ SN WSD Product Lifecycle Management
 """,
     'data': [
         'security/mrp_plm.xml',
-        'security/company_rules.xml',
-        'security/ir.model.access.csv',
         'data/mrp_data.xml',
         'views/mrp_bom_views.xml',
         'views/mrp_document_views.xml',
@@ -28,6 +26,7 @@ SN WSD Product Lifecycle Management
         'views/product_views.xml',
         'views/mrp_production_views.xml',
         'report/mrp_report_bom_structure.xml',
+        'security/ir.access.csv',
     ],
     'demo': ['data/mrp_demo.xml'],
     'installable': True,

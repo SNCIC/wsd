@@ -1,0 +1,164 @@
+id,name,model_id,group_id/id,operation,domain
+access_sn_wsd_nqi_config_manager,sn.wsd.nqi.config manager,sn.wsd.nqi.config,sn_wsd_nqi.group_nqi_manager,crud,
+rule_nqi_config_company,NQI Config Multi-company,sn.wsd.nqi.config,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_code_user,sn.wsd.nqi.code user,sn.wsd.nqi.code,sn_wsd_nqi.group_nqi_user,r,
+access_sn_wsd_nqi_code_manager,sn.wsd.nqi.code manager,sn.wsd.nqi.code,sn_wsd_nqi.group_nqi_manager,crud,
+access_sn_wsd_nqi_code_sort_user,sn.wsd.nqi.code.sort user,sn.wsd.nqi.code.sort,sn_wsd_nqi.group_nqi_user,r,
+access_sn_wsd_nqi_code_sort_manager,sn.wsd.nqi.code.sort manager,sn.wsd.nqi.code.sort,sn_wsd_nqi.group_nqi_manager,crud,
+access_sn_wsd_nqi_rd_product_info_user,sn.wsd.nqi.rd.product.info user,sn.wsd.nqi.rd.product.info,sn_wsd_nqi.group_nqi_user,crud,
+rule_rd_product_info_company,NQI Info Multi-company,sn.wsd.nqi.rd.product.info,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_component_user,sn.wsd.nqi.component user,sn.wsd.nqi.component,sn_wsd_nqi.group_nqi_user,r,
+access_sn_wsd_nqi_component_manager,sn.wsd.nqi.component manager,sn.wsd.nqi.component,sn_wsd_nqi.group_nqi_manager,crud,
+access_sn_wsd_nqi_rd_product_detail_user,sn.wsd.nqi.rd_product_detail user,sn.wsd.nqi.rd.product.detail,sn_wsd_nqi.group_nqi_user,crud,
+rule_rd_product_detail_company,NQI Detail Multi-company,sn.wsd.nqi.rd.product.detail,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_rd_product_test_report_user,sn.wsd.nqi.rd_product_test_report user,sn.wsd.nqi.rd.product.test.report,sn_wsd_nqi.group_nqi_user,crud,
+rule_rd_product_test_report_company,NQI Report Multi-company,sn.wsd.nqi.rd.product.test.report,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_rd_project_user,sn.wsd.nqi.rd_project user,sn.wsd.nqi.rd.project,sn_wsd_nqi.group_nqi_user,crud,
+rule_rd_project_company,NQI Project Multi-company,sn.wsd.nqi.rd.project,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_rd_project_detail_user,sn.wsd.nqi.rd_project_detail user,sn.wsd.nqi.rd.project.detail,sn_wsd_nqi.group_nqi_user,crud,
+rule_rd_project_detail_company,NQI Detail Multi-company,sn.wsd.nqi.rd.project.detail,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_rd_component_list_user,sn.wsd.nqi.rd_component_list user,sn.wsd.nqi.rd.component.list,sn_wsd_nqi.group_nqi_user,crud,
+access_sn_wsd_nqi_rd_project_change_user,sn.wsd.nqi.rd_project_change user,sn.wsd.nqi.rd.project.change,sn_wsd_nqi.group_nqi_user,crud,
+rule_rd_project_change_company,NQI Change Multi-company,sn.wsd.nqi.rd.project.change,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_rd_component_change_user,sn.wsd.nqi.rd_component_change user,sn.wsd.nqi.rd.component.change,sn_wsd_nqi.group_nqi_user,crud,
+access_sn_wsd_nqi_pr_bidding_info_user,sn.wsd.nqi.pr_bidding_info user,sn.wsd.nqi.pr.bidding.info,sn_wsd_nqi.group_nqi_user,crud,
+rule_pr_bidding_info_company,NQI Info Multi-company,sn.wsd.nqi.pr.bidding.info,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_pr_bidding_change_user,sn.wsd.nqi.pr_bidding_change user,sn.wsd.nqi.pr.bidding.change,sn_wsd_nqi.group_nqi_user,crud,
+rule_pr_bidding_change_company,NQI Change Multi-company,sn.wsd.nqi.pr.bidding.change,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_pr_purchase_plan_user,sn.wsd.nqi.pr_purchase_plan user,sn.wsd.nqi.pr.purchase.plan,sn_wsd_nqi.group_nqi_user,crud,
+rule_pr_purchase_plan_company,NQI Plan Multi-company,sn.wsd.nqi.pr.purchase.plan,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_pr_arrive_batch_user,sn.wsd.nqi.pr_arrive_batch user,sn.wsd.nqi.pr.arrive.batch,sn_wsd_nqi.group_nqi_user,crud,
+rule_pr_arrive_batch_company,NQI Batch Multi-company,sn.wsd.nqi.pr.arrive.batch,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_pr_test_result_user,sn.wsd.nqi.pr_test_result user,sn.wsd.nqi.pr.test.result,sn_wsd_nqi.group_nqi_user,crud,
+rule_pr_test_result_company,NQI Result Multi-company,sn.wsd.nqi.pr.test.result,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_pr_unqualified_user,sn.wsd.nqi.pr_unqualified user,sn.wsd.nqi.pr.unqualified,sn_wsd_nqi.group_nqi_user,crud,
+rule_pr_unqualified_company,NQI Unqualified Multi-company,sn.wsd.nqi.pr.unqualified,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_et_device_user,sn.wsd.nqi.et_device user,sn.wsd.nqi.et.device,sn_wsd_nqi.group_nqi_user,crud,
+rule_et_device_company,NQI Device Multi-company,sn.wsd.nqi.et.device,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_et_person_user,sn.wsd.nqi.et_person user,sn.wsd.nqi.et.person,sn_wsd_nqi.group_nqi_user,crud,
+rule_et_person_company,NQI Person Multi-company,sn.wsd.nqi.et.person,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_et_staff_user,sn.wsd.nqi.et_staff user,sn.wsd.nqi.et.staff,sn_wsd_nqi.group_nqi_user,crud,
+rule_et_staff_company,NQI Staff Multi-company,sn.wsd.nqi.et.staff,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_et_achievement_user,sn.wsd.nqi.et_achievement user,sn.wsd.nqi.et.achievement,sn_wsd_nqi.group_nqi_user,crud,
+rule_et_achievement_company,NQI Achievement Multi-company,sn.wsd.nqi.et.achievement,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_et_capacity_user,sn.wsd.nqi.et_capacity user,sn.wsd.nqi.et.capacity,sn_wsd_nqi.group_nqi_user,crud,
+rule_et_capacity_company,NQI Capacity Multi-company,sn.wsd.nqi.et.capacity,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_et_as_mgt_user,sn.wsd.nqi.et_as_mgt user,sn.wsd.nqi.et.as.mgt,sn_wsd_nqi.group_nqi_user,crud,
+rule_et_as_mgt_company,NQI Mgt Multi-company,sn.wsd.nqi.et.as.mgt,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_et_as_agreement_user,sn.wsd.nqi.et_as_agreement user,sn.wsd.nqi.et.as.agreement,sn_wsd_nqi.group_nqi_user,crud,
+rule_et_as_agreement_company,NQI Agreement Multi-company,sn.wsd.nqi.et.as.agreement,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_et_standard_setting_user,sn.wsd.nqi.et_standard_setting user,sn.wsd.nqi.et.standard.setting,sn_wsd_nqi.group_nqi_user,crud,
+rule_et_standard_setting_company,NQI Setting Multi-company,sn.wsd.nqi.et.standard.setting,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_et_rb_user,sn.wsd.nqi.et_rb user,sn.wsd.nqi.et.rb,sn_wsd_nqi.group_nqi_user,crud,
+rule_et_rb_company,NQI Rb Multi-company,sn.wsd.nqi.et.rb,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_et_qi_user,sn.wsd.nqi.et_qi user,sn.wsd.nqi.et.qi,sn_wsd_nqi.group_nqi_user,crud,
+rule_et_qi_company,NQI Qi Multi-company,sn.wsd.nqi.et.qi,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_et_supplier_score_user,sn.wsd.nqi.et_supplier_score user,sn.wsd.nqi.et.supplier.score,sn_wsd_nqi.group_nqi_user,crud,
+rule_et_supplier_score_company,NQI Score Multi-company,sn.wsd.nqi.et.supplier.score,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_pub_file_user,sn.wsd.nqi.pub_file user,sn.wsd.nqi.pub.file,sn_wsd_nqi.group_nqi_user,crud,
+rule_pub_file_company,NQI File Multi-company,sn.wsd.nqi.pub.file,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_pt_plan_user,sn.wsd.nqi.pt_plan user,sn.wsd.nqi.pt.plan,sn_wsd_nqi.group_nqi_user,crud,
+rule_pt_plan_company,NQI Plan Multi-company,sn.wsd.nqi.pt.plan,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_pt_plan_detail_user,sn.wsd.nqi.pt_plan_detail user,sn.wsd.nqi.pt.plan.detail,sn_wsd_nqi.group_nqi_user,crud,
+rule_pt_plan_detail_company,NQI Detail Multi-company,sn.wsd.nqi.pt.plan.detail,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_pt_process_user,sn.wsd.nqi.pt_process user,sn.wsd.nqi.pt.process,sn_wsd_nqi.group_nqi_user,crud,
+rule_pt_process_company,NQI Process Multi-company,sn.wsd.nqi.pt.process,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_pt_procedure_user,sn.wsd.nqi.pt_procedure user,sn.wsd.nqi.pt.procedure,sn_wsd_nqi.group_nqi_user,crud,
+rule_pt_procedure_company,NQI Procedure Multi-company,sn.wsd.nqi.pt.procedure,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_pt_env_temp_hum_user,sn.wsd.nqi.pt_env_temp_hum user,sn.wsd.nqi.pt.env.temp.hum,sn_wsd_nqi.group_nqi_user,crud,
+rule_pt_env_temp_hum_company,NQI Hum Multi-company,sn.wsd.nqi.pt.env.temp.hum,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_pt_unqualified_user,sn.wsd.nqi.pt_unqualified user,sn.wsd.nqi.pt.unqualified,sn_wsd_nqi.group_nqi_user,crud,
+rule_pt_unqualified_company,NQI Unqualified Multi-company,sn.wsd.nqi.pt.unqualified,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_fit_meter_info_user,sn.wsd.nqi.fit_meter_info user,sn.wsd.nqi.fit.meter.info,sn_wsd_nqi.group_nqi_user,crud,
+rule_fit_meter_info_company,NQI Info Multi-company,sn.wsd.nqi.fit.meter.info,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_fit_pcb_mounting_user,sn.wsd.nqi.fit_pcb_mounting user,sn.wsd.nqi.fit.pcb.mounting,sn_wsd_nqi.group_nqi_user,crud,
+rule_fit_pcb_mounting_company,NQI Mounting Multi-company,sn.wsd.nqi.fit.pcb.mounting,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_fit_meter_mounting_user,sn.wsd.nqi.fit_meter_mounting user,sn.wsd.nqi.fit.meter.mounting,sn_wsd_nqi.group_nqi_user,crud,
+rule_fit_meter_mounting_company,NQI Mounting Multi-company,sn.wsd.nqi.fit.meter.mounting,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_fit_component_bind_user,sn.wsd.nqi.fit_component_bind user,sn.wsd.nqi.fit.component.bind,sn_wsd_nqi.group_nqi_user,crud,
+access_sn_wsd_nqi_fit_pcb_serial_bind_user,sn.wsd.nqi.fit_pcb_serial_bind user,sn.wsd.nqi.fit.pcb.serial.bind,sn_wsd_nqi.group_nqi_user,crud,
+rule_fit_pcb_serial_bind_company,NQI Bind Multi-company,sn.wsd.nqi.fit.pcb.serial.bind,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_sp_box_bind_user,sn.wsd.nqi.sp_box_bind user,sn.wsd.nqi.sp.box.bind,sn_wsd_nqi.group_nqi_user,crud,
+rule_sp_box_bind_company,NQI Bind Multi-company,sn.wsd.nqi.sp.box.bind,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_sp_supply_batch_user,sn.wsd.nqi.sp_supply_batch user,sn.wsd.nqi.sp.supply.batch,sn_wsd_nqi.group_nqi_user,crud,
+rule_sp_supply_batch_company,NQI Batch Multi-company,sn.wsd.nqi.sp.supply.batch,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_sp_supply_test_user,sn.wsd.nqi.sp_supply_test user,sn.wsd.nqi.sp.supply.test,sn_wsd_nqi.group_nqi_user,crud,
+rule_sp_supply_test_company,NQI Test Multi-company,sn.wsd.nqi.sp.supply.test,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_sp_spot_check_user,sn.wsd.nqi.sp_spot_check user,sn.wsd.nqi.sp.spot.check,sn_wsd_nqi.group_nqi_user,crud,
+rule_sp_spot_check_company,NQI Check Multi-company,sn.wsd.nqi.sp.spot.check,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_sp_recall_user,sn.wsd.nqi.sp_recall user,sn.wsd.nqi.sp.recall,sn_wsd_nqi.group_nqi_user,crud,
+rule_sp_recall_company,NQI Recall Multi-company,sn.wsd.nqi.sp.recall,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_field_mapping_user,sn.wsd.nqi.field.mapping user,sn.wsd.nqi.field.mapping,sn_wsd_nqi.group_nqi_user,r,
+access_sn_wsd_nqi_field_mapping_manager,sn.wsd.nqi.field.mapping manager,sn.wsd.nqi.field.mapping,sn_wsd_nqi.group_nqi_manager,crud,
+rule_field_mapping_company,NQI Mapping Multi-company,sn.wsd.nqi.field.mapping,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_worker_manager,sn.wsd.nqi.worker manager,sn.wsd.nqi.worker,sn_wsd_nqi.group_nqi_manager,crud,
+access_sn_wsd_nqi_checkup_user,sn.wsd.nqi.checkup user,sn.wsd.nqi.checkup,sn_wsd_nqi.group_nqi_user,crud,
+access_sn_wsd_nqi_batch_fill_user,sn.wsd.nqi.batch.fill user,sn.wsd.nqi.batch.fill,sn_wsd_nqi.group_nqi_user,crud,
+access_sn_wsd_nqi_mt_aoi_user,sn.wsd.nqi.mt_aoi user,sn.wsd.nqi.mt.aoi,sn_wsd_nqi.group_nqi_user,crud,
+rule_mt_aoi_company,NQI Aoi Multi-company,sn.wsd.nqi.mt.aoi,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_mt_basicerr_user,sn.wsd.nqi.mt_basicerr user,sn.wsd.nqi.mt.basicerr,sn_wsd_nqi.group_nqi_user,crud,
+rule_mt_basicerr_company,NQI Basicerr Multi-company,sn.wsd.nqi.mt.basicerr,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_mt_const_user,sn.wsd.nqi.mt_const user,sn.wsd.nqi.mt.const,sn_wsd_nqi.group_nqi_user,crud,
+rule_mt_const_company,NQI Const Multi-company,sn.wsd.nqi.mt.const,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_mt_creeping_user,sn.wsd.nqi.mt_creeping user,sn.wsd.nqi.mt.creeping,sn_wsd_nqi.group_nqi_user,crud,
+rule_mt_creeping_company,NQI Creeping Multi-company,sn.wsd.nqi.mt.creeping,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_mt_dayerr_user,sn.wsd.nqi.mt_dayerr user,sn.wsd.nqi.mt.dayerr,sn_wsd_nqi.group_nqi_user,crud,
+rule_mt_dayerr_company,NQI Dayerr Multi-company,sn.wsd.nqi.mt.dayerr,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_mt_demandvalue_user,sn.wsd.nqi.mt_demandvalue user,sn.wsd.nqi.mt.demandvalue,sn_wsd_nqi.group_nqi_user,crud,
+rule_mt_demandvalue_company,NQI Demandvalue Multi-company,sn.wsd.nqi.mt.demandvalue,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_mt_esam_read_user,sn.wsd.nqi.mt_esam_read user,sn.wsd.nqi.mt.esam.read,sn_wsd_nqi.group_nqi_user,crud,
+rule_mt_esam_read_company,NQI Read Multi-company,sn.wsd.nqi.mt.esam.read,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_mt_function_user,sn.wsd.nqi.mt_function user,sn.wsd.nqi.mt.function,sn_wsd_nqi.group_nqi_user,crud,
+rule_mt_function_company,NQI Function Multi-company,sn.wsd.nqi.mt.function,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_mt_hutchison_combina_user,sn.wsd.nqi.mt_hutchison_combina user,sn.wsd.nqi.mt.hutchison.combina,sn_wsd_nqi.group_nqi_user,crud,
+rule_mt_hutchison_combina_company,NQI Combina Multi-company,sn.wsd.nqi.mt.hutchison.combina,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_mt_intuit_user,sn.wsd.nqi.mt_intuit user,sn.wsd.nqi.mt.intuit,sn_wsd_nqi.group_nqi_user,crud,
+rule_mt_intuit_company,NQI Intuit Multi-company,sn.wsd.nqi.mt.intuit,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_mt_mounting_user,sn.wsd.nqi.mt_mounting user,sn.wsd.nqi.mt.mounting,sn_wsd_nqi.group_nqi_user,crud,
+rule_mt_mounting_company,NQI Mounting Multi-company,sn.wsd.nqi.mt.mounting,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_mt_parameter_user,sn.wsd.nqi.mt_parameter user,sn.wsd.nqi.mt.parameter,sn_wsd_nqi.group_nqi_user,crud,
+rule_mt_parameter_company,NQI Parameter Multi-company,sn.wsd.nqi.mt.parameter,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_mt_rfid_user,sn.wsd.nqi.mt_rfid user,sn.wsd.nqi.mt.rfid,sn_wsd_nqi.group_nqi_user,crud,
+rule_mt_rfid_company,NQI Rfid Multi-company,sn.wsd.nqi.mt.rfid,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_mt_single_user,sn.wsd.nqi.mt_single user,sn.wsd.nqi.mt.single,sn_wsd_nqi.group_nqi_user,crud,
+rule_mt_single_company,NQI Single Multi-company,sn.wsd.nqi.mt.single,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_mt_starting_user,sn.wsd.nqi.mt_starting user,sn.wsd.nqi.mt.starting,sn_wsd_nqi.group_nqi_user,crud,
+rule_mt_starting_company,NQI Starting Multi-company,sn.wsd.nqi.mt.starting,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_mt_time_error_user,sn.wsd.nqi.mt_time_error user,sn.wsd.nqi.mt.time.error,sn_wsd_nqi.group_nqi_user,crud,
+rule_mt_time_error_company,NQI Error Multi-company,sn.wsd.nqi.mt.time.error,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_mt_ts_user,sn.wsd.nqi.mt_ts user,sn.wsd.nqi.mt.ts,sn_wsd_nqi.group_nqi_user,crud,
+rule_mt_ts_company,NQI Ts Multi-company,sn.wsd.nqi.mt.ts,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_mt_volt_user,sn.wsd.nqi.mt_volt user,sn.wsd.nqi.mt.volt,sn_wsd_nqi.group_nqi_user,crud,
+rule_mt_volt_company,NQI Volt Multi-company,sn.wsd.nqi.mt.volt,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_ot_other_user,sn.wsd.nqi.ot_other user,sn.wsd.nqi.ot.other,sn_wsd_nqi.group_nqi_user,crud,
+rule_ot_other_company,NQI Other Multi-company,sn.wsd.nqi.ot.other,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_tt_consist_user,sn.wsd.nqi.tt_consist user,sn.wsd.nqi.tt.consist,sn_wsd_nqi.group_nqi_user,crud,
+rule_tt_consist_company,NQI Consist Multi-company,sn.wsd.nqi.tt.consist,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_tt_demand_user,sn.wsd.nqi.tt_demand user,sn.wsd.nqi.tt.demand,sn_wsd_nqi.group_nqi_user,crud,
+rule_tt_demand_company,NQI Demand Multi-company,sn.wsd.nqi.tt.demand,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_tt_eq_user,sn.wsd.nqi.tt_eq user,sn.wsd.nqi.tt.eq,sn_wsd_nqi.group_nqi_user,crud,
+rule_tt_eq_company,NQI Eq Multi-company,sn.wsd.nqi.tt.eq,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_tt_error_user,sn.wsd.nqi.tt_error user,sn.wsd.nqi.tt.error,sn_wsd_nqi.group_nqi_user,crud,
+rule_tt_error_company,NQI Error Multi-company,sn.wsd.nqi.tt.error,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_tt_event_record_user,sn.wsd.nqi.tt_event_record user,sn.wsd.nqi.tt.event.record,sn_wsd_nqi.group_nqi_user,crud,
+rule_tt_event_record_company,NQI Record Multi-company,sn.wsd.nqi.tt.event.record,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_tt_fee_user,sn.wsd.nqi.tt_fee user,sn.wsd.nqi.tt.fee,sn_wsd_nqi.group_nqi_user,crud,
+rule_tt_fee_company,NQI Fee Multi-company,sn.wsd.nqi.tt.fee,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_tt_max_demandvalue_user,sn.wsd.nqi.tt_max_demandvalue user,sn.wsd.nqi.tt.max.demandvalue,sn_wsd_nqi.group_nqi_user,crud,
+rule_tt_max_demandvalue_company,NQI Demandvalue Multi-company,sn.wsd.nqi.tt.max.demandvalue,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_tt_max_demand_err_user,sn.wsd.nqi.tt_max_demand_err user,sn.wsd.nqi.tt.max.demand.err,sn_wsd_nqi.group_nqi_user,crud,
+rule_tt_max_demand_err_company,NQI Err Multi-company,sn.wsd.nqi.tt.max.demand.err,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_tt_overload_user,sn.wsd.nqi.tt_overload user,sn.wsd.nqi.tt.overload,sn_wsd_nqi.group_nqi_user,crud,
+rule_tt_overload_company,NQI Overload Multi-company,sn.wsd.nqi.tt.overload,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_tt_power_measure_user,sn.wsd.nqi.tt_power_measure user,sn.wsd.nqi.tt.power.measure,sn_wsd_nqi.group_nqi_user,crud,
+rule_tt_power_measure_company,NQI Measure Multi-company,sn.wsd.nqi.tt.power.measure,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_tt_standard_user,sn.wsd.nqi.tt_standard user,sn.wsd.nqi.tt.standard,sn_wsd_nqi.group_nqi_user,crud,
+rule_tt_standard_company,NQI Standard Multi-company,sn.wsd.nqi.tt.standard,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_tt_variation_user,sn.wsd.nqi.tt_variation user,sn.wsd.nqi.tt.variation,sn_wsd_nqi.group_nqi_user,crud,
+rule_tt_variation_company,NQI Variation Multi-company,sn.wsd.nqi.tt.variation,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_push_log_user,sn.wsd.nqi.push.log user,sn.wsd.nqi.push.log,sn_wsd_nqi.group_nqi_user,r,
+access_sn_wsd_nqi_push_log_manager,sn.wsd.nqi.push.log manager,sn.wsd.nqi.push.log,sn_wsd_nqi.group_nqi_manager,crud,
+rule_push_log_company,NQI Push Log Multi-company,sn.wsd.nqi.push.log,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_nqi_birth_queue_user,sn.wsd.nqi.birth.queue user,sn.wsd.nqi.birth.queue,sn_wsd_nqi.group_nqi_user,r,
+access_sn_wsd_nqi_birth_queue_manager,sn.wsd.nqi.birth.queue manager,sn.wsd.nqi.birth.queue,sn_wsd_nqi.group_nqi_manager,crud,
+rule_birth_queue_company,NQI Birth Queue Multi-company,sn.wsd.nqi.birth.queue,,crud,"[('company_id', 'in', company_ids)]"

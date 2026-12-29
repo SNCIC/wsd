@@ -1,0 +1,9 @@
+id,name,model_id,group_id/id,operation,domain
+access_sn_wsd_stock_other_operation_type_user,Other operation type user,sn.wsd.stock.other.operation.type,stock.group_stock_user,r,
+access_sn_wsd_stock_other_operation_type_manager,Other operation type manager,sn.wsd.stock.other.operation.type,stock.group_stock_manager,crud,
+rule_sn_wsd_stock_other_operation_type_company,Other Receipt and Delivery Type Multi-company,sn.wsd.stock.other.operation.type,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_stock_hold_user,Stock quality hold user,sn.wsd.stock.hold,stock.group_stock_user,cru,
+access_sn_wsd_stock_hold_manager,Stock quality hold manager,sn.wsd.stock.hold,stock.group_stock_manager,crud,
+access_sn_wsd_meter_sn_register_user,Register meter sn user,sn.wsd.meter.sn.register,stock.group_stock_user,crud,
+access_sn_wsd_line_side_stock_user,Workshop line-side stock user,sn.wsd.line.side.stock,mrp.group_mrp_user,ru,
+access_sn_stock_reverse_validation_manager,Reverse stock validation manager,sn.stock.reverse.validation,stock.group_stock_manager,cru,

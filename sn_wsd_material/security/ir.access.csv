@@ -1,0 +1,4 @@
+id,name,model_id,group_id/id,operation,domain
+access_sn_wsd_brand_user,sn.wsd.brand user,sn.wsd.brand,mrp.group_mrp_user,r,
+access_sn_wsd_brand_purchase_user,sn.wsd.brand purchase user,sn.wsd.brand,purchase.group_purchase_user,r,
+access_sn_wsd_brand_manager,sn.wsd.brand manager,sn.wsd.brand,purchase.group_purchase_manager,crud,

@@ -1,0 +1,7 @@
+id,name,model_id,group_id/id,operation,domain
+access_sn_wsd_stock_balance_report_user,sn.wsd.stock.balance.report user,sn.wsd.stock.balance.report,stock.group_stock_user,r,
+rule_sn_wsd_stock_balance_report_company,sn.wsd.stock.balance.report multi-company,sn.wsd.stock.balance.report,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_stock_balance_range_user,sn.wsd.stock.balance.range user,sn.wsd.stock.balance.range,stock.group_stock_user,r,
+access_sn_wsd_stock_balance_wizard_user,sn.wsd.stock.balance.wizard user,sn.wsd.stock.balance.wizard,stock.group_stock_user,crud,
+access_sn_wsd_stock_balance_detail_user,sn.wsd.stock.balance.detail user,sn.wsd.stock.balance.detail,stock.group_stock_user,r,
+rule_sn_wsd_stock_balance_detail_company,sn.wsd.stock.balance.detail multi-company,sn.wsd.stock.balance.detail,,crud,"[('company_id', 'in', company_ids)]"

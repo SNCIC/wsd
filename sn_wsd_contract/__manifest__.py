@@ -9,12 +9,12 @@
         'sn_wsd_material',
     ],
     'data': [
-        'security/ir.model.access.csv',
         'data/contract_template_data.xml',
         'report/sale_contract_reports.xml',
         'report/sale_contract_templates.xml',
         'views/contract_template_views.xml',
         'views/sale_order_views.xml',
+        'security/ir.access.csv',
     ],
     'installable': True,
     'application': False,

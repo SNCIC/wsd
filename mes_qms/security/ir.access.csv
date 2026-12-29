@@ -1,0 +1,26 @@
+id,name,model_id,group_id/id,operation,domain
+access_qms_aql_plan_mes_user,qms.aql.plan mes user,qms.aql.plan,mes_core.mes_core_group_user,r,
+access_qms_aql_plan_manager,qms.aql.plan manager,qms.aql.plan,mes_core.mes_core_group_manager,crud,
+rule_qms_aql_plan_company,qms.aql.plan multi-company,qms.aql.plan,,crud,"[('company_id', 'in', company_ids + [False])]"
+access_qms_aql_table_mes_user,qms.aql.table mes user,qms.aql.table,mes_core.mes_core_group_user,r,
+access_qms_aql_table_manager,qms.aql.table manager,qms.aql.table,mes_core.mes_core_group_manager,crud,
+access_qms_check_item_library_mes_user,qms.check.item.library mes user,qms.check.item.library,mes_core.mes_core_group_user,r,
+access_qms_check_item_library_manager,qms.check.item.library manager,qms.check.item.library,mes_core.mes_core_group_manager,crud,
+access_qms_spec_mes_user,qms.spec mes user,qms.spec,mes_core.mes_core_group_user,r,
+access_qms_spec_manager,qms.spec manager,qms.spec,mes_core.mes_core_group_manager,crud,
+rule_qms_spec_company,qms.spec multi-company,qms.spec,,crud,"[('company_id', 'in', company_ids + [False])]"
+access_qms_spec_item_mes_user,qms.spec.item mes user,qms.spec.item,mes_core.mes_core_group_user,r,
+access_qms_spec_item_manager,qms.spec.item manager,qms.spec.item,mes_core.mes_core_group_manager,crud,
+access_qms_inspection_mes_user,qms.inspection mes user,qms.inspection,mes_core.mes_core_group_user,cru,
+access_qms_inspection_manager,qms.inspection manager,qms.inspection,mes_core.mes_core_group_manager,crud,
+rule_qms_inspection_company,qms.inspection multi-company,qms.inspection,,crud,"[('company_id', 'in', company_ids)]"
+access_qms_inspection_line_mes_user,qms.inspection.line mes user,qms.inspection.line,mes_core.mes_core_group_user,cru,
+access_qms_inspection_line_manager,qms.inspection.line manager,qms.inspection.line,mes_core.mes_core_group_manager,crud,
+access_qms_ncr_mes_user,qms.ncr mes user,qms.ncr,mes_core.mes_core_group_user,cru,
+access_qms_ncr_manager,qms.ncr manager,qms.ncr,mes_core.mes_core_group_manager,crud,
+rule_qms_ncr_company,qms.ncr multi-company,qms.ncr,,crud,"[('company_id', 'in', company_ids)]"
+access_qms_andon_alert_mes_user,qms.andon.alert mes user,qms.andon.alert,mes_core.mes_core_group_user,cru,
+access_qms_andon_alert_manager,qms.andon.alert manager,qms.andon.alert,mes_core.mes_core_group_manager,crud,
+rule_qms_andon_alert_company,qms.andon.alert multi-company,qms.andon.alert,,crud,"[('company_id', 'in', company_ids)]"
+access_mes_repair_line_mes_user,mes.repair.line mes user,mes.repair.line,mes_core.mes_core_group_user,cru,
+access_mes_repair_line_manager,mes.repair.line manager,mes.repair.line,mes_core.mes_core_group_manager,crud,

@@ -1,0 +1,15 @@
+id,name,model_id,group_id/id,operation,domain
+access_model_mrp_eco_approval_template_manager,mrp.eco.approval.template,mrp.eco.approval.template,sn_wsd_plm.group_plm_manager,crud,
+access_model_mrp_eco_approval_template_user,mrp.eco.approval.template,mrp.eco.approval.template,sn_wsd_plm.group_plm_user,r,
+access_model_mrp_eco_approval_user,mrp.eco.approval,mrp.eco.approval,sn_wsd_plm.group_plm_user,crud,
+access_model_mrp_eco_stage_manager,mrp.eco.stage,mrp.eco.stage,sn_wsd_plm.group_plm_manager,crud,
+access_model_mrp_eco_stage_user,mrp.eco.stage,mrp.eco.stage,sn_wsd_plm.group_plm_user,r,
+access_model_mrp_eco_bom_change_user,mrp.eco.bom.line,mrp.eco.bom.change,sn_wsd_plm.group_plm_user,crud,
+rule_mrp_eco_bom_change_company,ECO BoM changes Multi-company,mrp.eco.bom.change,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+access_model_mrp_eco_routing_change_user,mrp.eco.routing.line,mrp.eco.routing.change,sn_wsd_plm.group_plm_user,crud,
+access_mrp_eco_tag_user,mrp.eco.tag,mrp.eco.tag,sn_wsd_plm.group_plm_user,crud,
+access_mrp_eco_type_user,mrp.eco.type,mrp.eco.type,sn_wsd_plm.group_plm_user,r,
+access_mrp_eco_type_manager,mrp.eco.type,mrp.eco.type,sn_wsd_plm.group_plm_manager,crud,
+access_mrp_eco_user,mrp.eco,mrp.eco,sn_wsd_plm.group_plm_user,crud,
+mrp_eco_comp_rule,Manufacturing ECO company rule,mrp.eco,,crud,"[('company_id', 'in', company_ids + [False])]"
+access_product_template_plm_manager,product.template plm_manager,product.template,sn_wsd_plm.group_plm_manager,r,

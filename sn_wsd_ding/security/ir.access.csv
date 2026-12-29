@@ -1,0 +1,5 @@
+id,name,model_id,group_id/id,operation,domain
+access_sn_wsd_ding_approval_config,sn.wsd.ding.approval.config,sn.wsd.ding.approval.config,base.group_system,crud,
+access_sn_wsd_ding_approval_field,sn.wsd.ding.approval.field,sn.wsd.ding.approval.field,base.group_system,crud,
+access_sn_wsd_ding_approval_instance,sn.wsd.ding.approval.instance,sn.wsd.ding.approval.instance,base.group_system,crud,
+access_sn_wsd_ding_approval_instance_log,sn.wsd.ding.approval.instance.log,sn.wsd.ding.approval.instance.log,base.group_system,r,

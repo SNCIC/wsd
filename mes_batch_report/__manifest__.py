@@ -7,11 +7,11 @@
     'summary': 'Batch work report across manufacturing orders with automatic finished goods receipt',
     'depends': ['mes_core', 'mes_team', 'mes_erp_partial_sync'],
     'data': [
-        'security/ir.model.access.csv',
         'wizard/mes_batch_work_report_wizard_views.xml',
         'views/mrp_production_views.xml',
         'views/mes_work_report_views.xml',
         'views/mes_menus.xml',
+        'security/ir.access.csv',
     ],
     'assets': {
         'web.assets_backend': [

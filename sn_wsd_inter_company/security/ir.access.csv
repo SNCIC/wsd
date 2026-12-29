@@ -1,0 +1,7 @@
+id,name,model_id,group_id/id,operation,domain
+rule_sn_intercompany_agreement_company,Inter-company agreement: companies of the user,sn.intercompany.agreement,sales_team.group_sale_salesman,r,"['|', ('company_a_id', 'in', company_ids), ('company_b_id', 'in', company_ids)]"
+rule_sn_intercompany_agreement_manager,Inter-company agreement: managers see all,sn.intercompany.agreement,sn_wsd_inter_company.group_sn_intercompany_manager,crud,
+access_sn_intercompany_product_map_user,access_sn_intercompany_product_map_user,sn.intercompany.product.map,sales_team.group_sale_salesman,r,
+access_sn_intercompany_product_map_manager,access_sn_intercompany_product_map_manager,sn.intercompany.product.map,sn_wsd_inter_company.group_sn_intercompany_manager,crud,
+access_sn_intercompany_sync_log_manager,access_sn_intercompany_sync_log_manager,sn.intercompany.sync.log,sn_wsd_inter_company.group_sn_intercompany_manager,r,
+access_sn_intercompany_sync_issue_manager,access_sn_intercompany_sync_issue_manager,sn.intercompany.sync.issue,sn_wsd_inter_company.group_sn_intercompany_manager,cru,

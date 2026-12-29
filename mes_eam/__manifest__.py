@@ -7,8 +7,6 @@
     'summary': 'Daily Check Interlock, Calendar & Counter PM, Breakdown OEE Downtime & Spare Parts, Calibration Expiry Lock',
     'depends': ['mes_core', 'maintenance', 'stock', 'mrp'],
     'data': [
-        'security/ir.model.access.csv',
-        'security/mes_eam_rules.xml',
         'data/eam_sequence_data.xml',
         'data/eam_cron_data.xml',
         'views/maintenance_equipment_views.xml',
@@ -26,6 +24,7 @@
         'views/eam_oee_views.xml',
         'views/eam_menus.xml',
         'report/eam_reports.xml',
+        'security/ir.access.csv',
     ],
     'application': False,
     'author': 'Odoo MES',

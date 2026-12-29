@@ -4,7 +4,6 @@
     'summary': 'Reporting extensions for SN WSD manufacturing',
     'depends': ['sn_wsd_api', 'mes_core', 'mes_qms', 'mes_eam', 'stock', 'sale', 'mrp', 'sn_wsd_prn'],
     'data': [
-        'security/ir.model.access.csv',
         'views/menu_views.xml',
         'views/mrp_production_prn_views.xml',
         'report/mrp_production_task_order_templates.xml',

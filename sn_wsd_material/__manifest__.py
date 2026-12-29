@@ -12,7 +12,6 @@
         'mes_core',
     ],
     'data': [
-        'security/ir.model.access.csv',
         'data/uom_packaging_data.xml',
         'views/sale_order_line_views.xml',
         'views/purchase_order_line_views.xml',
@@ -25,6 +24,7 @@
         'views/brand_views.xml',
         'views/uom_views.xml',
         'views/stock_orderpoint_views.xml',
+        'security/ir.access.csv',
     ],
     'installable': True,
     'application': False,

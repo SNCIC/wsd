@@ -1,0 +1,9 @@
+id,name,model_id,group_id/id,operation,domain
+access_sn_bom_import_wizard_user,access.sn.bom.import.wizard.user,sn.bom.import.wizard,mrp.group_mrp_user,crud,
+access_sn_bom_import_log_user,access.sn.bom.import.log.user,sn.bom.import.log,mrp.group_mrp_user,cru,
+access_sn_bom_change_log_user,access.sn.bom.change.log.user,sn.bom.change.log,mrp.group_mrp_user,r,
+rule_sn_bom_change_log_company,BOM Change Log Multi-company,sn.bom.change.log,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+access_sn_bom_line_batch_update_user,sn.bom.line.batch.update user,sn.bom.line.batch.update,mrp.group_mrp_user,r,
+access_sn_bom_line_batch_update_manager,sn.bom.line.batch.update manager,sn.bom.line.batch.update,mrp.group_mrp_manager,crud,
+access_sn_mrp_workshop_user,sn.mrp.workshop user,sn.mrp.workshop,mrp.group_mrp_user,crud,
+rule_sn_mrp_workshop_company,Workshop Multi-company,sn.mrp.workshop,,crud,"[('company_id', 'in', company_ids)]"

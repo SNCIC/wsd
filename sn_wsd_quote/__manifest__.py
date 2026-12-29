@@ -20,7 +20,6 @@
     ],
     'data': [
         'security/quote_security.xml',
-        'security/ir.model.access.csv',
         'data/ir_sequence.xml',
         # The report action comes before the form view: the form prints the
         # cost sheet through it.
@@ -28,6 +27,7 @@
         'wizard/quote_generate_views.xml',
         'views/quote_views.xml',
         'views/menu_views.xml',
+        'security/ir.access.csv',
     ],
     'installable': True,
     'application': False,

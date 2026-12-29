@@ -1,0 +1,129 @@
+id,name,model_id,group_id/id,operation,domain
+access_sn_wsd_eip_operation_mapping_user,sn.wsd.eip.operation.mapping user,sn.wsd.eip.operation.mapping,sn_wsd_eip.group_eip_user,r,
+access_sn_wsd_eip_operation_mapping_manager,sn.wsd.eip.operation.mapping manager,sn.wsd.eip.operation.mapping,sn_wsd_eip.group_eip_manager,crud,
+access_sn_wsd_eip_value_mapping_user,sn.wsd.eip.value.mapping user,sn.wsd.eip.value.mapping,sn_wsd_eip.group_eip_user,r,
+access_sn_wsd_eip_value_mapping_manager,sn.wsd.eip.value.mapping manager,sn.wsd.eip.value.mapping,sn_wsd_eip.group_eip_manager,crud,
+access_sn_wsd_eip_pass_record_user,sn.wsd.eip.pass.record user,sn.wsd.eip.pass.record,sn_wsd_eip.group_eip_user,cru,
+access_sn_wsd_eip_pass_record_manager,sn.wsd.eip.pass.record manager,sn.wsd.eip.pass.record,sn_wsd_eip.group_eip_manager,crud,
+access_sn_wsd_eip_pass_record_line_user,sn.wsd.eip.pass.record.line user,sn.wsd.eip.pass.record.line,sn_wsd_eip.group_eip_user,r,
+access_sn_wsd_eip_pass_record_line_manager,sn.wsd.eip.pass.record.line manager,sn.wsd.eip.pass.record.line,sn_wsd_eip.group_eip_manager,crud,
+access_sn_wsd_eip_config_user,sn.wsd.eip.config user,sn.wsd.eip.config,sn_wsd_eip.group_eip_user,r,
+access_sn_wsd_eip_config_manager,sn.wsd.eip.config manager,sn.wsd.eip.config,sn_wsd_eip.group_eip_manager,crud,
+rule_eip_config_company,EIP Config Multi-company,sn.wsd.eip.config,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_eip_interface_user,sn.wsd.eip.interface user,sn.wsd.eip.interface,sn_wsd_eip.group_eip_user,r,
+access_sn_wsd_eip_interface_manager,sn.wsd.eip.interface manager,sn.wsd.eip.interface,sn_wsd_eip.group_eip_manager,crud,
+access_sn_wsd_eip_category_user,sn.wsd.eip.category user,sn.wsd.eip.category,sn_wsd_eip.group_eip_user,r,
+access_sn_wsd_eip_category_manager,sn.wsd.eip.category manager,sn.wsd.eip.category,sn_wsd_eip.group_eip_manager,crud,
+access_sn_wsd_eip_subclass_user,sn.wsd.eip.subclass user,sn.wsd.eip.subclass,sn_wsd_eip.group_eip_user,r,
+access_sn_wsd_eip_subclass_manager,sn.wsd.eip.subclass manager,sn.wsd.eip.subclass,sn_wsd_eip.group_eip_manager,crud,
+access_sn_wsd_eip_process_code_user,sn.wsd.eip.process.code user,sn.wsd.eip.process.code,sn_wsd_eip.group_eip_user,r,
+access_sn_wsd_eip_process_code_manager,sn.wsd.eip.process.code manager,sn.wsd.eip.process.code,sn_wsd_eip.group_eip_manager,crud,
+access_sn_wsd_eip_material_mapping_user,sn.wsd.eip.material.mapping user,sn.wsd.eip.material.mapping,sn_wsd_eip.group_eip_user,r,
+access_sn_wsd_eip_material_mapping_manager,sn.wsd.eip.material.mapping manager,sn.wsd.eip.material.mapping,sn_wsd_eip.group_eip_manager,crud,
+rule_eip_material_mapping_company,EIP Material Mapping Multi-company,sn.wsd.eip.material.mapping,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_eip_push_log_user,sn.wsd.eip.push.log user,sn.wsd.eip.push.log,sn_wsd_eip.group_eip_user,r,
+access_sn_wsd_eip_push_log_manager,sn.wsd.eip.push.log manager,sn.wsd.eip.push.log,sn_wsd_eip.group_eip_manager,crud,
+rule_eip_push_log_company,EIP Push Log Multi-company,sn.wsd.eip.push.log,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_eip_pull_log_user,sn.wsd.eip.pull.log user,sn.wsd.eip.pull.log,sn_wsd_eip.group_eip_user,r,
+access_sn_wsd_eip_pull_log_manager,sn.wsd.eip.pull.log manager,sn.wsd.eip.pull.log,sn_wsd_eip.group_eip_manager,crud,
+rule_eip_pull_log_company,EIP Pull Log Multi-company,sn.wsd.eip.pull.log,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_eip_purchase_order_user,sn.wsd.eip.purchase.order user,sn.wsd.eip.purchase.order,sn_wsd_eip.group_eip_user,cru,
+access_sn_wsd_eip_purchase_order_manager,sn.wsd.eip.purchase.order manager,sn.wsd.eip.purchase.order,sn_wsd_eip.group_eip_manager,crud,
+rule_eip_purchase_order_company,EIP Purchase Order Multi-company,sn.wsd.eip.purchase.order,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_eip_purchase_order_line_user,sn.wsd.eip.purchase.order.line user,sn.wsd.eip.purchase.order.line,sn_wsd_eip.group_eip_user,cru,
+access_sn_wsd_eip_purchase_order_line_manager,sn.wsd.eip.purchase.order.line manager,sn.wsd.eip.purchase.order.line,sn_wsd_eip.group_eip_manager,crud,
+rule_eip_purchase_order_line_company,EIP Purchase Order Line Multi-company,sn.wsd.eip.purchase.order.line,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_eip_pull_state_user,sn.wsd.eip.pull.state user,sn.wsd.eip.pull.state,sn_wsd_eip.group_eip_user,r,
+access_sn_wsd_eip_pull_state_manager,sn.wsd.eip.pull.state manager,sn.wsd.eip.pull.state,sn_wsd_eip.group_eip_manager,crud,
+rule_eip_pull_state_company,EIP Pull State Multi-company,sn.wsd.eip.pull.state,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_eip_pull_wizard_user,sn.wsd.eip.pull.wizard user,sn.wsd.eip.pull.wizard,sn_wsd_eip.group_eip_user,crud,
+access_sn_wsd_eip_production_order_user,sn.wsd.eip.production.order user,sn.wsd.eip.production.order,sn_wsd_eip.group_eip_user,cru,
+access_sn_wsd_eip_production_order_manager,sn.wsd.eip.production.order manager,sn.wsd.eip.production.order,sn_wsd_eip.group_eip_manager,crud,
+rule_eip_production_order_company,EIP Production Order Multi-company,sn.wsd.eip.production.order,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_eip_push_queue_user,sn.wsd.eip.push.queue user,sn.wsd.eip.push.queue,sn_wsd_eip.group_eip_user,r,
+access_sn_wsd_eip_push_queue_manager,sn.wsd.eip.push.queue manager,sn.wsd.eip.push.queue,sn_wsd_eip.group_eip_manager,crud,
+rule_eip_push_queue_company,EIP Push Queue Multi-company,sn.wsd.eip.push.queue,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_eip_work_order_user,sn.wsd.eip.work.order user,sn.wsd.eip.work.order,sn_wsd_eip.group_eip_user,cru,
+access_sn_wsd_eip_work_order_manager,sn.wsd.eip.work.order manager,sn.wsd.eip.work.order,sn_wsd_eip.group_eip_manager,crud,
+rule_eip_work_order_company,EIP Work Order Multi-company,sn.wsd.eip.work.order,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_eip_process_work_user,sn.wsd.eip.process.work user,sn.wsd.eip.process.work,sn_wsd_eip.group_eip_user,cru,
+access_sn_wsd_eip_process_work_manager,sn.wsd.eip.process.work manager,sn.wsd.eip.process.work,sn_wsd_eip.group_eip_manager,crud,
+rule_eip_process_work_company,EIP Process Work Multi-company,sn.wsd.eip.process.work,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_eip_entity_id_user,sn.wsd.eip.entity.id user,sn.wsd.eip.entity.id,sn_wsd_eip.group_eip_user,cru,
+access_sn_wsd_eip_entity_id_manager,sn.wsd.eip.entity.id manager,sn.wsd.eip.entity.id,sn_wsd_eip.group_eip_manager,crud,
+rule_eip_entity_id_company,EIP Entity ID Multi-company,sn.wsd.eip.entity.id,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_eip_sale_order_user,sn.wsd.eip.sale.order user,sn.wsd.eip.sale.order,sn_wsd_eip.group_eip_user,cru,
+access_sn_wsd_eip_sale_order_manager,sn.wsd.eip.sale.order manager,sn.wsd.eip.sale.order,sn_wsd_eip.group_eip_manager,crud,
+rule_eip_sale_order_company,EIP Sale Order Multi-company,sn.wsd.eip.sale.order,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_eip_sale_order_line_user,sn.wsd.eip.sale.order.line user,sn.wsd.eip.sale.order.line,sn_wsd_eip.group_eip_user,cru,
+access_sn_wsd_eip_sale_order_line_manager,sn.wsd.eip.sale.order.line manager,sn.wsd.eip.sale.order.line,sn_wsd_eip.group_eip_manager,crud,
+rule_eip_sale_order_line_company,EIP Sale Order Line Multi-company,sn.wsd.eip.sale.order.line,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_eip_schedule_user,sn.wsd.eip.schedule user,sn.wsd.eip.schedule,sn_wsd_eip.group_eip_user,cru,
+access_sn_wsd_eip_schedule_manager,sn.wsd.eip.schedule manager,sn.wsd.eip.schedule,sn_wsd_eip.group_eip_manager,crud,
+rule_eip_schedule_company,EIP Schedule Multi-company,sn.wsd.eip.schedule,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_eip_schedule_wo_user,sn.wsd.eip.schedule.wo user,sn.wsd.eip.schedule.wo,sn_wsd_eip.group_eip_user,cru,
+access_sn_wsd_eip_schedule_wo_manager,sn.wsd.eip.schedule.wo manager,sn.wsd.eip.schedule.wo,sn_wsd_eip.group_eip_manager,crud,
+rule_eip_schedule_wo_company,EIP Schedule Work Order Multi-company,sn.wsd.eip.schedule.wo,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_eip_schedule_process_user,sn.wsd.eip.schedule.process user,sn.wsd.eip.schedule.process,sn_wsd_eip.group_eip_user,cru,
+access_sn_wsd_eip_schedule_process_manager,sn.wsd.eip.schedule.process manager,sn.wsd.eip.schedule.process,sn_wsd_eip.group_eip_manager,crud,
+rule_eip_schedule_process_company,EIP Schedule Process Multi-company,sn.wsd.eip.schedule.process,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_eip_supply_note_user,sn.wsd.eip.supply.note user,sn.wsd.eip.supply.note,sn_wsd_eip.group_eip_user,cru,
+access_sn_wsd_eip_supply_note_manager,sn.wsd.eip.supply.note manager,sn.wsd.eip.supply.note,sn_wsd_eip.group_eip_manager,crud,
+rule_eip_supply_note_company,EIP Supply Note Multi-company,sn.wsd.eip.supply.note,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_eip_supply_note_line_user,sn.wsd.eip.supply.note.line user,sn.wsd.eip.supply.note.line,sn_wsd_eip.group_eip_user,cru,
+access_sn_wsd_eip_supply_note_line_manager,sn.wsd.eip.supply.note.line manager,sn.wsd.eip.supply.note.line,sn_wsd_eip.group_eip_manager,crud,
+rule_eip_supply_note_line_company,EIP Supply Note Line Multi-company,sn.wsd.eip.supply.note.line,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_eip_raw_inventory_user,sn.wsd.eip.raw.inventory user,sn.wsd.eip.raw.inventory,sn_wsd_eip.group_eip_user,cru,
+access_sn_wsd_eip_raw_inventory_manager,sn.wsd.eip.raw.inventory manager,sn.wsd.eip.raw.inventory,sn_wsd_eip.group_eip_manager,crud,
+rule_eip_raw_inventory_company,EIP Raw Inventory Multi-company,sn.wsd.eip.raw.inventory,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_eip_raw_inventory_line_user,sn.wsd.eip.raw.inventory.line user,sn.wsd.eip.raw.inventory.line,sn_wsd_eip.group_eip_user,cru,
+access_sn_wsd_eip_raw_inventory_line_manager,sn.wsd.eip.raw.inventory.line manager,sn.wsd.eip.raw.inventory.line,sn_wsd_eip.group_eip_manager,crud,
+rule_eip_raw_inventory_line_company,EIP Raw Inventory Line Multi-company,sn.wsd.eip.raw.inventory.line,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_eip_spare_inventory_user,sn.wsd.eip.spare.inventory user,sn.wsd.eip.spare.inventory,sn_wsd_eip.group_eip_user,cru,
+access_sn_wsd_eip_spare_inventory_manager,sn.wsd.eip.spare.inventory manager,sn.wsd.eip.spare.inventory,sn_wsd_eip.group_eip_manager,crud,
+rule_eip_spare_inventory_company,EIP Spare Inventory Multi-company,sn.wsd.eip.spare.inventory,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_eip_spare_inventory_line_user,sn.wsd.eip.spare.inventory.line user,sn.wsd.eip.spare.inventory.line,sn_wsd_eip.group_eip_user,cru,
+access_sn_wsd_eip_spare_inventory_line_manager,sn.wsd.eip.spare.inventory.line manager,sn.wsd.eip.spare.inventory.line,sn_wsd_eip.group_eip_manager,crud,
+rule_eip_spare_inventory_line_company,EIP Spare Inventory Line Multi-company,sn.wsd.eip.spare.inventory.line,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_eip_finished_inventory_user,sn.wsd.eip.finished.inventory user,sn.wsd.eip.finished.inventory,sn_wsd_eip.group_eip_user,cru,
+access_sn_wsd_eip_finished_inventory_manager,sn.wsd.eip.finished.inventory manager,sn.wsd.eip.finished.inventory,sn_wsd_eip.group_eip_manager,crud,
+rule_eip_finished_inventory_company,EIP Finished Inventory Multi-company,sn.wsd.eip.finished.inventory,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_eip_finished_inventory_line_user,sn.wsd.eip.finished.inventory.line user,sn.wsd.eip.finished.inventory.line,sn_wsd_eip.group_eip_user,cru,
+access_sn_wsd_eip_finished_inventory_line_manager,sn.wsd.eip.finished.inventory.line manager,sn.wsd.eip.finished.inventory.line,sn_wsd_eip.group_eip_manager,crud,
+rule_eip_finished_inventory_line_company,EIP Finished Inventory Line Multi-company,sn.wsd.eip.finished.inventory.line,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_eip_collect_interface_user,sn.wsd.eip.collect.interface user,sn.wsd.eip.collect.interface,sn_wsd_eip.group_eip_user,r,
+access_sn_wsd_eip_collect_interface_manager,sn.wsd.eip.collect.interface manager,sn.wsd.eip.collect.interface,sn_wsd_eip.group_eip_manager,crud,
+access_sn_wsd_eip_collect_outbox_user,sn.wsd.eip.collect.outbox user,sn.wsd.eip.collect.outbox,sn_wsd_eip.group_eip_user,r,
+access_sn_wsd_eip_collect_outbox_manager,sn.wsd.eip.collect.outbox manager,sn.wsd.eip.collect.outbox,sn_wsd_eip.group_eip_manager,crud,
+rule_eip_collect_outbox_company,EIP Collect Outbox Multi-company,sn.wsd.eip.collect.outbox,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_eip_collect_log_user,sn.wsd.eip.collect.log user,sn.wsd.eip.collect.log,sn_wsd_eip.group_eip_user,r,
+access_sn_wsd_eip_collect_log_manager,sn.wsd.eip.collect.log manager,sn.wsd.eip.collect.log,sn_wsd_eip.group_eip_manager,crud,
+rule_eip_collect_log_company,EIP Collect Log Multi-company,sn.wsd.eip.collect.log,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_eip_clean_rule_user,sn.wsd.eip.clean.rule user,sn.wsd.eip.clean.rule,sn_wsd_eip.group_eip_user,r,
+access_sn_wsd_eip_clean_rule_manager,sn.wsd.eip.clean.rule manager,sn.wsd.eip.clean.rule,sn_wsd_eip.group_eip_manager,crud,
+rule_eip_clean_rule_company,EIP Clean Rule Multi-company,sn.wsd.eip.clean.rule,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_eip_clean_fix_user,sn.wsd.eip.clean.fix user,sn.wsd.eip.clean.fix,sn_wsd_eip.group_eip_user,r,
+access_sn_wsd_eip_clean_fix_manager,sn.wsd.eip.clean.fix manager,sn.wsd.eip.clean.fix,sn_wsd_eip.group_eip_manager,crud,
+rule_eip_clean_fix_company,EIP Clean Fix Multi-company,sn.wsd.eip.clean.fix,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_eip_clean_fix_wizard_user,sn.wsd.eip.clean.fix.wizard user,sn.wsd.eip.clean.fix.wizard,sn_wsd_eip.group_eip_user,crud,
+access_sn_wsd_eip_clean_order_wizard_user,sn.wsd.eip.clean.order.wizard user,sn.wsd.eip.clean.order.wizard,sn_wsd_eip.group_eip_user,crud,
+access_sn_wsd_eip_push_preview_user,sn.wsd.eip.push.preview user,sn.wsd.eip.push.preview,sn_wsd_eip.group_eip_user,crud,
+access_sn_wsd_eip_raw_report_user,sn.wsd.eip.raw.report user,sn.wsd.eip.raw.report,sn_wsd_eip.group_eip_user,cru,
+access_sn_wsd_eip_raw_report_manager,sn.wsd.eip.raw.report manager,sn.wsd.eip.raw.report,sn_wsd_eip.group_eip_manager,crud,
+rule_eip_raw_report_company,EIP Raw Report Multi-company,sn.wsd.eip.raw.report,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_eip_pack_record_user,sn.wsd.eip.pack.record user,sn.wsd.eip.pack.record,sn_wsd_eip.group_eip_user,cru,
+access_sn_wsd_eip_pack_record_manager,sn.wsd.eip.pack.record manager,sn.wsd.eip.pack.record,sn_wsd_eip.group_eip_manager,crud,
+rule_eip_pack_record_company,EIP Pack Record Multi-company,sn.wsd.eip.pack.record,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_eip_ship_record_user,sn.wsd.eip.ship.record user,sn.wsd.eip.ship.record,sn_wsd_eip.group_eip_user,cru,
+access_sn_wsd_eip_ship_record_manager,sn.wsd.eip.ship.record manager,sn.wsd.eip.ship.record,sn_wsd_eip.group_eip_manager,crud,
+rule_eip_ship_record_company,EIP Ship Record Multi-company,sn.wsd.eip.ship.record,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_eip_raw_record_user,sn.wsd.eip.raw.record user,sn.wsd.eip.raw.record,sn_wsd_eip.group_eip_user,cru,
+access_sn_wsd_eip_raw_record_manager,sn.wsd.eip.raw.record manager,sn.wsd.eip.raw.record,sn_wsd_eip.group_eip_manager,crud,
+rule_eip_raw_record_company,EIP Raw Record Multi-company,sn.wsd.eip.raw.record,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_eip_pack_capture_wizard_user,sn.wsd.eip.pack.capture.wizard user,sn.wsd.eip.pack.capture.wizard,sn_wsd_eip.group_eip_user,crud,
+access_sn_wsd_eip_clean_issue_user,sn.wsd.eip.clean.issue user,sn.wsd.eip.clean.issue,sn_wsd_eip.group_eip_user,r,
+access_sn_wsd_eip_clean_issue_manager,sn.wsd.eip.clean.issue manager,sn.wsd.eip.clean.issue,sn_wsd_eip.group_eip_manager,crud,
+access_sn_wsd_eip_reserve_wizard_manager,sn.wsd.eip.reserve.wizard manager,sn.wsd.eip.reserve.wizard,sn_wsd_eip.group_eip_manager,crud,
+access_mes_route_node_eip_user,mes.route.node eip user (read-only for the operation/value mapping views),mes.route.node,sn_wsd_eip.group_eip_user,r,
+access_mrp_production_eip_user,mrp.production eip user (read-only for the work order ledger views),mrp.production,sn_wsd_eip.group_eip_user,r,
+access_maintenance_equipment_eip_user,maintenance.equipment eip user (read-only for the collection ledger views),maintenance.equipment,sn_wsd_eip.group_eip_user,r,

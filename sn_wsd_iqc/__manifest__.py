@@ -16,7 +16,6 @@
     ],
     'post_init_hook': 'post_init_hook',
     'data': [
-        'security/ir.model.access.csv',
         'data/iqc_sampling_data.xml',
         'report/iqc_record_reports.xml',
         'views/stock_picking_views.xml',
@@ -27,6 +26,7 @@
         'views/menu_views.xml',
         'wizard/iqc_measure_wizard_views.xml',
         'report/iqc_record_templates.xml',
+        'security/ir.access.csv',
     ],
     'assets': {
         'web.assets_backend': [

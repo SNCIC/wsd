@@ -7,11 +7,10 @@
     'summary': 'Product x Operation ESOP work instructions: versioned controlled documents, station board and shopfloor SOP panel',
     'depends': ['mes_core'],
     'data': [
-        'security/ir.model.access.csv',
-        'security/mes_esop_rules.xml',
         'views/mes_esop_views.xml',
         'views/product_views.xml',
         'views/mes_menus.xml',
+        'security/ir.access.csv',
     ],
     'assets': {
         'web.assets_backend': [

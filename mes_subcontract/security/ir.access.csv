@@ -1,0 +1,14 @@
+id,name,model_id,group_id/id,operation,domain
+access_mes_subcon_reel_user,mes.subcon.reel user,mes.subcon.reel,mes_core.mes_core_group_user,cru,
+access_mes_subcon_reel_manager,mes.subcon.reel manager,mes.subcon.reel,mes_core.mes_core_group_manager,crud,
+rule_mes_subcon_reel_company,mes.subcon.reel multi-company,mes.subcon.reel,,crud,"[('company_id', 'in', company_ids)]"
+access_mes_subcon_backflush_user,mes.subcon.backflush user,mes.subcon.backflush,mes_core.mes_core_group_user,cru,
+access_mes_subcon_backflush_manager,mes.subcon.backflush manager,mes.subcon.backflush,mes_core.mes_core_group_manager,crud,
+rule_mes_subcon_backflush_company,mes.subcon.backflush multi-company,mes.subcon.backflush,,crud,"[('company_id', 'in', company_ids)]"
+access_mes_subcon_backflush_line_user,mes.subcon.backflush.line user,mes.subcon.backflush.line,mes_core.mes_core_group_user,cru,
+access_mes_subcon_backflush_line_manager,mes.subcon.backflush.line manager,mes.subcon.backflush.line,mes_core.mes_core_group_manager,crud,
+access_mes_subcon_statement_user,mes.subcon.statement user,mes.subcon.statement,mes_core.mes_core_group_user,r,
+access_mes_subcon_statement_manager,mes.subcon.statement manager,mes.subcon.statement,mes_core.mes_core_group_manager,crud,
+rule_mes_subcon_statement_company,mes.subcon.statement multi-company,mes.subcon.statement,,crud,"[('company_id', 'in', company_ids)]"
+access_mes_subcon_statement_line_user,mes.subcon.statement.line user,mes.subcon.statement.line,mes_core.mes_core_group_user,r,
+access_mes_subcon_statement_line_manager,mes.subcon.statement.line manager,mes.subcon.statement.line,mes_core.mes_core_group_manager,crud,

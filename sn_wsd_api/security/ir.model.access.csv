@@ -1,3 +1,0 @@
-id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_sn_wsd_api_request_log_user,sn.wsd.api.request.log user,model_sn_wsd_api_request_log,base.group_system,1,0,0,0
-access_sn_wsd_api_event_user,sn.wsd.api.event user,model_sn_wsd_api_event,base.group_system,1,0,0,0

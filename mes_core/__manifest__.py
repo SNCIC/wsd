@@ -8,8 +8,6 @@
     'depends': ['web', 'mrp', 'stock', 'hr', 'mail', 'sn_wsd_list'],
     'data': [
         'security/mes_security.xml',
-        'security/ir.model.access.csv',
-        'security/mes_core_rules.xml',
         'data/mes_sequence_data.xml',
         'data/mes_operation_template_data.xml',
         'data/mes_route_defaults.xml',
@@ -30,6 +28,7 @@
         'views/mes_menus.xml',
         'wizard/mes_node_rate_change_wizard_views.xml',
         'views/mes_node_rate_views.xml',
+        'security/ir.access.csv',
     ],
     'assets': {
         'web.assets_backend': [

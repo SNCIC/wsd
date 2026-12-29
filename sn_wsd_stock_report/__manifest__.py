@@ -5,12 +5,11 @@
     'category': 'Inventory/Inventory',
     'depends': ['stock', 'stock_account', 'sn_wsd_material', 'sn_wsd_stock'],
     'data': [
-        'security/ir.model.access.csv',
-        'security/sn_wsd_stock_report_rules.xml',
         'views/stock_balance_report_views.xml',
         'views/stock_balance_detail_views.xml',
         'views/stock_balance_wizard_views.xml',
         'views/menu_views.xml',
+        'security/ir.access.csv',
     ],
     'installable': True,
     'application': False,

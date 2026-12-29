@@ -8,8 +8,6 @@
                    'the parent columns are printed once per BOM.',
     'depends': ['mrp', 'mrp_subcontracting', 'mes_core', 'sn_wsd_base', 'sn_wsd_material', 'sn_wsd_plm', 'sn_wsd_cost'],
     'data': [
-        'security/company_rules.xml',
-        'security/ir.model.access.csv',
         'views/bom_import_views.xml',
         'views/bom_change_log_views.xml',
         'views/mrp_bom_detail_views.xml',
@@ -18,6 +16,7 @@
         'views/workshop_views.xml',
         'report/mrp_report_bom_structure.xml',
         'wizard/bom_line_batch_update_views.xml',
+        'security/ir.access.csv',
     ],
     'assets': {
         'web.assets_backend': [

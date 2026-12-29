@@ -5,7 +5,6 @@
                'supplier-only vendor field and vendor billing from receipts',
     'depends': ['purchase', 'sale', 'purchase_request', 'account', 'stock', 'mes_core', 'sn_wsd_material', 'sn_wsd_code_rule', 'sn_wsd_list', 'sn_wsd_prn'],
     'data': [
-        'security/ir.model.access.csv',
         'data/purchase_contract_data.xml',
         'data/purchase_request_code_rule.xml',
         'views/purchase_order_views.xml',
@@ -22,6 +21,7 @@
         'report/purchase_contract_templates.xml',
         'report/purchase_contract_default_templates.xml',
         'report/purchase_contract_reports.xml',
+        'security/ir.access.csv',
     ],
     'assets': {
         'web.assets_backend': [

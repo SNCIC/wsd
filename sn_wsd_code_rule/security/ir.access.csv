@@ -1,0 +1,9 @@
+id,name,model_id,group_id/id,operation,domain
+access_sn_code_rule_system,sn.code.rule system,sn.code.rule,base.group_system,crud,
+access_sn_code_rule_stock_user,sn.code.rule stock user,sn.code.rule,stock.group_stock_user,r,
+rule_sn_code_rule_company,Document Coding Rule Multi-company,sn.code.rule,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+access_sn_code_rule_segment_system,sn.code.rule.segment system,sn.code.rule.segment,base.group_system,crud,
+access_sn_code_rule_segment_stock_user,sn.code.rule.segment stock user,sn.code.rule.segment,stock.group_stock_user,r,
+access_sn_code_counter_system,sn.code.counter system,sn.code.counter,base.group_system,crud,
+access_sn_code_counter_stock_user,sn.code.counter stock user,sn.code.counter,stock.group_stock_user,r,
+access_sn_code_rule_preview,sn.code.rule.preview,sn.code.rule.preview,mrp.group_mrp_user,crud,

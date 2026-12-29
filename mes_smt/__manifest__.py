@@ -7,8 +7,6 @@
     'summary': 'SMT Double-Side BOM, Feeder Table Poka-Yoke, Station Feed Traceability, Solder Paste, MSD & Tooling Control',
     'depends': ['mes_core', 'stock', 'mrp', 'mail'],
     'data': [
-        'security/ir.model.access.csv',
-        'security/mes_smt_rules.xml',
         'data/mes_msl_rule_data.xml',
         'views/mes_wizard_views.xml',
         'views/mrp_bom_views.xml',
@@ -21,6 +19,7 @@
         'views/mes_msl_views.xml',
         'views/mes_tooling_views.xml',
         'views/mes_smt_menus.xml',
+        'security/ir.access.csv',
     ],
     'assets': {
         'web.assets_backend': [

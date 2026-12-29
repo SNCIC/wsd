@@ -1,0 +1,5 @@
+id,name,model_id,group_id/id,operation,domain
+access_sn_wsd_api_request_log_user,sn.wsd.api.request.log user,sn.wsd.api.request.log,base.group_system,r,
+rule_sn_wsd_api_request_log_company,Device API Request Log Multi-company,sn.wsd.api.request.log,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_api_event_user,sn.wsd.api.event user,sn.wsd.api.event,base.group_system,r,
+rule_sn_wsd_api_event_company,Device API Idempotency Event Multi-company,sn.wsd.api.event,,crud,"[('company_id', 'in', company_ids)]"

@@ -14,8 +14,6 @@
         'sn_wsd_stock',
     ],
     'data': [
-        'security/toll_security.xml',
-        'security/ir.model.access.csv',
         'data/ir_sequence.xml',
         'views/sale_order_views.xml',
         'views/toll_order_views.xml',
@@ -25,6 +23,7 @@
         'views/res_partner_views.xml',
         'views/menu_views.xml',
         'views/portal_templates.xml',
+        'security/ir.access.csv',
     ],
     'installable': True,
     'application': False,

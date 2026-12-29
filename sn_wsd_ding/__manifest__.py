@@ -8,7 +8,6 @@
     "external_dependencies": {"python": ["alibabacloud_dingtalk", "pycryptodome"]},
     "depends": ["base", "web"],
     "data": [
-        "security/ir.model.access.csv",
         "data/server_actions.xml",
         "data/server_actions_instance.xml",
         "views/res_config_settings_views.xml",
@@ -16,7 +15,8 @@
         "views/dingding_approval_views.xml",
         "views/dingding_approval_field_views.xml",
         "views/dingding_approval_instance_views.xml",
-        "views/menu.xml"
+        "views/menu.xml",
+        'security/ir.access.csv',
     ],
     "installable": True,
     "application": True,

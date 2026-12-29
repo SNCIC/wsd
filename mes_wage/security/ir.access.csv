@@ -1,0 +1,9 @@
+id,name,model_id,group_id/id,operation,domain
+access_mes_work_report_wage_fix_wizard_user,mes.work.report.wage.fix.wizard user,mes.work.report.wage.fix.wizard,mes_core.mes_core_group_user,crud,
+access_mes_work_report_wage_fix_wizard_line_user,mes.work.report.wage.fix.wizard.line user,mes.work.report.wage.fix.wizard.line,mes_core.mes_core_group_user,crud,
+access_mes_wage_report_manager,mes.wage.report manager,mes.wage.report,mes_core.mes_core_group_manager,r,
+rule_mes_wage_report_company,mes.wage.report multi-company,mes.wage.report,,crud,"[('company_id', 'in', company_ids)]"
+access_mes_wage_adjustment_manager,mes.wage.adjustment manager,mes.wage.adjustment,mes_core.mes_core_group_manager,crud,
+access_mes_wage_adjustment_line_manager,mes.wage.adjustment.line manager,mes.wage.adjustment.line,mes_core.mes_core_group_manager,crud,
+access_mes_work_report_detail_manager,mes.work.report.detail manager,mes.work.report.detail,mes_core.mes_core_group_manager,r,
+rule_mes_work_report_detail_company,mes.work.report.detail multi-company,mes.work.report.detail,,crud,"[('company_id', 'in', company_ids)]"

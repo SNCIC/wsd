@@ -1,0 +1,2 @@
+id,name,model_id,group_id/id,operation,domain
+access_sn_wsd_barcode_cancel_operation,access.sn_wsd_barcode.cancel.operation,sn_wsd_barcode.cancel.operation,stock.group_stock_user,cru,

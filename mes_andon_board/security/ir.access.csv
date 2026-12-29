@@ -1,0 +1,13 @@
+id,name,model_id,group_id/id,operation,domain
+access_mes_iot_device_user,mes.iot.device user,mes.iot.device,mes_core.mes_core_group_user,r,
+access_mes_iot_device_manager,mes.iot.device manager,mes.iot.device,mes_core.mes_core_group_manager,crud,
+rule_mes_iot_device_company,mes.iot.device multi-company,mes.iot.device,,crud,"[('company_id', 'in', company_ids)]"
+access_mes_iot_api_log_user,mes.iot.api.log user,mes.iot.api.log,mes_core.mes_core_group_user,r,
+access_mes_iot_api_log_manager,mes.iot.api.log manager,mes.iot.api.log,mes_core.mes_core_group_manager,crud,
+rule_mes_iot_api_log_company,mes.iot.api.log multi-company,mes.iot.api.log,,crud,"[('company_id', 'in', company_ids)]"
+access_mes_andon_rule_user,mes.andon.rule user,mes.andon.rule,mes_core.mes_core_group_user,r,
+access_mes_andon_rule_mes_manager,mes.andon.rule mes manager,mes.andon.rule,mes_core.mes_core_group_manager,crud,
+rule_mes_andon_rule_company,mes.andon.rule multi-company,mes.andon.rule,,crud,"[('company_id', 'in', company_ids)]"
+access_mes_andon_push_log_user,mes.andon.push.log user,mes.andon.push.log,mes_core.mes_core_group_user,r,
+access_mes_andon_push_log_mes_manager,mes.andon.push.log mes manager,mes.andon.push.log,mes_core.mes_core_group_manager,crud,
+rule_mes_andon_push_log_company,mes.andon.push.log multi-company,mes.andon.push.log,,crud,"[('company_id', 'in', company_ids)]"

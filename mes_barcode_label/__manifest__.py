@@ -7,8 +7,6 @@
     'summary': 'Dynamic Barcode Rules, External SN Pool, ZPL/QWeb Dual-Engine Labels & Anti-Reprint Approval',
     'depends': ['mes_core', 'stock', 'mrp', 'mail'],
     'data': [
-        'security/ir.model.access.csv',
-        'security/mes_barcode_label_rules.xml',
         'data/mes_label_template_data.xml',
         'report/mes_label_report.xml',
         'views/mes_barcode_rule_views.xml',
@@ -18,6 +16,7 @@
         'views/mes_unit_package_views.xml',
         'views/res_users_views.xml',
         'views/mes_barcode_label_menus.xml',
+        'security/ir.access.csv',
     ],
     'application': False,
     'author': 'Odoo MES',

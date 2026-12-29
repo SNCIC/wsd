@@ -1,0 +1,16 @@
+id,name,model_id,group_id/id,operation,domain
+access_picklight_config_manager,picklight config manager,sn.wsd.picklight.config,sn_wsd_picklight.group_picklight_manager,crud,
+access_picklight_config_user,picklight config user,sn.wsd.picklight.config,stock.group_stock_user,r,
+rule_sn_wsd_picklight_config_company,Picklight Service Configuration Multi-company,sn.wsd.picklight.config,,crud,"[('company_id', 'in', company_ids)]"
+access_picklight_shelf_manager,picklight shelf manager,sn.wsd.picklight.shelf,sn_wsd_picklight.group_picklight_manager,crud,
+access_picklight_shelf_user,picklight shelf user,sn.wsd.picklight.shelf,stock.group_stock_user,r,
+rule_sn_wsd_picklight_shelf_company,Picklight Shelf Multi-company,sn.wsd.picklight.shelf,,crud,"[('company_id', 'in', company_ids)]"
+access_picklight_location_manager,picklight location manager,sn.wsd.picklight.location,sn_wsd_picklight.group_picklight_manager,crud,
+access_picklight_location_user,picklight location user,sn.wsd.picklight.location,stock.group_stock_user,r,
+rule_sn_wsd_picklight_location_company,Picklight Location Multi-company,sn.wsd.picklight.location,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+access_picklight_command_user,picklight command user,sn.wsd.picklight.command,stock.group_stock_user,cru,
+rule_sn_wsd_picklight_command_company,Picklight Command Multi-company,sn.wsd.picklight.command,,crud,"[('company_id', 'in', company_ids)]"
+access_picklight_event_user,picklight event user,sn.wsd.picklight.event,stock.group_stock_user,cr,
+rule_sn_wsd_picklight_event_company,Picklight Device Event Multi-company,sn.wsd.picklight.event,,crud,"[('company_id', 'in', company_ids)]"
+access_picklight_sensor_user,picklight sensor user,sn.wsd.picklight.sensor.reading,stock.group_stock_user,cr,
+rule_sn_wsd_picklight_sensor_reading_company,Picklight Sensor Reading Multi-company,sn.wsd.picklight.sensor.reading,,crud,"[('company_id', 'in', company_ids)]"

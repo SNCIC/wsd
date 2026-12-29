@@ -32,8 +32,6 @@
     # remains installable and configurable before the wheel is deployed.
     "external_dependencies": {"python": ["requests"]},
     "data": [
-        "security/ir.model.access.csv",
-        "security/kingdee_security.xml",
         "data/server_actions.xml",
         "data/ir_cron.xml",
         "data/kingdee_sync_targets.xml",
@@ -68,6 +66,7 @@
         "views/purchase_price_views.xml",
         "views/purchase_order_change_views.xml",
         "views/menu.xml",
+        'security/ir.access.csv',
     ],
     "installable": True,
     "application": True,

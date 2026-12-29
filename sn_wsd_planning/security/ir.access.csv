@@ -1,0 +1,37 @@
+id,name,model_id,group_id/id,operation,domain
+access_sn_replenishment_demand_user,sn.replenishment.demand user,sn.replenishment.demand,stock.group_stock_user,r,
+access_sn_replenishment_demand_manager,sn.replenishment.demand manager,sn.replenishment.demand,stock.group_stock_manager,crud,
+access_sn_replenishment_demand_planner,sn.replenishment.demand planner,sn.replenishment.demand,sn_wsd_planning.group_sn_planning_user,cru,
+rule_sn_replenishment_demand_company,Replenishment Demand Multi-company,sn.replenishment.demand,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_mrp_run_user,sn.mrp.run user,sn.mrp.run,stock.group_stock_user,r,
+access_sn_mrp_run_manager,sn.mrp.run manager,sn.mrp.run,stock.group_stock_manager,crud,
+access_sn_mrp_run_planner,sn.mrp.run planner,sn.mrp.run,sn_wsd_planning.group_sn_planning_user,cru,
+rule_sn_mrp_run_company,Replenishment Run Multi-company,sn.mrp.run,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_mrp_plan_user,sn.mrp.plan user,sn.mrp.plan,stock.group_stock_user,r,
+access_sn_mrp_plan_manager,sn.mrp.plan manager,sn.mrp.plan,stock.group_stock_manager,crud,
+access_sn_mrp_plan_planner,sn.mrp.plan planner,sn.mrp.plan,sn_wsd_planning.group_sn_planning_user,crud,
+rule_sn_mrp_plan_company,Plan Order Multi-company,sn.mrp.plan,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_mrp_plan_line_user,sn.mrp.plan.line user,sn.mrp.plan.line,stock.group_stock_user,r,
+access_sn_mrp_plan_line_manager,sn.mrp.plan.line manager,sn.mrp.plan.line,stock.group_stock_manager,crud,
+access_sn_mrp_plan_line_planner,sn.mrp.plan.line planner,sn.mrp.plan.line,sn_wsd_planning.group_sn_planning_user,crud,
+rule_sn_mrp_plan_line_company,Plan Order Component Multi-company,sn.mrp.plan.line,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_mrp_compute_wizard_manager,sn.mrp.compute.wizard manager,sn.mrp.compute.wizard,stock.group_stock_manager,crud,
+access_sn_mrp_compute_wizard_planner,sn.mrp.compute.wizard planner,sn.mrp.compute.wizard,sn_wsd_planning.group_sn_planning_user,crud,
+access_sn_stock_build_order_user,sn.stock.build.order user,sn.stock.build.order,stock.group_stock_user,r,
+access_sn_stock_build_order_manager,sn.stock.build.order manager,sn.stock.build.order,stock.group_stock_manager,crud,
+access_sn_stock_build_order_planner,sn.stock.build.order planner,sn.stock.build.order,sn_wsd_planning.group_sn_planning_user,crud,
+rule_sn_stock_build_order_company,Stock Build Order Multi-company,sn.stock.build.order,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_stock_build_line_user,sn.stock.build.line user,sn.stock.build.line,stock.group_stock_user,r,
+access_sn_stock_build_line_manager,sn.stock.build.line manager,sn.stock.build.line,stock.group_stock_manager,crud,
+access_sn_stock_build_line_planner,sn.stock.build.line planner,sn.stock.build.line,sn_wsd_planning.group_sn_planning_user,crud,
+rule_sn_stock_build_line_company,Stock Build Order Line Multi-company,sn.stock.build.line,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_production_shortage_user,sn.production.shortage user,sn.production.shortage,stock.group_stock_user,r,
+rule_sn_production_shortage_company,Production Material Shortage Multi-company,sn.production.shortage,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_planning_location_scheme_user,sn.planning.location.scheme user,sn.planning.location.scheme,stock.group_stock_user,r,
+access_sn_planning_location_scheme_manager,sn.planning.location.scheme manager,sn.planning.location.scheme,stock.group_stock_manager,crud,
+access_sn_planning_location_scheme_planner,sn.planning.location.scheme planner,sn.planning.location.scheme,sn_wsd_planning.group_sn_planning_user,crud,
+rule_sn_planning_location_scheme_company,Planning Location Scheme Multi-company,sn.planning.location.scheme,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_mrp_plan_source_user,sn.mrp.plan.source user,sn.mrp.plan.source,stock.group_stock_user,r,
+access_sn_mrp_plan_source_manager,sn.mrp.plan.source manager,sn.mrp.plan.source,stock.group_stock_manager,crud,
+access_sn_mrp_plan_source_planner,sn.mrp.plan.source planner,sn.mrp.plan.source,sn_wsd_planning.group_sn_planning_user,crud,
+rule_sn_mrp_plan_source_company,Plan Order Demand Source Multi-company,sn.mrp.plan.source,,crud,"[('company_id', 'in', company_ids)]"

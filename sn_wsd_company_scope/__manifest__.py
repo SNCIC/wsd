@@ -33,8 +33,8 @@ under the second root goes to the second one.
         'product',
     ],
     'data': [
-        'security/company_scope_rules.xml',
         'views/product_category_views.xml',
+        'security/ir.access.csv',
     ],
     'post_init_hook': 'post_init_hook',
     'installable': True,

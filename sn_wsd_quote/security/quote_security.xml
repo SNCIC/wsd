@@ -1,4 +1,3 @@
-<?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <!-- Odoo 19 groups a res.groups under a res.groups.privilege, itself
          attached to a module category (the groups of the Settings page). -->
@@ -27,24 +26,4 @@
         <field name="implied_ids" eval="[Command.link(ref('group_sn_quote_user'))]"/>
     </record>
 
-    <record id="rule_sn_wsd_quote_company" model="ir.rule">
-        <field name="name">Quotation Estimate: multi-company</field>
-        <field name="model_id" ref="model_sn_wsd_quote"/>
-        <field name="global" eval="True"/>
-        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
-    </record>
-
-    <record id="rule_sn_wsd_quote_line_company" model="ir.rule">
-        <field name="name">Quotation Estimate Line: multi-company</field>
-        <field name="model_id" ref="model_sn_wsd_quote_line"/>
-        <field name="global" eval="True"/>
-        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
-    </record>
-
-    <record id="rule_sn_wsd_quote_tier_company" model="ir.rule">
-        <field name="name">Quotation Estimate Tier: multi-company</field>
-        <field name="model_id" ref="model_sn_wsd_quote_tier"/>
-        <field name="global" eval="True"/>
-        <field name="domain_force">['|', ('quote_id.company_id', '=', False), ('quote_id.company_id', 'in', company_ids)]</field>
-    </record>
-</odoo>
+    </odoo>

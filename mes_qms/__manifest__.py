@@ -8,8 +8,6 @@
     'depends': ['mes_core', 'mes_eam', 'stock', 'mrp', 'purchase', 'sale_management'],
     'data': [
         'security/qms_security.xml',
-        'security/ir.model.access.csv',
-        'security/mes_qms_rules.xml',
         'data/qms_sequence_data.xml',
         'data/qms_aql_data.xml',
         'data/qms_check_item_data.xml',
@@ -21,6 +19,7 @@
         'views/qms_config_inherit_views.xml',
         'views/qms_menus.xml',
         'report/qms_inspection_reports.xml',
+        'security/ir.access.csv',
     ],
     'application': False,
     'author': 'Odoo MES',

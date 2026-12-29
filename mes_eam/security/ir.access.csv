@@ -1,0 +1,99 @@
+id,name,model_id,group_id/id,operation,domain
+access_eam_daily_check_template_user,eam.daily.check.template user,eam.daily.check.template,mes_core.mes_core_group_user,r,
+access_eam_daily_check_template_manager,eam.daily.check.template manager,eam.daily.check.template,mes_core.mes_core_group_manager,crud,
+access_eam_daily_check_template_maint,eam.daily.check.template maint,eam.daily.check.template,maintenance.group_equipment_manager,crud,
+rule_eam_daily_check_template_company,eam.daily.check.template multi-company,eam.daily.check.template,,crud,"[('company_id', 'in', company_ids + [False])]"
+access_eam_daily_check_template_item_user,eam.daily.check.template.item user,eam.daily.check.template.item,mes_core.mes_core_group_user,r,
+access_eam_daily_check_template_item_manager,eam.daily.check.template.item manager,eam.daily.check.template.item,mes_core.mes_core_group_manager,crud,
+access_eam_daily_check_template_item_maint,eam.daily.check.template.item maint,eam.daily.check.template.item,maintenance.group_equipment_manager,crud,
+access_eam_daily_check_user,eam.daily.check user,eam.daily.check,mes_core.mes_core_group_user,cru,
+access_eam_daily_check_manager,eam.daily.check manager,eam.daily.check,mes_core.mes_core_group_manager,crud,
+access_eam_daily_check_maint,eam.daily.check maint,eam.daily.check,maintenance.group_equipment_manager,crud,
+rule_eam_daily_check_company,eam.daily.check multi-company,eam.daily.check,,crud,"[('company_id', 'in', company_ids)]"
+access_eam_daily_check_line_user,eam.daily.check.line user,eam.daily.check.line,mes_core.mes_core_group_user,cru,
+access_eam_daily_check_line_manager,eam.daily.check.line manager,eam.daily.check.line,mes_core.mes_core_group_manager,crud,
+access_eam_daily_check_line_maint,eam.daily.check.line maint,eam.daily.check.line,maintenance.group_equipment_manager,crud,
+access_eam_pm_plan_user,eam.pm.plan user,eam.pm.plan,mes_core.mes_core_group_user,r,
+access_eam_pm_plan_manager,eam.pm.plan manager,eam.pm.plan,mes_core.mes_core_group_manager,crud,
+access_eam_pm_plan_maint,eam.pm.plan maint,eam.pm.plan,maintenance.group_equipment_manager,crud,
+rule_eam_pm_plan_company,eam.pm.plan multi-company,eam.pm.plan,,crud,"[('company_id', 'in', company_ids)]"
+access_eam_calibration_record_user,eam.calibration.record user,eam.calibration.record,mes_core.mes_core_group_user,r,
+access_eam_calibration_record_manager,eam.calibration.record manager,eam.calibration.record,mes_core.mes_core_group_manager,crud,
+access_eam_calibration_record_maint,eam.calibration.record maint,eam.calibration.record,maintenance.group_equipment_manager,crud,
+rule_eam_calibration_record_company,eam.calibration.record multi-company,eam.calibration.record,,crud,"[('company_id', 'in', company_ids)]"
+access_eam_spare_part_line_user,eam.spare.part.line user,eam.spare.part.line,mes_core.mes_core_group_user,cru,
+access_eam_spare_part_line_manager,eam.spare.part.line manager,eam.spare.part.line,mes_core.mes_core_group_manager,crud,
+access_eam_spare_part_line_maint,eam.spare.part.line maint,eam.spare.part.line,maintenance.group_equipment_manager,crud,
+rule_eam_spare_part_line_company,eam.spare.part.line multi-company,eam.spare.part.line,,crud,"[('company_id', 'in', company_ids)]"
+access_sn_wsd_device_reflow_record_user,sn.wsd.device.reflow.record user,sn.wsd.device.reflow.record,mes_core.mes_core_group_user,r,
+access_sn_wsd_device_reflow_record_manager,sn.wsd.device.reflow.record manager,sn.wsd.device.reflow.record,mes_core.mes_core_group_manager,crud,
+access_sn_wsd_device_reflow_record_maint,sn.wsd.device.reflow.record maint,sn.wsd.device.reflow.record,maintenance.group_equipment_manager,crud,
+rule_sn_wsd_device_reflow_record_company,sn.wsd.device.reflow.record multi-company,sn.wsd.device.reflow.record,,crud,"[('company_id', 'in', company_ids + [False])]"
+access_sn_wsd_device_reflow_zone_user,sn.wsd.device.reflow.zone user,sn.wsd.device.reflow.zone,mes_core.mes_core_group_user,r,
+access_sn_wsd_device_reflow_zone_manager,sn.wsd.device.reflow.zone manager,sn.wsd.device.reflow.zone,mes_core.mes_core_group_manager,crud,
+access_sn_wsd_device_reflow_zone_maint,sn.wsd.device.reflow.zone maint,sn.wsd.device.reflow.zone,maintenance.group_equipment_manager,crud,
+access_sn_wsd_device_wave_record_user,sn.wsd.device.wave.record user,sn.wsd.device.wave.record,mes_core.mes_core_group_user,r,
+access_sn_wsd_device_wave_record_manager,sn.wsd.device.wave.record manager,sn.wsd.device.wave.record,mes_core.mes_core_group_manager,crud,
+access_sn_wsd_device_wave_record_maint,sn.wsd.device.wave.record maint,sn.wsd.device.wave.record,maintenance.group_equipment_manager,crud,
+rule_sn_wsd_device_wave_record_company,sn.wsd.device.wave.record multi-company,sn.wsd.device.wave.record,,crud,"[('company_id', 'in', company_ids + [False])]"
+access_sn_wsd_device_wave_zone_user,sn.wsd.device.wave.zone user,sn.wsd.device.wave.zone,mes_core.mes_core_group_user,r,
+access_sn_wsd_device_wave_zone_manager,sn.wsd.device.wave.zone manager,sn.wsd.device.wave.zone,mes_core.mes_core_group_manager,crud,
+access_sn_wsd_device_wave_zone_maint,sn.wsd.device.wave.zone maint,sn.wsd.device.wave.zone,maintenance.group_equipment_manager,crud,
+access_sn_wsd_device_aging_record_user,sn.wsd.device.aging.record user,sn.wsd.device.aging.record,mes_core.mes_core_group_user,r,
+access_sn_wsd_device_aging_record_manager,sn.wsd.device.aging.record manager,sn.wsd.device.aging.record,mes_core.mes_core_group_manager,crud,
+access_sn_wsd_device_aging_record_maint,sn.wsd.device.aging.record maint,sn.wsd.device.aging.record,maintenance.group_equipment_manager,crud,
+rule_sn_wsd_device_aging_record_company,sn.wsd.device.aging.record multi-company,sn.wsd.device.aging.record,,crud,"[('company_id', 'in', company_ids)]"
+access_mes_downtime_log_user,mes.downtime.log user,mes.downtime.log,mes_core.mes_core_group_user,cru,
+access_mes_downtime_log_manager,mes.downtime.log manager,mes.downtime.log,mes_core.mes_core_group_manager,crud,
+rule_mes_downtime_log_company,mes.downtime.log multi-company,mes.downtime.log,,crud,"[('company_id', 'in', company_ids)]"
+access_eam_manufacturer_user,eam.manufacturer user,eam.manufacturer,base.group_user,r,
+access_eam_manufacturer_manager,eam.manufacturer equipment manager,eam.manufacturer,maintenance.group_equipment_manager,crud,
+rule_eam_manufacturer_company,eam.manufacturer multi-company,eam.manufacturer,,crud,"[('company_id', 'in', company_ids + [False])]"
+access_eam_doc_type_user,eam.doc.type user,eam.doc.type,base.group_user,r,
+access_eam_doc_type_manager,eam.doc.type equipment manager,eam.doc.type,maintenance.group_equipment_manager,crud,
+access_eam_equipment_document_user,eam.equipment.document user,eam.equipment.document,mes_core.mes_core_group_user,crud,
+access_eam_equipment_document_manager,eam.equipment.document equipment manager,eam.equipment.document,maintenance.group_equipment_manager,crud,
+rule_eam_equipment_document_company,eam.equipment.document multi-company,eam.equipment.document,,crud,"[('company_id', 'in', company_ids + [False])]"
+access_eam_doc_sync_wizard_user,eam.doc.sync.wizard user,eam.doc.sync.wizard,mes_core.mes_core_group_user,crud,
+access_eam_doc_sync_wizard_manager,eam.doc.sync.wizard equipment manager,eam.doc.sync.wizard,maintenance.group_equipment_manager,crud,
+access_eam_location_user,eam.location user,eam.location,base.group_user,r,
+access_eam_location_manager,eam.location equipment manager,eam.location,maintenance.group_equipment_manager,crud,
+access_eam_knowledge_user,eam.knowledge user,eam.knowledge,mes_core.mes_core_group_user,cru,
+access_eam_knowledge_manager,eam.knowledge equipment manager,eam.knowledge,maintenance.group_equipment_manager,crud,
+rule_eam_knowledge_company,eam.knowledge multi-company,eam.knowledge,,crud,"[('company_id', 'in', company_ids)]"
+access_eam_knowledge_step_user,eam.knowledge.step user,eam.knowledge.step,mes_core.mes_core_group_user,crud,
+access_eam_knowledge_step_manager,eam.knowledge.step equipment manager,eam.knowledge.step,maintenance.group_equipment_manager,crud,
+access_eam_check_plan_user,eam.check.plan user,eam.check.plan,mes_core.mes_core_group_user,r,
+access_eam_check_plan_manager,eam.check.plan equipment manager,eam.check.plan,maintenance.group_equipment_manager,crud,
+rule_eam_check_plan_company,eam.check.plan multi-company,eam.check.plan,,crud,"[('company_id', 'in', company_ids + [False])]"
+access_eam_cal_plan_user,eam.cal.plan user,eam.cal.plan,mes_core.mes_core_group_user,r,
+access_eam_cal_plan_manager,eam.cal.plan equipment manager,eam.cal.plan,maintenance.group_equipment_manager,crud,
+rule_eam_cal_plan_company,eam.cal.plan multi-company,eam.cal.plan,,crud,"[('company_id', 'in', company_ids + [False])]"
+access_eam_cal_task_user,eam.cal.task user,eam.cal.task,mes_core.mes_core_group_user,cru,
+access_eam_cal_task_manager,eam.cal.task equipment manager,eam.cal.task,maintenance.group_equipment_manager,crud,
+rule_eam_cal_task_company,eam.cal.task multi-company,eam.cal.task,,crud,"[('company_id', 'in', company_ids)]"
+access_eam_plan_generation_log_user,eam.plan.generation.log user,eam.plan.generation.log,mes_core.mes_core_group_user,r,
+access_eam_plan_generation_log_manager,eam.plan.generation.log equipment manager,eam.plan.generation.log,maintenance.group_equipment_manager,r,
+access_eam_plan_config_manager,eam.plan.config equipment manager,eam.plan.config,maintenance.group_equipment_manager,crud,
+access_eam_oee_record_user,eam.oee.record user,eam.oee.record,mes_core.mes_core_group_user,cru,
+access_eam_oee_record_manager,eam.oee.record equipment manager,eam.oee.record,maintenance.group_equipment_manager,crud,
+rule_eam_oee_record_company,eam.oee.record multi-company,eam.oee.record,,crud,"[('company_id', 'in', company_ids)]"
+access_eam_oee_downtime_user,eam.oee.downtime user,eam.oee.downtime,mes_core.mes_core_group_user,crud,
+access_eam_oee_downtime_manager,eam.oee.downtime equipment manager,eam.oee.downtime,maintenance.group_equipment_manager,crud,
+rule_eam_oee_downtime_company,eam.oee.downtime multi-company,eam.oee.downtime,,crud,"[('company_id', 'in', company_ids + [False])]"
+access_eam_oee_batch_wizard_user,eam.oee.batch.wizard user,eam.oee.batch.wizard,mes_core.mes_core_group_user,crud,
+access_eam_oee_batch_line_user,eam.oee.batch.line user,eam.oee.batch.line,mes_core.mes_core_group_user,crud,
+access_eam_oee_import_wizard_user,eam.oee.import.wizard user,eam.oee.import.wizard,mes_core.mes_core_group_user,crud,
+access_eam_pm_template_user,eam.pm.template user,eam.pm.template,mes_core.mes_core_group_user,r,
+access_eam_pm_template_manager,eam.pm.template manager,eam.pm.template,mes_core.mes_core_group_manager,crud,
+access_eam_pm_template_maint,eam.pm.template maint,eam.pm.template,maintenance.group_equipment_manager,crud,
+rule_eam_pm_template_company,eam.pm.template multi-company,eam.pm.template,,crud,"[('company_id', 'in', company_ids + [False])]"
+access_eam_pm_template_item_user,eam.pm.template.item user,eam.pm.template.item,mes_core.mes_core_group_user,r,
+access_eam_pm_template_item_manager,eam.pm.template.item manager,eam.pm.template.item,mes_core.mes_core_group_manager,crud,
+access_eam_pm_template_item_maint,eam.pm.template.item maint,eam.pm.template.item,maintenance.group_equipment_manager,crud,
+access_eam_pm_plan_item_user,eam.pm.plan.item user,eam.pm.plan.item,mes_core.mes_core_group_user,r,
+access_eam_pm_plan_item_manager,eam.pm.plan.item manager,eam.pm.plan.item,mes_core.mes_core_group_manager,crud,
+access_eam_pm_plan_item_maint,eam.pm.plan.item maint,eam.pm.plan.item,maintenance.group_equipment_manager,crud,
+access_eam_pm_line_user,eam.pm.line user,eam.pm.line,mes_core.mes_core_group_user,cru,
+access_eam_pm_line_manager,eam.pm.line manager,eam.pm.line,mes_core.mes_core_group_manager,crud,
+access_eam_pm_line_maint,eam.pm.line maint,eam.pm.line,maintenance.group_equipment_manager,crud,
