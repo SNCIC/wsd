@@ -235,7 +235,7 @@ class SnLabelDocPrint(models.AbstractModel):
                     'lot_id': ml.lot_id.id,
                     'lot_name': ml.lot_id.name,
                     'product_name': ml.product_id.display_name,
-                    'uom': ml.product_uom_id or ml.product_id.uom_id,
+                    'uom': ml.uom_id or ml.product_id.uom_id,
                     'qty': 0.0,
                 }
             aggregated[key]['qty'] += ml.quantity

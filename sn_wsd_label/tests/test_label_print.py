@@ -1,4 +1,3 @@
-import base64
 import json
 
 from odoo import Command
@@ -270,5 +269,4 @@ class TestLabelPrint(TransactionCase):
     def test_preview_png_renders_first_record(self):
         wizard = self._create_wizard([self.partner.id])
         self.assertTrue(wizard.preview_png)
-        self.assertTrue(base64.b64decode(wizard.preview_png)
-                        .startswith(b'\x89PNG'))
+        self.assertTrue(wizard.preview_png.content.startswith(b'\x89PNG'))
