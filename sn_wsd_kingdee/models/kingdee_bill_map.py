@@ -116,7 +116,9 @@ BILL_KIND_DEFAULTS = {
     "sale_order": {
         "model_name": "sale.order", "form_id": "SAL_SaleOrder",
         "bill_type_number": "XSDD01_SYS", "auto_audit": True,
-        "order_type_bill_types": {"consignment": "XSDD02_SYS"},
+        "order_type_bill_types": {
+            "consignment": "XSDD02_SYS", "toll": "XSDD03_SYS",
+        },
     },
     "delivery_notice": {
         "model_name": "sn.delivery.notice", "form_id": "SAL_DELIVERYNOTICE",

@@ -328,8 +328,9 @@ class SaleOrder(models.Model):
         """Kingdee bill type of this order, by the order type of the MES.
 
         The account maps the MES order type to a bill type on its mapping row
-        (consignment -> consignment sales order, XSDD02_SYS); an order type
-        without an entry keeps the bill type of the row (standard sales order).
+        (consignment -> consignment sales order, XSDD02_SYS; toll -> entrusted
+        processing sales order, XSDD03_SYS); an order type without an entry
+        keeps the bill type of the row (standard sales order).
         """
         self.ensure_one()
         order_type = (getattr(self, "sn_order_type", "") or "").strip()
