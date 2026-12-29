@@ -26,7 +26,7 @@ class MesManualReceiptWizard(models.TransientModel):
     )
     product_uom_id = fields.Many2one(
         'uom.uom',
-        related='mo_id.product_uom_id',
+        related='mo_id.uom_id',
         readonly=True,
     )
     mo_product_qty = fields.Float(
@@ -134,7 +134,7 @@ class MesManualReceiptWizard(models.TransientModel):
             if self.qty_to_receipt <= 0.0:
                 raise UserError(_('Receipt quantity must be greater than zero.'))
             available = mo._mes_get_unreceipted_qty()
-            if mo.product_uom_id.compare(self.qty_to_receipt, available) > 0:
+            if mo.uom_id.compare(self.qty_to_receipt, available) > 0:
                 raise UserError(_(
                     'Receipt quantity (%(qty)s) exceeds MES available unreceipted quantity (%(avail)s).',
                     qty=self.qty_to_receipt,

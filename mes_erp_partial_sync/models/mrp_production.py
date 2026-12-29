@@ -41,7 +41,7 @@ class MrpProduction(models.Model):
             ])
             return float(len(unsynced_units))
         completed = self._mes_get_completed_good_qty()
-        return max(0.0, self.product_uom_id.round(completed - self.qty_produced))
+        return max(0.0, self.uom_id.round(completed - self.qty_produced))
 
     def _get_move_finished_values(self, product_id, product_uom_qty, product_uom, operation_id=False, byproduct_id=False, cost_share=0):
         """Drop MES store-push moves from the sibling-order destination links.
@@ -226,7 +226,7 @@ class MrpProduction(models.Model):
                 self.env['stock.move.line'].create([{
                     'move_id': move.id,
                     'product_id': product.id,
-                    'product_uom_id': move.product_uom.id,
+                    'uom_id': move.uom_id.id,
                     'company_id': move.company_id.id,
                     'location_id': first.location_id.id,
                     'location_dest_id': first.location_dest_id.id,
@@ -353,14 +353,14 @@ class MrpProduction(models.Model):
         remaining = sum(finish_moves.mapped('product_uom_qty'))
         if remaining <= 0.0:
             raise UserError(_('Manufacturing Order %s has no remaining finished quantity to receive.', self.name))
-        if self.product_uom_id.compare(qty_to_post, remaining) > 0:
+        if self.uom_id.compare(qty_to_post, remaining) > 0:
             raise UserError(_(
                 'Receipt quantity (%(qty)s) exceeds remaining MO quantity (%(rem)s).',
                 qty=qty_to_post,
                 rem=remaining,
             ))
 
-        will_complete_mo = self.product_uom_id.compare(
+        will_complete_mo = self.uom_id.compare(
             self.qty_produced + qty_to_post, self.product_qty
         ) >= 0
         if will_complete_mo:
@@ -383,7 +383,7 @@ class MrpProduction(models.Model):
                 self.env['stock.move.line'].create({
                     'move_id': move.id,
                     'product_id': move.product_id.id,
-                    'product_uom_id': move.product_uom.id,
+                    'uom_id': move.uom_id.id,
                     'location_id': move.location_id.id,
                     'location_dest_id': move.location_dest_id.id,
                     'lot_id': lot.id,
@@ -395,7 +395,7 @@ class MrpProduction(models.Model):
             target_finish_moves = move
         else:
             for move in finish_moves:
-                share_qty = self.product_uom_id.round(
+                share_qty = self.uom_id.round(
                     qty_to_post * move.product_uom_qty / (remaining or 1.0),
                     rounding_method='HALF-UP',
                 )
