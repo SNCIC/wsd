@@ -20,6 +20,9 @@ class ProductTemplate(models.Model):
         string='Product Category',
         group_expand='_read_group_categ_id',
         tracking=True,
+        # 20.0 sets check_company=True on categ_id natively; keep the 19 rule
+        # (shared products may use a company category), enforced below.
+        check_company=False,
     )
 
     @api.constrains('categ_id', 'company_id')
