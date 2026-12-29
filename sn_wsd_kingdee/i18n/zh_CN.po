@@ -834,6 +834,20 @@ msgid ""
 msgstr "销售订单需要销售员：Odoo 用户未关联销售员时使用的 BD_Saler 编码。"
 
 #. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_product_product__kingdee_stock_number
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_product_template__kingdee_stock_number
+msgid ""
+"BD_STOCK number of the default warehouse of the material"
+"(FStockId), e.g. 05.01, or the warehouse name, e.g. 智能仪表成品仓. A"
+"name is resolved to its code in the account when the product is"
+"saved. Read from Kingdee. A new material needs a warehouse before"
+"it can be pushed; an empty value of an existing material leaves"
+"its warehouse untouched in Kingdee."
+msgstr ""
+"物料默认仓库（FStockId）的 BD_STOCK 编码，例如 05.01，也可以填仓库名称，例如"
+"智能仪表成品仓。保存产品时会按名称在金蝶账套中解析为编码。从金蝶读取。新物料推送前必须填写；已有物料留空则不改动金蝶中的仓库。"
+
+#. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_account__stock_status_number
 msgid ""
 "BD_StockStatus written on the lines of a stock document in good condition "
@@ -853,6 +867,11 @@ msgid ""
 "BD_WAREHOUSEWORKERS number used for the keeper field when the document names"
 " no employee."
 msgstr "单据没有经办人时，仓管员字段使用的 BD_WAREHOUSEWORKS 编码。"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_product_template_form_kingdee
+msgid "Bin"
+msgstr "仓位"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_map__production_bom_type
@@ -1915,6 +1934,19 @@ msgid ""
 msgstr "新建物料时写入的物料属性（FErpClsID），本账套 2 为自制。每个物料可单独修改。"
 
 #. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/product_template.py:0
+#: code:addons/sn_wsd_kingdee/wizard/kingdee_picker.py:0
+msgid "Fill in the Kingdee warehouse before selecting the Kingdee bin."
+msgstr "请先填写金蝶仓库，再选择金蝶仓位。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/product_template.py:0
+msgid "Fill in the Kingdee warehouse before the Kingdee bin."
+msgstr "请先填写金蝶仓库，再填写金蝶仓位。"
+
+#. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_bill_map__production_bom_type
 msgid ""
 "FPPBOMType of a production order: 2 for the main product only, 1 to expand "
@@ -2299,6 +2331,20 @@ msgid ""
 msgstr "该用户在金蝶的用户内码（FUserID），推送时作为单据的创建人（FCreatorId）发送。金蝶此处不接受账号名，会退回成接口登录用户。"
 
 #. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_product_product__kingdee_stock_place_id
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_product_template__kingdee_stock_place_id
+msgid ""
+"Internal id of the default bin of the material (FStockPlaceId, a"
+"BD_FLEXVALUESDETAIL id), or the bin name (e.g. A000) as the"
+"warehouse shows it. A name is resolved to its id in the account"
+"when the product is saved. Read from Kingdee; leave it empty to"
+"use the default bin of the Kingdee warehouse when the material is"
+"pushed. A bin is only written for a warehouse that manages bins."
+msgstr ""
+"物料默认仓位（FStockPlaceId，BD_FLEXVALUESDETAIL 内码），也可以填仓位名称（例如"
+"A000，按仓库显示的名称）。保存产品时会按名称在金蝶账套中解析为内码。从金蝶读取；留空时推送物料取金蝶仓库的默认仓位。仅对启用仓位管理的仓库写入仓位。"
+
+#. module: sn_wsd_kingdee
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_push_daily_line__module__stock
 #: model:ir.model.fields.selection,name:sn_wsd_kingdee.selection__sn_wsd_kingdee_sync_target__module__stock
 msgid "Inventory"
@@ -2474,6 +2520,12 @@ msgid "Kingdee Bill Mapping"
 msgstr "金蝶单据映射"
 
 #. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_product__kingdee_stock_place_name
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_template__kingdee_stock_place_name
+msgid "Kingdee Bin Name"
+msgstr "金蝶仓位名称"
+
+#. module: sn_wsd_kingdee
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_product__kingdee_category_name
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_product_template__kingdee_category_name
 msgid "Kingdee Category Name"
@@ -2513,6 +2565,12 @@ msgstr "金蝶默认工艺路线"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_res_users__kingdee_sales_dept_name
 msgid "Kingdee Department Name"
 msgstr "金蝶部门名称"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/product_template.py:0
+msgid "Kingdee did not find the %(kind)s %(value)s by its code or name."
+msgstr "金蝶按编码或名称都找不到%(kind)s %(value)s。"
 
 #. module: sn_wsd_kingdee
 #: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_partner_kingdee_search
@@ -2858,6 +2916,16 @@ msgid "Kingdee Quantity"
 msgstr "金蝶数量"
 
 #. module: sn_wsd_kingdee
+#: model:ir.model,name:sn_wsd_kingdee.model_sn_wsd_kingdee_picker_line
+msgid "Kingdee Reference Option"
+msgstr "金蝶基础资料选项"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model,name:sn_wsd_kingdee.model_sn_wsd_kingdee_picker
+msgid "Kingdee Reference Picker"
+msgstr "金蝶基础资料选择器"
+
+#. module: sn_wsd_kingdee
 #. odoo-python
 #: code:addons/sn_wsd_kingdee/models/res_partner.py:0
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_res_partner__kingdee_sales_dept_number
@@ -3009,6 +3077,13 @@ msgid "Kingdee Sync Logs"
 msgstr "金蝶同步日志"
 
 #. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/product_template.py:0
+#: code:addons/sn_wsd_kingdee/wizard/kingdee_picker.py:0
+msgid "Kingdee synchronization is not enabled for this company."
+msgstr "该公司未启用金蝶同步。"
+
+#. module: sn_wsd_kingdee
 #: model:ir.model,name:sn_wsd_kingdee.model_sn_wsd_kingdee_sync_target
 msgid "Kingdee Synchronization Target"
 msgstr "金蝶同步目标"
@@ -3041,6 +3116,17 @@ msgstr "金蝶用户账号"
 #: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_user_map__kingdee_user_id
 msgid "Kingdee User ID"
 msgstr "金蝶用户内码"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/product_template.py:0
+msgid "Kingdee warehouse %(warehouse)s has no bin named %(value)s."
+msgstr "金蝶仓库 %(warehouse)s 中没有名为 %(value)s 的仓位。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_wsd_kingdee_picker__warehouse_number
+msgid "Kingdee warehouse number whose bins are listed (bin picker only)."
+msgstr "列出仓位的金蝶仓库编码（仅选择仓位时使用）。"
 
 #. module: sn_wsd_kingdee
 #. odoo-python
@@ -3111,12 +3197,118 @@ msgid ""
 msgstr "物料默认仓位的内码（FStockPlaceId，BD_FLEXVALUESDETAIL 内码）。由金蝶读取；留空时推送物料取金蝶仓库的默认仓位。仅对启用仓位管理的仓库写入仓位。"
 
 #. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_product_product__kingdee_stock_place_name
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_product_template__kingdee_stock_place_name
+msgid ""
+"Name of the bin above in its warehouse (the bin dimension values,"
+"e.g. A000), so the screen shows the bin a human recognises instead"
+"of its internal id. Read from Kingdee or set when the bin is"
+"chosen."
+msgstr "上述仓位在所属仓库中的名称（仓位维度值，例如 A000），让界面显示可识别的仓位而不是内码。从金蝶读取或选择仓位时写入。"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_product_template_form_kingdee
+msgid "Name or code, e.g. 智能仪表成品仓"
+msgstr "名称或编码，例如 智能仪表成品仓"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_product_template_form_kingdee
+msgid "Name or code, e.g. 生产部—智能仪表一车间"
+msgstr "名称或编码，例如 生产部—智能仪表一车间"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_product_template_form_kingdee
+msgid "Name or id, defaults to the warehouse bin"
+msgstr "名称或内码，留空取仓库默认仓位"
+
+#. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_product_product__kingdee_stock_name
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_product_template__kingdee_stock_name
 msgid ""
 "Name the account gives to the warehouse above (FStockId), so the screen "
 "shows the code and what it stands for. Read from Kingdee."
 msgstr "账套给上述仓库（FStockId）的名称，便于界面同时显示编码与含义。由金蝶读取。"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_kingdee_picker_form
+msgid "No option was found in Kingdee."
+msgstr "金蝶中没有找到可选项。"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_picker__line_ids
+msgid "Options"
+msgstr "可选项"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_product_template_form_kingdee
+msgid "Pick"
+msgstr "选择"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_product_product__kingdee_workshop_number
+#: model:ir.model.fields,help:sn_wsd_kingdee.field_product_template__kingdee_workshop_number
+msgid ""
+"Production workshop of the material in the account (FWorkShopId, a"
+"BD_Department number such as ZN0305), or the department name, e.g."
+"生产部—智能仪表一车间. A name is resolved to its code in the account when"
+"the product is saved. Read from Kingdee; a new material without"
+"one takes the workshop of its bill of materials."
+msgstr ""
+"物料在金蝶账套中的生产车间（FWorkShopId，BD_Department 编码，例如 ZN0305），也可以填部门名称，例如"
+"生产部—智能仪表一车间。保存产品时会按名称在金蝶账套中解析为编码。从金蝶读取；新物料未填时取物料清单的车间。"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_kingdee_picker_form
+msgid "Select"
+msgstr "选择"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/product_template.py:0
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_kingdee_picker_form
+msgid "Select in Kingdee"
+msgstr "从金蝶选择"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/product_template.py:0
+msgid ""
+"The bin %(value)s of Kingdee warehouse %(warehouse)s matches"
+"several bins (%(matches)s): enter the bin id instead."
+msgstr "金蝶仓库 %(warehouse)s 的仓位 %(value)s 匹配到多个仓位（%(matches)s）：请改填仓位内码。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/product_template.py:0
+msgid "The Kingdee %(kind)s %(value)s is disabled: pick an enabled one."
+msgstr "金蝶%(kind)s %(value)s 已禁用：请选择一个启用的。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/product_template.py:0
+msgid ""
+"The Kingdee %(kind)s name %(value)s matches several records"
+"(%(matches)s): enter the code instead."
+msgstr "金蝶%(kind)s名称 %(value)s 匹配到多条记录（%(matches)s）：请改填编码。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/product_template.py:0
+msgid ""
+"The Kingdee warehouse %(warehouse)s has no bin or does not manage"
+"bins."
+msgstr "金蝶仓库 %(warehouse)s 没有仓位或不启用仓位管理。"
+
+#. module: sn_wsd_kingdee
+#. odoo-python
+#: code:addons/sn_wsd_kingdee/models/product_template.py:0
+msgid "warehouse"
+msgstr "仓库"
+
+#. module: sn_wsd_kingdee
+#: model:ir.model.fields,field_description:sn_wsd_kingdee.field_sn_wsd_kingdee_picker__warehouse_number
+msgid "Warehouse Number"
+msgstr "仓库编码"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_product_product__kingdee_batch_managed
@@ -8707,6 +8899,11 @@ msgstr "到期日计算日期"
 #: code:addons/sn_wsd_kingdee/models/expense_payable.py:0
 msgid "exchange rate"
 msgstr "汇率"
+
+#. module: sn_wsd_kingdee
+#: model_terms:ir.ui.view,arch_db:sn_wsd_kingdee.view_product_template_form_kingdee
+msgid "Workshop"
+msgstr "车间"
 
 #. module: sn_wsd_kingdee
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_sn_purchase_expense_payable__is_price_excluded_tax
