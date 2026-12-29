@@ -255,6 +255,26 @@ class MrpProduction(models.Model):
                 default_route = self._get_default_mes_route(product, company)
                 if default_route:
                     vals['mes_route_id'] = default_route.id
+            if not vals.get('name', False) or vals['name'] == _('New'):
+                # The order prefix carries the planned month (%(y)s%(month)s on
+                # the workshop sequences), and the core assigns the number from
+                # the sequence date of "today". Take the number here with the
+                # planned start as sequence date so an order created in one
+                # month for the next is numbered after the month it will run
+                # in; without a planned start the core keeps today's prefix.
+                mo_date = (
+                    fields.Datetime.to_datetime(vals['date_start'])
+                    if vals.get('date_start') else None
+                )
+                if mo_date:
+                    picking_type = self.env['stock.picking.type'].browse(
+                        vals.get('picking_type_id')
+                        or self._get_default_picking_type_id(
+                            vals.get('company_id', self.env.company.id))
+                    )
+                    vals['name'] = picking_type.sequence_id.with_context(
+                        ir_sequence_date=mo_date.date(),
+                    ).next_by_id()
         return super().create(vals_list)
 
     def _get_move_raw_values(self, product, product_uom_qty, product_uom,
