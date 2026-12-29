@@ -378,4 +378,4 @@ class TestEipGap(EipCaptureCase):
         self.assertTrue(action['url'].startswith('/web/content/'))
         attachment = self.env['ir.attachment'].browse(
             int(action['url'].split('/')[3].split('?')[0]))
-        self.assertTrue(attachment.datas)
+        self.assertTrue(attachment.raw.content)
