@@ -85,9 +85,9 @@
     </record>
 
     <record id="view_stock_scrap_list_material_code" model="ir.ui.view">
-        <field name="name">stock.scrap.list.material.code</field>
-        <field name="model">stock.scrap</field>
-        <field name="inherit_id" ref="stock.stock_scrap_tree_view"/>
+        <field name="name">stock.scrap.move.list.material.code</field>
+        <field name="model">stock.move</field>
+        <field name="inherit_id" ref="stock.view_scrap_move_list"/>
         <field name="arch" type="xml">
             <xpath expr="//list/field[@name='product_id']" position="before">
                 <field name="product_code" string="Material Code" optional="show"/>
@@ -100,12 +100,12 @@
     </record>
 
     <record id="view_stock_scrap_form_material_code" model="ir.ui.view">
-        <field name="name">stock.scrap.form.material.code</field>
-        <field name="model">stock.scrap</field>
-        <field name="inherit_id" ref="stock.stock_scrap_form_view"/>
+        <field name="name">stock.scrap.move.form.material.code</field>
+        <field name="model">stock.move</field>
+        <field name="inherit_id" ref="stock.view_scrap_move_form"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='product_id']" position="before">
-                <field name="material_code_id" readonly="state == 'done'"
+                <field name="material_code_id" readonly="state in ('done', 'cancel')"
                        context="{'display_only_code': True}"/>
             </xpath>
             <xpath expr="//field[@name='product_id']" position="attributes">

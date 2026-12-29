@@ -58,8 +58,12 @@
                 <xpath expr="//group[@name='group_general']/field[@name='brand_id']" position="move"/>
                 <xpath expr="//group[@name='group_general']/field[@name='sn_min_packaging_uom_id']" position="move"/>
                 <xpath expr="//group[@name='group_general']/field[@name='invoice_policy']" position="move"/>
+                <!-- 20.0: stock tracking is the is_storable toggle (without
+                     lots) or the store_by selection (with lots), both direct
+                     children of group_general. -->
+                <xpath expr="//group[@name='group_general']/field[@name='is_storable']" position="move"/>
                 <xpath expr="//group[@name='group_general']/label[@for='is_storable']" position="move"/>
-                <xpath expr="//group[@name='group_general']/div[field[@name='is_storable']]" position="move"/>
+                <xpath expr="//group[@name='group_general']/field[@name='store_by']" position="move"/>
             </xpath>
         </field>
     </record>
@@ -131,7 +135,7 @@
     <record id="view_product_product_easy_form_material_code" model="ir.ui.view">
         <field name="name">product.product.easy.form.material.code</field>
         <field name="model">product.product</field>
-        <field name="inherit_id" ref="product.product_variant_easy_edit_view"/>
+        <field name="inherit_id" ref="product.product_normal_form_view"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='default_code']" position="attributes">
                 <attribute name="string">Material Code</attribute>
