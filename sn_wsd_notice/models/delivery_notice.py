@@ -1,6 +1,5 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
-from odoo.tools.float_utils import float_compare
 
 from ..report.delivery_notice_prn import preview_delivery_notices
 from ..report.sales_sheet_prn import preview_sales_sheets
@@ -135,10 +134,8 @@ class SnDeliveryNotice(models.Model):
         # goods were available, for instance) stays on the notice as a
         # delivered line: the notice records it without shipping it again.
         for line in lines.filtered(lambda line: line.move_id.state == 'done'):
-            rounding = line.product_uom_id.rounding or 0.01
-            if line.quantity and float_compare(
-                    line.quantity, line.move_id.quantity,
-                    precision_rounding=rounding) > 0:
+            uom = line.product_uom_id
+            if line.quantity and uom.compare(line.quantity, line.move_id.quantity) > 0:
                 raise UserError(_(
                     'Line %(product)s: the delivery is already done with '
                     '%(delivered)s; the notice cannot carry %(quantity)s.',
@@ -163,12 +160,10 @@ class SnDeliveryNotice(models.Model):
                     'cancelled.',
                     product=line.product_id.display_name,
                 ))
-            rounding = line.product_uom_id.rounding or 0.01
+            uom = line.product_uom_id
             if move.state == 'done':
                 delivered = move.quantity
-                if line.quantity and float_compare(
-                        line.quantity, delivered,
-                        precision_rounding=rounding) > 0:
+                if line.quantity and uom.compare(line.quantity, delivered) > 0:
                     raise UserError(_(
                         'Line %(product)s: the delivery is already done with '
                         '%(delivered)s; the notice cannot carry %(quantity)s.',
@@ -178,8 +173,7 @@ class SnDeliveryNotice(models.Model):
                     ))
                 continue
             demand = move.product_uom_qty
-            if line.quantity and float_compare(
-                    line.quantity, demand, precision_rounding=rounding) > 0:
+            if line.quantity and uom.compare(line.quantity, demand) > 0:
                 raise UserError(_(
                     'Line %(product)s: the quantity to deliver (%(quantity)s) '
                     'is above the ordered quantity (%(demand)s).',
@@ -218,16 +212,14 @@ class SnDeliveryNotice(models.Model):
             move = line.move_id
             if not move or move.state in ('draft', 'done', 'cancel'):
                 continue
-            rounding = move.product_uom.rounding or 0.01
-            if line.quantity <= 0 or float_compare(
-                    line.quantity, move.product_uom_qty,
-                    precision_rounding=rounding) >= 0:
+            uom = move.uom_id
+            if line.quantity <= 0 or uom.compare(line.quantity, move.product_uom_qty) >= 0:
                 continue
             remainder = move.product_uom_qty - line.quantity
             if move.picked:
                 move.picked = False
             move._do_unreserve()
-            remainder_base = move.product_uom._compute_quantity(
+            remainder_base = move.uom_id._compute_quantity(
                 remainder, move.product_id.uom_id,
                 rounding_method='HALF-UP')
             vals_list = move._split(remainder_base)
@@ -528,7 +520,7 @@ class SnDeliveryNoticeLine(models.Model):
     product_uom_id = fields.Many2one(
         comodel_name='uom.uom',
         string='Unit',
-        related='move_id.product_uom',
+        related='move_id.uom_id',
         store=True,
     )
     product_uom_qty = fields.Float(
