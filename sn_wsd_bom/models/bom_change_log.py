@@ -25,7 +25,7 @@ HEADER_LOG_FIELDS = (
     "product_tmpl_id",
     "product_id",
     "product_qty",
-    "product_uom_id",
+    "uom_id",
     "type",
     "sequence",
     "active",
@@ -44,7 +44,7 @@ HEADER_SUMMARY_FIELDS = (
     "code",
     "product_tmpl_id",
     "product_qty",
-    "product_uom_id",
+    "uom_id",
     "type",
     "version",
     "x_workshop_id",
@@ -54,7 +54,7 @@ HEADER_SUMMARY_FIELDS = (
 LINE_LOG_FIELDS = (
     "product_id",
     "product_qty",
-    "product_uom_id",
+    "uom_id",
     "qty_numerator",
     "qty_denominator",
     "loss_rate",
@@ -69,7 +69,7 @@ LINE_SUMMARY_FIELDS = (
     "qty_numerator",
     "qty_denominator",
     "product_qty",
-    "product_uom_id",
+    "uom_id",
     "loss_rate",
     "operation_id",
     "remark",
@@ -81,7 +81,7 @@ LINE_SUMMARY_FIELDS = (
 BYPRODUCT_LOG_FIELDS = (
     "product_id",
     "product_qty",
-    "product_uom_id",
+    "uom_id",
     "operation_id",
     "sequence",
     "cost_share",
@@ -90,7 +90,7 @@ BYPRODUCT_LOG_FIELDS = (
 
 BYPRODUCT_SUMMARY_FIELDS = (
     "product_qty",
-    "product_uom_id",
+    "uom_id",
     "operation_id",
     "sequence",
     "cost_share",

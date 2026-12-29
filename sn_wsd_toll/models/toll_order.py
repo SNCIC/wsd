@@ -1,7 +1,6 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Command
-from odoo.tools import float_compare, float_is_zero
 
 
 class SnTollOrder(models.Model):
@@ -394,13 +393,13 @@ class SnTollOrder(models.Model):
         self.ensure_one()
         if not self.bom_id or not bom_line:
             return 0.0
-        bom_uom = self.bom_id.product_uom_id or self.product_id.uom_id
+        bom_uom = self.bom_id.uom_id or self.product_id.uom_id
         order_qty = bom_uom._compute_quantity(
             self.product_qty, self.product_id.uom_id, round=False)
         bom_qty = bom_uom._compute_quantity(
             self.bom_id.product_qty or 1.0, self.product_id.uom_id,
             round=False) or 1.0
-        unit_qty = bom_line.product_uom_id._compute_quantity(
+        unit_qty = bom_line.uom_id._compute_quantity(
             bom_line.product_qty, bom_line.product_id.uom_id, round=False)
         return unit_qty * order_qty / bom_qty
 
@@ -414,9 +413,7 @@ class SnTollOrder(models.Model):
         self.ensure_one()
         commands = []
         for line in self.material_line_ids.filtered(
-                lambda line: float_is_zero(
-                    line.product_uom_qty,
-                    precision_rounding=line.product_id.uom_id.rounding)):
+                lambda line: line.product_id.uom_id.is_zero(line.product_uom_qty)):
             bom_line = line._get_bom_line()
             if bom_line:
                 commands.append(Command.update(line.id, {
@@ -484,9 +481,7 @@ class SnTollOrder(models.Model):
             # have nothing to transfer, so the order cannot leave the draft
             # state with it.
             missing = order.material_line_ids.filtered(
-                lambda line: float_is_zero(
-                    line.product_uom_qty,
-                    precision_rounding=line.product_id.uom_id.rounding))
+                lambda line: line.product_id.uom_id.is_zero(line.product_uom_qty))
             if missing:
                 raise UserError(_(
                     "Enter the quantity supplied by the customer for the "
@@ -526,9 +521,7 @@ class SnTollOrder(models.Model):
         # A zero quantity is not a received quantity: the customer announced
         # nothing yet, which the receipt cannot transfer.
         missing = self.material_line_ids.filtered(
-            lambda line: float_is_zero(
-                line.product_uom_qty,
-                precision_rounding=line.product_id.uom_id.rounding))
+            lambda line: line.product_id.uom_id.is_zero(line.product_uom_qty))
         if missing:
             raise UserError(_(
                 "Enter the quantity supplied by the customer for the material "
@@ -558,13 +551,11 @@ class SnTollOrder(models.Model):
         moves = self.env['stock.move']
         for line in self.material_line_ids:
             quantity = line.qty_to_receive
-            if float_compare(
-                    quantity, 0.0,
-                    precision_rounding=line.product_id.uom_id.rounding) <= 0:
+            if line.product_id.uom_id.compare(quantity, 0.0) <= 0:
                 continue
             moves |= self.env['stock.move'].create({
                 'product_id': line.product_id.id,
-                'product_uom': line.product_id.uom_id.id,
+                'uom_id': line.product_id.uom_id.id,
                 'product_uom_qty': quantity,
                 'picking_id': picking.id,
                 'location_id': picking.location_id.id,
@@ -614,9 +605,7 @@ class SnTollOrder(models.Model):
         does not consume our valuation."""
         self.ensure_one()
         quantity = self.remaining_qty
-        if float_compare(
-                quantity, 0.0,
-                precision_rounding=self.product_id.uom_id.rounding) <= 0:
+        if self.product_id.uom_id.compare(quantity, 0.0) <= 0:
             raise UserError(_(
                 "Toll manufacturing order '%s' has no finished goods left to "
                 "deliver.", self.display_name))
@@ -634,7 +623,7 @@ class SnTollOrder(models.Model):
         })
         self.env['stock.move'].create({
             'product_id': self.product_id.id,
-            'product_uom': self.product_id.uom_id.id,
+            'uom_id': self.product_id.uom_id.id,
             'product_uom_qty': quantity,
             'picking_id': picking.id,
             'location_id': picking.location_id.id,
@@ -977,9 +966,7 @@ class SnTollMaterialLine(models.Model):
         # The bill of materials already knows how much the order consumes:
         # prefill it so a line picked in the list is not saved with a zero
         # quantity, which would leave the receipt with nothing to transfer.
-        if self.product_id and self.product_uom_id and float_is_zero(
-                self.product_uom_qty,
-                precision_rounding=self.product_uom_id.rounding):
+        if self.product_id and self.product_uom_id and self.product_uom_id.is_zero(self.product_uom_qty):
             self.product_uom_qty = self._get_bom_quantity()
             if not self.bom_line_id:
                 self.bom_line_id = self._get_bom_line()

@@ -177,7 +177,7 @@ def get_bom_detail_columns(env):
     ]
     if env.user.has_group('uom.group_uom'):
         columns.append({
-            'name': 'product_uom_id', 'label': env._('Unit'), 'width': 8,
+            'name': 'uom_id', 'label': env._('Unit'), 'width': 8,
             'type': 'many2one',
         })
     columns.extend([

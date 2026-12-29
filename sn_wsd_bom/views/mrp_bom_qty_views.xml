@@ -61,7 +61,7 @@
             <xpath expr="//list/field[@name='material_specification']" position="after">
                 <field name="child_code" optional="show"/>
             </xpath>
-            <xpath expr="//list/field[@name='product_uom_id']" position="after">
+            <xpath expr="//list/field[@name='uom_id']" position="after">
                 <field name="remark" optional="show"/>
                 <field name="archive_state" widget="badge" optional="show"
                        decoration-success="archive_state == 'active'"

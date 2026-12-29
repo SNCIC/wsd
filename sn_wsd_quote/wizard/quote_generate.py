@@ -94,7 +94,7 @@ class SnWsdQuoteGenerate(models.TransientModel):
             if not product:
                 continue
             quantity = ratio * line.product_qty
-            quantity = line.product_uom_id._compute_quantity(
+            quantity = line.uom_id._compute_quantity(
                 quantity, product.uom_id)
             child_bom = line.child_bom_id
             if child_bom and (child_bom.type == 'phantom' or self.explode_sub_boms):

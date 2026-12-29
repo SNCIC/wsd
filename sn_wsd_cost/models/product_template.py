@@ -113,8 +113,8 @@ class ProductTemplate(models.Model):
             rate_date,
             round=False,
         )
-        if line.product_uom_id and line.product_uom_id != product.uom_id:
-            price = line.product_uom_id._compute_price(price, product.uom_id)
+        if line.uom_id and line.uom_id != product.uom_id:
+            price = line.uom_id._compute_price(price, product.uom_id)
         return float_round(price, precision_digits=PRICE_DIGITS)
 
     def _sn_vendor_pricelist_entry(self):
@@ -158,8 +158,8 @@ class ProductTemplate(models.Model):
                 seller.price, company.currency_id, company, today, round=False)
             if seller.discount:
                 price *= 1 - seller.discount / 100.0
-            if seller.product_uom_id and seller.product_uom_id != self.uom_id:
-                price = seller.product_uom_id._compute_price(price, self.uom_id)
+            if seller.uom_id and seller.uom_id != self.uom_id:
+                price = seller.uom_id._compute_price(price, self.uom_id)
             price = float_round(price, precision_digits=PRICE_DIGITS)
             return {
                 'price': price,
@@ -235,7 +235,7 @@ class ProductTemplate(models.Model):
     def _cron_sn_refresh_latest_purchase_price(self):
         """Refresh the materials whose purchase lines changed since last run."""
         params = self.env['ir.config_parameter'].sudo()
-        last_run = params.get_param(LAST_REFRESH_PARAM)
+        last_run = params.get_str(LAST_REFRESH_PARAM)
         domain = [
             ('order_id.state', 'in', ('purchase', 'done')),
             ('order_id.date_approve', '!=', False),
@@ -246,7 +246,7 @@ class ProductTemplate(models.Model):
             domain.append(('write_date', '>=', last_run))
         lines = self.env['purchase.order.line'].search(domain)
         lines.product_id.product_tmpl_id._sn_refresh_latest_purchase_price()
-        params.set_param(
+        params.set_str(
             LAST_REFRESH_PARAM, fields.Datetime.to_string(fields.Datetime.now()))
         _logger.info(
             'Latest purchase price refreshed on %s product(s).',

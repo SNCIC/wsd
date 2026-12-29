@@ -1,6 +1,5 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
-from odoo.tools.float_utils import float_compare
 
 # States of a notice that count as sent to the warehouse: a draft notice is
 # still on the desk of the sales staff, only these reached the keeper.
@@ -92,10 +91,8 @@ class SaleOrderLine(models.Model):
             if open_moves:
                 pending = bool(open_moves - claimed)
             else:
-                rounding = line.product_uom_id.rounding or 0.01
-                pending = float_compare(
-                    line.qty_to_deliver, 0.0,
-                    precision_rounding=rounding) > 0
+                uom = line.product_uom_id
+                pending = uom.compare(line.qty_to_deliver, 0.0) > 0
             line.sn_notice_pending = pending
 
     def _sn_get_delivery_moves(self):
@@ -125,9 +122,8 @@ class SaleOrderLine(models.Model):
                     or not line.product_id or not line.is_storable
                     or line.order_id.locked or line.order_id.sn_closed):
                 continue
-            rounding = line.product_uom_id.rounding or 0.01
-            if float_compare(line.qty_to_deliver, 0.0,
-                             precision_rounding=rounding) <= 0:
+            uom = line.product_uom_id
+            if uom.compare(line.qty_to_deliver, 0.0) <= 0:
                 continue
             if line.sudo()._sn_get_delivery_moves():
                 continue

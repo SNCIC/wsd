@@ -1,7 +1,6 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.fields import Command
-from odoo.tools import float_compare
 
 
 class SnTollLoss(models.Model):
@@ -104,9 +103,7 @@ class SnTollLoss(models.Model):
         self.line_ids.unlink()
         commands = []
         for line in self.order_id.material_line_ids:
-            if float_compare(
-                    line.qty_loss, 0.0,
-                    precision_rounding=line.product_id.uom_id.rounding) <= 0:
+            if line.product_id.uom_id.compare(line.qty_loss, 0.0) <= 0:
                 continue
             commands.append(Command.create({
                 'product_id': line.product_id.id,
@@ -212,7 +209,7 @@ class SnTollLoss(models.Model):
         for line in self.line_ids:
             self.env['stock.move'].create({
                 'product_id': line.product_id.id,
-                'product_uom': line.product_uom_id.id,
+                'uom_id': line.product_uom_id.id,
                 'product_uom_qty': line.quantity,
                 'picking_id': picking.id,
                 'location_id': picking.location_id.id,

@@ -380,7 +380,7 @@ class SnTransferNoticeLine(models.Model):
         return {
             'product_id': self.product_id.id,
             'product_uom_qty': self.quantity,
-            'product_uom': self.product_uom_id.id,
+            'uom_id': self.product_uom_id.id,
             'location_id': picking.location_id.id,
             'location_dest_id': picking.location_dest_id.id,
             'picking_id': picking.id,

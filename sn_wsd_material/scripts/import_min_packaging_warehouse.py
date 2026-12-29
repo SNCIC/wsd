@@ -43,7 +43,7 @@ FIRST_DATA_ROW = 4
 
 
 def packaging_suffix():
-    return env['ir.config_parameter'].sudo().get_param(
+    return env['ir.config_parameter'].sudo().get_str(
         'sn_wsd_material.packaging_suffix', '/Pack')
 
 

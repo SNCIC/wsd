@@ -8,7 +8,10 @@
         <field name="model">project.project</field>
         <field name="inherit_id" ref="project.edit_project"/>
         <field name="arch" type="xml">
-            <xpath expr="//group[@name='extra_settings']" position="inside">
+            <!-- 20.0 dropped the extra_settings group: the defaults get their
+                 own group after the analytic one, where extra_settings was. -->
+            <xpath expr="//page[@name='settings']//group[@name='analytic']" position="after">
+                <group name="sn_issue_defaults">
                 <div class="o_horizontal_separator text-uppercase fw-bolder small mb-3" colspan="2">Issue Defaults</div>
                 <!-- The company filter of the field is left to the multi
                      company record rule of the departments: a project visible
@@ -18,6 +21,7 @@
                 <field name="sn_issue_department_id" options="{'no_create': True}"/>
                 <field name="sn_issue_employee_id" options="{'no_create': True}"
                        domain="[('department_id', '=', sn_issue_department_id)] if sn_issue_department_id else []"/>
+                </group>
             </xpath>
         </field>
     </record>

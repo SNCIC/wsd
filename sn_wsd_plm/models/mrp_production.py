@@ -101,7 +101,7 @@ class MrpProduction(models.Model):
             'product_id': self.bom_id.product_id.id,
             'product_qty': self.bom_id.product_qty,
             'product_tmpl_id': self.bom_id.product_tmpl_id.id,
-            'product_uom_id': self.bom_id.product_uom_id.id,
+            'uom_id': self.bom_id.uom_id.id,
             'version': will_update_version and self.bom_id.version + 1 or self.bom_id.version,
         })
         return revision_bom

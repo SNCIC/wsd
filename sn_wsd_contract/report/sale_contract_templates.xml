@@ -136,17 +136,17 @@
                     </tr>
                     <tr>
                         <td>Bank:
-                            <span t-out="supplier_bank.bank_id.name if supplier_bank else ''"/></td>
+                            <span t-out="supplier_bank.bank_name if supplier_bank else ''"/></td>
                         <td/>
                         <td>Bank:
-                            <span t-out="customer_bank.bank_id.name if customer_bank else ''"/></td>
+                            <span t-out="customer_bank.bank_name if customer_bank else ''"/></td>
                     </tr>
                     <tr>
                         <td>Account:
-                            <span t-out="supplier_bank.acc_number if supplier_bank else ''"/></td>
+                            <span t-out="supplier_bank.account_number if supplier_bank else ''"/></td>
                         <td/>
                         <td>Account:
-                            <span t-out="customer_bank.acc_number if customer_bank else ''"/></td>
+                            <span t-out="customer_bank.account_number if customer_bank else ''"/></td>
                     </tr>
                 </table>
 

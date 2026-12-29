@@ -209,7 +209,7 @@ class SnDeliveryNoticeWizardLine(models.TransientModel):
     product_uom_id = fields.Many2one(
         comodel_name='uom.uom',
         string='Unit',
-        related='move_id.product_uom',
+        related='move_id.uom_id',
     )
     product_uom_qty = fields.Float(
         string='Ordered',

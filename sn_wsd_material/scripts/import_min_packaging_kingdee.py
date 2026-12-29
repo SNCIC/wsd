@@ -46,7 +46,7 @@ def packaging_suffix():
     Kept in a system parameter rather than in this file so the label stays a
     data value (the operators count reels in 只, a pack is written 500/包).
     """
-    return env['ir.config_parameter'].sudo().get_param(
+    return env['ir.config_parameter'].sudo().get_str(
         'sn_wsd_material.packaging_suffix', '/Pack')
 
 

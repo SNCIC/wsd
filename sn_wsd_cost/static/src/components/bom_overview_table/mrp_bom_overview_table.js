@@ -9,16 +9,5 @@ patch(BomOverviewTable.prototype, {
     },
 });
 
-patch(BomOverviewTable, {
-    props: {
-        ...BomOverviewTable.props,
-        showOptions: {
-            type: Object,
-            shape: {
-                ...BomOverviewTable.props.showOptions.shape,
-                costInfo: Boolean,
-                costPrecision: Number,
-            },
-        },
-    },
-});
+// OWL 3: the props are declared with useProps and showOptions is a loose
+// t.object(), so the extra costInfo / costPrecision keys need no props patch.

@@ -1,6 +1,5 @@
 from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError
-from odoo.tools import float_compare
 
 
 class AccountMove(models.Model):
@@ -115,7 +114,6 @@ class AccountMoveLine(models.Model):
             and line.display_type in (False, 'product')
             and line.move_id.state != 'cancel')
         for move in bill_lines.sn_stock_move_id:
-            rounding = move.product_uom.rounding or 0.01
             billed = 0.0
             for line in move.sn_bill_line_ids:
                 if line.display_type not in (False, 'product') or line.move_id.state == 'cancel':
@@ -123,11 +121,11 @@ class AccountMoveLine(models.Model):
                 qty = line.quantity
                 if line.move_id.move_type == 'in_refund':
                     qty = -qty
-                if line.product_uom_id and move.product_uom and line.product_uom_id != move.product_uom:
+                if line.product_uom_id and move.uom_id and line.product_uom_id != move.uom_id:
                     qty = line.product_uom_id._compute_quantity(
-                        qty, move.product_uom, rounding_method='HALF-UP')
+                        qty, move.uom_id, rounding_method='HALF-UP')
                 billed += qty
-            if float_compare(billed, move.quantity, precision_rounding=rounding) > 0:
+            if move.uom_id.compare(billed, move.quantity) > 0:
                 raise ValidationError(_(
                     "The billed quantity of %(product)s exceeds the received "
                     "quantity of %(receipt)s.",

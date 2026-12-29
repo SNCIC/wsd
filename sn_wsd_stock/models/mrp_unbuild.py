@@ -1,6 +1,5 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
-from odoo.tools import float_compare
 from odoo.tools.misc import clean_context
 
 
@@ -56,7 +55,7 @@ class MrpUnbuild(models.Model):
         if self.mo_id:
             return super().action_unbuild()
         self = self.with_env(self.env(context=clean_context(self.env.context)))  # noqa: PLW0642
-        if self.product_id.tracking != 'none' and not self.lot_id.id:
+        if self.product_id.tracking and not self.lot_ids:
             raise UserError(_('You should provide a lot number for the final product.'))
 
         consume_moves = self._generate_consume_moves()
@@ -67,24 +66,22 @@ class MrpUnbuild(models.Model):
 
         finished_moves = consume_moves.filtered(lambda m: m.product_id == self.product_id)
         consume_moves -= finished_moves
-        if any(m.product_id.tracking != 'none' for m in consume_moves):
+        if any(m.product_id.tracking for m in consume_moves):
             raise UserError(_(
                 "Please specify a manufacturing order.\n"
                 "It will allow us to retrieve the lots/serial numbers of the "
                 "correct components and/or byproducts."))
 
+        finished_moves.move_line_ids.unlink()
         for finished_move in finished_moves:
-            if float_compare(
-                finished_move.product_uom_qty, finished_move.quantity,
-                precision_rounding=finished_move.product_uom.rounding,
-            ) > 0:
+            if finished_move.uom_id.compare(finished_move.product_uom_qty, finished_move.quantity) > 0:
                 self.env['stock.move.line'].create(
                     self._prepare_finished_move_line_vals(finished_move))
 
         minted_lots = self.env['stock.lot']
         for move in produce_moves:
-            if move.product_id.tracking == 'none':
-                move.quantity = move.product_uom.round(move.product_uom_qty)
+            if not move.product_id.tracking:
+                move.quantity = move.uom_id.round(move.product_uom_qty)
                 continue
             lot = self._unbuild_mint_component_lot(move)
             minted_lots |= lot
@@ -95,7 +92,7 @@ class MrpUnbuild(models.Model):
                 'quantity': move.product_uom_qty,
                 'quantity_product_uom': move.product_uom_qty,
                 'product_id': move.product_id.id,
-                'product_uom_id': move.product_uom.id,
+                'uom_id': move.uom_id.id,
                 'location_id': move.location_id.id,
                 'location_dest_id': move.location_dest_id.id,
                 'company_id': move.company_id.id,
@@ -108,8 +105,8 @@ class MrpUnbuild(models.Model):
         self.message_post(
             body=_("Unbuilt %(qty)s %(measure)s from lot %(lot)s; minted "
                    "material SNs: %(lots)s",
-                   qty=self.product_qty, measure=self.product_uom_id.name,
-                   lot=self.lot_id.name or _('(untracked)'),
+                   qty=self.product_qty, measure=self.uom_id.name,
+                   lot=', '.join(self.lot_ids.mapped('name')) or _('(untracked)'),
                    lots=", ".join(minted_lots.mapped('name')) or _('none')),
             subtype_xmlid='mail.mt_note',
         )
@@ -163,7 +160,7 @@ class MrpUnbuild(models.Model):
         self.ensure_one()
         lots = self.produce_line_ids.move_line_ids.filtered(
             lambda ml: ml.product_id != self.product_id
-            and ml.product_id.tracking != 'none'
+            and ml.product_id.tracking
         ).mapped('lot_id')
         if not lots:
             raise UserError(_(

@@ -86,7 +86,7 @@ class StockPicking(models.Model):
                 'product_name': move.product_id.name or '',
                 'material_specification':
                     move.product_id.material_specification or '',
-                'uom': move.product_uom.name or '',
+                'uom': move.uom_id.name or '',
                 'quantity': self._sn_prn_number(move.quantity),
                 'note': note if index == 1 else '',
             })
@@ -181,7 +181,7 @@ class StockPicking(models.Model):
                 'product_name': move.product_id.name or '',
                 'material_specification':
                     move.product_id.material_specification or '',
-                'uom': move.product_uom.name or '',
+                'uom': move.uom_id.name or '',
                 'quantity': self._sn_prn_number(move.quantity),
             })
         return rows
@@ -210,7 +210,7 @@ class StockPicking(models.Model):
                 'product_name': move.product_id.name or '',
                 'material_specification':
                     move.product_id.material_specification or '',
-                'uom': move.product_uom.name or '',
+                'uom': move.uom_id.name or '',
                 'demand_quantity': self._sn_prn_number(move.product_uom_qty),
                 'quantity': self._sn_prn_number(move.quantity),
             })

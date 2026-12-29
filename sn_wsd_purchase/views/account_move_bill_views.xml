@@ -25,7 +25,7 @@
                            string="Purchase Requests"/>
                 </button>
             </xpath>
-            <xpath expr="//field[@name='invoice_line_ids']/list[@name='journal_items']/field[@name='product_id']"
+            <xpath expr="//field[@name='invoice_line_ids']/list[@name='journal_items']/column[@name='product_and_description']"
                    position="after">
                 <field name="sn_picking_id" optional="show" readonly="1"/>
                 <field name="sn_purchase_request_names" optional="hide" readonly="1"/>

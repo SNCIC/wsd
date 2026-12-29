@@ -16,7 +16,7 @@ Import rules:
   standard quantity column and the pair is derived from it.
 - Disabled rows are skipped and never become BOM lines.
 - BOM header: ``code`` = BOM version, ``type`` = normal, ``product_qty`` = 1,
-  ``product_uom_id`` = the ERP unit of the produced item, ``x_workshop_id`` =
+  ``uom_id`` = the ERP unit of the produced item, ``x_workshop_id`` =
   workshop (required).
 - BOM lines are created with command values for product, quantity, UoM, and
   sequence.
@@ -26,7 +26,6 @@ Import rules:
   listed in the preview.
 """
 
-import base64
 
 from odoo import _, fields, models
 from odoo.exceptions import UserError
@@ -79,7 +78,8 @@ class BomImportWizard(models.TransientModel):
         self.ensure_one()
         if not self.file:
             raise UserError(_('Please select an Excel template file first.'))
-        return base64.b64decode(self.file or b'')
+        # 20.0: reading a Binary field returns its raw content (BinaryValue).
+        return self.file.content
 
     def _collect(self, parsed):
         """Merge parse output into flat candidate lists with row info."""
@@ -393,7 +393,7 @@ class BomImportWizard(models.TransientModel):
                 seq += 1
                 line_values = {
                     'product_id': product_map[line['code']].id,
-                    'product_uom_id': uom_map[line['uom']].id,
+                    'uom_id': uom_map[line['uom']].id,
                     'sequence': seq,
                     'loss_rate': float(line.get('loss_rate') or 0.0),
                 }
@@ -416,7 +416,7 @@ class BomImportWizard(models.TransientModel):
                 'type': 'normal',
                 'product_tmpl_id': product_map[cand['code']].product_tmpl_id.id,
                 'product_qty': 1.0,
-                'product_uom_id': uom_map[cand['uom']].id,
+                'uom_id': uom_map[cand['uom']].id,
                 'x_workshop_id': ws_map[cand['workshop']].id,
                 'ready_to_produce': 'asap',
                 'consumption': 'flexible',

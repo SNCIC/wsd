@@ -5,7 +5,6 @@
         <field name="model">purchase.order</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">sn_wsd_purchase.report_purchase_contract</field>
-        <field name="report_file">sn_wsd_purchase.report_purchase_contract</field>
         <field name="paperformat_id" ref="sn_wsd_purchase.paperformat_purchase_contract"/>
         <field name="print_report_name">'Xinpeng Purchase Contract - %s' % (object.contract_number or object.name)</field>
         <field name="binding_model_id" ref="purchase.model_purchase_order"/>
@@ -18,7 +17,6 @@
         <field name="model">purchase.order</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">sn_wsd_purchase.report_purchase_contract_default</field>
-        <field name="report_file">sn_wsd_purchase.report_purchase_contract_default</field>
         <field name="paperformat_id" ref="sn_wsd_purchase.paperformat_purchase_contract_default"/>
         <field name="print_report_name">'Default Purchase Contract - %s' % (object.contract_number or object.name)</field>
         <field name="binding_model_id" ref="purchase.model_purchase_order"/>
@@ -36,7 +34,6 @@
         <field name="model">purchase.order</field>
         <field name="report_type">docx</field>
         <field name="report_name">sn_wsd_purchase.report_purchase_contract_default_docx</field>
-        <field name="report_file">sn_wsd_purchase.report_purchase_contract_default_docx</field>
         <field name="print_report_name">'Default Purchase Contract - %s' % (object.contract_number or object.name)</field>
         <field name="binding_model_id" ref="purchase.model_purchase_order"/>
         <field name="binding_type">report</field>
@@ -48,7 +45,6 @@
         <field name="model">purchase.order</field>
         <field name="report_type">docx</field>
         <field name="report_name">sn_wsd_purchase.report_purchase_contract_docx</field>
-        <field name="report_file">sn_wsd_purchase.report_purchase_contract_docx</field>
         <field name="print_report_name">'Xinpeng Purchase Contract - %s' % (object.contract_number or object.name)</field>
         <field name="binding_model_id" ref="purchase.model_purchase_order"/>
         <field name="binding_type">report</field>

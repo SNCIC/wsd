@@ -174,7 +174,7 @@ class StockPicking(models.Model):
         for document in issue_pickings:
             for line in document.move_line_ids.filtered(
                     lambda line: line.quantity > 0 and line.product_id):
-                key = (line.product_id.id, (line.product_uom_id
+                key = (line.product_id.id, (line.uom_id
                                             or line.product_id.uom_id).id)
                 quantity = line.quantity
                 # Already returned quantities are removed in order, per product
@@ -189,7 +189,7 @@ class StockPicking(models.Model):
                     key,
                     {
                         'product_id': line.product_id.id,
-                        'product_uom': key[1],
+                        'uom_id': key[1],
                         'quantity': 0.0,
                     })
                 rows[key]['quantity'] += quantity
@@ -201,7 +201,7 @@ class StockPicking(models.Model):
             destination = self.location_dest_id or warehouse.lot_stock_id
             lines.append({
                 'product_id': product_id,
-                'product_uom': uom_id,
+                'uom_id': uom_id,
                 'product_uom_qty': info['quantity'],
                 'location_id': location.id,
                 'location_dest_id': destination.id,
@@ -230,7 +230,7 @@ class StockPicking(models.Model):
         quantities = defaultdict(float)
         for line in pickings.move_line_ids.filtered(
                 lambda line: line.quantity > 0 and line.product_id):
-            uom = line.product_uom_id or line.product_id.uom_id
+            uom = line.uom_id or line.product_id.uom_id
             quantities[(line.product_id.id, uom.id)] += line.quantity
         return quantities
 
@@ -321,7 +321,7 @@ class MrpProduction(models.Model):
                 lambda ml: ml.state == 'done' and ml.quantity > 0 and ml.product_id
             ):
                 product = line.product_id
-                uom = line.product_uom_id or product.uom_id
+                uom = line.uom_id or product.uom_id
                 qty = uom._compute_quantity(line.quantity, product.uom_id)
                 if product.uom_id.compare(qty, 0.0) <= 0:
                     continue
@@ -367,10 +367,10 @@ class MrpProduction(models.Model):
             product = move.product_id
             if move.move_line_ids:
                 for ml in move.move_line_ids.filtered(lambda l: l.state == 'done' and l.quantity > 0):
-                    uom = ml.product_uom_id or product.uom_id
+                    uom = ml.uom_id or product.uom_id
                     _deduct(product, ml.lot_id, uom._compute_quantity(ml.quantity, product.uom_id))
             elif move.quantity > 0:
-                uom = move.product_uom or product.uom_id
+                uom = move.uom_id or product.uom_id
                 _deduct(product, self.env['stock.lot'], uom._compute_quantity(move.quantity, product.uom_id))
 
         # Deduct done and open production returns for idempotency.
@@ -384,14 +384,14 @@ class MrpProduction(models.Model):
                 product = move.product_id
                 if move.state == 'done' and move.move_line_ids:
                     for ml in move.move_line_ids.filtered(lambda l: l.state == 'done' and l.quantity > 0):
-                        uom = ml.product_uom_id or product.uom_id
+                        uom = ml.uom_id or product.uom_id
                         _deduct(product, ml.lot_id, uom._compute_quantity(ml.quantity, product.uom_id))
                 elif move.move_line_ids:
                     for ml in move.move_line_ids.filtered(lambda l: l.quantity > 0):
-                        uom = ml.product_uom_id or product.uom_id
+                        uom = ml.uom_id or product.uom_id
                         _deduct(product, ml.lot_id, uom._compute_quantity(ml.quantity, product.uom_id))
                 elif move.product_uom_qty > 0:
-                    uom = move.product_uom or product.uom_id
+                    uom = move.uom_id or product.uom_id
                     _deduct(product, self.env['stock.lot'], uom._compute_quantity(move.product_uom_qty, product.uom_id))
 
         # Merge remaining positive buckets sharing (product, lot, src, issue_src, orig_move).
@@ -492,7 +492,7 @@ class MrpProduction(models.Model):
                 for row in rows:
                     move = self.env['stock.move'].create({
                         'product_id': row['product'].id,
-                        'product_uom': row['uom'].id,
+                        'uom_id': row['uom'].id,
                         'product_uom_qty': row['quantity'],
                         'location_id': src_id,
                         'location_dest_id': dest_id,

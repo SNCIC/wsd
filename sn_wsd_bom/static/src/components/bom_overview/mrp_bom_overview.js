@@ -1,10 +1,12 @@
 import { patch } from "@web/core/utils/patch";
+import { useBus } from "@web/core/utils/hooks";
 import { BomOverviewComponent } from "@mrp/components/bom_overview/mrp_bom_overview";
 
 patch(BomOverviewComponent.prototype, {
     setup() {
         super.setup();
         this.state.showOptions.specification = false;
+        useBus(this.env.overviewBus, "sn-export-xlsx", () => this.onClickExportXlsx());
     },
 
     async getBomData() {

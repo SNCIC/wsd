@@ -3,7 +3,6 @@
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError
-from odoo.tools.float_utils import float_compare
 
 _STATES = [
     ("draft", "Draft"),
@@ -431,14 +430,8 @@ class PurchaseRequest(models.Model):
         ):
             active_lines = request.line_ids.filtered(lambda line: not line.cancelled)
             if active_lines and all(
-                float_compare(
-                    line.qty_done,
-                    line.product_qty,
-                    precision_rounding=(
-                        line.product_uom_id.rounding
-                        if line.product_uom_id
-                        else line.product_id.uom_id.rounding
-                    ),
+                (line.product_uom_id or line.product_id.uom_id).compare(
+                    line.qty_done, line.product_qty
                 )
                 >= 0
                 for line in active_lines

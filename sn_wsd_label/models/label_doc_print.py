@@ -176,7 +176,7 @@ class SnLabelDocPrint(models.AbstractModel):
                 lambda m: m.state != 'cancel'):
             products_by_picking.setdefault(move.picking_id.id, []).append(
                 move.product_id)
-            if move.product_id.tracking != 'none':
+            if move.product_id.tracking:
                 tracked_picking_ids.add(move.picking_id.id)
         rows = []
         for picking in pickings:
@@ -235,7 +235,7 @@ class SnLabelDocPrint(models.AbstractModel):
                     'lot_id': ml.lot_id.id,
                     'lot_name': ml.lot_id.name,
                     'product_name': ml.product_id.display_name,
-                    'uom': ml.product_uom_id or ml.product_id.uom_id,
+                    'uom': ml.uom_id or ml.product_id.uom_id,
                     'qty': 0.0,
                 }
             aggregated[key]['qty'] += ml.quantity

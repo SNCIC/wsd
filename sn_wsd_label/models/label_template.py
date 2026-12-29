@@ -1,9 +1,9 @@
-import base64
 import io
 
 from PIL import Image, ImageDraw
 
 from odoo import _, api, fields, models
+from odoo.tools import BinaryBytes
 from odoo.exceptions import UserError, ValidationError
 
 ELEMENT_TYPE_SELECTION = [
@@ -205,9 +205,9 @@ class SnLabelTemplate(models.Model):
     def _compute_preview_image(self):
         for template in self:
             try:
-                template.preview_image = base64.b64encode(template._preview_png_bytes())
+                template.preview_image = BinaryBytes(template._preview_png_bytes())
             except (UserError, ValidationError) as error:
-                template.preview_image = base64.b64encode(
+                template.preview_image = BinaryBytes(
                     template._placeholder_png(str(error)))
 
 
