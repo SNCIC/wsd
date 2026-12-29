@@ -2060,18 +2060,19 @@ class ProductTemplate(models.Model):
     # ------------------------------------------------------------------
     # Archived materials: disabling the material in the account
     # ------------------------------------------------------------------
+    def _kingdee_archive_mirrored(self):
+        return True
+
     def _kingdee_visibility_target(self):
         """Operation matching the archive flag of the material.
 
         A material archived here is no longer issued, so the account must stop
         proposing it: it is disabled there. Unarchiving gives it back to production,
-        so a material **this module** disabled for that reason is enabled again; one
-        the team disabled by hand, here or in the account, is left alone
-        (``kingdee_forbidden_by_archive`` tells them apart).
+        so a material the account holds as disabled is enabled again.
         """
         if not self.active:
             return "Forbid"
-        return "Enable" if self.kingdee_forbidden_by_archive else None
+        return "Enable" if self.kingdee_forbidden else None
 
     def _kingdee_save_record(self):
         """Disable an archived material instead of saving it again.

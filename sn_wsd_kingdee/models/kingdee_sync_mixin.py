@@ -1113,6 +1113,15 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
         """
         return None
 
+    def _kingdee_archive_mirrored(self):
+        """Whether ``active`` is the Odoo side of Kingdee's disable state.
+
+        A mirrored record keeps its archive flag and the account's disable state
+        as one state: archiving disables it there, unarchiving enables it again,
+        and the manual disable/enable buttons move both sides together.
+        """
+        return False
+
     def _kingdee_visibility_api(self, api_name):
         """Kingdee operation number serving a disable or an enable request.
 
@@ -1395,16 +1404,33 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
         return self._kingdee_run(_("Kingdee %s") % api_name, worker)
 
     def action_kingdee_forbid(self):
-        """Disable the record in Kingdee (FForbidStatus), by hand."""
+        """Disable the record in Kingdee; a mirrored record is archived here too.
+
+        The account call runs first, inside a savepoint: when Kingdee rejects it,
+        the Odoo archive is rolled back as well, so the two sides never drift.
+        """
         return self._kingdee_run(
             _("Disable in Kingdee"),
-            lambda record: record._kingdee_apply_visibility("Forbid"))
+            lambda record: record._kingdee_forbid_sync())
+
+    def _kingdee_forbid_sync(self):
+        self.ensure_one()
+        mirrored = self._kingdee_archive_mirrored()
+        self._kingdee_apply_visibility("Forbid", by_archive=mirrored)
+        if mirrored and self.active:
+            self.with_context(sn_kingdee_syncing=True).write({"active": False})
 
     def action_kingdee_enable(self):
-        """Re-enable a disabled record in Kingdee, by hand."""
+        """Re-enable a disabled record in Kingdee; a mirrored record is unarchived."""
         return self._kingdee_run(
             _("Enable in Kingdee"),
-            lambda record: record._kingdee_apply_visibility("Enable"))
+            lambda record: record._kingdee_enable_sync())
+
+    def _kingdee_enable_sync(self):
+        self.ensure_one()
+        self._kingdee_apply_visibility("Enable")
+        if self._kingdee_archive_mirrored() and not self.active:
+            self.with_context(sn_kingdee_syncing=True).write({"active": True})
 
     def _kingdee_pull_check_exists(self, client, number):
         """Hook called before ``View`` by ``action_kingdee_pull()``.
