@@ -41,8 +41,8 @@
                                 <input type="text"
                                        class="form-control o_mes_core_mo_scan"
                                        placeholder="Scan MO no..."
-                                       t-ref="moScanInputRef"
-                                       t-custom-model="this.state.moScanInput"
+                                       t-ref="this.moScanInputRef"
+                                       t-model.proxy="this.state.moScanInput"
                                        t-att-disabled="this.state.busy"
                                        t-on-keydown="this.onMoScanKeydown"/>
                             </div>
@@ -122,21 +122,21 @@
                             <label class="form-label fw-semibold small">Good Qty (Optional)</label>
                             <input type="number" min="0" step="any" class="form-control"
                                    placeholder="Full Lot"
-                                   t-custom-model="this.state.qtyGoodInput"
+                                   t-model.proxy="this.state.qtyGoodInput"
                                    t-att-disabled="this.state.busy"/>
                         </div>
                         <div class="col-4">
                             <label class="form-label fw-semibold small">NG Qty (Auto Split)</label>
                             <input type="number" min="0" step="any" class="form-control"
                                    placeholder="0"
-                                   t-custom-model="this.state.qtyNgInput"
+                                   t-model.proxy="this.state.qtyNgInput"
                                    t-att-disabled="this.state.busy"/>
                         </div>
                         <div class="col-4">
                             <label class="form-label fw-semibold small">Scrap Qty (Auto Split)</label>
                             <input type="number" min="0" step="any" class="form-control"
                                    placeholder="0"
-                                   t-custom-model="this.state.qtyScrapInput"
+                                   t-model.proxy="this.state.qtyScrapInput"
                                    t-att-disabled="this.state.busy"/>
                         </div>
                     </div>
@@ -145,8 +145,8 @@
                         <input type="text"
                                class="form-control o_mes_core_scan_input"
                                placeholder="Scan Panel or Unit SN and press Enter..."
-                               t-ref="scanInputRef"
-                               t-custom-model="this.state.snInput"
+                               t-ref="this.scanInputRef"
+                               t-model.proxy="this.state.snInput"
                                t-att-disabled="this.state.busy"
                                t-on-keydown="this.onScanKeydown"/>
                         <button type="button"

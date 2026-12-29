@@ -1,4 +1,4 @@
-import { Component, onWillStart, proxy, usePlugin } from "@odoo/owl";
+import { Component, onWillStart, proxy, usePlugin, useProps } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { NotificationPlugin } from "@web/core/notifications/notification_plugin";
 import { registry } from "@web/core/registry";
@@ -9,7 +9,7 @@ import { standardActionServiceProps } from "@web/webclient/actions/action_plugin
 
 export class MesBatchReportWorkbench extends Component {
     static template = "mes_core.BatchReportWorkbench";
-    static props = { ...standardActionServiceProps };
+    props = useProps(standardActionServiceProps);
 
     setup() {
         this.orm = useService("orm");
