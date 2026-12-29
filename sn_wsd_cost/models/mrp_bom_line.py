@@ -62,7 +62,7 @@ class MrpBomLine(models.Model):
         'product_id',
         'product_qty',
         'loss_rate',
-        'product_uom_id',
+        'uom_id',
         'bom_id.company_id',
         'product_id.standard_price',
         'product_id.product_tmpl_id.sn_latest_purchase_price',
@@ -87,7 +87,7 @@ class MrpBomLine(models.Model):
             if not line.product_id:
                 continue
             company = line.bom_id.company_id or self.env.company
-            uom = line.product_uom_id or line.product_id.uom_id
+            uom = line.uom_id or line.product_id.uom_id
             product = line.product_id.with_company(company)
             cost = product._sn_get_cost_in_uom(uom)
             line.sn_unit_cost = cost['price']

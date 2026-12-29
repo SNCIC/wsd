@@ -9,15 +9,5 @@ patch(BomOverviewSpecialLine.prototype, {
     },
 });
 
-patch(BomOverviewSpecialLine, {
-    props: {
-        ...BomOverviewSpecialLine.props,
-        showOptions: {
-            type: Object,
-            shape: {
-                ...BomOverviewSpecialLine.props.showOptions.shape,
-                costInfo: Boolean,
-            },
-        },
-    },
-});
+// OWL 3: the props are declared with useProps and showOptions is a loose
+// t.object(), so the extra costInfo / costPrecision keys need no props patch.

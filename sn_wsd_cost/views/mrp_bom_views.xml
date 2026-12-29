@@ -21,7 +21,7 @@
                 </group>
             </xpath>
 
-            <xpath expr="//field[@name='bom_line_ids']/list/field[@name='product_uom_id']" position="after">
+            <xpath expr="//field[@name='bom_line_ids']/list/field[@name='uom_id']" position="after">
                 <field name="sn_unit_cost" groups="account.group_account_invoice,account.group_account_user,account.group_account_manager" optional="show" options="{'hide_trailing_zeros': True}"/>
                 <field name="sn_cost_amount" groups="account.group_account_invoice,account.group_account_user,account.group_account_manager" optional="show"/>
                 <field name="sn_cost_date" groups="account.group_account_invoice,account.group_account_user,account.group_account_manager" optional="show"/>

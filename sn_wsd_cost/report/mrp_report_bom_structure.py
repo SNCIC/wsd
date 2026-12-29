@@ -90,7 +90,7 @@ class ReportMrpReportBomStructure(models.AbstractModel):
         )
         company = parent_bom.company_id or self.env.company
         product = bom_line.product_id.with_company(company)
-        uom = bom_line.product_uom_id or product.uom_id
+        uom = bom_line.uom_id or product.uom_id
         cost = product._sn_get_cost_in_uom(uom)
         price = company.currency_id.round(cost['price'] * line_quantity)
         res['bom_cost'] = price
