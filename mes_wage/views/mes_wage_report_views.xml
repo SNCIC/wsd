@@ -28,7 +28,6 @@
                 <field name="date" optional="hide"/>
                 <field name="shift" optional="hide"/>
                 <field name="piece_unit_price" optional="hide"/>
-                <field name="piece_rate_factor" optional="hide"/>
                 <field name="synced_to_erp" optional="hide"/>
                 <field name="company_id" groups="base.group_multi_company" optional="show"/>
             </list>

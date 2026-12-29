@@ -435,14 +435,6 @@ msgid "Month"
 msgstr "月份"
 
 #. module: mes_wage
-#: model:ir.model.fields,help:mes_wage.field_mes_work_report_wage_fix_wizard_line__piece_rate_factor
-msgid ""
-"Multiplier for piece-rate payroll. Rework reports pay the normal node price "
-"of the report date, so they keep the default 1.0; kept with 3 decimals so a "
-"rate such as 1.125 stays exact."
-msgstr ""
-
-#. module: mes_wage
 #: model:ir.model.fields,help:mes_wage.field_mes_wage_adjustment__date
 msgid ""
 "Must fall within the current month: wages from closed months can no longer "
@@ -650,12 +642,6 @@ msgid "Piece Rate"
 msgstr "计件"
 
 #. module: mes_wage
-#: model:ir.model.fields,field_description:mes_wage.field_mes_wage_report__piece_rate_factor
-#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_detail__piece_rate_factor
-msgid "Piece Rate Factor"
-msgstr "计件系数"
-
-#. module: mes_wage
 #: model:ir.model.fields,help:mes_wage.field_mes_work_report_wage_fix_wizard_line__piece_amount_old
 msgid "Piece amount = operator qty x unit price x rate factor."
 msgstr ""
@@ -733,11 +719,6 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:mes_wage.mes_wage_adjustment_view_form
 msgid "Quick Fill"
 msgstr "快捷填充"
-
-#. module: mes_wage
-#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_wage_fix_wizard_line__piece_rate_factor
-msgid "Rate Factor"
-msgstr ""
 
 #. module: mes_wage
 #: model:ir.model.fields,field_description:mes_wage.field_mes_wage_adjustment__rating_ids
@@ -1155,3 +1136,13 @@ msgstr "快捷填充：追回并重新分配"
 #: model:ir.model.fields,help:mes_wage.field_mes_wage_adjustment__total_amount
 msgid "Sum of the line amounts; must be zero before confirmation."
 msgstr "明细行金额合计；确认前必须为零。"
+
+#. module: mes_wage
+#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_detail__weight
+msgid "Weight %"
+msgstr "权重 %"
+
+#. module: mes_wage
+#: model:ir.model.fields,help:mes_wage.field_mes_work_report_detail__weight
+msgid "Share of the report piece-rate the operator settles with (weight mode only; 0 on by-quantity lines)."
+msgstr "该操作员在报工计件金额中所占的权重%（仅按权重分模式有值，按数量分行为 0）。"

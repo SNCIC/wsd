@@ -1,19 +1,18 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 """Employee split scenarios of the batch work report wizard.
 
-One route, one terminal process at unit price 0.5 with a pay ratio of 40% on
-its rate version, an MO planned for 1000. The operator rows of a line share
-its process amount the way the calc mode of the line settles it:
+One route, one terminal process at unit price 0.5, an MO planned for 1000.
+The operator rows of a line share its process amount the way the calc mode
+of the line settles it:
 
-- By Quantity (qty mode): factor 1.0, every row pays qty x price; the good
-  quantity is shared across the operators (by team weights on the rebuild,
-  evenly on the auto rows after a hand adjustment), and the rows must share
-  the line good quantity EXACTLY (a pending or exceeded quantity blocks the
-  submit).
+- By Quantity (qty mode): every row pays qty x price; the good quantity is
+  shared across the operators (by team weights on the rebuild, evenly on
+  the auto rows after a hand adjustment), and the rows must share the line
+  good quantity EXACTLY (a pending or exceeded quantity blocks the submit).
 - Split by Weight (weight mode): every row carries the whole good quantity,
-  the process amount = good qty x price x pay ratio, and the weight
-  percentages share that amount (3-decimal weights, cents distributed by
-  largest remainder, ties from the last row to the first).
+  the process amount = good qty x price, and the weight percentages share
+  that amount (3-decimal weights, cents distributed by largest remainder,
+  ties from the last row to the first).
 """
 
 from odoo import Command, fields
@@ -58,12 +57,9 @@ class TestWorkReportSplitScenarios(TransactionCase):
             'track_mode': 'batch_report', 'piece_unit_price': 0.5})
         cls.route.action_activate()
 
-        # the rate version of the process (seeded by the node creation):
-        # price 0.5 with a pay ratio of 40% — ratio reporting pays
-        # good qty x price x 40% (100 per 500 pieces), quantity reporting
-        # ignores the ratio (250 per 500)
-        cls.env['mes.node.rate']._ensure_version(
-            cls.node, 0.5, piece_rate_factor=0.4)
+        # the rate version of the process is seeded by the node creation
+        # at the node price (0.5): both modes pay good qty x price
+        # (250 per 500 pieces)
 
         cls.a1, cls.b1, cls.c1 = cls.env['hr.employee'].create([
             {'name': 'Split A1'}, {'name': 'Split B1'}, {'name': 'Split C1'}])
@@ -127,10 +123,9 @@ class TestWorkReportSplitScenarios(TransactionCase):
     def test_qty_mode_rounds_split_by_weight(self):
         """By quantity: reporting 500 with a crew of two (50 / 50) splits
         the line good quantity into 250 / 250, each operator amount is
-        qty x price (125 / 125: the pay ratio does not apply in quantity
-        mode) and the receipt carries the 500 produced. The second round
-        repeats on the remaining 500 (scenario 1: two rounds of 500, 500
-        receipted each time, 250 of pay each time)."""
+        qty x price (125 / 125) and the receipt carries the 500 produced.
+        The second round repeats on the remaining 500 (scenario 1: two
+        rounds of 500, 500 receipted each time, 250 of pay each time)."""
         mo = self._mo()
         wizard = self._wizard(mo, team_id=self.team_two.id)
         wizard.line_ids.write({'qty_good': 500.0})
@@ -162,14 +157,14 @@ class TestWorkReportSplitScenarios(TransactionCase):
             sum(report2.line_ids.mapped('piece_amount')), 250.0, places=2)
 
     # ------------------------------------------------------------------
-    # 2. Split by Weight: 600 then 400, the pay ratio shares the amount
+    # 2. Split by Weight: 600 then 400, the weights share the amount
     # ------------------------------------------------------------------
     def test_weight_mode_amount_share(self):
         """Split by weight (scenario 2): the rows carry the whole good
-        quantity and the process amount = good qty x price x pay ratio is
-        shared by the weights. Weights 20 / 20 share 120 (600 x 0.5 x 40%)
-        into 24 / 24; a 40% total cannot be submitted, so this stays at the
-        preview amounts."""
+        quantity and the process amount = good qty x price is shared by
+        the weights. Weights 20 / 20 share 300 (600 x 0.5) into 150 / 150;
+        a 40% total cannot be submitted, so this stays at the preview
+        amounts."""
         mo = self._mo()
         wizard = self._wizard(
             mo, team_id=self.team_two.id, qty_calc_mode='weight')
@@ -178,15 +173,15 @@ class TestWorkReportSplitScenarios(TransactionCase):
         rows = wizard.employee_line_ids
         self.assertEqual(rows.mapped('qty'), [600.0, 600.0])
         rows.write({'weight': 20.0})
-        self.assertEqual(rows.mapped('piece_amount'), [60.0, 60.0])
+        self.assertEqual(rows.mapped('piece_amount'), [150.0, 150.0])
         self.assertAlmostEqual(
-            sum(rows.mapped('piece_amount')), 120.0, places=2)
-        # 400 pieces next: 80 = 400 x 0.5 x 40%, 40 / 40, 100 cumulative
+            sum(rows.mapped('piece_amount')), 300.0, places=2)
+        # 400 pieces next: 200 = 400 x 0.5, 100 / 100, 500 cumulative
         wizard.line_ids.write({'qty_good': 400.0})
         wizard._onchange_line_qty_good()
-        self.assertEqual(rows.mapped('piece_amount'), [40.0, 40.0])
+        self.assertEqual(rows.mapped('piece_amount'), [100.0, 100.0])
         self.assertAlmostEqual(
-            sum(rows.mapped('piece_amount')), 80.0, places=2)
+            sum(rows.mapped('piece_amount')), 200.0, places=2)
 
     # ------------------------------------------------------------------
     # 3. By Quantity: a row added by hand defaults to what is left
@@ -227,8 +222,8 @@ class TestWorkReportSplitScenarios(TransactionCase):
     def test_weight_mode_even_split_three(self):
         """Split by weight (scenario 4): three operators share the 100%
         evenly (33.333 / 33.333 / 33.334), every row carrying the whole good
-        quantity (500). The process amount is 100 (500 x 0.5 x 40%) and the
-        cents land as 33.33 / 33.33 / 33.34 both on the preview rows and on
+        quantity (500). The process amount is 250 (500 x 0.5) and the
+        cents land as 83.33 / 83.33 / 83.34 both on the preview rows and on
         the confirmed report lines."""
         mo = self._mo()
         wizard = self._wizard(
@@ -238,20 +233,20 @@ class TestWorkReportSplitScenarios(TransactionCase):
         rows = wizard.employee_line_ids
         self.assertEqual(rows.mapped('qty'), [500.0, 500.0, 500.0])
         self.assertEqual(rows.mapped('weight'), [33.333, 33.333, 33.334])
-        self.assertEqual(rows.mapped('piece_amount'), [33.33, 33.33, 33.34])
+        self.assertEqual(rows.mapped('piece_amount'), [83.33, 83.33, 83.34])
         self.assertAlmostEqual(
-            sum(rows.mapped('piece_amount')), 100.0, places=2)
+            sum(rows.mapped('piece_amount')), 250.0, places=2)
         wizard.action_submit()
         report = self._reports(mo)
         self.assertAlmostEqual(report.qty_good, 500.0)
         self.assertEqual(
-            report.line_ids.mapped('piece_amount'), [33.33, 33.33, 33.34])
+            report.line_ids.mapped('piece_amount'), [83.33, 83.33, 83.34])
         self.assertAlmostEqual(
-            sum(report.line_ids.mapped('piece_amount')), 100.0, places=2)
+            sum(report.line_ids.mapped('piece_amount')), 250.0, places=2)
 
     def test_weight_mode_even_split_cents_80(self):
-        """Cents split example: 80 (400 x 0.5 x 40%) over three equal rows
-        gives 26.66 / 26.67 / 26.67 (floors first, then the leftover cents
+        """Cents split example: 200 (400 x 0.5) over three equal rows
+        gives 66.66 / 66.67 / 66.67 (floors first, then the leftover cents
         go to the largest remainders, ties from the last row)."""
         mo = self._mo()
         wizard = self._wizard(
@@ -260,7 +255,7 @@ class TestWorkReportSplitScenarios(TransactionCase):
         wizard._mes_rebuild_employees()
         self.assertEqual(
             wizard.employee_line_ids.mapped('piece_amount'),
-            [26.66, 26.67, 26.67])
+            [66.66, 66.67, 66.67])
 
     # ------------------------------------------------------------------
     # 5. Split by Weight: locking a weight shares the remainder
@@ -268,8 +263,8 @@ class TestWorkReportSplitScenarios(TransactionCase):
     def test_weight_mode_locked_weight_shares_remainder(self):
         """Split by weight (scenario 5): locking A1 at 50% (weight_fixed)
         leaves the remaining 50% to be shared evenly between B1 and C1
-        (25 / 25): the amounts come out of the 100 process amount as
-        50 / 25 / 25."""
+        (25 / 25): the amounts come out of the 250 process amount as
+        125 / 62.5 / 62.5."""
         mo = self._mo()
         wizard = self._wizard(
             mo, team_id=self.team_three.id, qty_calc_mode='weight')
@@ -283,13 +278,13 @@ class TestWorkReportSplitScenarios(TransactionCase):
         a1_row._onchange_weight()
         self.assertEqual(rows.mapped('weight'), [50.0, 25.0, 25.0])
         self.assertEqual(rows.mapped('weight_fixed'), [True, False, False])
-        self.assertEqual(rows.mapped('piece_amount'), [50.0, 25.0, 25.0])
+        self.assertEqual(rows.mapped('piece_amount'), [125.0, 62.5, 62.5])
         self.assertAlmostEqual(
-            sum(rows.mapped('piece_amount')), 100.0, places=2)
+            sum(rows.mapped('piece_amount')), 250.0, places=2)
         wizard.action_submit()
         report = self._reports(mo)
         self.assertEqual(
-            report.line_ids.mapped('piece_amount'), [50.0, 25.0, 25.0])
+            report.line_ids.mapped('piece_amount'), [125.0, 62.5, 62.5])
 
     # ------------------------------------------------------------------
     # 6. Split by Weight: deleting a row returns its share to the pool
@@ -297,8 +292,8 @@ class TestWorkReportSplitScenarios(TransactionCase):
     def test_weight_mode_delete_row_keeps_weights(self):
         """Split by weight (scenario 6): after an even split, deleting C1
         puts its share back into the pool — the unfixed A1 / B1 rows share
-        it (50 / 50) — and the submit succeeds with amounts 50 / 50 out of
-        the 100 process amount."""
+        it (50 / 50) — and the submit succeeds with amounts 125 / 125 out of
+        the 250 process amount."""
         mo = self._mo()
         wizard = self._wizard(
             mo, team_id=self.team_three.id, qty_calc_mode='weight')
@@ -308,12 +303,12 @@ class TestWorkReportSplitScenarios(TransactionCase):
             lambda r: r.employee_id == self.c1).unlink()
         rows = wizard.employee_line_ids
         self.assertEqual(rows.mapped('weight'), [50.0, 50.0])
-        self.assertEqual(rows.mapped('piece_amount'), [50.0, 50.0])
+        self.assertEqual(rows.mapped('piece_amount'), [125.0, 125.0])
         action = wizard.action_submit()
         self.assertTrue(action)
         report = self._reports(mo)
         self.assertEqual(
-            report.line_ids.mapped('piece_amount'), [50.0, 50.0])
+            report.line_ids.mapped('piece_amount'), [125.0, 125.0])
 
     def test_weight_mode_delete_fixed_row_frees_share(self):
         """Split by weight (scenario 18): A1 fixed at 50%, B1 fixed at 30%,
@@ -338,7 +333,7 @@ class TestWorkReportSplitScenarios(TransactionCase):
                 (self.b1, 30.0, True),
                 (self.c1, 70.0, False),
             ])
-        self.assertEqual(rows.mapped('piece_amount'), [30.0, 70.0])
+        self.assertEqual(rows.mapped('piece_amount'), [75.0, 175.0])
 
     # ------------------------------------------------------------------
     # 7. Guards
@@ -542,9 +537,9 @@ class TestWorkReportSplitScenarios(TransactionCase):
         self.assertEqual(rows.mapped('weight'), [33.333, 33.333, 33.334])
         self.assertEqual(rows.mapped('weight_fixed'), [False, False, False])
         self.assertEqual(rows.mapped('qty_hand_fixed'), [False, False, False])
-        # pay: 1000 x 0.5 x 40% = 200 -> 66.66 / 66.67 / 66.67
+        # pay: 1000 x 0.5 = 500 -> 166.66 / 166.67 / 166.67
         self.assertEqual(rows.mapped('piece_amount'),
-                         [66.66, 66.67, 66.67])
+                         [166.66, 166.67, 166.67])
 
         # back to quantity: re-shared evenly again, in the unit steps of
         # the order UoM, the last row absorbing the residual
@@ -559,51 +554,12 @@ class TestWorkReportSplitScenarios(TransactionCase):
         self.assertEqual(rows.mapped('weight'), [33.333, 33.333, 33.334])
 
     # ------------------------------------------------------------------
-    # Missing pay ratio blocks ratio reporting (scenario 22)
+    # Weight mode stores the rate version snapshot (scenario 13)
     # ------------------------------------------------------------------
-    def test_weight_mode_missing_pay_ratio_blocks(self):
-        """Ratio reporting without a maintained pay ratio on the version in
-        force is blocked with the process and date named: it never settles
-        silently at 100%. Quantity mode on the same node stays fine."""
-        route2 = self.env['mes.route'].create({
-            'name': 'No Ratio Route', 'code': 'RT-NORATIO', 'version': '1.0',
-            'default_track_mode': 'batch_report'})
-        node2 = self.env['mes.route.node'].create({
-            'route_id': route2.id, 'sequence': 10, 'code': 'NORATIO',
-            'name': 'No Ratio Process', 'node_type': 'start',
-            'workcenter_ids': [Command.set([self.wc.id])],
-            'track_mode': 'batch_report', 'piece_unit_price': 0.5})
-        route2.action_activate()
-        self.env['stock.quant']._update_available_quantity(
-            self.component, self.warehouse.pbm_loc_id, 500)
-        mo = self.env['mrp.production'].create({
-            'product_id': self.product.id, 'product_qty': 500,
-            'bom_id': self.bom.id, 'mes_route_id': route2.id,
-            'picking_type_id': self.warehouse.manu_type_id.id,
-            'date_start': fields.Datetime.now()})
-        mo.action_confirm()
-        wizard = self._wizard(
-            mo, team_id=self.team_two.id, qty_calc_mode='weight')
-        with self.assertRaisesRegex(UserError, 'pay ratio'):
-            wizard.action_submit()
-        self.assertFalse(self._reports(mo))
-        # quantity mode pays qty x price, the ratio is irrelevant
-        wizard.qty_calc_mode = 'qty'
-        wizard._onchange_qty_calc_mode()
-        wizard.action_submit()
-        report = self._reports(mo)
-        self.assertEqual(report.line_ids.mapped('piece_amount'),
-                         [125.0, 125.0])
-        for line in report.line_ids:
-            self.assertAlmostEqual(line.piece_rate_factor, 1.0)
-
-    # ------------------------------------------------------------------
-    # Ratio mode stores the pay ratio snapshot (scenario 13)
-    # ------------------------------------------------------------------
-    def test_ratio_mode_stores_factor_snapshot(self):
-        """The confirmed report lines keep the factor and price of the
-        version that priced them: a later ratio change never rewrites the
-        settled wages."""
+    def test_weight_mode_stores_rate_snapshot(self):
+        """The confirmed report lines keep the price of the version that
+        priced them: a later price change never rewrites the settled
+        wages."""
         mo = self._mo()
         wizard = self._wizard(
             mo, team_id=self.team_two.id, qty_calc_mode='weight')
@@ -611,23 +567,18 @@ class TestWorkReportSplitScenarios(TransactionCase):
         wizard._onchange_line_qty_good()
         wizard.action_submit()
         report = self._reports(mo)
-        self.assertEqual(report.line_ids.mapped('piece_rate_factor'),
-                         [0.4, 0.4])
         self.assertEqual(
             set(report.line_ids.mapped('node_rate_id').ids),
             set(self.env['mes.node.rate'].search(
                 [('node_id', '=', self.node.id)]).ids))
-        # a new version with another ratio does not touch the old lines
+        # a new version with another price does not touch the old lines
         self.env['mes.node.rate'].search(
             [('node_id', '=', self.node.id)]).write({
                 'date_end': fields.Date.add(
                     fields.Date.context_today(self), days=29)})
         self.env['mes.node.rate'].create({
             'node_id': self.node.id, 'price': 0.6,
-            'piece_rate_factor': 0.5,
             'date_start': fields.Date.add(fields.Date.context_today(self),
                                           days=30)})
-        self.assertEqual(report.line_ids.mapped('piece_rate_factor'),
-                         [0.4, 0.4])
         self.assertEqual(report.line_ids.mapped('piece_unit_price'),
                          [0.5, 0.5])

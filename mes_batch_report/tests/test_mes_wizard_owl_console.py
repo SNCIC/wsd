@@ -52,12 +52,8 @@ class TestMesWizardOwlConsole(TransactionCase):
             'condition_type': 'pass',
         })
         route.action_activate()
-        # rate versions (seeded by the node creation): price 10 / 5 with a
-        # pay ratio of 100% (ratio mode shares qty x price x ratio)
-        env['mes.node.rate']._ensure_version(
-            node_10, 10.0, piece_rate_factor=1.0)
-        env['mes.node.rate']._ensure_version(
-            node_20, 5.0, piece_rate_factor=1.0)
+        # rate versions (seeded by the node creation) at the node prices:
+        # both modes share qty x price
         mo = env['mrp.production'].create({
             'product_id': product.id, 'product_qty': 10, 'bom_id': bom.id,
             'mes_route_id': route.id,
@@ -391,7 +387,6 @@ class TestMesWizardOwlConsole(TransactionCase):
                             'weight_fixed': True, 'work_hours': 0.0,
                             'wage_type': 'piece',
                             'piece_unit_price': 10.0,
-                            'piece_rate_factor': 1.0,
                         }),
                         (0, 0, {
                             'wizard_id': wizard.id,
@@ -400,7 +395,6 @@ class TestMesWizardOwlConsole(TransactionCase):
                             'weight_fixed': True, 'work_hours': 0.0,
                             'wage_type': 'piece',
                             'piece_unit_price': 10.0,
-                            'piece_rate_factor': 1.0,
                         }),
                     ],
                 }),
@@ -430,7 +424,7 @@ class TestMesWizardOwlConsole(TransactionCase):
             ['Owl Emp 1', 'Owl Emp 2'])
         self.assertEqual(report.mapped('team_id'), team)
         # by quantity: the operators share the good qty (10) by weight
-        # -> qty 6 / 4, amount = qty x price x factor = 60 / 40
+        # -> qty 6 / 4, amount = qty x price = 60 / 40
         self.assertEqual(report_lines.mapped('piece_amount'), [60.0, 40.0])
 
         # the downstream report line carried no explicit employee row, so the
@@ -570,10 +564,10 @@ class TestMesWizardOwlConsole(TransactionCase):
             report.line_ids.mapped('piece_amount'), [60.0, 40.0])
         self.assertEqual(action['res_model'], 'stock.picking')
 
-    def test_workbench_submit_ratio_mode_cents(self):
-        """Ratio mode submit: the pay ratio of the version prices the
-        process amount and the cents land 33.33 / 33.33 / 33.34 on the
-        report lines (weights 33.333 / 33.333 / 33.334)."""
+    def test_workbench_submit_weight_mode_cents(self):
+        """Weight mode submit: the weights share the qty x price process
+        amount and the cents land 33.33 / 33.33 / 33.34 on the report lines
+        (weights 33.333 / 33.333 / 33.334)."""
         mo, route, node_10, node_20, wc, employees, team = self._setup_base_data()
         Wizard = self.env['mes.batch.work.report.wizard']
         crew = self.env['hr.employee'].create([{'name': 'WB Ratio C'}])
@@ -588,7 +582,7 @@ class TestMesWizardOwlConsole(TransactionCase):
                 Command.create({'employee_id': crew.id,
                                 'weight': 33.334, 'weight_fixed': False}),
             ]})
-        # a bigger plan so 10 x 10 x 100% pays 100 over three rows
+        # 10 x 10 pays 100 over three rows
         state = self._workbench_state(
             mo, route, node_10, node_20, wc, team_ratio, employees,
             qty_calc_mode='weight')
@@ -606,5 +600,4 @@ class TestMesWizardOwlConsole(TransactionCase):
         self.assertEqual(
             report.line_ids.mapped('piece_amount'), [33.33, 33.33, 33.34])
         for line in report.line_ids:
-            self.assertAlmostEqual(line.piece_rate_factor, 1.0)
             self.assertEqual(line.qty_calc_mode, 'weight')

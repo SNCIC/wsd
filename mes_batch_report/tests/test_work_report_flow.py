@@ -42,10 +42,8 @@ class TestWorkReportFlow(TransactionCase):
             'workcenter_ids': [Command.set([cls.wc.id])],
             'track_mode': 'batch_report', 'piece_unit_price': 10.0})
         cls.route.action_activate()
-        # rate version of the node (seeded by the node creation): price 10
-        # with a pay ratio of 100% (ratio mode shares qty x price x ratio)
-        cls.env['mes.node.rate']._ensure_version(
-            cls.node, 10.0, piece_rate_factor=1.0)
+        # rate version of the node (seeded by the node creation) at the
+        # node price 10: both modes share qty x price
 
         cls.route_chain = cls.env['mes.route'].create({
             'name': 'Flow Chain Route', 'code': 'RT-FLOW2', 'version': '1.0',
@@ -260,7 +258,7 @@ class TestWorkReportFlow(TransactionCase):
 
     def test_flow_07_rework_pool_and_piece_rate(self):
         """Rework report cannot exceed the pending NG pool and pays the normal
-        node price with factor 1.0."""
+        node price."""
         mo = self._mo(10.0)
         normal_wizard = self._wizard(mo, team_id=self.team.id)
         normal_wizard.line_ids.write({'qty_good': 8.0, 'qty_ng': 2.0})
@@ -284,7 +282,6 @@ class TestWorkReportFlow(TransactionCase):
         self.assertEqual(rework.state, 'confirmed')
         for line in rework.line_ids:
             self.assertAlmostEqual(line.piece_unit_price, 10.0)
-            self.assertAlmostEqual(line.piece_rate_factor, 1.0)
         self.assertAlmostEqual(
             self.env['mes.work.report']._get_pending_ng_qty(
                 mo, self.node), 0.0)

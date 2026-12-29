@@ -394,7 +394,7 @@ export class MesBatchReportWorkbench extends Component {
 
     onStartTimeChange(ev) {
         this.state.startTime = ev.target.value;
-        // a new report date may resolve another rate version / pay ratio
+        // a new report date may resolve another rate version / unit price
         this.schedulePreview();
     }
 
@@ -510,6 +510,9 @@ export class MesBatchReportWorkbench extends Component {
                 }
                 if (added) {
                     if (this.isWeightMode()) {
+                        // the newcomer carries the whole good quantity (the
+                        // weights share the amount) and joins the weight pool
+                        this.resplitQty(line);
                         this.redistributeWeights(line);
                     } else {
                         this.resplitQty(line);
@@ -537,7 +540,9 @@ export class MesBatchReportWorkbench extends Component {
             amount: 0,
         });
         if (this.isWeightMode()) {
-            // the newcomer joins the pool of the unfixed rows
+            // the newcomer carries the whole good quantity and joins the
+            // pool of the unfixed rows
+            this.resplitQty(line);
             this.redistributeWeights(line);
         } else {
             // the newcomer claims the pending quantity (the rows never

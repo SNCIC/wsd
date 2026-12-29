@@ -14591,11 +14591,6 @@ msgid "Wage Pivot"
 msgstr "工资透视"
 
 #. module: sn_odoo19_translations
-#: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_detail__piece_rate_factor:0
-msgid "Piece Rate Factor"
-msgstr "计件系数"
-
-#. module: sn_odoo19_translations
 #: model:ir.model.fields,field_description:mes_wage.field_mes_work_report_detail__synced_to_erp:0
 msgid "Synced to ERP"
 msgstr "已同步至 ERP"

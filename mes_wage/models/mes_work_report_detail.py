@@ -62,8 +62,11 @@ class MesWorkReportDetail(models.Model):
     qty_scrap = fields.Float(string='Scrap Qty', readonly=True, digits='Product Unit')
     employee_id = fields.Many2one('hr.employee', string='Operator', readonly=True)
     piece_unit_price = fields.Float(string='Unit Price', readonly=True, digits='Product Price')
-    piece_rate_factor = fields.Float(string='Piece Rate Factor', readonly=True, digits=(16, 3))
     piece_amount = fields.Float(string='Piece Amount', readonly=True, digits='Product Price')
+    weight = fields.Float(
+        string='Weight %', readonly=True, digits=(12, 3),
+        help='Share of the report piece-rate the operator settles with '
+             '(weight mode only; 0 on by-quantity lines).')
     shift = fields.Selection(
         [('day', 'Day Shift'), ('night', 'Night Shift'), ('mid', 'Mid Shift')],
         readonly=True)
@@ -113,7 +116,7 @@ class MesWorkReportDetail(models.Model):
                                                    l.piece_unit_price,
                                                    n.piece_unit_price, 0.0),
                              0.0)                              AS piece_amount,
-                    l.piece_rate_factor                    AS piece_rate_factor,
+                    COALESCE(l.weight, 0.0)                AS weight,
                     r.shift                                AS shift,
                     r.synced_to_erp                        AS synced_to_erp,
                     r.is_aggregated_from_pass              AS is_aggregated_from_pass,
