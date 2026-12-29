@@ -879,7 +879,8 @@ class MesRoute(models.Model):
         Returns a line per operation it could not create, saying why: a node with
         no template, a template of another company (its own save goes to that
         company's account, not to the one of the route) and the answer of the
-        account itself.
+        account itself. A created operation is submitted and audited: a route
+        line only resolves an operation the account has approved.
         """
         nodes = self.node_ids.filtered(
             lambda node: (node.code or "").strip() in codes)
@@ -914,6 +915,16 @@ class MesRoute(models.Model):
             if template.kingdee_sync_state in KINGDEE_PENDING_STATES:
                 reported.append("%s: %s" % (
                     code, template.kingdee_sync_message or ""))
+                continue
+            if template.kingdee_sync_state != "audited":
+                try:
+                    template.action_kingdee_audit()
+                except Exception as error:  # noqa: BLE001 - reported with the route
+                    reported.append("%s: %s" % (code, error))
+                    continue
+                if template.kingdee_sync_state != "audited":
+                    reported.append("%s: %s" % (
+                        code, template.kingdee_sync_message or ""))
         return reported
 
     def _kingdee_ensure_operations(self, client):
