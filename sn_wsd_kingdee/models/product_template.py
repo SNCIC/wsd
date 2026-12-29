@@ -6,6 +6,7 @@ import logging
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.tools.binary import BinaryValue
 
 from .kingdee_client import (
     DEPARTMENT_FORM_ID,
@@ -1199,14 +1200,17 @@ class ProductTemplate(models.Model):
         """Base64 of the material picture, as the account stores it in its database.
 
         ``image_512`` is the thumbnail the account shows in its lists and forms, and
-        keeps the Save payload small. Odoo hands a Binary/Image field as the base64
-        content in bytes; a raw binary value is accepted too and encoded once, so both
-        shapes yield exactly one base64 layer.
+        keeps the Save payload small. Since 20.0 an Image field reads as a
+        ``BinaryValue`` holding the raw picture, encoded once here; a raw or base64
+        bytes/str value is still accepted, so every shape yields exactly one base64
+        layer.
         """
         self.ensure_one()
         value = self.image_512 or self.image_1920
         if not value:
             return ""
+        if isinstance(value, BinaryValue):
+            return value.to_base64()
         if isinstance(value, bytes):
             if value.startswith((b"\xff\xd8\xff", b"\x89PNG\r\n\x1a\n",
                                  b"GIF87a", b"GIF89a", b"RIFF")):

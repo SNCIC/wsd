@@ -470,9 +470,9 @@ class SnPurchasePriceList(models.Model):
                 lines=", ".join(pending.mapped("product_tmpl_id.display_name")) or "-",
             ))
         missing = self.line_ids.filtered(
-            lambda line: not line.product_tmpl_id or not line.product_uom_id
+            lambda line: not line.product_tmpl_id or not line.uom_id
             or not line.date_start
-            or not (line.product_uom_id.kingdee_number or "").strip())
+            or not (line.uom_id.kingdee_number or "").strip())
         if missing:
             raise UserError(_(
                 "%(list)s cannot be pushed, these entries lack a product, a unit with "
@@ -520,7 +520,7 @@ class SnPurchasePriceList(models.Model):
             round(line.price / (1.0 + rate / 100.0), 6) if rate else line.price)
         entry = {
             "FMaterialId": {"FNumber": product_number},
-            "FUnitID": {"FNumber": (line.product_uom_id.kingdee_number or "").strip()},
+            "FUnitID": {"FNumber": (line.uom_id.kingdee_number or "").strip()},
             "FPrice": price_exclude_tax,
             "FTaxPrice": line.price,
             "FTaxRate": line.sn_tax_rate,
@@ -707,7 +707,7 @@ class SnPurchasePriceList(models.Model):
             "currency_id": price_list.currency_id.id,
             "company_id": price_list.company_id.id,
             "product_tmpl_id": product.id,
-            "product_uom_id": (unit or product.uom_id).id,
+            "uom_id": (unit or product.uom_id).id,
             "min_qty": self._kingdee_float(data.get("FFROMQTY")),
             # The taxes of this database are included in the price (Settings >
             # Taxes > Price = tax included), so the price of the row is the tax
@@ -740,7 +740,7 @@ class SnPurchasePriceList(models.Model):
             return "updated"
         existing = price_list.line_ids.filtered(
             lambda line: line.product_tmpl_id.id == values["product_tmpl_id"]
-            and line.product_uom_id.id == values["product_uom_id"]
+            and line.uom_id.id == values["uom_id"]
             and float(line.min_qty or 0.0) == float(values["min_qty"] or 0.0)
             and (line.date_start or False) == (values["date_start"] or False),
         )[:1]
@@ -753,7 +753,7 @@ class SnPurchasePriceList(models.Model):
                 ("sn_price_list_id", "=", False),
                 ("partner_id", "=", price_list.partner_id.id),
                 ("product_tmpl_id", "=", values["product_tmpl_id"]),
-                ("product_uom_id", "=", values["product_uom_id"]),
+                ("uom_id", "=", values["uom_id"]),
                 ("min_qty", "=", values["min_qty"]),
             ], limit=1)
         if existing:

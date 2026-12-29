@@ -519,7 +519,7 @@ class SnPurchasePriceAdjustLine(models.Model):
         readonly=True,
     )
     product_uom_id = fields.Many2one(
-        related="price_entry_id.product_uom_id", string="Pricing Unit",
+        related="price_entry_id.uom_id", string="Pricing Unit",
         store=True, readonly=True,
     )
     sn_material_specification = fields.Char(
@@ -763,8 +763,8 @@ class SnPurchasePriceAdjustLine(models.Model):
         # two overlapping versions would make the purchase flow pick the cheaper one.
         superseded = price_list.line_ids.filtered(
             lambda line: line.product_tmpl_id == self.product_tmpl_id
-            and (not line.product_uom_id
-                 or line.product_uom_id == self.product_uom_id)
+            and (not line.uom_id
+                 or line.uom_id == self.product_uom_id)
             and float(line.min_qty or 0.0) == float(self.from_qty or 0.0)
             and (not line.date_start or line.date_start < self.date_start)
             and (not line.date_end or line.date_end >= self.date_start),
@@ -781,7 +781,7 @@ class SnPurchasePriceAdjustLine(models.Model):
             currency_id=price_list.currency_id.id,
             company_id=price_list.company_id.id,
             product_tmpl_id=self.product_tmpl_id.id,
-            product_uom_id=self.product_uom_id.id,
+            uom_id=self.product_uom_id.id,
             min_qty=self.from_qty or 0.0,
         )
         self.env["product.supplierinfo"].create(values)

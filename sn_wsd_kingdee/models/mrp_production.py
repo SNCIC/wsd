@@ -50,7 +50,7 @@ class MrpProduction(models.Model):
     # Fields the Kingdee payload reads from the order: a write of one of them on
     # an order the account already holds means its copy is out of date.
     _kingdee_change_watched_fields = (
-        "product_id", "product_qty", "product_uom_id", "bom_id",
+        "product_id", "product_qty", "uom_id", "bom_id",
         "mes_route_id", "mes_order_type", "picking_type_id", "date_start",
         "subcontractor_id", "move_raw_ids",
     )
@@ -140,7 +140,8 @@ class MrpProduction(models.Model):
 
     def _kingdee_product_uom(self):
         self.ensure_one()
-        return getattr(self, "product_uom_id", False) or getattr(self, "product_uom", False)
+        # mrp.production.product_uom_id is uom_id since 20.0.
+        return self.uom_id
 
     def _kd_mo_local_datetime(self, value):
         """Format an Odoo datetime in the manufacturing order's local timezone.
@@ -682,7 +683,7 @@ class MrpProduction(models.Model):
              self.mes_route_id._kingdee_number()),
             ("line workshop", item.get("Number") or "", workshop),
             ("unit", (entry.get("UnitId") or {}).get("Number"),
-             self._kd_uom_number(self.product_uom_id)),
+             self._kd_uom_number(self.uom_id)),
         )
         reasons = [
             "%s (%s != %s)" % (label, read, expected)
@@ -692,7 +693,7 @@ class MrpProduction(models.Model):
             if ((entry.get("BomId") or {}).get("Number") or "") != bom_number:
                 reasons.append("bom (%s != %s)" % (
                     (entry.get("BomId") or {}).get("Number") or "", bom_number))
-        if self.product_uom_id.compare(entry.get("Qty", 0), self.product_qty):
+        if self.uom_id.compare(entry.get("Qty", 0), self.product_qty):
             reasons.append("quantity (%s != %s)" % (
                 entry.get("Qty", 0), self.product_qty))
         return reasons
@@ -734,7 +735,7 @@ class MrpProduction(models.Model):
             material = (self._kd_product_number(move.product_id) or "").strip()
             if not material:
                 continue
-            uom = (self._kd_uom_number(move.product_uom or move.product_id.uom_id)
+            uom = (self._kd_uom_number(move.uom_id or move.product_id.uom_id)
                    or "").strip()
             key = (material, uom)
             requirements[key] = (
@@ -1045,7 +1046,7 @@ class StockMove(models.Model):
 
     def write(self, vals):
         watched = [
-            field for field in ("product_id", "product_uom_qty", "product_uom")
+            field for field in ("product_id", "product_uom_qty", "uom_id")
             if field in vals and field in self._fields
         ]
         before = {}

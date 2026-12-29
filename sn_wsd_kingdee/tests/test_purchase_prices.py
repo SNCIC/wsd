@@ -55,7 +55,7 @@ class TestPurchasePrices(TransactionCase):
             "currency_id": cls.currency.id,
             "line_ids": [(0, 0, {
                 "product_tmpl_id": cls.product.id,
-                "product_uom_id": cls.uom.id,
+                "uom_id": cls.uom.id,
                 "price": 10.0,
                 "sn_tax_price": 10.0,
                 "sn_price_exclude_tax": 8.849558,
@@ -202,7 +202,7 @@ class TestPurchasePrices(TransactionCase):
             "currency_id": self.currency.id,
             "line_ids": [(0, 0, {
                 "product_tmpl_id": self.product.id,
-                "product_uom_id": self.uom.id,
+                "uom_id": self.uom.id,
                 "price": 10.0,
                 "sn_tax_price": 10.0,
                 "sn_price_exclude_tax": 8.849558,
@@ -245,7 +245,7 @@ class TestPurchasePrices(TransactionCase):
             "currency_id": self.currency.id,
             "line_ids": [(0, 0, {
                 "product_tmpl_id": self.product.id,
-                "product_uom_id": self.uom.id,
+                "uom_id": self.uom.id,
                 "price": 10.0,
                 "date_start": "2026-01-01",
             })],
@@ -332,7 +332,7 @@ class TestPurchasePrices(TransactionCase):
         ).create({
             "partner_id": self.supplier.id,
             "product_tmpl_id": product.id,
-            "product_uom_id": self.uom.id,
+            "uom_id": self.uom.id,
             "price": 1.15,
         })
         self.assertAlmostEqual(entry.sn_tax_rate, 13.0)
@@ -351,7 +351,7 @@ class TestPurchasePrices(TransactionCase):
         ).create({
             "partner_id": self.supplier.id,
             "product_tmpl_id": self.product.id,
-            "product_uom_id": self.uom.id,
+            "uom_id": self.uom.id,
             "price": 1.15,
             "sn_tax_rate": 0.0,
             "sn_price_exclude_tax": 0.0,
@@ -410,7 +410,7 @@ class TestPurchasePrices(TransactionCase):
             "currency_id": self.currency.id,
             "line_ids": [(0, 0, {
                 "product_tmpl_id": self.product.id,
-                "product_uom_id": self.uom.id,
+                "uom_id": self.uom.id,
                 "price": 10.0,
                 "sn_tax_price": 10.0,
                 "sn_price_exclude_tax": 8.849558,
@@ -445,7 +445,7 @@ class TestPurchasePrices(TransactionCase):
             "currency_id": self.currency.id,
             "line_ids": [(0, 0, {
                 "product_tmpl_id": self.product.id,
-                "product_uom_id": self.uom.id,
+                "uom_id": self.uom.id,
                 "price": 10.0,
                 "date_start": "2026-01-01",
             })],
@@ -803,7 +803,7 @@ class TestPurchasePrices(TransactionCase):
         manual = self.env["product.supplierinfo"].create({
             "partner_id": self.supplier.id,
             "product_tmpl_id": self.product.id,
-            "product_uom_id": self.uom.id,
+            "uom_id": self.uom.id,
             "min_qty": 0.0,
             "price": 99.0,
         })

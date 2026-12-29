@@ -22,7 +22,6 @@ Two facts to keep in mind when running it:
   changed what stays in the stock ledger.
 """
 
-import base64
 import io
 import logging
 from datetime import datetime
@@ -263,7 +262,9 @@ class SnWsdKingdeeInventoryCompare(models.TransientModel):
         workbook.close()
         attachment = self.env["ir.attachment"].create({
             "name": "kingdee-stock-%s.xlsx" % (str(self.date) if self.date else "today"),
-            "datas": base64.b64encode(buffer.getvalue()),
+            # ir.attachment has no ``datas`` field in 20.0: the raw bytes are
+            # written to ``raw``.
+            "raw": buffer.getvalue(),
             "res_model": self._name,
             "res_id": self.id,
         })

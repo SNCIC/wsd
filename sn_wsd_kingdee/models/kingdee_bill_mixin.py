@@ -1812,7 +1812,9 @@ class SnWsdKingdeeBillMixin(models.AbstractModel):
                     if attachment.type != "binary" or attachment.res_field:
                         continue
                     attachment = attachment.sudo()
-                    data = attachment.raw or b""
+                    # 20.0: a Binary field reads as a BinaryValue, its bytes are
+                    # ``.content``.
+                    data = attachment.raw.content if attachment.raw else b""
                     if not data:
                         continue
                     checksum = attachment.checksum or ""

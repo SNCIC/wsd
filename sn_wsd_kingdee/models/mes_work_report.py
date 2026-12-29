@@ -122,7 +122,7 @@ class MesWorkReport(models.Model):
             raise UserError(_("Audit and release the Kingdee operation plan %s.", plan.get("BillNo")))
         if plan.get("AutoInStore") != "B":
             raise UserError(_("Set automatic receipt to No on Kingdee operation plan %s.", plan.get("BillNo")))
-        unit = self._kd_uom_number(self.mo_id.product_uom_id)
+        unit = self._kd_uom_number(self.mo_id.uom_id)
         if not unit or (step.get("OperUnitId") or {}).get("Number") != unit:
             raise UserError(_("The Kingdee operation unit must match the manufacturing order unit."))
         if self.kingdee_master_id:
@@ -150,7 +150,7 @@ class MesWorkReport(models.Model):
                 REPORT_FORM, record_id=str(target["Id"]), res_record=self,
             ))
             entry = self._kingdee_report_entry(target, step)
-        if (self.mo_id.product_uom_id.compare(entry.get("QuaQty", 0), self.qty_good)
+        if (self.mo_id.uom_id.compare(entry.get("QuaQty", 0), self.qty_good)
                 or entry.get("FailQty") or entry.get("ReworkQty")):
             raise UserError(_("The Kingdee reported quantity does not match the work report."))
         actual = sorted(((row.get("EmpinfoId") or {}).get("Number") or "",
