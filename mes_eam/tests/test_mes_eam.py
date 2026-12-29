@@ -253,8 +253,8 @@ class TestMesEam(TransactionCase):
         res = u3.action_pass(self.node_smt, self.wc_smt, result='pass')
         self.assertEqual(res['status'], 'ok')
 
-    def test_07_pm_plan_items_mirror_daily_check_semantics(self):
-        """PM plan snapshots template items (incl. numeric ranges) and gates completion on mandatory Pass results."""
+    def test_07_pm_plan_items_snapshot_and_qualified_gate(self):
+        """PM plan snapshots template items and gates completion on ticking mandatory items qualified."""
         smt_eq = self.env['maintenance.equipment'].create({
             'name': 'PM Items Gate Mounter',
             'equipment_code': 'EQ-SMT-PM-GATE-01',
@@ -270,7 +270,6 @@ class TestMesEam(TransactionCase):
                     'name': 'Belt Tension Check',
                     'check_method': 'Tension gauge',
                     'standard_desc': '40-50 N',
-                    'value_type': 'pass_fail',
                     'is_mandatory': True,
                 }),
                 fields.Command.create({
@@ -278,17 +277,7 @@ class TestMesEam(TransactionCase):
                     'name': 'Rail Dust Blowing',
                     'check_method': 'Air gun',
                     'standard_desc': 'No visible dust',
-                    'value_type': 'pass_fail',
                     'is_mandatory': False,
-                }),
-                fields.Command.create({
-                    'sequence': 30,
-                    'name': 'Belt Tension Measurement',
-                    'value_type': 'numeric',
-                    'min_val': 40.0,
-                    'max_val': 50.0,
-                    'uom': 'N',
-                    'is_mandatory': True,
                 }),
             ],
         })
@@ -302,54 +291,38 @@ class TestMesEam(TransactionCase):
             'interval_days': 30,
             'next_pm_date': self.today,
         })
-        self.assertEqual(len(plan.item_ids), 3)
+        self.assertEqual(len(plan.item_ids), 2)
         plan_items = plan.item_ids.sorted('sequence')
-        self.assertEqual(plan_items.mapped('name'), ['Belt Tension Check', 'Rail Dust Blowing', 'Belt Tension Measurement'])
-        self.assertEqual(plan_items.mapped('is_mandatory'), [True, False, True])
+        self.assertEqual(plan_items.mapped('name'), ['Belt Tension Check', 'Rail Dust Blowing'])
+        self.assertEqual(plan_items.mapped('is_mandatory'), [True, False])
         self.assertEqual(plan_items[0].check_method, 'Tension gauge')
         self.assertEqual(plan_items[0].standard_desc, '40-50 N')
-        self.assertEqual(plan_items[2].value_type, 'numeric')
-        self.assertEqual(plan_items[2].min_val, 40.0)
-        self.assertEqual(plan_items[2].max_val, 50.0)
-        self.assertEqual(plan_items[2].uom, 'N')
+        self.assertEqual(plan_items[1].check_method, 'Air gun')
+        self.assertEqual(plan_items[1].standard_desc, 'No visible dust')
 
         # 2. Triggering creates a request whose lines mirror the plan items;
-        #    results default to Pass like daily check lines
+        #    qualified defaults to False on every line
         reqs = plan.action_check_and_trigger()
         self.assertEqual(len(reqs), 1)
         req = reqs[0]
-        self.assertEqual(len(req.pm_item_ids), 3)
-        self.assertEqual(req.pm_item_ids.mapped('result'), ['pass', 'pass', 'pass'])
-        self.assertTrue(req.pm_items_all_qualified)
+        self.assertEqual(len(req.pm_item_ids), 2)
+        self.assertEqual(req.pm_item_ids.mapped('qualified'), [False, False])
+        self.assertFalse(req.pm_items_all_qualified)
         lines = req.pm_item_ids.sorted('sequence')
-        self.assertEqual(lines.mapped('name'), ['Belt Tension Check', 'Rail Dust Blowing', 'Belt Tension Measurement'])
+        self.assertEqual(lines.mapped('name'), ['Belt Tension Check', 'Rail Dust Blowing'])
         self.assertEqual(lines[0].is_mandatory, True)
         self.assertEqual(lines[0].check_method, 'Tension gauge')
         self.assertEqual(lines[1].standard_desc, 'No visible dust')
-        self.assertEqual(lines[2].value_type, 'numeric')
-        self.assertEqual(lines[2].min_val, 40.0)
-        self.assertEqual(lines[2].max_val, 50.0)
-        self.assertEqual(lines[2].uom, 'N')
         # Idempotent: an open PM request already exists
         self.assertEqual(len(plan.action_check_and_trigger()), 0)
 
-        # 3. Completing with a failed mandatory item is blocked
-        lines[0].result = 'fail'
-        self.assertFalse(req.pm_items_all_qualified)
+        # 3. Completing without ticking the mandatory item qualified is blocked
         with self.assertRaises(UserError):
             req.action_complete_maintenance()
         self.assertFalse(req.done)
 
-        # 4. Numeric lines auto-judge pass/fail from the measured value
-        numeric_line = lines[2]
-        numeric_line.measured_val = 55.0  # Above max 50 -> fail
-        self.assertTrue(numeric_line.has_measured_val)
-        self.assertEqual(numeric_line.result, 'fail')
-        numeric_line.measured_val = 45.0  # Within [40, 50] -> pass
-        self.assertEqual(numeric_line.result, 'pass')
-
-        # 5. Setting the mandatory failed item back to Pass completes the PM
-        lines[0].result = 'pass'
+        # 4. Ticking only the mandatory item qualified completes the PM
+        lines[0].qualified = True
         req.action_complete_maintenance()
         self.assertTrue(req.stage_id.done)
         self.assertEqual(plan.next_pm_date, self.today + timedelta(days=30))
