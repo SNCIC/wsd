@@ -198,7 +198,7 @@ class SaleOrder(models.Model):
             'product_qty': quantity,
             'product_id': product.id,
             # A text line still needs a unit: keep the one of the sale line.
-            'product_uom_id': (product.uom_id or so_line.product_uom_id).id,
+            'uom_id': (product.uom_id or so_line.product_uom_id).id,
             'price_unit': price,
             'discount': so_line.discount or 0.0,
             'company_id': company.id,
