@@ -106,7 +106,7 @@ def _draw_band(record, translate):
         product.default_code or '',
         product.name or '',
         product.material_specification or '',
-        record.product_uom_id.name or '',
+        record.uom_id.name or '',
         record._sn_prn_number(record.product_qty),
         _date(record, record.date_start),
         _date(record, record.mes_planned_date_finished
