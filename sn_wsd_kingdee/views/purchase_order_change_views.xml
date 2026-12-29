@@ -238,7 +238,7 @@
                                string="Changes"/>
                     </button>
                 </xpath>
-                <xpath expr="//group[@name='other_info']/field[@name='origin']" position="after">
+                <xpath expr="//group[@name='tracking_info']/field[@name='origin']" position="after">
                     <field name="sn_change_version" readonly="1"
                            invisible="sn_change_version == '000' or not sn_change_version"/>
                     <field name="sn_last_changer_id" readonly="1"
@@ -248,13 +248,13 @@
                     <field name="sn_last_change_reason" readonly="1"
                            invisible="not sn_last_change_reason"/>
                 </xpath>
-                <xpath expr="//group[@name='invoice_info']/field[@name='payment_term_id']" position="attributes">
+                <xpath expr="//sheet/group/group/field[@name='payment_term_id']" position="attributes">
                     <attribute name="readonly">invoice_status == 'invoiced' or locked or sn_po_change_locked</attribute>
                 </xpath>
-                <xpath expr="//group[@name='invoice_info']/field[@name='fiscal_position_id']" position="attributes">
+                <xpath expr="//group[@name='billing_info']/field[@name='fiscal_position_id']" position="attributes">
                     <attribute name="readonly">invoice_status == 'invoiced' or locked or sn_po_change_locked</attribute>
                 </xpath>
-                <xpath expr="//group[@name='other_info']/field[@name='user_id']" position="attributes">
+                <xpath expr="//group[@name='purchase_info']/field[@name='user_id']" position="attributes">
                     <attribute name="readonly">sn_po_change_locked</attribute>
                 </xpath>
                 <xpath expr="//field[@name='contract_number']" position="attributes">
