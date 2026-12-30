@@ -153,4 +153,30 @@
             </xpath>
         </field>
     </record>
+
+    <!-- A many2one with widget="selection" calls name_search once per row in a
+         list (the options cache is only filled after the first call returns), so
+         a page of 40 requests sent 40 res.company name_search calls. The column
+         shows the company as a plain many2one instead. -->
+    <record id="view_purchase_request_tree_company_plain" model="ir.ui.view">
+        <field name="name">purchase.request.list.company.plain</field>
+        <field name="model">purchase.request</field>
+        <field name="inherit_id" ref="purchase_request.view_purchase_request_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list/field[@name='company_id']" position="attributes">
+                <attribute name="widget"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="purchase_request_line_tree_company_plain" model="ir.ui.view">
+        <field name="name">purchase.request.line.list.company.plain</field>
+        <field name="model">purchase.request.line</field>
+        <field name="inherit_id" ref="purchase_request.purchase_request_line_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list/field[@name='company_id']" position="attributes">
+                <attribute name="widget"/>
+            </xpath>
+        </field>
+    </record>
 </odoo>
