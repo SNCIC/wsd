@@ -6,12 +6,6 @@ class StockQuant(models.Model):
     _inherit = 'stock.quant'
 
     def action_picklight_light_on(self):
-        return self._action_picklight_light(True)
-
-    def action_picklight_light_off(self):
-        return self._action_picklight_light(False)
-
-    def _action_picklight_light(self, light_on):
         if not self:
             raise UserError(_('Select at least one inventory record.'))
 
@@ -48,11 +42,11 @@ class StockQuant(models.Model):
                 quantity = int(sum(quants.mapped('quantity')))
                 details.append({
                     'LocationId': location.code,
-                    'LightColor': (location.light_color or 64) if light_on else 0,
-                    'Twinkle': int(location.twinkle) if light_on else 0,
-                    'IsLocked': int(location.is_locked) if light_on else 0,
-                    'IsMustCollect': int(location.is_must_collect) if light_on else 0,
-                    'Quantity': quantity if light_on else 0,
+                    'LightColor': location.light_color or 64,
+                    'Twinkle': int(location.twinkle),
+                    'IsLocked': int(location.is_locked),
+                    'IsMustCollect': int(location.is_must_collect),
+                    'Quantity': quantity,
                     'SubText': product.default_code or '',
                     'BatchCode': lot.name or '',
                     'Name': product.display_name or '',
@@ -75,23 +69,46 @@ class StockQuant(models.Model):
 
         location_count = sum(len(entries) for entries in grouped_locations.values())
         skipped_count = len(self) - len(mapped_quants)
-        if light_on:
-            message = _('Lights turned on for %(count)s location(s).', count=location_count)
-        else:
-            message = _('Lights turned off for %(count)s location(s).', count=location_count)
+        message = _('Lights turned on for %(count)s location(s).', count=location_count)
         if skipped_count:
             message = '%s %s' % (message, _(
                 '%(count)s selected inventory record(s) are not linked to a picklight '
                 'location and were skipped.',
                 count=skipped_count,
             ))
+        return self._picklight_notification(message, warning=bool(skipped_count))
+
+    def action_picklight_light_off(self):
+        if not self:
+            raise UserError(_('Select at least one inventory record.'))
+
+        company_ids = self.company_id.ids or [self.env.company.id]
+        configs = self.env['sn.wsd.picklight.config'].search([
+            ('company_id', 'in', company_ids),
+            ('active', '=', True),
+        ])
+        if not configs:
+            raise UserError(_('No active picklight service configuration exists for this company.'))
+        shelves = self.env['sn.wsd.picklight.shelf'].search([
+            ('config_id', 'in', configs.ids),
+            ('active', '=', True),
+        ])
+        if not shelves:
+            raise UserError(_('No shelf is linked to this service configuration.'))
+        for shelf in shelves:
+            shelf.config_id.light_shelf([shelf.code], 0)
+        return self._picklight_notification(_(
+            'All lights turned off for %(count)s shelf(s).', count=len(shelves),
+        ))
+
+    def _picklight_notification(self, message, warning=False):
         return {
             'type': 'ir.actions.client',
             'tag': 'display_notification',
             'params': {
                 'title': _('Picklight'),
                 'message': message,
-                'type': 'warning' if skipped_count else 'success',
+                'type': 'warning' if warning else 'success',
                 'sticky': False,
             },
         }

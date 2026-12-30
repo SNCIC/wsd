@@ -873,8 +873,8 @@ msgstr "已点亮 %(count)s 个库位。"
 #. module: sn_wsd_picklight
 #. odoo-python
 #: code:addons/sn_wsd_picklight/models/stock_quant.py:0
-msgid "Lights turned off for %(count)s location(s)."
-msgstr "已熄灭 %(count)s 个库位。"
+msgid "All lights turned off for %(count)s shelf(s)."
+msgstr "已熄灭所有货架灯（共 %(count)s 个货架）。"
 
 #. module: sn_wsd_picklight
 #. odoo-python
