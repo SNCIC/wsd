@@ -2163,3 +2163,45 @@ msgstr "来源单据"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_planning.view_sn_mrp_plan_form
 msgid "Merged Demand Documents"
 msgstr "合并需求单据"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_mrp_plan__plan_finish_date
+msgid ""
+"Computed by the replenishment run; the planner may change it until the plan "
+"order is released."
+msgstr "由运算生成；计划订单投放前，计划员可以修改。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_mrp_plan__plan_start_date
+msgid ""
+"Computed by the replenishment run; the planner may change it until the plan "
+"order is released. The released manufacturing order starts on this date and "
+"is numbered after its month."
+msgstr "由运算生成；计划订单投放前，计划员可以修改。投放的制造单以此日期为计划开始时间，并按其所在月份编号。"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,help:sn_wsd_planning.field_sn_mrp_compute_wizard__start_date
+msgid ""
+"Optional. The manufactured and subcontracted plan orders of the selected "
+"demands start on this date instead of the date computed back from the demand"
+" date; their components are planned before it. Leave it empty to keep the "
+"computed dates."
+msgstr "可选。填写后，所选需求的自制和委外计划订单从这一天开工，不再按需求日期倒推；其下层物料按此日期往前安排。不填则保持运算日期。"
+
+#. module: sn_wsd_planning
+#. odoo-python
+#: code:addons/sn_wsd_planning/models/mrp_plan.py:0
+msgid ""
+"Plan order %(plan)s finishes before it starts: the suggested finish date "
+"%(finish)s is earlier than the suggested start date %(start)s."
+msgstr "计划订单 %(plan)s 的建议完工日期 %(finish)s 早于建议开工日期 %(start)s，请调整。"
+
+#. module: sn_wsd_planning
+#: model:ir.actions.server,name:sn_wsd_planning.ir_cron_sn_replenishment_demand_ir_actions_server
+msgid "Replenishment Demand Refresh"
+msgstr "补货需求刷新"
+
+#. module: sn_wsd_planning
+#: model:ir.model.fields,field_description:sn_wsd_planning.field_sn_mrp_compute_wizard__start_date
+msgid "Start Date"
+msgstr "开工日期"

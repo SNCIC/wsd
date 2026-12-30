@@ -40,8 +40,8 @@
                 <field name="customer_id" optional="show" readonly="1"/>
                 <field name="production_id" optional="hide" readonly="1"/>
                 <field name="supply_type" optional="hide" readonly="1"/>
-                <field name="plan_start_date" optional="hide" readonly="1"/>
-                <field name="plan_finish_date" optional="hide" readonly="1"/>
+                <field name="plan_start_date" optional="show" readonly="state in ('released', 'closed')"/>
+                <field name="plan_finish_date" optional="show" readonly="state in ('released', 'closed')"/>
                 <field name="bom_id" optional="hide" readonly="1"/>
                 <field name="subcontractor_id" optional="hide" readonly="1"/>
                 <field name="planner_id" optional="hide" readonly="1"/>
@@ -176,8 +176,8 @@
                             <field name="released_qty" readonly="1"/>
                             <field name="remaining_qty" readonly="1"/>
                             <field name="demand_date" readonly="1"/>
-                            <field name="plan_start_date" readonly="1"/>
-                            <field name="plan_finish_date" readonly="1"/>
+                            <field name="plan_start_date" readonly="state in ('released', 'closed')"/>
+                            <field name="plan_finish_date" readonly="state in ('released', 'closed')"/>
                             <field name="supply_type" readonly="1"/>
                             <field name="release_type"/>
                             <field name="supplier_id" readonly="1" invisible="supply_type != 'purchase'"/>

@@ -67,6 +67,13 @@ class SnMrpComputeWizard(models.TransientModel):
         string='Stock Build Orders',
         domain="[('state', '=', 'confirmed'), ('company_id', '=', company_id)]",
     )
+    start_date = fields.Date(
+        string='Start Date',
+        help='Optional. The manufactured and subcontracted plan orders of the '
+             'selected demands start on this date instead of the date computed '
+             'back from the demand date; their components are planned before '
+             'it. Leave it empty to keep the computed dates.',
+    )
     merge_same_material = fields.Boolean(
         string='Merge Same Material',
         default=True,
@@ -370,8 +377,16 @@ class SnMrpComputeWizard(models.TransientModel):
         """Values of one plan order, shared by the demands and their components."""
         supply_type, release_type, bom = self._supply(product, orderpoint, cache)
         plan_start = demand_date
+        plan_finish = demand_date
         if bom and bom.produce_delay:
             plan_start = demand_date - relativedelta(days=bom.produce_delay)
+        if self.start_date and not parent and supply_type != 'purchase':
+            # The planner fixed the start of the top-level orders: the finish
+            # follows the lead time of the bill and the components are planned
+            # before the start, the plan orders keep the demand date as is.
+            plan_start = self.start_date
+            plan_finish = self.start_date + relativedelta(
+                days=(bom.produce_delay if bom else 0) or 0)
         supplier = False
         if supply_type == 'purchase':
             seller = product.with_company(self.company_id).seller_ids.filtered(
@@ -405,7 +420,7 @@ class SnMrpComputeWizard(models.TransientModel):
             'confirm_qty': qty,
             'demand_date': demand_date,
             'plan_start_date': plan_start,
-            'plan_finish_date': demand_date,
+            'plan_finish_date': plan_finish,
             'supply_type': supply_type,
             'release_type': release_type,
             'supplier_id': supplier.id if supplier else False,

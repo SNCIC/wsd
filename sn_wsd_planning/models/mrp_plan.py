@@ -1,7 +1,10 @@
 from collections import defaultdict
+from datetime import datetime, time
+
+import pytz
 
 from odoo import _, api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Command
 
 
@@ -308,8 +311,15 @@ class SnMrpPlan(models.Model):
         help='Quantity already released by this plan order.',
     )
     demand_date = fields.Date(string='Demand Date')
-    plan_start_date = fields.Date(string='Suggested Start Date')
-    plan_finish_date = fields.Date(string='Suggested Finish Date')
+    plan_start_date = fields.Date(
+        string='Suggested Start Date',
+        help='Computed by the replenishment run; the planner may change it until '
+             'the plan order is released. The released manufacturing order '
+             'starts on this date and is numbered after its month.')
+    plan_finish_date = fields.Date(
+        string='Suggested Finish Date',
+        help='Computed by the replenishment run; the planner may change it until '
+             'the plan order is released.')
     supply_type = fields.Selection(
         selection=[
             ('purchase', 'Purchase'),
@@ -545,6 +555,32 @@ class SnMrpPlan(models.Model):
         for plan in self:
             plan.remaining_qty = max(plan.confirm_qty - plan.released_qty, 0.0)
 
+    @api.constrains('plan_start_date', 'plan_finish_date')
+    def _check_plan_dates(self):
+        for plan in self:
+            if (plan.plan_start_date and plan.plan_finish_date
+                    and plan.plan_finish_date < plan.plan_start_date):
+                raise ValidationError(_(
+                    'Plan order %(plan)s finishes before it starts: the suggested '
+                    'finish date %(finish)s is earlier than the suggested start '
+                    'date %(start)s.',
+                    plan=plan.name, finish=plan.plan_finish_date,
+                    start=plan.plan_start_date))
+
+    def _plan_datetime(self, date, hour):
+        """UTC datetime of a plan date at a local hour of the planner.
+
+        The plan dates are calendar days; the manufacturing order needs a
+        moment. The day is read in the time zone of the user (China by default)
+        so that the order keeps the same calendar day, hence the same month in
+        its number, whatever the server time zone.
+        """
+        if not date:
+            return False
+        tz = pytz.timezone(self.env.user.tz or 'Asia/Shanghai')
+        local = tz.localize(datetime.combine(date, time(hour, 0)))
+        return local.astimezone(pytz.utc).replace(tzinfo=None)
+
     def _release_qty(self):
         self.ensure_one()
         remaining = max(self.confirm_qty - self.released_qty, 0.0)
@@ -759,7 +795,7 @@ class SnMrpPlan(models.Model):
         # rule keeps the quantity of the order in the replenishment forecast so
         # a new calculation does not order it again, and the sales reference
         # keeps the components of the order on the sales document they serve.
-        production = self.env['mrp.production'].sudo().create({
+        values = {
             'product_id': self.product_id.id,
             'bom_id': self.bom_id.id,
             'picking_type_id': picking_type.id or False,
@@ -770,7 +806,14 @@ class SnMrpPlan(models.Model):
             'orderpoint_id': self.orderpoint_id.id or False,
             'reference_ids': [Command.set(self._sale_references().ids)],
             'date_deadline': self.plan_finish_date and fields.Datetime.to_datetime(self.plan_finish_date),
-        })
+        }
+        # The planned start of the order is the suggested start of the plan:
+        # the order number takes its year and month from the planned start,
+        # so a plan dated next month gives an order numbered in next month.
+        date_start = self._plan_datetime(self.plan_start_date, 8)
+        if date_start:
+            values['date_start'] = date_start
+        production = self.env['mrp.production'].sudo().create(values)
         self.sudo().production_ids = [Command.link(production.id)]
 
     def _sale_references(self):
