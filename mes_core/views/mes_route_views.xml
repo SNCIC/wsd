@@ -62,14 +62,14 @@
                                 <list editable="bottom">
                                     <field name="sequence" widget="handle"/>
                                     <field name="is_locked" string="Locked" readonly="1" optional="show"/>
-                                    <field name="template_id" readonly="is_locked" optional="show"/>
-                                    <field name="code" readonly="is_locked"/>
-                                    <field name="name" readonly="is_locked"/>
-                                    <field name="node_type" readonly="is_locked"/>
+                                    <field name="template_id" readonly="is_locked" required="1"/>
+                                    <field name="code" readonly="1"/>
+                                    <field name="name" readonly="1"/>
+                                    <field name="node_type" readonly="1"/>
                                     <field name="track_mode"/>
                                     <field name="report_mode"/>
                                     <field name="gate_policy" invisible="track_mode != 'batch_report'"/>
-                                    <field name="workcenter_ids" widget="many2many_tags" optional="show"/>
+                                    <field name="workcenter_ids" widget="many2many_tags" optional="hide" string="Kingdee Work Centers"/>
                                     <field name="is_panel_split"/>
                                     <field name="min_stay_minutes"/>
                                     <field name="max_rework_count"/>

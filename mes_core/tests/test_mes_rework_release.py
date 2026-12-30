@@ -7,6 +7,8 @@ from odoo import fields
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests import TransactionCase, freeze_time, tagged
 
+from odoo.addons.mes_core.tests.common import activate_routes
+
 
 @tagged('post_install', '-at_install')
 class TestMesReworkRelease(TransactionCase):
@@ -58,6 +60,20 @@ class TestMesReworkRelease(TransactionCase):
         })
         # Serial route A -> B -> C -> D -> E (C is the defect trigger station,
         # B the rework return station, E the terminal station)
+        cls.tpl = {}
+        for suffix, name, node_type, wc in [
+            ('A', 'Operation A', 'start', cls.wc_a),
+            ('B', 'Operation B', 'normal', cls.wc_b),
+            ('C', 'Operation C', 'inspect', cls.wc_c),
+            ('D', 'Operation D', 'normal', cls.wc_d),
+            ('E', 'Operation E', 'normal', cls.wc_e),
+        ]:
+            cls.tpl[suffix] = cls.env['mes.operation.template'].create({
+                'code': f'{cls.uniq}-RW-{suffix}',
+                'name': name,
+                'node_type': node_type,
+            })
+            wc.write({'operation_template_ids': [fields.Command.link(cls.tpl[suffix].id)]})
         cls.route = cls.env['mes.route'].create({
             'name': 'Rework Release Route',
             'code': f'RT-RWR-{cls.uniq}',
@@ -67,42 +83,42 @@ class TestMesReworkRelease(TransactionCase):
         cls.node_a = cls.env['mes.route.node'].create({
             'route_id': cls.route.id,
             'sequence': 10,
+            'template_id': cls.tpl['A'].id,
             'code': 'RW-A',
             'name': 'Operation A',
             'node_type': 'start',
-            'workcenter_ids': [fields.Command.set([cls.wc_a.id])],
         })
         cls.node_b = cls.env['mes.route.node'].create({
             'route_id': cls.route.id,
             'sequence': 20,
+            'template_id': cls.tpl['B'].id,
             'code': 'RW-B',
             'name': 'Operation B',
             'node_type': 'normal',
-            'workcenter_ids': [fields.Command.set([cls.wc_b.id])],
         })
         cls.node_c = cls.env['mes.route.node'].create({
             'route_id': cls.route.id,
             'sequence': 30,
+            'template_id': cls.tpl['C'].id,
             'code': 'RW-C',
             'name': 'Operation C',
             'node_type': 'inspect',
-            'workcenter_ids': [fields.Command.set([cls.wc_c.id])],
         })
         cls.node_d = cls.env['mes.route.node'].create({
             'route_id': cls.route.id,
             'sequence': 40,
+            'template_id': cls.tpl['D'].id,
             'code': 'RW-D',
             'name': 'Operation D',
             'node_type': 'normal',
-            'workcenter_ids': [fields.Command.set([cls.wc_d.id])],
         })
         cls.node_e = cls.env['mes.route.node'].create({
             'route_id': cls.route.id,
             'sequence': 50,
+            'template_id': cls.tpl['E'].id,
             'code': 'RW-E',
             'name': 'Operation E',
             'node_type': 'normal',
-            'workcenter_ids': [fields.Command.set([cls.wc_e.id])],
         })
         cls.env['mes.route.edge'].create([
             {'route_id': cls.route.id, 'from_node_id': cls.node_a.id, 'to_node_id': cls.node_b.id, 'condition_type': 'pass'},
@@ -110,7 +126,7 @@ class TestMesReworkRelease(TransactionCase):
             {'route_id': cls.route.id, 'from_node_id': cls.node_c.id, 'to_node_id': cls.node_d.id, 'condition_type': 'pass'},
             {'route_id': cls.route.id, 'from_node_id': cls.node_d.id, 'to_node_id': cls.node_e.id, 'condition_type': 'pass'},
         ])
-        cls.route.action_activate()
+        activate_routes(cls.route)
         cls.chain = (
             (cls.node_a, cls.wc_a),
             (cls.node_b, cls.wc_b),

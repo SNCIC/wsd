@@ -1,10 +1,13 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from datetime import datetime
 from uuid import uuid4
 
 from odoo import fields
 from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
+
+from odoo.addons.mes_core.tests.common import activate_routes
 
 
 @tagged('post_install', '-at_install')
@@ -33,6 +36,29 @@ class TestMesClearPass(TransactionCase):
             'wc_type': 'station',
             'station_code': f'{cls.wc_uniq}-ST-AOI',
         })
+        # operation templates carry the station pass rights (master data);
+        # codes are uniq-prefixed so they never collide with the seeded library
+        Template = cls.env['mes.operation.template']
+        cls.tpl_smt = Template.create({
+            'code': f'{cls.wc_uniq}-SMT', 'name': 'SMT Placement',
+            'node_type': 'start',
+        })
+        cls.tpl_aoi = Template.create({
+            'code': f'{cls.wc_uniq}-AOI', 'name': 'AOI Inspection',
+            'node_type': 'inspect',
+        })
+        cls.tpl_repair = Template.create({
+            'code': f'{cls.wc_uniq}-REPAIR', 'name': 'Repair',
+            'node_type': 'repair',
+        })
+        cls.tpl_dip = Template.create({
+            'code': f'{cls.wc_uniq}-DIP', 'name': 'DIP Wave',
+            'node_type': 'normal',
+        })
+        cls.wc_smt.write({'operation_template_ids': [
+            fields.Command.set([cls.tpl_smt.id])]})
+        cls.wc_aoi.write({'operation_template_ids': [
+            fields.Command.set([cls.tpl_aoi.id])]})
         cls.defect = cls.env['mes.defect.code'].create({
             'code': f'{cls.wc_uniq}-01',
             'name': 'Clear Log Defect',
@@ -52,7 +78,7 @@ class TestMesClearPass(TransactionCase):
             'code': 'SMT',
             'name': 'SMT Placement',
             'node_type': 'start',
-            'workcenter_ids': [fields.Command.set([cls.wc_smt.id])],
+            'template_id': cls.tpl_smt.id,
         })
         cls.node_aoi = cls.env['mes.route.node'].create({
             'route_id': cls.route.id,
@@ -61,7 +87,7 @@ class TestMesClearPass(TransactionCase):
             'name': 'AOI Inspection',
             'node_type': 'inspect',
             'max_rework_count': 3,
-            'workcenter_ids': [fields.Command.set([cls.wc_aoi.id])],
+            'template_id': cls.tpl_aoi.id,
         })
         cls.node_repair = cls.env['mes.route.node'].create({
             'route_id': cls.route.id,
@@ -69,6 +95,7 @@ class TestMesClearPass(TransactionCase):
             'code': 'REPAIR',
             'name': 'Repair',
             'node_type': 'repair',
+            'template_id': cls.tpl_repair.id,
         })
         cls.node_dip = cls.env['mes.route.node'].create({
             'route_id': cls.route.id,
@@ -76,13 +103,16 @@ class TestMesClearPass(TransactionCase):
             'code': 'DIP',
             'name': 'DIP Wave',
             'node_type': 'normal',
+            'template_id': cls.tpl_dip.id,
         })
         cls.env['mes.route.edge'].create([
             {'route_id': cls.route.id, 'from_node_id': cls.node_smt.id, 'to_node_id': cls.node_aoi.id, 'condition_type': 'pass'},
             {'route_id': cls.route.id, 'from_node_id': cls.node_aoi.id, 'to_node_id': cls.node_dip.id, 'condition_type': 'pass'},
             {'route_id': cls.route.id, 'from_node_id': cls.node_aoi.id, 'to_node_id': cls.node_repair.id, 'condition_type': 'fail'},
         ])
-        cls.route.action_activate()
+        # activation goes through the shared helper: the Kingdee gate (when
+        # installed on the database) requires an audited route
+        activate_routes(cls.route)
 
     # ------------------------------------------------------------------
     # helpers
@@ -92,6 +122,7 @@ class TestMesClearPass(TransactionCase):
         mo = self.env['mrp.production'].create({
             'product_id': self.pcba_product.id,
             'product_qty': qty,
+            'date_start': datetime(2026, 12, 1, 8, 0, 0),
             'mes_route_id': self.route.id,
         })
         mo.action_confirm()
@@ -212,7 +243,10 @@ class TestMesClearPass(TransactionCase):
 
     def test_03_partial_clear_keeps_node_locked(self):
         """Clearing only one of two units that passed a node leaves the node
-        locked (the other unit's current_node_id still references it)."""
+        execution-locked (the other unit's current_node_id still references
+        it): the operation identity stays frozen while configuration items
+        (retest limit, piece rate, ...) remain writable (lock releases the
+        structure, keeps the identity)."""
         mo = self._create_mo()
         node_smt, node_aoi = self._fork_mo_route(mo)
         unit1 = self._new_unit(mo, 'CPL-P1')
@@ -225,8 +259,17 @@ class TestMesClearPass(TransactionCase):
         result = unit1.action_clear_pass_records()
         self.assertEqual(result['cleared'], [unit1.sn])
         self.assertTrue(self._node_is_locked(node_smt))
+        # execution lock freezes the operation identity only: swapping the
+        # template of a node with execution records is refused, while the
+        # inline retest limit stays a writable configuration item
+        other_tpl = self.env['mes.operation.template'].create({
+            'code': f'{self.wc_uniq}-SMT-B', 'name': 'SMT Placement B',
+            'node_type': 'start',
+        })
         with self.assertRaises(UserError):
-            node_smt.write({'inline_retest_limit': 15})
+            node_smt.write({'template_id': other_tpl.id})
+        node_smt.write({'inline_retest_limit': 15})
+        self.assertEqual(node_smt.inline_retest_limit, 15)
 
         # after the second unit is cleared too, the node finally unlocks
         unit2.action_clear_pass_records()

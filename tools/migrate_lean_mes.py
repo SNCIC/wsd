@@ -238,7 +238,7 @@ def phase_routes(env, state):
             products_by_route[row['route_id']].append(row['product_id'])
 
     Route = env['mes.route']
-    Node = env['mes.route.node']
+    Node = env['mes.route.node'].with_context(mes_skip_template_check=True)
     Edge = env['mes.route.edge']
     for row in routes:
         key = 'sn_wsd_process_route_%s' % row['id']
@@ -629,7 +629,8 @@ def _build_mo_route(env, state, order, production, operations):
     existing = state.get('mes.route', key)
     if existing:
         return existing
-    Node = env['mes.route.node'].with_context(mes_skip_route_lock=True)
+    Node = env['mes.route.node'].with_context(
+        mes_skip_route_lock=True, mes_skip_template_check=True)
     Edge = env['mes.route.edge'].with_context(mes_skip_route_lock=True)
     code = 'MO-%s' % order['id']
     route = env['mes.route'].create({

@@ -13,6 +13,8 @@ from odoo import fields
 from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
 
+from odoo.addons.mes_core.tests.common import activate_routes
+
 
 @tagged('post_install', '-at_install')
 class TestMesCrossMoClaim(TransactionCase):
@@ -84,6 +86,14 @@ class TestMesCrossMoClaim(TransactionCase):
         })
 
         # SMT route: SMT -> AOI (terminal)
+        cls.tpl_smt = cls.env['mes.operation.template'].create({
+            'code': 'XMO-SMT', 'name': 'XMO SMT Placement', 'node_type': 'start',
+        })
+        cls.tpl_aoi = cls.env['mes.operation.template'].create({
+            'code': 'XMO-AOI', 'name': 'XMO AOI Inspection', 'node_type': 'normal',
+        })
+        cls.wc_smt.write({'operation_template_ids': [fields.Command.link(cls.tpl_smt.id)]})
+        cls.wc_smt_end.write({'operation_template_ids': [fields.Command.link(cls.tpl_aoi.id)]})
         cls.route_smt = cls.env['mes.route'].create({
             'name': 'XMO SMT Route',
             'code': 'XMO-RT-SMT',
@@ -93,18 +103,18 @@ class TestMesCrossMoClaim(TransactionCase):
         cls.node_smt = cls.env['mes.route.node'].create({
             'route_id': cls.route_smt.id,
             'sequence': 10,
+            'template_id': cls.tpl_smt.id,
             'code': 'XMO-SMT',
             'name': 'XMO SMT Placement',
             'node_type': 'start',
-            'workcenter_ids': [fields.Command.set([cls.wc_smt.id])],
         })
         cls.node_smt_end = cls.env['mes.route.node'].create({
             'route_id': cls.route_smt.id,
             'sequence': 20,
+            'template_id': cls.tpl_aoi.id,
             'code': 'XMO-AOI',
             'name': 'XMO AOI Inspection',
             'node_type': 'normal',
-            'workcenter_ids': [fields.Command.set([cls.wc_smt_end.id])],
         })
         cls.env['mes.route.edge'].create({
             'route_id': cls.route_smt.id,
@@ -112,9 +122,17 @@ class TestMesCrossMoClaim(TransactionCase):
             'to_node_id': cls.node_smt_end.id,
             'condition_type': 'pass',
         })
-        cls.route_smt.action_activate()
+        activate_routes(cls.route_smt)
 
         # DIP route: DIP insert -> wave
+        cls.tpl_dip = cls.env['mes.operation.template'].create({
+            'code': 'XMO-DIP', 'name': 'XMO DIP Insert', 'node_type': 'start',
+        })
+        cls.tpl_wave = cls.env['mes.operation.template'].create({
+            'code': 'XMO-WAVE', 'name': 'XMO Wave Solder', 'node_type': 'normal',
+        })
+        cls.wc_dip.write({'operation_template_ids': [fields.Command.link(cls.tpl_dip.id)]})
+        cls.wc_dip_end.write({'operation_template_ids': [fields.Command.link(cls.tpl_wave.id)]})
         cls.route_dip = cls.env['mes.route'].create({
             'name': 'XMO DIP Route',
             'code': 'XMO-RT-DIP',
@@ -124,18 +142,18 @@ class TestMesCrossMoClaim(TransactionCase):
         cls.node_dip = cls.env['mes.route.node'].create({
             'route_id': cls.route_dip.id,
             'sequence': 10,
+            'template_id': cls.tpl_dip.id,
             'code': 'XMO-DIP',
             'name': 'XMO DIP Insert',
             'node_type': 'start',
-            'workcenter_ids': [fields.Command.set([cls.wc_dip.id])],
         })
         cls.node_dip_end = cls.env['mes.route.node'].create({
             'route_id': cls.route_dip.id,
             'sequence': 20,
+            'template_id': cls.tpl_wave.id,
             'code': 'XMO-WAVE',
             'name': 'XMO Wave Solder',
             'node_type': 'normal',
-            'workcenter_ids': [fields.Command.set([cls.wc_dip_end.id])],
         })
         cls.env['mes.route.edge'].create({
             'route_id': cls.route_dip.id,
@@ -143,7 +161,7 @@ class TestMesCrossMoClaim(TransactionCase):
             'to_node_id': cls.node_dip_end.id,
             'condition_type': 'pass',
         })
-        cls.route_dip.action_activate()
+        activate_routes(cls.route_dip)
 
         cls.unit = cls.env['mes.unit']
 

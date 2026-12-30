@@ -307,8 +307,8 @@ class EipPassRecordGap(models.Model):
                 lambda node: node in nodes)[:1]
             # same device chain as the pass capture: everything
             # derivable is prefilled, the human only types real values
-            workcenter = route_node.workcenter_ids[:1] if route_node \
-                else None
+            workcenter = route_node._business_workcenter_ids()[:1] \
+                if route_node else None
             equipment = workcenter.equipment_ids[:1] if workcenter \
                 else None
             device_no = False

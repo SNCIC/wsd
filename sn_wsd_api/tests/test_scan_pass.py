@@ -7,12 +7,14 @@ mes_core / mes_qms / mes_barcode_label models.
 """
 
 import json
+from datetime import datetime
 
 from odoo import fields
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Command
 from odoo.tests import HttpCase, TransactionCase, tagged
 
+from odoo.addons.mes_core.tests.common import activate_routes
 from odoo.addons.sn_wsd_api.models.api_scan_pass import (
     ApiBadRequest,
     ApiForbidden,
@@ -26,7 +28,9 @@ class MesApiFixture:
     """Shared device-API environment (service tests + HTTP wire tests).
 
     A two-node MES route (API-IN start -> API-OUT) on one manufacturing
-    order, two stations, one operator, one defect dictionary. The company
+    order, two stations, one operator, one defect dictionary. Each node
+    runs an operation template and each station carries the template it
+    may run (operation_template_ids gates station passes). The company
     resolves through company_registry='HQ' (M_DATA_AUTH)."""
 
     @classmethod
@@ -49,27 +53,38 @@ class MesApiFixture:
             'name': 'API Route', 'code': 'APIRT', 'version': '1.0',
             'default_track_mode': 'sn_pass',
         })
+        Template = cls.env['mes.operation.template']
+        cls.tpl_in = Template.create({
+            'code': 'API-IN', 'name': 'API-IN', 'node_type': 'start',
+            'company_id': cls.company.id,
+        })
+        cls.tpl_out = Template.create({
+            'code': 'API-OUT', 'name': 'API-OUT', 'node_type': 'normal',
+            'company_id': cls.company.id,
+        })
         Workcenter = cls.env['mrp.workcenter']
         cls.wc_in = Workcenter.create({
             'name': 'API-WC-IN', 'code': 'APIWCIN', 'station_code': 'APIWCIN',
             'wc_type': 'station',
             'andon_consecutive_ng_limit': 0, 'andon_fpy_window': 0,
+            'operation_template_ids': [Command.set([cls.tpl_in.id])],
         })
         cls.wc_out = Workcenter.create({
             'name': 'API-WC-OUT', 'code': 'APIWCOUT',
             'station_code': 'APIWCOUT', 'wc_type': 'station',
             'andon_consecutive_ng_limit': 0, 'andon_fpy_window': 0,
+            'operation_template_ids': [Command.set([cls.tpl_out.id])],
         })
         Node = cls.env['mes.route.node']
         cls.node_in = Node.create({
             'route_id': cls.route.id, 'sequence': 10, 'code': 'API-IN',
             'name': 'API-IN', 'node_type': 'start',
-            'workcenter_ids': [Command.set([cls.wc_in.id])],
+            'template_id': cls.tpl_in.id,
         })
         cls.node_out = Node.create({
             'route_id': cls.route.id, 'sequence': 20, 'code': 'API-OUT',
             'name': 'API-OUT', 'node_type': 'normal',
-            'workcenter_ids': [Command.set([cls.wc_out.id])],
+            'template_id': cls.tpl_out.id,
         })
         cls.env['mes.route.edge'].create({
             'route_id': cls.route.id,
@@ -77,9 +92,12 @@ class MesApiFixture:
             'to_node_id': cls.node_out.id,
             'condition_type': 'pass',
         })
-        cls.route.action_activate()
+        # activation goes through the shared helper: the Kingdee gate (when
+        # installed on the database) requires an audited route
+        activate_routes(cls.route)
         cls.mo = cls.env['mrp.production'].create({
             'product_id': cls.product.id, 'product_qty': 100,
+            'date_start': datetime(2026, 6, 1, 8, 0, 0),
             'mes_route_id': cls.route.id, 'company_id': cls.company.id,
         })
         cls.mo.action_confirm()

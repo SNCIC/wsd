@@ -8,6 +8,8 @@ from odoo import fields
 from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, freeze_time, tagged
 
+from odoo.addons.mes_core.tests.common import activate_routes
+
 
 @tagged('post_install', '-at_install')
 class TestMesCore(TransactionCase):
@@ -83,6 +85,28 @@ class TestMesCore(TransactionCase):
             'category': 'smt',
         })
 
+        # Operation templates carry the station pass rights: every route node
+        # runs one template, and a station may pass a node when the node's
+        # template is configured on the work center (master data). Codes are
+        # uniq-prefixed so they never collide with the seeded template library.
+        cls.tpl = {}
+        for code, name, node_type in [
+            ('SMT', 'SMT Placement', 'start'),
+            ('AOI', 'AOI Inspection', 'inspect'),
+            ('REPAIR', 'SMT Repair', 'repair'),
+            ('DIP', 'DIP Split & Wave', 'normal'),
+            ('FCT', 'FCT Functional Test', 'inspect'),
+        ]:
+            cls.tpl[code] = cls.env['mes.operation.template'].create({
+                'code': f'{cls.wc_uniq}-{code}',
+                'name': name,
+                'node_type': node_type,
+            })
+        cls.wc_smt.write({'operation_template_ids': [fields.Command.link(cls.tpl['SMT'].id)]})
+        cls.wc_aoi.write({'operation_template_ids': [fields.Command.link(cls.tpl['AOI'].id)]})
+        cls.wc_dip.write({'operation_template_ids': [fields.Command.link(cls.tpl['DIP'].id)]})
+        cls.wc_fct.write({'operation_template_ids': [fields.Command.link(cls.tpl['FCT'].id)]})
+
         # Standard PCBA DAG Route: SMT -> AOI -> DIP -> FCT (AOI fail -> REPAIR)
         cls.route = cls.env['mes.route'].create({
             'name': 'PCBA Standard Route',
@@ -93,23 +117,24 @@ class TestMesCore(TransactionCase):
         cls.node_smt = cls.env['mes.route.node'].create({
             'route_id': cls.route.id,
             'sequence': 10,
+            'template_id': cls.tpl['SMT'].id,
             'code': 'SMT',
             'name': 'SMT Placement',
             'node_type': 'start',
-            'workcenter_ids': [fields.Command.set([cls.wc_smt.id])],
         })
         cls.node_aoi = cls.env['mes.route.node'].create({
             'route_id': cls.route.id,
             'sequence': 20,
+            'template_id': cls.tpl['AOI'].id,
             'code': 'AOI',
             'name': 'AOI Inspection',
             'node_type': 'inspect',
             'max_rework_count': 3,
-            'workcenter_ids': [fields.Command.set([cls.wc_aoi.id])],
         })
         cls.node_repair = cls.env['mes.route.node'].create({
             'route_id': cls.route.id,
             'sequence': 25,
+            'template_id': cls.tpl['REPAIR'].id,
             'code': 'REPAIR',
             'name': 'SMT Repair',
             'node_type': 'repair',
@@ -117,19 +142,19 @@ class TestMesCore(TransactionCase):
         cls.node_dip = cls.env['mes.route.node'].create({
             'route_id': cls.route.id,
             'sequence': 30,
+            'template_id': cls.tpl['DIP'].id,
             'code': 'DIP',
             'name': 'DIP Split & Wave',
             'node_type': 'normal',
             'is_panel_split': True,
-            'workcenter_ids': [fields.Command.set([cls.wc_dip.id])],
         })
         cls.node_fct = cls.env['mes.route.node'].create({
             'route_id': cls.route.id,
             'sequence': 40,
+            'template_id': cls.tpl['FCT'].id,
             'code': 'FCT',
             'name': 'FCT Functional Test',
             'node_type': 'inspect',
-            'workcenter_ids': [fields.Command.set([cls.wc_fct.id])],
         })
         cls.env['mes.route.edge'].create([
             {'route_id': cls.route.id, 'from_node_id': cls.node_smt.id, 'to_node_id': cls.node_aoi.id, 'condition_type': 'pass'},
@@ -137,7 +162,14 @@ class TestMesCore(TransactionCase):
             {'route_id': cls.route.id, 'from_node_id': cls.node_aoi.id, 'to_node_id': cls.node_repair.id, 'condition_type': 'fail'},
             {'route_id': cls.route.id, 'from_node_id': cls.node_dip.id, 'to_node_id': cls.node_fct.id, 'condition_type': 'pass'},
         ])
-        cls.route.action_activate()
+        activate_routes(cls.route)
+
+    def _create_operation_template(self, code, name, node_type='normal', **kw):
+        """Operation template for a test-local route node (uniq-prefixed code
+        so it never collides with the seeded template library)."""
+        vals = {'code': f'{self.wc_uniq}-{code}', 'name': name, 'node_type': node_type}
+        vals.update(kw)
+        return self.env['mes.operation.template'].create(vals)
 
     def _create_mo(self, qty=2.0, route=None):
         mo = self.env['mrp.production'].create({
@@ -263,9 +295,13 @@ class TestMesCore(TransactionCase):
             'version': '1.0',
             'default_track_mode': 'sn_pass',
         })
+        tpl_a = self._create_operation_template('NA', 'Node A SN', 'start')
+        tpl_b = self._create_operation_template('NB', 'Node B Batch Glue')
+        tpl_c = self._create_operation_template('NC', 'Node C Final SN', 'inspect')
         node_a = self.env['mes.route.node'].create({
             'route_id': mixed_route.id,
             'sequence': 10,
+            'template_id': tpl_a.id,
             'code': 'NA',
             'name': 'Node A SN',
             'node_type': 'start',
@@ -274,6 +310,7 @@ class TestMesCore(TransactionCase):
         node_b = self.env['mes.route.node'].create({
             'route_id': mixed_route.id,
             'sequence': 20,
+            'template_id': tpl_b.id,
             'code': 'NB',
             'name': 'Node B Batch Glue',
             'node_type': 'normal',
@@ -283,6 +320,7 @@ class TestMesCore(TransactionCase):
         node_c = self.env['mes.route.node'].create({
             'route_id': mixed_route.id,
             'sequence': 30,
+            'template_id': tpl_c.id,
             'code': 'NC',
             'name': 'Node C Final SN',
             'node_type': 'inspect',
@@ -292,7 +330,7 @@ class TestMesCore(TransactionCase):
             {'route_id': mixed_route.id, 'from_node_id': node_a.id, 'to_node_id': node_b.id, 'condition_type': 'pass'},
             {'route_id': mixed_route.id, 'from_node_id': node_b.id, 'to_node_id': node_c.id, 'condition_type': 'pass'},
         ])
-        mixed_route.action_activate()
+        activate_routes(mixed_route)
 
         mo = self._create_mo(qty=2.0, route=mixed_route)
         units = mo.action_generate_mes_units(unit_type='pcba', qty=2)
@@ -382,9 +420,12 @@ class TestMesCore(TransactionCase):
             'code': 'RT-FG-01',
             'version': '1.0',
         })
+        tpl_aging = self._create_operation_template('AGING', 'Aging Chamber', 'start')
+        tpl_pack = self._create_operation_template('PACK', 'Packing Station', 'pack')
         node_aging = self.env['mes.route.node'].create({
             'route_id': fg_route.id,
             'sequence': 10,
+            'template_id': tpl_aging.id,
             'code': 'AGING',
             'name': 'Aging Chamber',
             'node_type': 'start',
@@ -393,6 +434,7 @@ class TestMesCore(TransactionCase):
         node_pack = self.env['mes.route.node'].create({
             'route_id': fg_route.id,
             'sequence': 20,
+            'template_id': tpl_pack.id,
             'code': 'PACK',
             'name': 'Packing Station',
             'node_type': 'pack',
@@ -403,7 +445,7 @@ class TestMesCore(TransactionCase):
             'to_node_id': node_pack.id,
             'condition_type': 'pass',
         })
-        fg_route.action_activate()
+        activate_routes(fg_route)
 
         mo = self._create_mo(qty=2.0, route=fg_route)
         u1, u2 = mo.action_generate_mes_units(unit_type='fg', qty=2)
@@ -478,17 +520,17 @@ class TestMesCore(TransactionCase):
             'code': 'RT-VISUAL-01',
             'version': '1.0',
         })
+        # DAG nodes always come from the operation-template library: identity
+        # derives from the template, the client only positions the node.
+        tpl_start = self._create_operation_template('V-START', 'SMT Print', 'start')
+        tpl_test = self._create_operation_template('V-TEST', 'AOI Test', 'inspect')
         res1 = route.create_dag_node({
-            'code': 'V-START',
-            'name': 'SMT Print',
-            'node_type': 'start',
+            'template_id': tpl_start.id,
             'pos_x': 80,
             'pos_y': 100,
         })
         res2 = route.create_dag_node({
-            'code': 'V-TEST',
-            'name': 'AOI Test',
-            'node_type': 'inspect',
+            'template_id': tpl_test.id,
             'pos_x': 360,
             'pos_y': 100,
         })
@@ -517,6 +559,14 @@ class TestMesCore(TransactionCase):
         self.assertEqual(len(after_node_del['nodes']), 1)
 
     def test_10_operation_template_library(self):
+        # the burn-in operation gets its own station (one station, one
+        # operation): FCT Station 1 already runs the FCT template
+        wc_burnin = self.env['mrp.workcenter'].create({
+            'name': 'Burn-In Station 1',
+            'wc_type': 'station',
+            'parent_id': self.workshop.id,
+            'station_code': f'{self.wc_uniq}-ST-BURN-01',
+        })
         tpl = self.env['mes.operation.template'].create({
             'code': 'TPL-BURN-IN',
             'name': 'Burn-In Chamber',
@@ -525,7 +575,7 @@ class TestMesCore(TransactionCase):
             'track_mode': 'sn_pass',
             'min_stay_minutes': 180,
             'max_rework_count': 2,
-            'workcenter_ids': [fields.Command.set([self.wc_fct.id])],
+            'workcenter_ids': [fields.Command.set([wc_burnin.id])],
         })
         route = self.env['mes.route'].create({
             'name': 'Template Test Route',
@@ -541,7 +591,10 @@ class TestMesCore(TransactionCase):
         self.assertEqual(n1.template_id, tpl)
         self.assertEqual(n1.code, 'TPL-BURN-IN')
         self.assertEqual(n1.min_stay_minutes, 180)
-        self.assertEqual(n1.workcenter_ids, self.wc_fct)
+        # Station rights are work-center master data: the node-level work
+        # center list stays empty (Kingdee accounting data only)
+        self.assertFalse(n1.workcenter_ids)
+        self.assertIn(tpl, wc_burnin.operation_template_ids)
 
         # Drag same template a second time -> auto-suffixed code avoids uniqueness clash
         r2 = route.create_dag_node({'template_id': tpl.id, 'pos_x': 360, 'pos_y': 100})
@@ -552,8 +605,9 @@ class TestMesCore(TransactionCase):
         # Active standard route is structure-locked: cannot add/edit/delete nodes or edges
         self.assertTrue(self.route.is_structure_locked)
         self.assertTrue(self.node_smt.is_locked)
+        tpl_extra = self._create_operation_template('EXTRA', 'Extra Op')
         with self.assertRaises(UserError):
-            self.route.create_dag_node({'code': 'EXTRA', 'name': 'Extra Op', 'node_type': 'normal'})
+            self.route.create_dag_node({'template_id': tpl_extra.id})
         with self.assertRaises(UserError):
             self.node_smt.write({'name': 'Mutated SMT'})
         with self.assertRaises(UserError):
@@ -591,7 +645,8 @@ class TestMesCore(TransactionCase):
         self.assertTrue(all(e.from_node_id.route_id == v2 and e.to_node_id.route_id == v2 for e in v2.edge_ids))
 
         # Editing draft v2 succeeds and leaves v1.0 untouched
-        v2.create_dag_node({'code': 'V2-NEW', 'name': 'V2 Visual Check', 'node_type': 'inspect'})
+        tpl_v2_new = self._create_operation_template('V2-NEW', 'V2 Visual Check', 'inspect')
+        v2.create_dag_node({'template_id': tpl_v2_new.id})
         self.assertEqual(len(v2.node_ids), len(self.route.node_ids) + 1)
         self.assertEqual(mo.mes_route_id, self.route)
 
@@ -610,7 +665,7 @@ class TestMesCore(TransactionCase):
         # Cannot directly swap mes_route_id once units/logs exist
         v2_action = self.route.action_create_new_version()
         v2 = self.env['mes.route'].browse(v2_action['res_id'])
-        v2.action_activate()
+        activate_routes(v2)
         with self.assertRaises(UserError):
             mo_a.write({'mes_route_id': v2.id})
 
@@ -655,18 +710,15 @@ class TestMesCore(TransactionCase):
         self.assertFalse(edge_smt_aoi.is_locked)
 
         # Insert new unpassed station VISUAL between passed SMT and unpassed AOI
+        tpl_vis = self._create_operation_template('VISUAL', 'Manual Visual Check', 'inspect')
         wc_vis = self.env['mrp.workcenter'].create({
             'name': 'Visual Check Station 1',
             'wc_type': 'station',
             'parent_id': self.workshop.id,
             'station_code': 'ST-VIS-01',
+            'operation_template_ids': [fields.Command.link(tpl_vis.id)],
         })
-        res_vis = override_route.create_dag_node({
-            'code': 'VISUAL',
-            'name': 'Manual Visual Check',
-            'node_type': 'inspect',
-            'workcenter_ids': [wc_vis.id],
-        })
+        res_vis = override_route.create_dag_node({'template_id': tpl_vis.id})
         ov_vis = self.env['mes.route.node'].browse(res_vis['node_id'])
         edge_smt_aoi.unlink()
         override_route.create_dag_edge({'from_node_id': ov_smt.id, 'to_node_id': ov_vis.id, 'condition_type': 'pass'})
@@ -714,7 +766,7 @@ class TestMesCore(TransactionCase):
         self.assertEqual(graph['route']['mo_id'], mo_a.id)
         node_flags = {n['code']: n['is_locked'] for n in graph['nodes']}
         self.assertTrue(node_flags['SMT'])
-        self.assertTrue(node_flags['VISUAL'])
+        self.assertTrue(node_flags[ov_vis.code])
         self.assertTrue(node_flags['DIP'])
         self.assertFalse(node_flags['AOI'])
 
@@ -781,27 +833,47 @@ class TestMesCore(TransactionCase):
             'version': '1.0',
             'default_track_mode': 'batch_report',
         })
+        tpl_b1 = self._create_operation_template('B1', 'Batch Molding', 'start')
+        tpl_b2 = self._create_operation_template('B2', 'Batch Trim & Pack', 'pack')
+        tpl_brep = self._create_operation_template('BREP', 'Batch Repair', 'repair')
+        # the batch operations get their own stations: SMT Station 1 and
+        # DIP Station 1 already run the route templates from setUpClass
+        wc_b1 = self.env['mrp.workcenter'].create({
+            'name': 'Batch Molding Station 1',
+            'wc_type': 'station',
+            'parent_id': self.workshop.id,
+            'station_code': f'{self.wc_uniq}-ST-B1-01',
+        })
+        wc_b2 = self.env['mrp.workcenter'].create({
+            'name': 'Batch Trim & Pack Station 1',
+            'wc_type': 'station',
+            'parent_id': self.workshop.id,
+            'station_code': f'{self.wc_uniq}-ST-B2-01',
+        })
+        wc_b1.write({'operation_template_ids': [fields.Command.link(tpl_b1.id)]})
+        wc_b2.write({'operation_template_ids': [fields.Command.link(tpl_b2.id)]})
         node_b1 = self.env['mes.route.node'].create({
             'route_id': batch_route.id,
             'sequence': 10,
+            'template_id': tpl_b1.id,
             'code': 'B1',
             'name': 'Batch Molding',
             'node_type': 'start',
             'track_mode': 'batch_report',
-            'workcenter_ids': [fields.Command.set([self.wc_smt.id])],
         })
         node_b2 = self.env['mes.route.node'].create({
             'route_id': batch_route.id,
             'sequence': 20,
+            'template_id': tpl_b2.id,
             'code': 'B2',
             'name': 'Batch Trim & Pack',
             'node_type': 'pack',
             'track_mode': 'batch_report',
-            'workcenter_ids': [fields.Command.set([self.wc_dip.id])],
         })
         node_b_repair = self.env['mes.route.node'].create({
             'route_id': batch_route.id,
             'sequence': 25,
+            'template_id': tpl_brep.id,
             'code': 'BREP',
             'name': 'Batch Repair',
             'node_type': 'repair',
@@ -811,7 +883,7 @@ class TestMesCore(TransactionCase):
             {'route_id': batch_route.id, 'from_node_id': node_b1.id, 'to_node_id': node_b2.id, 'condition_type': 'pass'},
             {'route_id': batch_route.id, 'from_node_id': node_b2.id, 'to_node_id': node_b_repair.id, 'condition_type': 'fail'},
         ])
-        batch_route.action_activate()
+        activate_routes(batch_route)
         # Terminal output node is the packing node, not the rework branch
         self.assertEqual(batch_route._get_terminal_nodes(), node_b2)
 
@@ -865,12 +937,13 @@ class TestMesCore(TransactionCase):
         b_node = self.env['mes.route.node'].create({
             'route_id': batch_route.id,
             'sequence': 10,
+            'template_id': self._create_operation_template('B-IMMUT', 'Batch Final', 'pack').id,
             'code': 'B-IMMUT',
             'name': 'Batch Final',
             'node_type': 'pack',
             'track_mode': 'batch_report',
         })
-        batch_route.action_activate()
+        activate_routes(batch_route)
         mo_batch = self._create_mo(qty=5.0, route=batch_route)
         rep_sync = Report.create({
             'mo_id': mo_batch.id,
@@ -895,28 +968,56 @@ class TestMesCore(TransactionCase):
             'version': '1.0',
             'default_track_mode': 'lot_pass',
         })
+        tpl_mold = self._create_operation_template('MOLD', 'Batch Molding', 'start')
+        tpl_paint = self._create_operation_template('PAINT', 'Spray Painting')
+        tpl_lot_rep = self._create_operation_template('LOT-REP', 'Rework / Touch-up', 'repair')
+        tpl_lot_pack = self._create_operation_template('LOT-PACK', 'Final Lot Pack', 'pack')
+        # the lot-route operations get their own stations (one station, one
+        # operation): the class stations already run the route templates
+        wc_mold = self.env['mrp.workcenter'].create({
+            'name': 'Molding Station 1',
+            'wc_type': 'station',
+            'parent_id': self.workshop.id,
+            'station_code': f'{self.wc_uniq}-ST-MOLD-01',
+        })
+        wc_paint = self.env['mrp.workcenter'].create({
+            'name': 'Painting Station 1',
+            'wc_type': 'station',
+            'parent_id': self.workshop.id,
+            'station_code': f'{self.wc_uniq}-ST-PAINT-01',
+        })
+        wc_lot_pack = self.env['mrp.workcenter'].create({
+            'name': 'Lot Packing Station 1',
+            'wc_type': 'station',
+            'parent_id': self.workshop.id,
+            'station_code': f'{self.wc_uniq}-ST-LOT-PACK-01',
+        })
+        wc_mold.write({'operation_template_ids': [fields.Command.link(tpl_mold.id)]})
+        wc_paint.write({'operation_template_ids': [fields.Command.link(tpl_paint.id)]})
+        wc_lot_pack.write({'operation_template_ids': [fields.Command.link(tpl_lot_pack.id)]})
         n_mold = self.env['mes.route.node'].create({
             'route_id': lot_route.id,
             'sequence': 10,
+            'template_id': tpl_mold.id,
             'code': 'MOLD',
             'name': 'Batch Molding',
             'node_type': 'start',
             'track_mode': 'batch_report',
             'gate_policy': 'quota_check',
-            'workcenter_ids': [fields.Command.set([self.wc_smt.id])],
         })
         n_paint = self.env['mes.route.node'].create({
             'route_id': lot_route.id,
             'sequence': 20,
+            'template_id': tpl_paint.id,
             'code': 'PAINT',
             'name': 'Spray Painting',
             'node_type': 'normal',
             'track_mode': 'lot_pass',
-            'workcenter_ids': [fields.Command.set([self.wc_aoi.id])],
         })
         n_repair = self.env['mes.route.node'].create({
             'route_id': lot_route.id,
             'sequence': 25,
+            'template_id': tpl_lot_rep.id,
             'code': 'LOT-REP',
             'name': 'Rework / Touch-up',
             'node_type': 'repair',
@@ -925,18 +1026,18 @@ class TestMesCore(TransactionCase):
         n_pack = self.env['mes.route.node'].create({
             'route_id': lot_route.id,
             'sequence': 30,
+            'template_id': tpl_lot_pack.id,
             'code': 'PACK',
             'name': 'Final Lot Pack',
             'node_type': 'pack',
             'track_mode': 'lot_pass',
-            'workcenter_ids': [fields.Command.set([self.wc_fct.id])],
         })
         self.env['mes.route.edge'].create([
             {'route_id': lot_route.id, 'from_node_id': n_mold.id, 'to_node_id': n_paint.id, 'condition_type': 'pass'},
             {'route_id': lot_route.id, 'from_node_id': n_paint.id, 'to_node_id': n_pack.id, 'condition_type': 'pass'},
             {'route_id': lot_route.id, 'from_node_id': n_paint.id, 'to_node_id': n_repair.id, 'condition_type': 'fail'},
         ])
-        lot_route.action_activate()
+        activate_routes(lot_route)
 
         mo = self._create_mo(qty=100.0, route=lot_route)
         lot1 = self.env['mes.unit'].create({
@@ -952,12 +1053,12 @@ class TestMesCore(TransactionCase):
 
         # Upstream batch_report waterline blocks lot_pass before confirmed output reaches incoming_qty
         with self.assertRaises(UserError):
-            lot1.action_pass(n_paint, self.wc_aoi, qty_good=90.0, qty_ng=8.0, qty_scrap=2.0)
+            lot1.action_pass(n_paint, wc_paint, qty_good=90.0, qty_ng=8.0, qty_scrap=2.0)
 
         rep_mold = self.env['mes.work.report'].create({
             'mo_id': mo.id,
             'node_id': n_mold.id,
-            'workcenter_id': self.wc_smt.id,
+            'workcenter_id': wc_mold.id,
             'report_type': 'normal',
             'qty_good': 100.0,
         })
@@ -965,13 +1066,13 @@ class TestMesCore(TransactionCase):
 
         # Quantity mismatch must raise UserError
         with self.assertRaises(UserError):
-            lot1.action_pass(n_paint, self.wc_aoi, qty_good=90.0, qty_ng=5.0, qty_scrap=2.0)
+            lot1.action_pass(n_paint, wc_paint, qty_good=90.0, qty_ng=5.0, qty_scrap=2.0)
 
         # Partial good/NG/scrap pass at PAINT: 90 good + 8 NG + 2 scrap
         res_paint = self.env['mes.unit'].action_scan_pass(
             sn='LOT-2026-0001',
             node_id=n_paint.id,
-            workcenter_id=self.wc_aoi.id,
+            workcenter_id=wc_paint.id,
             result='pass',
             defect_code_id=self.defect_solder.id,
             qty_good=90.0,
@@ -1020,7 +1121,7 @@ class TestMesCore(TransactionCase):
         self.assertEqual(repair_scrap_lot.qty, 2.0)
 
         # Re-pass repaired NG lot (6) at PAINT -> reaches PACK
-        res_repass = ng_lot.action_pass(n_paint, self.wc_aoi, result='pass')
+        res_repass = ng_lot.action_pass(n_paint, wc_paint, result='pass')
         self.assertTrue(res_repass['is_rework'])
         self.assertEqual(ng_lot.allowed_next_node_ids, n_pack)
 
@@ -1046,18 +1147,21 @@ class TestMesCore(TransactionCase):
 
         # Merged lot must be blocked from passing stations
         with self.assertRaises(UserError):
-            lot_tail.action_pass(n_pack, self.wc_fct, result='pass')
+            lot_tail.action_pass(n_pack, wc_lot_pack, result='pass')
 
         # Final pass at PACK -> done
-        lot1.action_pass(n_pack, self.wc_fct, result='pass')
+        lot1.action_pass(n_pack, wc_lot_pack, result='pass')
         self.assertEqual(lot1.state, 'done')
 
     def test_16_node_workcenters_default_not_restriction(self):
-        """The node's workcenter list only defaults UI choices: passing on a
-        work center outside the list must succeed and log that station."""
+        """The kernel pass engine never gates on the node's work center list
+        (Kingdee accounting data only): passing on any station succeeds and
+        logs that station. Station rights are enforced by the scan API through
+        the operation templates configured on each work center instead."""
         mo = self._create_mo(qty=1.0)
         unit = mo.action_generate_mes_units(unit_type='pcba', qty=1)
-        # node_smt defaults to wc_smt only; scanning on the DIP station passes
+        # node_smt's template is configured on wc_smt only; a kernel pass on
+        # the DIP station still passes and logs wc_dip
         unit.action_pass(self.node_smt, self.wc_dip, result='pass')
         log = self.env['mes.pass.log'].search([
             ('unit_id', '=', unit.id),
@@ -1185,9 +1289,15 @@ class TestMesCore(TransactionCase):
             'version': '1.0',
             'default_track_mode': 'sn_pass',
         })
+        tpl_st = self._create_operation_template('ST', 'Node Start SN', 'start')
+        tpl_ba = self._create_operation_template('BA', 'Node A Batch')
+        tpl_sb = self._create_operation_template('SB', 'Node B SN')
+        tpl_sc = self._create_operation_template('SC', 'Node C SN', 'inspect')
+        tpl_sd = self._create_operation_template('SD', 'Node D Final SN')
         node_start = self.env['mes.route.node'].create({
             'route_id': mixed_route.id,
             'sequence': 5,
+            'template_id': tpl_st.id,
             'code': 'ST',
             'name': 'Node Start SN',
             'node_type': 'start',
@@ -1196,6 +1306,7 @@ class TestMesCore(TransactionCase):
         node_batch = self.env['mes.route.node'].create({
             'route_id': mixed_route.id,
             'sequence': 10,
+            'template_id': tpl_ba.id,
             'code': 'BA',
             'name': 'Node A Batch',
             'node_type': 'normal',
@@ -1205,6 +1316,7 @@ class TestMesCore(TransactionCase):
         node_b = self.env['mes.route.node'].create({
             'route_id': mixed_route.id,
             'sequence': 20,
+            'template_id': tpl_sb.id,
             'code': 'SB',
             'name': 'Node B SN',
             'node_type': 'normal',
@@ -1213,6 +1325,7 @@ class TestMesCore(TransactionCase):
         node_c = self.env['mes.route.node'].create({
             'route_id': mixed_route.id,
             'sequence': 30,
+            'template_id': tpl_sc.id,
             'code': 'SC',
             'name': 'Node C SN',
             'node_type': 'inspect',
@@ -1221,6 +1334,7 @@ class TestMesCore(TransactionCase):
         node_d = self.env['mes.route.node'].create({
             'route_id': mixed_route.id,
             'sequence': 40,
+            'template_id': tpl_sd.id,
             'code': 'SD',
             'name': 'Node D Final SN',
             'node_type': 'normal',
@@ -1232,7 +1346,7 @@ class TestMesCore(TransactionCase):
             {'route_id': mixed_route.id, 'from_node_id': node_b.id, 'to_node_id': node_c.id, 'condition_type': 'pass'},
             {'route_id': mixed_route.id, 'from_node_id': node_c.id, 'to_node_id': node_d.id, 'condition_type': 'pass'},
         ])
-        mixed_route.action_activate()
+        activate_routes(mixed_route)
 
         mo = self._create_mo(qty=2.0, route=mixed_route)
         u1, u2 = mo.action_generate_mes_units(unit_type='pcba', qty=2)

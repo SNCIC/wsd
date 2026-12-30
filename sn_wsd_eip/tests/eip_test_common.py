@@ -10,6 +10,8 @@ from datetime import timedelta
 from odoo import fields
 from odoo.tests import TransactionCase, freeze_time, tagged
 
+from odoo.addons.mes_core.tests.common import activate_routes
+
 
 def eip_create_company(env, name):
     """Create an extra company for the isolation tests.
@@ -49,6 +51,28 @@ class EipCaptureCase(TransactionCase):
             'name': 'WC-EIP-AGING', 'station_code': 'WCEIPAG'})
         cls.wc_c = cls.env['mrp.workcenter'].create({
             'name': 'WC-EIP-OTHER', 'station_code': 'WCEIPO'})
+        # operation templates carry the station pass rights (master data):
+        # every node runs one template, each station carries the template it
+        # may run on operation_template_ids
+        Template = cls.env['mes.operation.template']
+        cls.tpl_a = Template.create({
+            'code': 'EIPFCT', 'name': 'EIP-FCT', 'node_type': 'start',
+            'company_id': cls.company.id,
+        })
+        cls.tpl_b = Template.create({
+            'code': 'EIPAG', 'name': 'EIP-AGING', 'node_type': 'normal',
+            'company_id': cls.company.id,
+        })
+        cls.tpl_c = Template.create({
+            'code': 'EIPO', 'name': 'EIP-OTHER', 'node_type': 'normal',
+            'company_id': cls.company.id,
+        })
+        cls.wc_a.write({'operation_template_ids': [
+            fields.Command.set([cls.tpl_a.id])]})
+        cls.wc_b.write({'operation_template_ids': [
+            fields.Command.set([cls.tpl_b.id])]})
+        cls.wc_c.write({'operation_template_ids': [
+            fields.Command.set([cls.tpl_c.id])]})
         cls.route = cls.env['mes.route'].create({
             'name': 'RT-EIP', 'code': 'RTEIP', 'version': '1.0',
             'default_track_mode': 'sn_pass',
@@ -59,7 +83,7 @@ class EipCaptureCase(TransactionCase):
             'code': 'EIPFCT',
             'name': 'EIP-FCT',
             'node_type': 'start',
-            'workcenter_ids': [fields.Command.set([cls.wc_a.id])],
+            'template_id': cls.tpl_a.id,
         })
         cls.node_b = cls.env['mes.route.node'].create({
             'route_id': cls.route.id,
@@ -68,7 +92,7 @@ class EipCaptureCase(TransactionCase):
             'name': 'EIP-AGING',
             'node_type': 'normal',
             'min_stay_minutes': 60,
-            'workcenter_ids': [fields.Command.set([cls.wc_b.id])],
+            'template_id': cls.tpl_b.id,
         })
         cls.node_c = cls.env['mes.route.node'].create({
             'route_id': cls.route.id,
@@ -76,7 +100,7 @@ class EipCaptureCase(TransactionCase):
             'code': 'EIPO',
             'name': 'EIP-OTHER',
             'node_type': 'normal',
-            'workcenter_ids': [fields.Command.set([cls.wc_c.id])],
+            'template_id': cls.tpl_c.id,
         })
         cls.env['mes.route.edge'].create([
             {'route_id': cls.route.id,
@@ -86,7 +110,9 @@ class EipCaptureCase(TransactionCase):
              'from_node_id': cls.node_b.id, 'to_node_id': cls.node_c.id,
              'condition_type': 'pass'},
         ])
-        cls.route.action_activate()
+        # activation goes through the shared helper: the Kingdee gate (when
+        # installed on the database) requires an audited route
+        activate_routes(cls.route)
         Mapping = cls.env['sn.wsd.eip.operation.mapping']
         Mapping.create({'node_id': cls.node_a.id, 'info_code': '1003'})
         Mapping.create({'node_id': cls.node_b.id, 'info_code': '1011'})

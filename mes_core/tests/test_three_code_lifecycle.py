@@ -4,6 +4,8 @@ from odoo.exceptions import UserError
 from odoo import fields
 from odoo.tests import TransactionCase, tagged
 
+from odoo.addons.mes_core.tests.common import activate_routes
+
 
 @tagged('post_install', '-at_install', 'mes_core')
 class TestThreeCodeLifecycle(TransactionCase):
@@ -26,6 +28,14 @@ class TestThreeCodeLifecycle(TransactionCase):
             'wc_type': 'station',
             'station_code': 'WC-3C-PACK',
         })
+        cls.tpl_asm = cls.env['mes.operation.template'].create({
+            'code': '3C-ASM', 'name': 'Housing Assembly', 'node_type': 'start',
+        })
+        cls.tpl_pack = cls.env['mes.operation.template'].create({
+            'code': '3C-PACK', 'name': 'Final Packing', 'node_type': 'pack',
+        })
+        cls.wc_asm.write({'operation_template_ids': [fields.Command.link(cls.tpl_asm.id)]})
+        cls.wc_pack.write({'operation_template_ids': [fields.Command.link(cls.tpl_pack.id)]})
         cls.route = cls.env['mes.route'].create({
             'name': '3-Code Route',
             'code': 'RT-3C-TEST',
@@ -33,19 +43,19 @@ class TestThreeCodeLifecycle(TransactionCase):
         })
         cls.node_asm = cls.env['mes.route.node'].create({
             'route_id': cls.route.id,
+            'template_id': cls.tpl_asm.id,
             'code': 'ASM',
             'name': 'Housing Assembly',
             'node_type': 'start',
             'track_mode': 'sn_pass',
-            'workcenter_ids': [(6, 0, [cls.wc_asm.id])],
         })
         cls.node_pack = cls.env['mes.route.node'].create({
             'route_id': cls.route.id,
+            'template_id': cls.tpl_pack.id,
             'code': 'PACK',
             'name': 'Final Packing',
             'node_type': 'pack',
             'track_mode': 'sn_pass',
-            'workcenter_ids': [(6, 0, [cls.wc_pack.id])],
         })
         cls.env['mes.route.edge'].create({
             'route_id': cls.route.id,
@@ -53,7 +63,7 @@ class TestThreeCodeLifecycle(TransactionCase):
             'to_node_id': cls.node_pack.id,
             'condition_type': 'pass',
         })
-        cls.route.action_activate()
+        activate_routes(cls.route)
 
         cls.mo = cls.env['mrp.production'].create({
             'product_id': cls.product.id,

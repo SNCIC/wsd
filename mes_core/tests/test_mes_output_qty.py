@@ -5,6 +5,8 @@ from uuid import uuid4
 from odoo import fields
 from odoo.tests import TransactionCase, tagged
 
+from odoo.addons.mes_core.tests.common import activate_routes
+
 
 @tagged('post_install', '-at_install')
 class TestMesOutputQty(TransactionCase):
@@ -31,6 +33,14 @@ class TestMesOutputQty(TransactionCase):
             'wc_type': 'station',
             'station_code': f'{cls.uniq}-ST-END',
         })
+        cls.tpl_first = cls.env['mes.operation.template'].create({
+            'code': f'{cls.uniq}-FIRST', 'name': 'Output Qty First Op', 'node_type': 'normal',
+        })
+        cls.tpl_end = cls.env['mes.operation.template'].create({
+            'code': f'{cls.uniq}-END', 'name': 'Output Qty Trim & Pack', 'node_type': 'pack',
+        })
+        cls.wc_first.write({'operation_template_ids': [fields.Command.link(cls.tpl_first.id)]})
+        cls.wc_end.write({'operation_template_ids': [fields.Command.link(cls.tpl_end.id)]})
         cls.route = cls.env['mes.route'].create({
             'name': 'Output Qty Batch Route',
             'code': f'RT-OQ-{cls.uniq}',
@@ -40,20 +50,20 @@ class TestMesOutputQty(TransactionCase):
         cls.node_first = cls.env['mes.route.node'].create({
             'route_id': cls.route.id,
             'sequence': 10,
+            'template_id': cls.tpl_first.id,
             'code': 'OQ-FIRST',
             'name': 'Output Qty First Op',
             'node_type': 'normal',
             'track_mode': 'batch_report',
-            'workcenter_ids': [fields.Command.set([cls.wc_first.id])],
         })
         cls.node_end = cls.env['mes.route.node'].create({
             'route_id': cls.route.id,
             'sequence': 20,
+            'template_id': cls.tpl_end.id,
             'code': 'OQ-END',
             'name': 'Output Qty Trim & Pack',
             'node_type': 'pack',
             'track_mode': 'batch_report',
-            'workcenter_ids': [fields.Command.set([cls.wc_end.id])],
         })
         cls.env['mes.route.edge'].create({
             'route_id': cls.route.id,
@@ -61,9 +71,19 @@ class TestMesOutputQty(TransactionCase):
             'to_node_id': cls.node_end.id,
             'condition_type': 'pass',
         })
-        cls.route.action_activate()
+        activate_routes(cls.route)
 
-        # Mixed route: sn_pass front, batch_report tail.
+        # Mixed route: sn_pass front, batch_report tail. The SMT operation
+        # gets its own station (one station runs one operation).
+        cls.wc_mixed = cls.env['mrp.workcenter'].create({
+            'name': 'Output Qty SMT Station',
+            'wc_type': 'station',
+            'station_code': f'{cls.uniq}-ST-SMT',
+        })
+        cls.tpl_mixed_smt = cls.env['mes.operation.template'].create({
+            'code': f'{cls.uniq}-SMT', 'name': 'Output Qty SMT Placement', 'node_type': 'start',
+        })
+        cls.wc_mixed.write({'operation_template_ids': [fields.Command.link(cls.tpl_mixed_smt.id)]})
         cls.mixed_route = cls.env['mes.route'].create({
             'name': 'Output Qty Mixed Route',
             'code': f'RT-OQM-{cls.uniq}',
@@ -73,20 +93,20 @@ class TestMesOutputQty(TransactionCase):
         cls.mixed_node_smt = cls.env['mes.route.node'].create({
             'route_id': cls.mixed_route.id,
             'sequence': 10,
+            'template_id': cls.tpl_mixed_smt.id,
             'code': 'OQM-SMT',
             'name': 'Output Qty SMT Placement',
             'node_type': 'start',
             'track_mode': 'sn_pass',
-            'workcenter_ids': [fields.Command.set([cls.wc_first.id])],
         })
         cls.mixed_node_pack = cls.env['mes.route.node'].create({
             'route_id': cls.mixed_route.id,
             'sequence': 20,
+            'template_id': cls.tpl_end.id,
             'code': 'OQM-PACK',
             'name': 'Output Qty Batch Pack',
             'node_type': 'pack',
             'track_mode': 'batch_report',
-            'workcenter_ids': [fields.Command.set([cls.wc_end.id])],
         })
         cls.env['mes.route.edge'].create({
             'route_id': cls.mixed_route.id,
@@ -94,7 +114,7 @@ class TestMesOutputQty(TransactionCase):
             'to_node_id': cls.mixed_node_pack.id,
             'condition_type': 'pass',
         })
-        cls.mixed_route.action_activate()
+        activate_routes(cls.mixed_route)
 
     def _create_mo(self, qty=5000.0, route=None):
         mo = self.env['mrp.production'].create({
@@ -171,7 +191,7 @@ class TestMesOutputQty(TransactionCase):
         self.env['mes.work.report'].create({
             'mo_id': mo.id,
             'node_id': self.mixed_node_smt.id,
-            'workcenter_id': self.wc_first.id,
+            'workcenter_id': self.wc_mixed.id,
             'report_type': 'normal',
             'qty_good': 2.0,
             'is_aggregated_from_pass': True,

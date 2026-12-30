@@ -16,6 +16,7 @@ from odoo import fields
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests import Form, TransactionCase, tagged
 
+from odoo.addons.mes_core.tests.common import activate_routes
 from odoo.addons.mes_team.models.mes_team import (
     equal_split_weights,
 )
@@ -247,17 +248,24 @@ class TestMesWorkReportWeightSplit(TransactionCase):
             'default_track_mode': 'batch_report',
             'product_ids': [fields.Command.set([cls.product.id])],
         })
-        cls.node = cls.env['mes.route.node'].create({
-            'route_id': cls.route.id,
-            'sequence': 10,
-            'code': 'OP-RW',
+        cls.tpl = cls.env['mes.operation.template'].create({
+            'code': f'OP-RW-{cls.uniq}',
             'name': 'Report Weight Operation',
             'node_type': 'start',
             'track_mode': 'batch_report',
             'workcenter_ids': [fields.Command.set([cls.wc.id])],
+        })
+        cls.node = cls.env['mes.route.node'].create({
+            'route_id': cls.route.id,
+            'sequence': 10,
+            'template_id': cls.tpl.id,
+            'code': 'OP-RW',
+            'name': 'Report Weight Operation',
+            'node_type': 'start',
+            'track_mode': 'batch_report',
             'piece_unit_price': 0.25,
         })
-        cls.route.action_activate()
+        activate_routes(cls.route)
         cls.mo = cls.env['mrp.production'].create({
             'product_id': cls.product.id,
             'product_qty': 100.0,
@@ -432,21 +440,35 @@ class TestMesTeamOnDutyAndAllocation(TransactionCase):
             'version': '1.0',
             'default_track_mode': 'sn_pass',
         })
+        cls.tpl_smt = cls.env['mes.operation.template'].create({
+            'code': f'SMT-{cls.uniq}',
+            'name': 'SMT Placement',
+            'node_type': 'start',
+            'track_mode': 'sn_pass',
+            'workcenter_ids': [fields.Command.set([cls.wc_smt.id])],
+        })
         cls.node_smt = cls.env['mes.route.node'].create({
             'route_id': cls.route.id,
             'sequence': 10,
+            'template_id': cls.tpl_smt.id,
             'code': 'SMT',
             'name': 'SMT Placement',
             'node_type': 'start',
-            'workcenter_ids': [fields.Command.set([cls.wc_smt.id])],
+        })
+        cls.tpl_dip = cls.env['mes.operation.template'].create({
+            'code': f'DIP-{cls.uniq}',
+            'name': 'DIP Split & Wave',
+            'node_type': 'normal',
+            'track_mode': 'sn_pass',
+            'workcenter_ids': [fields.Command.set([cls.wc_dip.id])],
         })
         cls.node_dip = cls.env['mes.route.node'].create({
             'route_id': cls.route.id,
             'sequence': 20,
+            'template_id': cls.tpl_dip.id,
             'code': 'DIP',
             'name': 'DIP Split & Wave',
             'node_type': 'normal',
-            'workcenter_ids': [fields.Command.set([cls.wc_dip.id])],
         })
         cls.env['mes.route.edge'].create({
             'route_id': cls.route.id,
@@ -454,7 +476,7 @@ class TestMesTeamOnDutyAndAllocation(TransactionCase):
             'to_node_id': cls.node_dip.id,
             'condition_type': 'pass',
         })
-        cls.route.action_activate()
+        activate_routes(cls.route)
 
     def _create_mo(self, qty=2.0):
         mo = self.env['mrp.production'].create({
@@ -613,18 +635,25 @@ class TestMesWorkReportPieceAmount(TransactionCase):
             'version': '1.0',
             'default_track_mode': 'sn_pass',
         })
+        cls.tpl_pack = cls.env['mes.operation.template'].create({
+            'code': 'PACK-' + uuid4().hex[:6].upper(),
+            'name': 'Packing',
+            'node_type': 'normal',
+            'track_mode': 'batch_report',
+            'workcenter_ids': [fields.Command.set([cls.workcenter.id])],
+        })
         cls.node_pack = cls.env['mes.route.node'].create({
             'route_id': cls.route.id,
             'sequence': 10,
+            'template_id': cls.tpl_pack.id,
             'code': 'PACK',
             'name': 'Packing',
             'node_type': 'normal',
             'track_mode': 'batch_report',
             'report_mode': 'manual_batch',
             'piece_unit_price': 0.5,
-            'workcenter_ids': [fields.Command.set([cls.workcenter.id])],
         })
-        cls.route.action_activate()
+        activate_routes(cls.route)
         cls.mo = cls.env['mrp.production'].create({
             'product_id': cls.product.id,
             'product_qty': 100.0,

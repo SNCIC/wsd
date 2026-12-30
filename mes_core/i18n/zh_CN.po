@@ -6896,3 +6896,82 @@ msgstr "工序号"
 #: model_terms:ir.ui.view,arch_db:mes_core.view_mes_route_detail_list
 msgid "Operation Unit Price"
 msgstr "工序单价"
+
+#. module: mes_core
+#. #. odoo-python
+#: code:addons/mes_core/models/mes_route.py:0
+msgid ""
+"Node %s: pick an operation template — free-typed nodes cannot be run by any "
+"station."
+msgstr "节点 %s：请选择工序模板——手敲的节点任何工位都无法过站。"
+
+#. module: mes_core
+#. #. odoo-python
+#: code:addons/mes_core/models/mes_route.py:0
+msgid ""
+"Pick an operation template from the library — free-typed nodes cannot be run"
+" by any station."
+msgstr "请从工序模板库中选择工序——手敲的节点任何工位都无法过站。"
+
+#. module: mes_core
+#. #. odoo-python
+#: code:addons/mes_core/models/mes_route.py:0
+msgid "Operation template not found."
+msgstr "未找到工序模板。"
+
+#. module: mes_core
+#: code:addons/mes_core/static/src/route_designer/route_designer.js:0
+msgid ""
+"Add nodes from the operation template library only — free-typed nodes cannot"
+" be run by any station."
+msgstr "只能从工序模板库添加节点——手敲的节点任何工位都无法过站。"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mes_route_node__workcenter_ids
+msgid "Kingdee Work Centers"
+msgstr "金蝶工作中心"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mes_route_node__workcenter_ids
+msgid ""
+"Kingdee accounting data only: the account-side work centers used when "
+"pushing hours to Kingdee. Never gates station passes or report attribution —"
+" those resolve from the operation template configured on each work center."
+msgstr "仅作金蝶核算数据：向金蝶推送工时所用账套侧工作中心。绝不参与过站权限与报工归属——两者由各工作中心上配置的工序模板决定。"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mes_route_node__template_id
+msgid ""
+"Standard operation template this node runs. Station pass rights and report "
+"work centers resolve through this link; the node work center list below is "
+"Kingdee accounting data only."
+msgstr "本节点执行的工序模板。工位过站权限与报工工作中心均通过此关联解析；下方节点工作中心清单仅作金蝶核算数据。"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mrp_workcenter__operation_template_ids
+msgid ""
+"Operations this station is allowed to run. This list gates station passes "
+"and defaults report work centers; route nodes never carry business station "
+"rights."
+msgstr "本工位可执行的工序。此清单决定过站权限并作为报工工作中心的默认来源；工艺路线节点不承载业务工位权限。"
+
+#. module: mes_core
+#. #. odoo-python
+#: code:addons/mes_core/models/mrp_workcenter.py:0
+msgid ""
+"Work center %s may run only one operation (has %s). Split the extra "
+"operations onto their own stations."
+msgstr "工作中心 %s 只能配置一个工序（现有 %s）。请把多余的工序拆到各自独立的工位。"
+
+#. module: mes_core
+#: model:ir.model.fields,field_description:mes_core.field_mrp_workcenter__operation_template_ids
+msgid "Supported Operation"
+msgstr "所配工序"
+
+#. module: mes_core
+#: model:ir.model.fields,help:mes_core.field_mrp_workcenter__operation_template_ids
+msgid ""
+"The single operation this station runs (one operation may run on several "
+"stations). It gates station passes and defaults report work centers; route "
+"nodes never carry business station rights."
+msgstr "本工位执行的唯一工序（一个工序可挂在多个工位上）。它决定过站权限并作为报工工作中心的默认来源；工艺路线节点不承载业务工位权限。"

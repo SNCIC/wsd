@@ -6,6 +6,8 @@ from uuid import uuid4
 from odoo import fields
 from odoo.tests import TransactionCase, tagged
 
+from odoo.addons.mes_core.tests.common import activate_routes
+
 
 @tagged('post_install', '-at_install')
 class TestMesWageReport(TransactionCase):
@@ -34,17 +36,24 @@ class TestMesWageReport(TransactionCase):
             'default_track_mode': 'batch_report',
             'product_ids': [fields.Command.set([cls.product.id])],
         })
-        cls.node = cls.env['mes.route.node'].create({
-            'route_id': cls.route.id,
-            'sequence': 10,
-            'code': 'OP-WRPT',
+        cls.tpl = cls.env['mes.operation.template'].create({
+            'code': f'OP-WRPT-{cls.uniq}',
             'name': 'Wage Report Operation',
             'node_type': 'start',
             'track_mode': 'batch_report',
             'workcenter_ids': [fields.Command.set([cls.wc.id])],
+        })
+        cls.node = cls.env['mes.route.node'].create({
+            'route_id': cls.route.id,
+            'sequence': 10,
+            'template_id': cls.tpl.id,
+            'code': 'OP-WRPT',
+            'name': 'Wage Report Operation',
+            'node_type': 'start',
+            'track_mode': 'batch_report',
             'piece_unit_price': 0.40,
         })
-        cls.route.action_activate()
+        activate_routes(cls.route)
         cls.mo = cls.env['mrp.production'].create({
             'product_id': cls.product.id,
             'product_qty': 100.0,

@@ -458,19 +458,16 @@ class MesEsop(models.Model):
     # ------------------------------------------------------------------
     @api.model
     def _get_station_current_node(self, workcenter, mo):
-        """Best-effort current process node for a station: first route node
-        listing this workcenter as a default (fallback: node using a template the station supports)."""
+        """Best-effort current process node for a station: route nodes whose
+        operation the station is configured to run (master data — the same
+        rule that gates station passes)."""
         route = mo.mes_route_id
         if not route:
             return self.env['mes.route.node']
+        templates = workcenter.operation_template_ids
         candidates = route.node_ids.filtered(
-            lambda n: workcenter in n.workcenter_ids and n.node_type != 'repair'
+            lambda n: n.template_id and n.template_id in templates
         ).sorted(key=lambda n: (n.sequence, n.id))
-        if not candidates:
-            templates = workcenter.operation_template_ids
-            candidates = route.node_ids.filtered(
-                lambda n: n.template_id and n.template_id in templates
-            ).sorted(key=lambda n: (n.sequence, n.id))
         return candidates[:1]
 
     @api.model

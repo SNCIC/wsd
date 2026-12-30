@@ -4,6 +4,8 @@ from odoo import fields
 from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
 
+from odoo.addons.mes_core.tests.common import activate_routes
+
 
 @tagged('post_install', '-at_install', 'mes_core')
 class TestProductRoute(TransactionCase):
@@ -31,6 +33,9 @@ class TestProductRoute(TransactionCase):
             'product_qty': 1.0,
         })
 
+        cls.tpl_op10 = cls.env['mes.operation.template'].create({
+            'code': 'PRT-OP10', 'name': 'SMT', 'node_type': 'start',
+        })
         cls.route_v1 = cls.env['mes.route'].create({
             'name': 'Main PCBA Route',
             'code': 'RT-PCBA-TEST',
@@ -38,11 +43,12 @@ class TestProductRoute(TransactionCase):
         })
         cls.env['mes.route.node'].create({
             'route_id': cls.route_v1.id,
+            'template_id': cls.tpl_op10.id,
             'code': 'OP10',
             'name': 'SMT',
             'node_type': 'start',
         })
-        cls.route_v1.action_activate()
+        activate_routes(cls.route_v1)
 
         cls.route_alt = cls.env['mes.route'].create({
             'name': 'Alt PCBA Route',
@@ -51,11 +57,12 @@ class TestProductRoute(TransactionCase):
         })
         cls.env['mes.route.node'].create({
             'route_id': cls.route_alt.id,
+            'template_id': cls.tpl_op10.id,
             'code': 'OP10',
             'name': 'Alt Start',
             'node_type': 'start',
         })
-        cls.route_alt.action_activate()
+        activate_routes(cls.route_alt)
 
     def test_01_default_route_sync_and_mo_auto_fill(self):
         # Setting mes_default_route_id automatically adds product to route.product_ids
@@ -110,7 +117,7 @@ class TestProductRoute(TransactionCase):
         self.assertEqual(route_v2.state, 'draft')
 
         bom_write_date_before = self.bom_a.write_date
-        route_v2.action_activate()
+        activate_routes(route_v2)
 
         # v1.0 is automatically obsoleted; product_a default route switched to v2.0
         self.assertEqual(self.route_v1.state, 'obsolete')
@@ -183,7 +190,7 @@ class TestProductRoute(TransactionCase):
         self.assertFalse(route_v2.product_record_ids)
         # Activation moves the product over and releases the obsolete version,
         # while the drawing-number record keeps the binding history.
-        route_v2.action_activate()
+        activate_routes(route_v2)
         self.assertEqual(self.product_a.mes_default_route_id, route_v2)
         self.assertIn(self.product_a, route_v2.product_ids)
         self.assertNotIn(self.product_a, self.route_v1.product_ids)

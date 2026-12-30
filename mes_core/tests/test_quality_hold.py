@@ -22,8 +22,15 @@ class TestMesQualityHold(TransactionCase):
             'name': 'Hold Test Route',
             'code': 'RT-HOLD-01',
         })
+        cls.tpl_smt = cls.env['mes.operation.template'].create({
+            'code': 'HOLD-SMT', 'name': 'SMT', 'node_type': 'start',
+        })
+        cls.tpl_fct = cls.env['mes.operation.template'].create({
+            'code': 'HOLD-FCT', 'name': 'FCT', 'node_type': 'normal',
+        })
         cls.node_smt = cls.env['mes.route.node'].create({
             'route_id': cls.route.id,
+            'template_id': cls.tpl_smt.id,
             'name': 'SMT',
             'code': 'SMT',
             'sequence': 10,
@@ -31,6 +38,7 @@ class TestMesQualityHold(TransactionCase):
         })
         cls.node_fct = cls.env['mes.route.node'].create({
             'route_id': cls.route.id,
+            'template_id': cls.tpl_fct.id,
             'name': 'FCT',
             'code': 'FCT',
             'sequence': 20,

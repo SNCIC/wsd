@@ -1,6 +1,8 @@
 from odoo import Command, fields
 from odoo.tests import TransactionCase, tagged
 
+from odoo.addons.mes_core.tests.common import activate_routes
+
 
 @tagged('post_install', '-at_install')
 class TestAutoLeftoverReturn(TransactionCase):
@@ -249,16 +251,23 @@ class TestAutoLeftoverReturn(TransactionCase):
             'version': '1.0',
             'default_track_mode': 'batch_report',
         })
-        node = self.env['mes.route.node'].create({
-            'route_id': route.id,
-            'sequence': 10,
+        tpl = self.env['mes.operation.template'].create({
             'code': f'{code}-END',
             'name': 'Final',
             'node_type': 'start',
+            'track_mode': 'batch_report',
             'workcenter_ids': [Command.set([self.wc_station.id])],
+        })
+        node = self.env['mes.route.node'].create({
+            'route_id': route.id,
+            'sequence': 10,
+            'template_id': tpl.id,
+            'code': f'{code}-END',
+            'name': 'Final',
+            'node_type': 'start',
             'track_mode': 'batch_report',
         })
-        route.action_activate()
+        activate_routes(route)
         return route, node
 
     def test_05_workcenter_location_overrides_issue_sublocation(self):

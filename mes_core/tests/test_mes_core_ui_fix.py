@@ -4,6 +4,8 @@ from odoo import fields
 from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
 
+from odoo.addons.mes_core.tests.common import activate_routes
+
 
 @tagged('post_install', '-at_install')
 class TestMesWorkReportCreateAndConfirm(TransactionCase):
@@ -25,14 +27,18 @@ class TestMesWorkReportCreateAndConfirm(TransactionCase):
         cls.wc = cls.env['mrp.workcenter'].create({
             'name': 'UI Fix Station', 'wc_type': 'station', 'station_code': 'ST-UIFIX-01',
         })
+        cls.tpl = cls.env['mes.operation.template'].create({
+            'code': 'UIF-UIFIX', 'name': 'UI Fix Node', 'node_type': 'start',
+        })
+        cls.wc.write({'operation_template_ids': [fields.Command.link(cls.tpl.id)]})
         cls.route = cls.env['mes.route'].create({
             'name': 'UI Fix Route', 'code': 'RT-UIFIX', 'version': '1.0', 'default_track_mode': 'sn_pass',
         })
         cls.node = cls.env['mes.route.node'].create({
-            'route_id': cls.route.id, 'sequence': 10, 'code': 'UIFIX', 'name': 'UI Fix Node',
-            'node_type': 'start', 'workcenter_ids': [fields.Command.set([cls.wc.id])],
+            'route_id': cls.route.id, 'sequence': 10, 'template_id': cls.tpl.id,
+            'code': 'UIFIX', 'name': 'UI Fix Node', 'node_type': 'start',
         })
-        cls.route.action_activate()
+        activate_routes(cls.route)
         cls.mo = cls.env['mrp.production'].create({
             'product_id': cls.product.id, 'product_qty': 10.0,
             'bom_id': cls.bom.id, 'mes_route_id': cls.route.id,

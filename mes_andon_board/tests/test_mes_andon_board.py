@@ -41,6 +41,22 @@ def _create_base_mes_fixture(env):
         'name': 'Solder Bridge',
         'category': 'smt',
     })
+    # operation templates carry the station pass rights (master data):
+    # every node runs one template, each station carries the templates it
+    # may run on operation_template_ids
+    tpl_smt = env['mes.operation.template'].create({
+        'code': 'ANDON_SMT', 'name': 'SMT Mount', 'node_type': 'start',
+    })
+    tpl_aoi = env['mes.operation.template'].create({
+        'code': 'ANDON_AOI', 'name': 'AOI Test', 'node_type': 'inspect',
+    })
+    tpl_repair = env['mes.operation.template'].create({
+        'code': 'ANDON_REP', 'name': 'Repair', 'node_type': 'repair',
+    })
+    wc_smt.write({'operation_template_ids': [
+        fields.Command.set([tpl_smt.id])]})
+    wc_aoi.write({'operation_template_ids': [
+        fields.Command.set([tpl_aoi.id])]})
     route = env['mes.route'].create({
         'name': 'Andon Test Route',
         'code': 'RT-ANDON-01',
@@ -53,7 +69,7 @@ def _create_base_mes_fixture(env):
         'code': 'ANDON_SMT',
         'sequence': 10,
         'node_type': 'start',
-        'workcenter_ids': [fields.Command.set([wc_smt.id])],
+        'template_id': tpl_smt.id,
     })
     node_aoi = env['mes.route.node'].create({
         'route_id': route.id,
@@ -61,7 +77,7 @@ def _create_base_mes_fixture(env):
         'code': 'ANDON_AOI',
         'sequence': 20,
         'node_type': 'inspect',
-        'workcenter_ids': [fields.Command.set([wc_aoi.id])],
+        'template_id': tpl_aoi.id,
     })
     node_repair = env['mes.route.node'].create({
         'route_id': route.id,
@@ -69,6 +85,7 @@ def _create_base_mes_fixture(env):
         'code': 'ANDON_REP',
         'sequence': 30,
         'node_type': 'repair',
+        'template_id': tpl_repair.id,
     })
     env['mes.route.edge'].create([
         {

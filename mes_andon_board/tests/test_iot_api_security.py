@@ -76,6 +76,11 @@ class TestMesIotApiSecurity(HttpCase):
             'code': 'FOREIGN_SMT_NODE',
             'sequence': 10,
             'node_type': 'start',
+            'template_id': self.env['mes.operation.template'].with_company(
+                company_b).create({
+                    'code': 'SEC-FOREIGN-SMT', 'name': 'Foreign SMT Node',
+                    'node_type': 'start', 'track_mode': 'sn_pass',
+                    'company_id': company_b.id}).id,
         })
         unit = self._create_unit('SEC-XCO-001')
 

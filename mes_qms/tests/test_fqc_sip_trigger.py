@@ -1,7 +1,11 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from odoo import Command
+from uuid import uuid4
+
+from odoo import Command, fields
 from odoo.tests import TransactionCase, tagged
+
+from odoo.addons.mes_core.tests.common import activate_routes
 
 
 @tagged('post_install', '-at_install')
@@ -50,19 +54,28 @@ class TestFqcSipTrigger(TransactionCase):
             'version': '1.0',
             'default_track_mode': 'sn_pass',
         })
+        tpl = self.env['mes.operation.template'].create({
+            'code': 'ASM2-' + uuid4().hex[:6].upper(),
+            'name': 'Final Assembly 2',
+            'node_type': 'start',
+            'track_mode': 'sn_pass',
+            'workcenter_ids': [Command.set([self.wc_pack.id])],
+        })
         node = self.env['mes.route.node'].create({
             'route_id': route.id,
             'sequence': 10,
+            'template_id': tpl.id,
             'code': 'ASM2',
             'name': 'Final Assembly 2',
             'node_type': 'start',
-            'workcenter_ids': [Command.set([self.wc_pack.id])],
         })
-        route.action_activate()
+        activate_routes(route)
         mo = self.env['mrp.production'].create({
             'product_id': self.fg_product.id,
             'product_qty': 10.0,
             'mes_route_id': route.id,
+            # MO confirmation requires a planned start (mes_core)
+            'date_start': fields.Datetime.now(),
         })
         mo.action_confirm()
         return mo, node

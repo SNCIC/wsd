@@ -6,6 +6,8 @@ from odoo import fields
 from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
 
+from odoo.addons.mes_core.tests.common import activate_routes
+
 
 @tagged('post_install', '-at_install')
 class TestMrpProductionCancelCleanup(TransactionCase):
@@ -28,6 +30,20 @@ class TestMrpProductionCancelCleanup(TransactionCase):
             'wc_type': 'station',
             'station_code': f'{cls.uniq}-ST-SMT',
         })
+        cls.wc_test = cls.env['mrp.workcenter'].create({
+            'name': 'Cleanup FCT Station',
+            'wc_type': 'station',
+            'station_code': f'{cls.uniq}-ST-FCT',
+        })
+        cls.tpl_start = cls.env['mes.operation.template'].create({
+            'code': f'{cls.uniq}-SMT', 'name': 'SMT Placement', 'node_type': 'start',
+        })
+        cls.tpl_test = cls.env['mes.operation.template'].create({
+            'code': f'{cls.uniq}-FCT', 'name': 'FCT Functional Test', 'node_type': 'inspect',
+        })
+        # one station runs one operation: SMT and FCT get their own stations
+        cls.wc.write({'operation_template_ids': [fields.Command.link(cls.tpl_start.id)]})
+        cls.wc_test.write({'operation_template_ids': [fields.Command.link(cls.tpl_test.id)]})
         cls.route = cls.env['mes.route'].create({
             'name': 'Cleanup Serial Route',
             'code': f'RT-CCL-{cls.uniq}',
@@ -37,18 +53,18 @@ class TestMrpProductionCancelCleanup(TransactionCase):
         cls.node_start = cls.env['mes.route.node'].create({
             'route_id': cls.route.id,
             'sequence': 10,
+            'template_id': cls.tpl_start.id,
             'code': 'SMT',
             'name': 'SMT Placement',
             'node_type': 'start',
-            'workcenter_ids': [fields.Command.set([cls.wc.id])],
         })
         cls.node_test = cls.env['mes.route.node'].create({
             'route_id': cls.route.id,
             'sequence': 20,
+            'template_id': cls.tpl_test.id,
             'code': 'FCT',
             'name': 'FCT Functional Test',
             'node_type': 'inspect',
-            'workcenter_ids': [fields.Command.set([cls.wc.id])],
         })
         cls.env['mes.route.edge'].create({
             'route_id': cls.route.id,
@@ -56,7 +72,7 @@ class TestMrpProductionCancelCleanup(TransactionCase):
             'to_node_id': cls.node_test.id,
             'condition_type': 'pass',
         })
-        cls.route.action_activate()
+        activate_routes(cls.route)
 
     def _create_mo(self, qty=5.0):
         mo = self.env['mrp.production'].create({

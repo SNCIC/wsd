@@ -72,27 +72,18 @@
                                 </div>
                             </div>
                         </t>
-                        <div t-if="!this.filteredTemplates.length" class="small text-muted text-center py-2">
-                            无匹配模板
-                        </div>
+                    <div t-if="!this.filteredTemplates.length" class="small text-muted text-center py-2">
+                        无匹配模板
+                    </div>
                     </div>
 
-                    <div class="o_dag_section_title">空白自定义工序</div>
-                    <t t-foreach="this.nodeTypeMeta" t-as="item" t-key="item.type">
-                        <div class="o_dag_palette_item"
-                             draggable="true"
-                             t-on-dragstart="(ev) => this.onPaletteDragStart(item.type, ev)"
-                             t-on-click="() => this.onPaletteClick(item.type)">
-                            <span class="o_dag_color_dot" t-att-style="'background:' + item.color"/>
-                            <t t-out="item.label"/>
-                        </div>
-                    </t>
                     <div class="o_dag_help_box">
                         <div class="fw-bold mb-1">操作提示</div>
-                        <div>1. 从上方模板库或空白节点拖拽/点击添加到画布</div>
+                        <div>1. 从上方模板库拖拽/点击工序添加到画布（工序只能来自模板库）</div>
                         <div>2. 拖动节点卡片调整位置（自动保存）</div>
                         <div>3. 按住节点 <b>上/下/左/右 ● 圆点</b> 拖到目标节点连线，或<b>拖到空白处松手直接建下游工序并连线</b></div>
                         <div>4. 点击节点或连线标签在右侧编辑属性</div>
+                        <div>5. 工位能过哪些工序由<b>工作中心上的工序配置</b>决定，与路线无关</div>
                     </div>
                 </div>
 
@@ -262,31 +253,6 @@
                                     该分类暂无模板
                                 </div>
                             </div>
-                            <div class="o_dag_qc_custom">
-                                <div class="small text-muted mb-1">或新建当前路线临时工序（不写入全局模板）</div>
-                                <div class="d-flex gap-1 mb-1">
-                                    <input type="text"
-                                           class="form-control form-control-sm"
-                                           placeholder="临时工序名称..."
-                                           t-att-value="this.state.quickCreate.customName"
-                                           t-on-input="(ev) => this.setQuickCreateField('customName', ev.target.value)"/>
-                                    <select class="form-select form-select-sm" style="width: 96px;"
-                                            t-att-value="this.state.quickCreate.customType"
-                                            t-on-change="(ev) => this.setQuickCreateField('customType', ev.target.value)">
-                                        <t t-foreach="this.nodeTypeMeta" t-as="m" t-key="'qcm_' + m.type">
-                                            <option t-att-value="m.type" t-att-selected="this.state.quickCreate.customType === m.type">
-                                                <t t-out="m.short"/>
-                                            </option>
-                                        </t>
-                                    </select>
-                                </div>
-                                <button type="button"
-                                        class="btn btn-sm btn-outline-primary w-100"
-                                        t-on-click="this.quickCreateCustomNode"
-                                        t-att-disabled="this.state.busy">
-                                    + 创建临时工序并连线
-                                </button>
-                            </div>
                         </div>
                     </div>
                 </div>
@@ -303,27 +269,24 @@
                         </div>
                         <fieldset t-att-disabled="this.isSelectedNodeLocked">
                         <div class="mb-2">
-                            <label class="form-label small mb-1">节点编码</label>
+                            <label class="form-label small mb-1">节点编码（来自工序模板，不可修改）</label>
                             <input type="text"
                                    class="form-control form-control-sm"
                                    t-att-value="this.state.nodeForm.code"
-                                   t-att-disabled="this.isNodeIdentityLocked"
-                                   t-on-input="(ev) => this.setNodeField('code', ev.target.value)"/>
+                                   disabled="disabled"/>
                         </div>
                         <div class="mb-2">
-                            <label class="form-label small mb-1">工序名称</label>
+                            <label class="form-label small mb-1">工序名称（来自工序模板，不可修改）</label>
                             <input type="text"
                                    class="form-control form-control-sm"
                                    t-att-value="this.state.nodeForm.name"
-                                   t-att-disabled="this.isNodeIdentityLocked"
-                                   t-on-input="(ev) => this.setNodeField('name', ev.target.value)"/>
+                                   disabled="disabled"/>
                         </div>
                         <div class="mb-2">
-                            <label class="form-label small mb-1">节点类型</label>
+                            <label class="form-label small mb-1">节点类型（来自工序模板，不可修改）</label>
                             <select class="form-select form-select-sm"
                                     t-att-value="this.state.nodeForm.node_type"
-                                    t-att-disabled="this.isNodeIdentityLocked"
-                                    t-on-change="(ev) => this.setNodeField('node_type', ev.target.value)">
+                                    disabled="disabled">
                                 <t t-foreach="this.nodeTypeMeta" t-as="m" t-key="m.type">
                                     <option t-att-value="m.type" t-att-selected="this.state.nodeForm.node_type === m.type">
                                         <t t-out="m.label"/>
@@ -384,21 +347,6 @@
                                    t-on-change="(ev) => this.setNodeField('is_panel_split', ev.target.checked)"/>
                             <label class="form-check-label small" for="dagPanelSplit">分板站 (拼板拆单板)</label>
                         </div>
-                        <details class="mb-3">
-                            <summary class="form-label small mb-1" style="cursor: pointer;">
-                                默认工作中心（已选 <t t-out="this.state.nodeForm.workcenter_ids.length"/> 个，默认继承模板，按需覆盖；只影响各工作台默认选中，不拦过站）
-                            </summary>
-                            <div class="o_dag_wc_list mt-1">
-                                <t t-foreach="this.state.workcenters" t-as="wc" t-key="wc.id">
-                                    <label class="d-flex align-items-center gap-1 small mb-1">
-                                        <input type="checkbox"
-                                               t-att-checked="this.state.nodeForm.workcenter_ids.includes(wc.id)"
-                                               t-on-change="() => this.toggleWorkcenter(wc.id)"/>
-                                        <t t-out="wc.name"/>
-                                    </label>
-                                </t>
-                            </div>
-                        </details>
                         </fieldset>
                         <div class="d-flex gap-2">
                             <button type="button" class="btn btn-sm btn-primary flex-grow-1" t-on-click="this.saveNodeForm" t-att-disabled="this.state.busy || this.isSelectedNodeLocked">

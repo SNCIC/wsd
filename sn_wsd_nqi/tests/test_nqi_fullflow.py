@@ -15,6 +15,7 @@ from odoo import fields
 from odoo.exceptions import UserError
 from odoo.tests import Form, TransactionCase
 
+from odoo.addons.mes_core.tests.common import activate_routes
 from odoo.addons.sn_wsd_nqi.models.nqi_generation import _fmt
 from odoo.addons.sn_wsd_nqi.models.nqi_worker import _lock_hash
 
@@ -41,10 +42,15 @@ class TestNqiFullFlow(TransactionCase):
             'name': 'NQI Flow Customer',
             'email': 'nqi-flow@example.com',
         })
-        self.workcenter = self.env['mrp.workcenter'].create({
-            'name': 'NQI Flow Station',
+        self.wc_asm = self.env['mrp.workcenter'].create({
+            'name': 'NQI Flow Assembly Station',
             'wc_type': 'station',
-            'station_code': 'NQI-ST-FLOW',
+            'station_code': 'NQI-ST-ASM',
+        })
+        self.wc_fct = self.env['mrp.workcenter'].create({
+            'name': 'NQI Flow Final Test Station',
+            'wc_type': 'station',
+            'station_code': 'NQI-ST-FCT',
         })
         self.route = self.env['mes.route'].create({
             'name': 'NQI Flow Route',
@@ -52,6 +58,19 @@ class TestNqiFullFlow(TransactionCase):
             'version': '1.0',
             'default_track_mode': 'sn_pass',
         })
+        # operation templates carry the station pass rights (master data):
+        # one operation, one dedicated station
+        self.tpl_asm = self.env['mes.operation.template'].create({
+            'code': 'NQI-FLOW-ASM', 'name': 'Assembly', 'node_type': 'start',
+        })
+        self.tpl_fct = self.env['mes.operation.template'].create({
+            'code': 'NQI-FLOW-FCT', 'name': 'Final Test',
+            'node_type': 'inspect',
+        })
+        self.wc_asm.write({'operation_template_ids': [
+            fields.Command.set([self.tpl_asm.id])]})
+        self.wc_fct.write({'operation_template_ids': [
+            fields.Command.set([self.tpl_fct.id])]})
         self.node_asm, self.node_fct = self.env['mes.route.node'].create([
             {
                 'route_id': self.route.id,
@@ -59,8 +78,7 @@ class TestNqiFullFlow(TransactionCase):
                 'code': 'ASM',
                 'name': 'Assembly',
                 'node_type': 'start',
-                'workcenter_ids': [fields.Command.set(
-                    [self.workcenter.id])],
+                'template_id': self.tpl_asm.id,
             },
             {
                 'route_id': self.route.id,
@@ -68,8 +86,7 @@ class TestNqiFullFlow(TransactionCase):
                 'code': 'FCT',
                 'name': 'Final Test',
                 'node_type': 'inspect',
-                'workcenter_ids': [fields.Command.set(
-                    [self.workcenter.id])],
+                'template_id': self.tpl_fct.id,
             },
         ])
         self.env['mes.route.edge'].create({
@@ -78,7 +95,9 @@ class TestNqiFullFlow(TransactionCase):
             'to_node_id': self.node_fct.id,
             'condition_type': 'pass',
         })
-        self.route.action_activate()
+        # activation goes through the shared helper: the Kingdee gate (when
+        # installed on the database) requires an audited route
+        activate_routes(self.route)
 
     # ----- builders ------------------------------------------------------
 
@@ -128,6 +147,9 @@ class TestNqiFullFlow(TransactionCase):
     def _history(self, mo, unit, result='pass', at_output=True,
                  enqueue=True):
         node = self.node_fct if at_output else self.node_asm
+        # the station that actually scanned the unit: the node operation's
+        # own station (one operation, one station)
+        workcenter = self.wc_fct if at_output else self.wc_asm
         PassLog = self.env['mes.pass.log']
         if not enqueue:
             PassLog = PassLog.with_context(nqi_skip_birth=True)
@@ -135,7 +157,7 @@ class TestNqiFullFlow(TransactionCase):
             'unit_id': unit.id,
             'mo_id': mo.id,
             'node_id': node.id,
-            'workcenter_id': self.workcenter.id,
+            'workcenter_id': workcenter.id,
             'result': result,
             'pass_time': '2026-11-23 10:01:00',
         })

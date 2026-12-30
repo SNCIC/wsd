@@ -4,6 +4,7 @@ import os
 
 from odoo import tests
 
+from odoo.addons.mes_core.tests.common import activate_routes
 from odoo.addons.sn_wsd_fqc.models.fqc_record_parser import (
     FqcRecordParseError,
     parse_fqc_record_xlsx,
@@ -104,15 +105,22 @@ class TestFqcInspectionImport(tests.TransactionCase):
         wc = self.env['mrp.workcenter'].create({
             'name': 'FQC Station 01', 'wc_type': 'station', 'station_code': 'WC-FQC-01',
         })
+        # operation template carries the station pass rights (master data)
+        tpl = self.env['mes.operation.template'].create({
+            'code': 'FQC-ASM', 'name': 'Assembly', 'node_type': 'start',
+        })
+        wc.write({'operation_template_ids': [(6, 0, [tpl.id])]})
         route = self.env['mes.route'].create({
             'name': 'FQC Route', 'code': 'RT-FQC-TEST', 'version': '1.0',
         })
         node = self.env['mes.route.node'].create({
             'route_id': route.id, 'code': 'ASM', 'name': 'Assembly',
             'node_type': 'start', 'track_mode': 'sn_pass',
-            'workcenter_ids': [(6, 0, [wc.id])],
+            'template_id': tpl.id,
         })
-        route.action_activate()
+        # activation goes through the shared helper: the Kingdee gate (when
+        # installed on the database) requires an audited route
+        activate_routes(route)
         mo = self.env['mrp.production'].create({
             'product_id': product.id, 'product_qty': 5.0, 'mes_route_id': route.id,
         })
@@ -178,15 +186,19 @@ class TestFqcInspectionImport(tests.TransactionCase):
         wc = self.env['mrp.workcenter'].create({
             'name': 'FQC Station 01', 'wc_type': 'station', 'station_code': 'WC-FQC-16',
         })
+        tpl = self.env['mes.operation.template'].create({
+            'code': 'FQC-ASM-16', 'name': 'Assembly', 'node_type': 'start',
+        })
+        wc.write({'operation_template_ids': [(6, 0, [tpl.id])]})
         route = self.env['mes.route'].create({
             'name': 'FQC Route', 'code': 'RT-FQC-16', 'version': '1.0',
         })
         node = self.env['mes.route.node'].create({
             'route_id': route.id, 'code': 'ASM', 'name': 'Assembly',
             'node_type': 'start', 'track_mode': 'sn_pass',
-            'workcenter_ids': [(6, 0, [wc.id])],
+            'template_id': tpl.id,
         })
-        route.action_activate()
+        activate_routes(route)
         mo = self.env['mrp.production'].create({
             'product_id': product.id, 'product_qty': 5.0, 'mes_route_id': route.id,
         })

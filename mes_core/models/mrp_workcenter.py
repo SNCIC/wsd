@@ -51,15 +51,33 @@ class MrpWorkcenter(models.Model):
         'mes_op_template_workcenter_rel',
         'workcenter_id',
         'template_id',
-        string='Supported Operations',
+        string='Supported Operation',
         check_company=True,
-        help='Standard operation templates that can be executed on this work center.',
+        help='The single operation this station runs (one operation may run '
+             'on several stations). It gates station passes and defaults '
+             'report work centers; route nodes never carry business station '
+             'rights.',
     )
 
     @api.constrains('parent_id')
     def _check_parent_id(self):
         if self._has_cycle():
             raise ValidationError(_('You cannot create recursive work center hierarchies.'))
+
+    @api.constrains('operation_template_ids')
+    def _check_single_operation(self):
+        """One station, one operation: an operation may run on several
+        stations, but a station configured with several operations makes
+        scan-pass node resolution ambiguous (the resolver picks the first
+        route-order match) and splits the station's report attribution."""
+        for workcenter in self:
+            if len(workcenter.operation_template_ids) > 1:
+                #. odoo-python
+                raise ValidationError(_(
+                    'Work center %s may run only one operation (has %s). '
+                    'Split the extra operations onto their own stations.',
+                    workcenter.display_name,
+                    ', '.join(workcenter.operation_template_ids.mapped('code'))))
 
     def _mes_check_execution_guards(self, mo, node, qty=1.0, mode='sn_pass', **kwargs):
         """Standard pipeline hook invoked before station pass or batch work report execution.

@@ -1,10 +1,13 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from datetime import datetime, timedelta
+from uuid import uuid4
 
 from odoo import fields
 from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
+
+from odoo.addons.mes_core.tests.common import activate_routes
 
 
 @tagged('post_install', '-at_install')
@@ -112,27 +115,42 @@ class TestMesSmtLineScope(TransactionCase):
         # Route with head & tail scans only: SPI -> AOI. The tracking mode is
         # pinned: the plant default of a new route is batch quantity reporting,
         # while this suite traces individual boards through SN passes.
+        cls.uniq = 'SMTA' + uuid4().hex[:6].upper()
         cls.route = cls.env['mes.route'].create({
             'name': 'SMT Line A Route',
             'code': 'RT-SMT-A',
             'version': '1.0',
             'default_track_mode': 'sn_pass',
         })
+        cls.tpl_spi = cls.env['mes.operation.template'].create({
+            'code': f'SPI-{cls.uniq}',
+            'name': 'SPI Solder Paste Inspection',
+            'node_type': 'start',
+            'track_mode': 'sn_pass',
+            'workcenter_ids': [fields.Command.set([cls.wc_spi.id])],
+        })
         cls.node_spi = cls.env['mes.route.node'].create({
             'route_id': cls.route.id,
             'sequence': 10,
+            'template_id': cls.tpl_spi.id,
             'code': 'SPI',
             'name': 'SPI Solder Paste Inspection',
             'node_type': 'start',
-            'workcenter_ids': [fields.Command.set([cls.wc_spi.id])],
+        })
+        cls.tpl_aoi = cls.env['mes.operation.template'].create({
+            'code': f'AOI-{cls.uniq}',
+            'name': 'AOI Final Inspection',
+            'node_type': 'normal',
+            'track_mode': 'sn_pass',
+            'workcenter_ids': [fields.Command.set([cls.wc_aoi.id])],
         })
         cls.node_aoi = cls.env['mes.route.node'].create({
             'route_id': cls.route.id,
             'sequence': 20,
+            'template_id': cls.tpl_aoi.id,
             'code': 'AOI',
             'name': 'AOI Final Inspection',
             'node_type': 'normal',
-            'workcenter_ids': [fields.Command.set([cls.wc_aoi.id])],
         })
         cls.env['mes.route.edge'].create({
             'route_id': cls.route.id,
@@ -140,7 +158,7 @@ class TestMesSmtLineScope(TransactionCase):
             'to_node_id': cls.node_aoi.id,
             'condition_type': 'pass',
         })
-        cls.route.action_activate()
+        activate_routes(cls.route)
 
         cls.mo = cls.env['mrp.production'].create({
             'product_id': cls.pcba_product.id,

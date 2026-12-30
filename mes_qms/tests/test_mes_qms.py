@@ -1,10 +1,13 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 import base64
+from uuid import uuid4
 
 from odoo import fields
 from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
+
+from odoo.addons.mes_core.tests.common import activate_routes
 
 
 @tagged('post_install', '-at_install')
@@ -61,37 +64,64 @@ class TestMesQms(TransactionCase):
             'station_code': 'QMS-DIP-01',
             'batch_yield_min_rate': 95.0,
         })
+        cls.wc_pack = cls.env['mrp.workcenter'].create({
+            'name': 'QMS Packing Station',
+            'wc_type': 'station',
+            'station_code': 'QMS-PACK-01',
+        })
 
+        cls.uniq = 'QMS' + uuid4().hex[:6].upper()
         cls.route = cls.env['mes.route'].create({
             'name': 'QMS Test Route',
             'code': 'RT-QMS-01',
             'version': '1.0',
             'default_track_mode': 'sn_pass',
         })
+        cls.tpl_smt = cls.env['mes.operation.template'].create({
+            'code': f'SMT-{cls.uniq}',
+            'name': 'SMT Placement',
+            'node_type': 'start',
+            'track_mode': 'sn_pass',
+            'workcenter_ids': [fields.Command.set([cls.wc_smt.id])],
+        })
         cls.node_smt = cls.env['mes.route.node'].create({
             'route_id': cls.route.id,
             'sequence': 10,
+            'template_id': cls.tpl_smt.id,
             'code': 'SMT',
             'name': 'SMT Placement',
             'node_type': 'start',
-            'workcenter_ids': [fields.Command.set([cls.wc_smt.id])],
+        })
+        cls.tpl_pack = cls.env['mes.operation.template'].create({
+            'code': f'PACK-{cls.uniq}',
+            'name': 'Final Packing',
+            'node_type': 'pack',
+            'track_mode': 'sn_pass',
+            'workcenter_ids': [fields.Command.set([cls.wc_pack.id])],
         })
         cls.node_pack = cls.env['mes.route.node'].create({
             'route_id': cls.route.id,
             'sequence': 20,
+            'template_id': cls.tpl_pack.id,
             'code': 'PACK',
             'name': 'Final Packing',
             'node_type': 'pack',
-            'workcenter_ids': [fields.Command.set([cls.wc_smt.id])],
         })
-        cls.node_batch = cls.env['mes.route.node'].create({
-            'route_id': cls.route.id,
-            'sequence': 30,
-            'code': 'DIP_BATCH',
+        cls.tpl_batch = cls.env['mes.operation.template'].create({
+            'code': f'DIP_BATCH-{cls.uniq}',
             'name': 'DIP Batch Station',
             'node_type': 'normal',
             'track_mode': 'batch_report',
             'workcenter_ids': [fields.Command.set([cls.wc_batch.id])],
+        })
+        cls.node_batch = cls.env['mes.route.node'].create({
+            'route_id': cls.route.id,
+            'sequence': 30,
+            'template_id': cls.tpl_batch.id,
+            'code': 'DIP_BATCH',
+            'name': 'DIP Batch Station',
+            'node_type': 'normal',
+            'track_mode': 'batch_report',
         })
         cls.env['mes.route.edge'].create({
             'route_id': cls.route.id,
@@ -99,7 +129,7 @@ class TestMesQms(TransactionCase):
             'to_node_id': cls.node_pack.id,
             'condition_type': 'pass',
         })
-        cls.route.action_activate()
+        activate_routes(cls.route)
 
         cls.mo = cls.env['mrp.production'].create({
             'product_id': cls.fg_product.id,
@@ -304,9 +334,16 @@ class TestMesQms(TransactionCase):
             'name': 'Assembly B',
             'template_id': tpl.id,
         })
+        tpl_other = self.env['mes.operation.template'].create({
+            'code': f'TST-A-{self.uniq}',
+            'name': 'Testing A',
+            'node_type': 'normal',
+            'track_mode': 'sn_pass',
+        })
         node_other = self.env['mes.route.node'].create({
             'route_id': route_b.id,
             'sequence': 95,
+            'template_id': tpl_other.id,
             'code': 'TST-A',
             'name': 'Testing A',
         })

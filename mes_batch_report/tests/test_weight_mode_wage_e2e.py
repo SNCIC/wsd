@@ -10,9 +10,13 @@ Amounts everywhere = good qty x unit price x weight%: the pay ratio
 concept is gone, nothing blocks the submit when no ratio is maintained.
 """
 
+from uuid import uuid4
+
 from odoo import Command, fields
 from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
+
+from odoo.addons.mes_core.tests.common import activate_routes
 
 
 @tagged('post_install', '-at_install')
@@ -41,15 +45,21 @@ class TestWeightModeWageE2E(TransactionCase):
                 'product_id': cls.component.id, 'product_qty': 1.0})],
         })
         cls.wc = cls.env['mrp.workcenter'].create({'name': 'Wage E2E WC'})
+        cls.uniq = 'WGE2E' + uuid4().hex[:6].upper()
         cls.route = cls.env['mes.route'].create({
             'name': 'Wage E2E Route', 'code': 'RT-WAGE-E2E',
             'version': '1.0', 'default_track_mode': 'batch_report'})
+        cls.tpl = cls.env['mes.operation.template'].create({
+            'code': f'ASSY-{cls.uniq}', 'name': 'Wage E2E Assembly',
+            'node_type': 'start',
+            'track_mode': 'batch_report',
+            'workcenter_ids': [Command.set([cls.wc.id])]})
         cls.node = cls.env['mes.route.node'].create({
-            'route_id': cls.route.id, 'sequence': 10, 'code': 'ASSY',
+            'route_id': cls.route.id, 'sequence': 10, 'template_id': cls.tpl.id,
+            'code': 'ASSY',
             'name': 'Wage E2E Assembly', 'node_type': 'start',
-            'workcenter_ids': [Command.set([cls.wc.id])],
             'track_mode': 'batch_report', 'piece_unit_price': 2.0})
-        cls.route.action_activate()
+        activate_routes(cls.route)
         cls.a, cls.b = cls.env['hr.employee'].create([
             {'name': 'Wage E2E Op A'}, {'name': 'Wage E2E Op B'}])
         cls.team = cls.env['mes.team'].create({

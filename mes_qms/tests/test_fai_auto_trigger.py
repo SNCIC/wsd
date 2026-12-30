@@ -1,8 +1,12 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from uuid import uuid4
+
 from odoo import fields
 from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
+
+from odoo.addons.mes_core.tests.common import activate_routes
 
 
 @tagged('post_install', '-at_install')
@@ -44,36 +48,53 @@ class TestFaiAutoTrigger(TransactionCase):
             'station_code': 'FAI-BATCH-01',
         })
 
+        cls.uniq = 'FAI' + uuid4().hex[:6].upper()
         cls.route = cls.env['mes.route'].create({
             'name': 'FAI Auto Route',
             'code': 'RT-FAI-AUTO-01',
             'version': '1.0',
             'default_track_mode': 'sn_pass',
         })
+        cls.tpl_smt = cls.env['mes.operation.template'].create({
+            'code': f'SMT-{cls.uniq}',
+            'name': 'SMT Placement',
+            'node_type': 'start',
+            'track_mode': 'sn_pass',
+            'workcenter_ids': [fields.Command.set([cls.wc_smt.id])],
+        })
         cls.node_smt = cls.env['mes.route.node'].create({
             'route_id': cls.route.id,
             'sequence': 10,
+            'template_id': cls.tpl_smt.id,
             'code': 'SMT',
             'name': 'SMT Placement',
             'node_type': 'start',
-            'workcenter_ids': [fields.Command.set([cls.wc_smt.id])],
         })
-        cls.node_batch = cls.env['mes.route.node'].create({
-            'route_id': cls.route.id,
-            'sequence': 30,
-            'code': 'DIP_BATCH',
+        cls.tpl_batch = cls.env['mes.operation.template'].create({
+            'code': f'DIP_BATCH-{cls.uniq}',
             'name': 'DIP Batch Station',
             'node_type': 'normal',
             'track_mode': 'batch_report',
             'workcenter_ids': [fields.Command.set([cls.wc_batch.id])],
         })
-        cls.route.action_activate()
+        cls.node_batch = cls.env['mes.route.node'].create({
+            'route_id': cls.route.id,
+            'sequence': 30,
+            'template_id': cls.tpl_batch.id,
+            'code': 'DIP_BATCH',
+            'name': 'DIP Batch Station',
+            'node_type': 'normal',
+            'track_mode': 'batch_report',
+        })
+        activate_routes(cls.route)
 
     def _make_mo(self, product):
         mo = self.env['mrp.production'].create({
             'product_id': product.id,
             'product_qty': 100.0,
             'mes_route_id': self.route.id,
+            # MO confirmation requires a planned start (mes_core)
+            'date_start': fields.Datetime.now(),
         })
         mo.action_confirm()
         return mo

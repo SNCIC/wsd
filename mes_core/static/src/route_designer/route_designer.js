@@ -61,7 +61,6 @@ export class MesRouteDesigner extends Component {
             route: null,
             nodes: [],
             edges: [],
-            workcenters: [],
             operationTemplates: [],
             templateSearch: "",
             templateCategory: "frequent",
@@ -123,7 +122,6 @@ export class MesRouteDesigner extends Component {
         this.state.route = data.route;
         this.state.nodes = data.nodes || [];
         this.state.edges = data.edges || [];
-        this.state.workcenters = data.workcenters || [];
         this.state.operationTemplates = data.operation_templates || [];
         if (this.state.selectedKind === "node" && this.state.selectedId) {
             const found = this.state.nodes.find((n) => n.id === this.state.selectedId);
@@ -374,11 +372,6 @@ export class MesRouteDesigner extends Component {
     }
 
     // ---- Palette Drag & Quick-Add ----
-    onPaletteDragStart(nodeType, ev) {
-        ev.dataTransfer.setData("text/plain", `type:${nodeType}`);
-        ev.dataTransfer.effectAllowed = "copy";
-    }
-
     onTemplateDragStart(templateId, ev) {
         ev.dataTransfer.setData("text/plain", `tpl:${templateId}`);
         ev.dataTransfer.effectAllowed = "copy";
@@ -404,15 +397,10 @@ export class MesRouteDesigner extends Component {
                 await this.addNodeFromTemplateAt(tplId, posX, posY);
             }
         } else {
-            const nodeType = payload.startsWith("type:") ? payload.slice(5) : payload;
-            await this.addNodeAt(nodeType, posX, posY);
+            this.notification.add(
+                _t("Add nodes from the operation template library only — free-typed nodes cannot be run by any station."),
+                { type: "warning" });
         }
-    }
-
-    async onPaletteClick(nodeType) {
-        const maxX = this.state.nodes.reduce((m, n) => Math.max(m, n.pos_x), -200);
-        const targetX = maxX < 0 ? 60 : maxX + 260;
-        await this.addNodeAt(nodeType, targetX, 100);
     }
 
     async onTemplateClick(templateId) {
@@ -439,35 +427,6 @@ export class MesRouteDesigner extends Component {
             this._applyGraphData(res.graph);
             this.selectNode(res.node_id);
             this._flashStatus(_t("Added standard operation"));
-        } catch (err) {
-            this.notification.add(err.message || _t("Failed to add node"), { type: "danger" });
-        } finally {
-            this.state.busy = false;
-        }
-    }
-
-    async addNodeAt(nodeType, posX, posY) {
-        if (this.isRouteLocked) {
-            this.notification.add(_t("This route is locked and cannot be modified directly."), { type: "warning" });
-            return;
-        }
-        const meta = this.getNodeMeta(nodeType);
-        const idx = this.state.nodes.length + 1;
-        this.state.busy = true;
-        try {
-            const res = await this.orm.call("mes.route", "create_dag_node", [
-                [this.state.routeId],
-                {
-                    name: `${meta.short} ${idx}`,
-                    node_type: nodeType,
-                    track_mode: this.state.route?.default_track_mode || "sn_pass",
-                    pos_x: Math.round(posX),
-                    pos_y: Math.round(posY),
-                },
-            ]);
-            this._applyGraphData(res.graph);
-            this.selectNode(res.node_id);
-            this._flashStatus(_t("Added node"));
         } catch (err) {
             this.notification.add(err.message || _t("Failed to add node"), { type: "danger" });
         } finally {
@@ -614,39 +573,13 @@ export class MesRouteDesigner extends Component {
         }
     }
 
-    async quickCreateCustomNode() {
-        const qc = this.state.quickCreate;
-        if (!qc || this.isRouteLocked) {
-            return;
-        }
-        const meta = this.getNodeMeta(qc.customType);
-        const name = (qc.customName || "").trim() || `${meta.short} ${this.state.nodes.length + 1}`;
-        this.state.busy = true;
-        try {
-            const res = await this.orm.call("mes.route", "create_dag_node_and_edge", [
-                [this.state.routeId],
-                qc.fromNodeId,
-                {
-                    name,
-                    node_type: qc.customType,
-                    track_mode: this.state.route?.default_track_mode || "sn_pass",
-                    pos_x: qc.posX,
-                    pos_y: qc.posY,
-                },
-                {
-                    condition_type: qc.conditionType,
-                    is_dynamic_return: qc.isDynamicReturn,
-                },
-            ]);
-            this.state.quickCreate = null;
-            this._applyGraphData(res.graph);
-            this.selectNode(res.node_id);
-            this._flashStatus(_t("Created temporary node & connected edge"));
-        } catch (err) {
-            this.notification.add(err.message || _t("Failed to create node and edge"), { type: "danger" });
-        } finally {
-            this.state.busy = false;
-        }
+    quickCreateCustomNode() {
+        // free-typed nodes are gone: node creation goes through the
+        // template library only. Kept as a guard for stale UI state.
+        this.state.quickCreate = null;
+        this.notification.add(
+            _t("Add nodes from the operation template library only — free-typed nodes cannot be run by any station."),
+            { type: "warning" });
     }
 
     async createEdge(fromNodeId, toNodeId) {
@@ -702,7 +635,6 @@ export class MesRouteDesigner extends Component {
             node_type: node.node_type,
             track_mode: node.track_mode,
             gate_policy: node.gate_policy,
-            workcenter_ids: [...(node.workcenter_ids || [])],
             is_panel_split: Boolean(node.is_panel_split),
             min_stay_minutes: node.min_stay_minutes || 0,
             max_rework_count: node.max_rework_count || 3,
@@ -737,19 +669,6 @@ export class MesRouteDesigner extends Component {
             priority: edge.priority || 10,
             is_locked: Boolean(edge.is_locked),
         };
-    }
-
-    toggleWorkcenter(wcId) {
-        if (!this.state.nodeForm) {
-            return;
-        }
-        const list = this.state.nodeForm.workcenter_ids;
-        const idx = list.indexOf(wcId);
-        if (idx >= 0) {
-            list.splice(idx, 1);
-        } else {
-            list.push(wcId);
-        }
     }
 
     setNodeField(field, value) {
@@ -787,12 +706,8 @@ export class MesRouteDesigner extends Component {
                 [this.state.routeId],
                 f.id,
                 {
-                    code: f.code,
-                    name: f.name,
-                    node_type: f.node_type,
                     track_mode: f.track_mode,
                     gate_policy: f.gate_policy,
-                    workcenter_ids: f.workcenter_ids,
                     is_panel_split: f.is_panel_split,
                     min_stay_minutes: Number(f.min_stay_minutes) || 0,
                     max_rework_count: Number(f.max_rework_count) || 0,

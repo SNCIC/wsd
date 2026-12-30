@@ -4,6 +4,8 @@ from odoo import fields
 from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
 
+from odoo.addons.mes_core.tests.common import activate_routes
+
 
 @tagged('post_install', '-at_install')
 class TestMesNodePiecePrice(TransactionCase):
@@ -13,6 +15,12 @@ class TestMesNodePiecePrice(TransactionCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.env = cls.env(context={'mail_create_nolog': True, 'tracking_disable': True})
+        cls.tpl_smt = cls.env['mes.operation.template'].create({
+            'code': 'PIECE-SMT', 'name': 'SMT Placement', 'node_type': 'start',
+        })
+        cls.tpl_fct = cls.env['mes.operation.template'].create({
+            'code': 'PIECE-FCT', 'name': 'FCT Test', 'node_type': 'inspect',
+        })
         cls.route = cls.env['mes.route'].create({
             'name': 'Piece Rate Route',
             'code': 'RT-PIECE-01',
@@ -22,6 +30,7 @@ class TestMesNodePiecePrice(TransactionCase):
         cls.node_smt = cls.env['mes.route.node'].create({
             'route_id': cls.route.id,
             'sequence': 10,
+            'template_id': cls.tpl_smt.id,
             'code': 'SMT',
             'name': 'SMT Placement',
             'node_type': 'start',
@@ -30,6 +39,7 @@ class TestMesNodePiecePrice(TransactionCase):
         cls.node_fct = cls.env['mes.route.node'].create({
             'route_id': cls.route.id,
             'sequence': 20,
+            'template_id': cls.tpl_fct.id,
             'code': 'FCT',
             'name': 'FCT Test',
             'node_type': 'inspect',
@@ -79,6 +89,10 @@ class TestMesUnitFreeze(TransactionCase):
             'andon_fpy_window': 0,
             'andon_consecutive_ng_limit': 0,
         })
+        cls.tpl_start = cls.env['mes.operation.template'].create({
+            'code': 'FRZ-SMT', 'name': 'SMT Placement', 'node_type': 'start',
+        })
+        cls.workcenter.write({'operation_template_ids': [fields.Command.link(cls.tpl_start.id)]})
         cls.route = cls.env['mes.route'].create({
             'name': 'Freeze Route',
             'code': 'RT-FRZ-01',
@@ -88,14 +102,18 @@ class TestMesUnitFreeze(TransactionCase):
         cls.node_start = cls.env['mes.route.node'].create({
             'route_id': cls.route.id,
             'sequence': 10,
+            'template_id': cls.tpl_start.id,
             'code': 'SMT',
             'name': 'SMT Placement',
             'node_type': 'start',
-            'workcenter_ids': [fields.Command.set([cls.workcenter.id])],
+        })
+        cls.tpl_end = cls.env['mes.operation.template'].create({
+            'code': 'FRZ-PACK', 'name': 'Packing', 'node_type': 'normal',
         })
         cls.node_end = cls.env['mes.route.node'].create({
             'route_id': cls.route.id,
             'sequence': 20,
+            'template_id': cls.tpl_end.id,
             'code': 'PACK',
             'name': 'Packing',
             'node_type': 'normal',
@@ -106,7 +124,7 @@ class TestMesUnitFreeze(TransactionCase):
             'to_node_id': cls.node_end.id,
             'condition_type': 'pass',
         })
-        cls.route.action_activate()
+        activate_routes(cls.route)
         cls.mo = cls.env['mrp.production'].create({
             'product_id': cls.product.id,
             'product_qty': 2.0,

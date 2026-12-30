@@ -1,10 +1,12 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from datetime import timedelta
+from datetime import datetime, timedelta
 import json
 
 from odoo import fields
 from odoo.tests import HttpCase, tagged
+
+from odoo.addons.mes_core.tests.common import activate_routes
 
 
 @tagged('post_install', '-at_install')
@@ -26,6 +28,15 @@ class TestMesPackApi(HttpCase):
             'wc_type': 'station',
             'station_code': 'PACKAPI-ST-PACK',
         })
+        # operation templates carry the station pass rights (master data)
+        self.tpl_smt = self.env['mes.operation.template'].create({
+            'code': 'PACKAPI_SMT', 'name': 'SMT Mount', 'node_type': 'start',
+        })
+        self.tpl_pack = self.env['mes.operation.template'].create({
+            'code': 'PACKAPI_PACK', 'name': 'Packing', 'node_type': 'pack',
+        })
+        self.wc_pack.write({'operation_template_ids': [
+            fields.Command.set([self.tpl_pack.id])]})
         self.route = self.env['mes.route'].create({
             'name': 'Pack API Route',
             'code': 'RT-PACKAPI-01',
@@ -38,6 +49,7 @@ class TestMesPackApi(HttpCase):
             'code': 'PACKAPI_SMT',
             'name': 'SMT Mount',
             'node_type': 'start',
+            'template_id': self.tpl_smt.id,
         })
         self.node_pack = self.env['mes.route.node'].create({
             'route_id': self.route.id,
@@ -45,16 +57,19 @@ class TestMesPackApi(HttpCase):
             'code': 'PACKAPI_PACK',
             'name': 'Packing',
             'node_type': 'pack',
-            'workcenter_ids': [fields.Command.set([self.wc_pack.id])],
+            'template_id': self.tpl_pack.id,
         })
         self.env['mes.route.edge'].create([
             {'route_id': self.route.id, 'from_node_id': self.node_smt.id, 'to_node_id': self.node_pack.id, 'condition_type': 'pass'},
         ])
-        self.route.action_activate()
+        # activation goes through the shared helper: the Kingdee gate (when
+        # installed on the database) requires an audited route
+        activate_routes(self.route)
 
         self.mo = self.env['mrp.production'].create({
             'product_id': self.product.id,
             'product_qty': 10.0,
+            'date_start': datetime(2026, 12, 1, 8, 0, 0),
             'mes_route_id': self.route.id,
         })
         self.mo.action_confirm()
@@ -309,17 +324,23 @@ class TestMesPackApi(HttpCase):
             'version': '1.0',
             'default_track_mode': 'sn_pass',
         })
+        tpl_smt2 = self.env['mes.operation.template'].create({
+            'code': 'PACKAPI_SMT2', 'name': 'SMT Mount 2',
+            'node_type': 'start',
+        })
         node_smt2 = self.env['mes.route.node'].create({
             'route_id': route2.id,
             'sequence': 10,
             'code': 'PACKAPI_SMT2',
             'name': 'SMT Mount 2',
             'node_type': 'start',
+            'template_id': tpl_smt2.id,
         })
-        route2.action_activate()
+        activate_routes(route2)
         mo2 = self.env['mrp.production'].create({
             'product_id': self.product.id,
             'product_qty': 5.0,
+            'date_start': datetime(2026, 12, 1, 8, 0, 0),
             'mes_route_id': route2.id,
         })
         mo2.action_confirm()

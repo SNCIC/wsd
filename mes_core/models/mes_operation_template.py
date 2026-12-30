@@ -1,6 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from odoo import fields, models
+from odoo import api, fields, models
 
 
 class MesOperationTemplate(models.Model):
@@ -13,6 +13,13 @@ class MesOperationTemplate(models.Model):
         'unique (code, company_id)',
         'Operation template code must be unique per company.',
     )
+
+    @api.constrains('workcenter_ids')
+    def _check_station_single_operation(self):
+        """Editing the station list from the operation side must enforce the
+        one-station-one-operation rule too (the work center constraint only
+        fires on work center writes)."""
+        self.mapped('workcenter_ids')._check_single_operation()
 
     sequence = fields.Integer(string='Sequence', default=10)
     code = fields.Char(string='Operation Code', required=True, index=True)
@@ -108,7 +115,8 @@ class MesOperationTemplate(models.Model):
             'is_panel_split': self.is_panel_split,
             'min_stay_minutes': self.min_stay_minutes,
             'max_rework_count': self.max_rework_count,
-            'workcenter_ids': [(6, 0, self.workcenter_ids.ids)],
+            # no workcenter_ids copy: the node-level list is Kingdee-only,
+            # business stations resolve live from this template's list.
         }
         if extra_vals:
             vals.update(extra_vals)

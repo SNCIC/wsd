@@ -391,11 +391,13 @@ class MesWorkReport(models.Model):
 
     @api.onchange('node_id')
     def _onchange_node_id(self):
-        """Default the work center to the node's first preferred station;
-        any work center stays selectable (the list is a preference, not a
-        restriction)."""
-        if self.node_id and self.node_id.workcenter_ids:
-            self.workcenter_id = self.node_id.workcenter_ids[:1]
+        """Default the work center to the first station configured to run
+        the node's operation (master data); any work center stays
+        selectable."""
+        if self.node_id:
+            business = self.node_id._business_workcenter_ids()
+            if business:
+                self.workcenter_id = business[:1]
 
     @api.onchange('mo_id')
     def _onchange_mo_id(self):

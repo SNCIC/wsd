@@ -1,4 +1,4 @@
-from odoo import Command
+from odoo import Command, fields
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests import TransactionCase, tagged
 
@@ -156,6 +156,8 @@ class TestUnbuildMaterialSn(TransactionCase):
             'bom_id': self.bom.id,
             'product_qty': 1,
             'product_uom_id': self.finished.uom_id.id,
+            # MO confirmation requires a planned start (mes_core)
+            'date_start': fields.Datetime.now(),
         })
         mo.action_confirm()
         mo.action_assign()

@@ -420,9 +420,12 @@ class MesBatchWorkReportWizard(models.TransientModel):
                 upstream_cap = self._mes_chain_upstream_cap(mo, node, extra_lines=())
                 if upstream_cap is not None and upstream_cap < good:
                     good = upstream_cap
-            wc_id = node.workcenter_ids[:1].id
-            if not wc_id and logs:
-                wc_id = logs[0].workcenter_id.id
+            # truth first: the station where the passes actually happened;
+            # office backfill without scans falls back to the operation's
+            # master-data station list (first one).
+            wc_id = logs[0].workcenter_id.id if logs else False
+            if not wc_id:
+                wc_id = node._business_workcenter_ids()[:1].id
             return {
                 'mo_id': mo.id,
                 'node_id': node.id,
@@ -442,7 +445,7 @@ class MesBatchWorkReportWizard(models.TransientModel):
         return {
             'mo_id': mo.id,
             'node_id': node.id,
-            'workcenter_id': node.workcenter_ids[:1].id,
+            'workcenter_id': node._business_workcenter_ids()[:1].id,
             'qty_good': remaining,
             'team_id': self.team_id.id if self.team_id else False,
             'qty_calc_mode': self.qty_calc_mode,
@@ -782,7 +785,7 @@ class MesBatchWorkReportWizard(models.TransientModel):
                     mo.mes_route_id.display_name,
                 ))
             if not self.team_id and not line_vals:
-                first_wc = nodes[:1].workcenter_ids[:1]
+                first_wc = nodes[:1]._business_workcenter_ids()[:1]
                 if first_wc:
                     self.team_id = first_wc.current_team_id
             line_vals += [
@@ -977,7 +980,7 @@ class MesBatchWorkReportWizard(models.TransientModel):
         if not team:
             # default team of the first station, like the native onchange
             first_nodes = self._mes_batch_nodes(mos[:1].mes_route_id)
-            first_wc = first_nodes[:1].workcenter_ids[:1]
+            first_wc = first_nodes[:1]._business_workcenter_ids()[:1]
             team = first_wc.current_team_id
         if team:
             shift = team.shift
@@ -1671,12 +1674,13 @@ class MesBatchWorkReportLine(models.TransientModel):
     def _onchange_node_id(self):
         """Default the work center of the line from the chosen process node.
 
-        A node does not have to carry a work center (that list only defaults
-        the shop floor selections), so the field is left for the user to fill
-        when the node declares none; the work report itself still needs one.
+        The default comes from the operation's master-data station list
+        (work centers configured to run the node's operation); the field is
+        left for the user to fill when no station declares it; the work
+        report itself still needs one.
         """
         if self.node_id and not self.workcenter_id:
-            self.workcenter_id = self.node_id.workcenter_ids[:1]
+            self.workcenter_id = self.node_id._business_workcenter_ids()[:1]
 
     @api.onchange('qty_good', 'qty_ng', 'qty_scrap')
     def _onchange_chain_cap_qty(self):

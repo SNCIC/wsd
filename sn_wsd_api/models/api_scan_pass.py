@@ -288,24 +288,14 @@ class SnWsdApiService(models.AbstractModel):
         (a nameplate scanned as the SN resolves to its machine unit)."""
         return self.env['mes.unit'].sudo()._find_unit_by_barcode(sn_name)
 
-    def _workcenter_identifiers(self, workcenter):
-        """Every identifier a device may report for this station."""
-        identifiers = set()
-        for field_name in self._workcenter_code_fields():
-            identifiers.add(getattr(workcenter, field_name))
-        identifiers.add(workcenter.name)
-        identifiers.discard(False)
-        identifiers.discard(None)
-        identifiers.discard('')
-        return identifiers
-
     def _node_matches_workcenter(self, node, workcenter):
-        """True when ``node`` is associated with ``workcenter``: listed as a
-        default/preferred station, or matching the station identifier. The
-        list only ranks candidates; it never excludes a station."""
-        if workcenter in node.workcenter_ids:
-            return True
-        return bool({node.code, node.name} & self._workcenter_identifiers(workcenter))
+        """True when ``workcenter`` may run ``node``: the node's operation
+        template is configured on the work center (master data — the same
+        ``operation_template_ids`` list the work center form edits). The
+        node-level work center list is Kingdee accounting data and never
+        gates station passes; a node without a template matches no station."""
+        return bool(node.template_id) and (
+            node.template_id in workcenter.operation_template_ids)
 
     def _find_live_mo(self, workcenter, company):
         """The live manufacturing order running through this work center:
@@ -384,11 +374,10 @@ class SnWsdApiService(models.AbstractModel):
     def _resolve_node_for_mo(self, mo, workcenter):
         """Station -> process node of a not-yet-existing unit on ``mo``.
 
-        Same resolution ladder as ``_resolve_node`` but over the MO's route
-        start nodes (a fresh / claimed unit is parked there): start node
-        listing the station, any route node matching the station identifier
-        (the kernel then rejects the sequence precisely), start node without
-        stations, else a graded 1021 / 1022."""
+        Resolution ladder over the MO's route start nodes (a fresh / claimed
+        unit is parked there): a start node whose operation the station is
+        configured to run, else any route node the station can run (the
+        kernel then rejects the sequence precisely), else a graded 1022."""
         route = mo.mes_route_id
         if not route:
             #. odoo-python
@@ -396,20 +385,20 @@ class SnWsdApiService(models.AbstractModel):
                 _('工单：%s，未配置 MES 工艺路线', mo.name), 1021)
         allowed = route._get_start_nodes()
         preferred = allowed.filtered(
-            lambda n: workcenter in n.workcenter_ids)
+            lambda n: self._node_matches_workcenter(n, workcenter))
         if preferred:
             return preferred[:1]
         matched = route.node_ids.filtered(
             lambda n: self._node_matches_workcenter(n, workcenter))
         if matched:
             return matched[:1]
-        unassigned = allowed.filtered(lambda n: not n.workcenter_ids)
-        if unassigned:
-            return unassigned[:1]
         #. odoo-python
         raise ApiUnprocessable(_(
-            '工位：%s，不匹配工单：%s 的工序节点',
-            workcenter.name, mo.name), 1022)
+            '工位：%s，可过工序：%s；工单：%s，起始工序：%s——请给工位加配该工序或核对是否扫错站',
+            workcenter.name,
+            '、'.join(workcenter.operation_template_ids.mapped('code')) or '无',
+            mo.name,
+            '、'.join(allowed.mapped('name')) or '无'), 1022)
 
     def _find_unit_on_active_mo(self, sn_name):
         """SN -> unit on an open manufacturing order first (cross-order aware:
@@ -453,13 +442,12 @@ class SnWsdApiService(models.AbstractModel):
     def _resolve_node(self, unit, workcenter):
         """Station -> the process node the scan reports on.
 
-        1. the unit's allowed next nodes listing the station as a default
-           (the normal configured case);
-        2. any route node matching the station identifier (a wrong-station
-           scan then gets the kernel's precise sequence rejection (1025)
-           instead of a vague 1022);
-        3. the unit's next node when the route leaves stations unassigned;
-        4. otherwise a graded 1022."""
+        1. the unit's allowed next nodes whose operation the station is
+           configured to run (the normal master-data case);
+        2. any route node the station can run (a wrong-station scan then
+           gets the kernel's precise sequence rejection (1025) instead of a
+           vague 1022);
+        3. otherwise a graded 1022."""
         mo = unit.mo_id
         route = mo.mes_route_id
         if not route:
@@ -468,20 +456,20 @@ class SnWsdApiService(models.AbstractModel):
                 _('工单：%s，未配置 MES 工艺路线', mo.name), 1021)
         allowed = unit.allowed_next_node_ids
         preferred = allowed.filtered(
-            lambda n: workcenter in n.workcenter_ids)
+            lambda n: self._node_matches_workcenter(n, workcenter))
         if preferred:
             return preferred[:1]
         matched = route.node_ids.filtered(
             lambda n: self._node_matches_workcenter(n, workcenter))
         if matched:
             return matched[:1]
-        unassigned = allowed.filtered(lambda n: not n.workcenter_ids)
-        if unassigned:
-            return unassigned[:1]
         #. odoo-python
         raise ApiUnprocessable(_(
-            '工位：%s，不匹配工单：%s 的工序节点',
-            workcenter.name, mo.name), 1022)
+            '工位：%s，可过工序：%s；工单：%s，下一站：%s——请给工位加配该工序或核对是否扫错站',
+            workcenter.name,
+            '、'.join(workcenter.operation_template_ids.mapped('code')) or '无',
+            mo.name,
+            '、'.join(allowed.mapped('name')) or '无'), 1022)
 
     def _resolve_unit(self, sn_name, company):
         """SN -> existing mes.unit (strict lookup matching mes_andon_board:

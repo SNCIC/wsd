@@ -1,6 +1,8 @@
 from odoo import fields
 from odoo.tests import TransactionCase
 
+from odoo.addons.mes_core.tests.common import activate_routes
+
 
 class TestNqiGeneration(TransactionCase):
     """Birth pipeline: enqueue on event, dequeue via the worker.
@@ -12,10 +14,15 @@ class TestNqiGeneration(TransactionCase):
 
     def setUp(self):
         super().setUp()
-        self.workcenter = self.env['mrp.workcenter'].create({
-            'name': 'NQI Gen Station',
+        self.wc_asm = self.env['mrp.workcenter'].create({
+            'name': 'NQI Gen Assembly Station',
             'wc_type': 'station',
-            'station_code': 'NQI-ST-GEN',
+            'station_code': 'NQI-ST-GEN-ASM',
+        })
+        self.wc_fct = self.env['mrp.workcenter'].create({
+            'name': 'NQI Gen Final Test Station',
+            'wc_type': 'station',
+            'station_code': 'NQI-ST-GEN-FCT',
         })
         self.route = self.env['mes.route'].create({
             'name': 'NQI Gen Route',
@@ -23,6 +30,19 @@ class TestNqiGeneration(TransactionCase):
             'version': '1.0',
             'default_track_mode': 'sn_pass',
         })
+        # operation templates carry the station pass rights (master data):
+        # one operation, one dedicated station
+        self.tpl_asm = self.env['mes.operation.template'].create({
+            'code': 'NQI-GEN-ASM', 'name': 'Assembly', 'node_type': 'start',
+        })
+        self.tpl_fct = self.env['mes.operation.template'].create({
+            'code': 'NQI-GEN-FCT', 'name': 'Final Test',
+            'node_type': 'inspect',
+        })
+        self.wc_asm.write({'operation_template_ids': [
+            fields.Command.set([self.tpl_asm.id])]})
+        self.wc_fct.write({'operation_template_ids': [
+            fields.Command.set([self.tpl_fct.id])]})
         node_vals = [
             {
                 'route_id': self.route.id,
@@ -30,7 +50,7 @@ class TestNqiGeneration(TransactionCase):
                 'code': 'ASM',
                 'name': 'Assembly',
                 'node_type': 'start',
-                'workcenter_ids': [fields.Command.set([self.workcenter.id])],
+                'template_id': self.tpl_asm.id,
             },
             {
                 'route_id': self.route.id,
@@ -38,7 +58,7 @@ class TestNqiGeneration(TransactionCase):
                 'code': 'FCT',
                 'name': 'Final Test',
                 'node_type': 'inspect',
-                'workcenter_ids': [fields.Command.set([self.workcenter.id])],
+                'template_id': self.tpl_fct.id,
             },
         ]
         self.node_asm, self.node_fct = self.env['mes.route.node'].create(
@@ -49,7 +69,9 @@ class TestNqiGeneration(TransactionCase):
             'to_node_id': self.node_fct.id,
             'condition_type': 'pass',
         })
-        self.route.action_activate()
+        # activation goes through the shared helper: the Kingdee gate (when
+        # installed on the database) requires an audited route
+        activate_routes(self.route)
 
     def _product(self, kind):
         return self.env['product.template'].create({
@@ -77,14 +99,17 @@ class TestNqiGeneration(TransactionCase):
         })
 
     def _pass(self, unit, node, result='pass', enqueue=True):
+        # the station that actually scanned the unit: the node operation's
+        # own station (one operation, one station)
+        workcenter = self.wc_fct if node == self.node_fct else self.wc_asm
         PassLog = self.env['mes.pass.log']
         if not enqueue:
             PassLog = PassLog.with_context(nqi_skip_birth=True)
-        return PassLog.create({
+        PassLog.create({
             'unit_id': unit.id,
             'mo_id': unit.mo_id.id,
             'node_id': node.id,
-            'workcenter_id': self.workcenter.id,
+            'workcenter_id': workcenter.id,
             'result': result,
             'pass_time': '2026-11-23 10:01:00',
         })
@@ -126,14 +151,14 @@ class TestNqiGeneration(TransactionCase):
             ('serial_no', '=', '226110003902')])
         self.assertEqual(len(board_rows), 1)
         self.assertEqual(len(machine_rows), 0)
-        self.assertEqual(board_rows.device_code, 'NQI-ST-GEN')
+        self.assertEqual(board_rows.device_code, 'NQI-ST-GEN-ASM')
         self.assertEqual(board_rows.para_index, '10')
 
     def test_mounting_row_reads_the_interlocked_equipment(self):
         equipment = self.env['maintenance.equipment'].create({
             'name': 'NQI Bench',
             'equipment_code': 'NQI-EQ-01',
-            'workcenter_id': self.workcenter.id,
+            'workcenter_id': self.wc_asm.id,
         })
         mo = self._mo(self._product('board'))
         unit = self._unit(mo, '226110003906')

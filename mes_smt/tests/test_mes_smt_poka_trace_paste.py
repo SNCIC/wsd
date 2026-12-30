@@ -1,10 +1,13 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from datetime import datetime, timedelta
+from uuid import uuid4
 
 from odoo import fields
 from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
+
+from odoo.addons.mes_core.tests.common import activate_routes
 
 
 @tagged('post_install', '-at_install')
@@ -76,26 +79,45 @@ class TestMesSmtReelPokaTracePaste(TransactionCase):
             'station_code': 'ST-SMT-TOP-01',
         })
 
+        # The tracking mode is pinned: the plant default of a new route on
+        # this database is batch quantity reporting, while this suite traces
+        # boards through SN passes.
+        cls.uniq = 'DS2' + uuid4().hex[:6].upper()
         cls.route = cls.env['mes.route'].create({
             'name': 'Double-Side PCBA Route',
             'code': 'RT-DS-01',
             'version': '1.0',
+            'default_track_mode': 'sn_pass',
+        })
+        cls.tpl_bot = cls.env['mes.operation.template'].create({
+            'code': f'SMT_BOT-{cls.uniq}',
+            'name': 'SMT BOT',
+            'node_type': 'start',
+            'track_mode': 'sn_pass',
+            'workcenter_ids': [fields.Command.set([cls.wc_smt_bot.id])],
         })
         cls.node_bot = cls.env['mes.route.node'].create({
             'route_id': cls.route.id,
             'sequence': 10,
+            'template_id': cls.tpl_bot.id,
             'code': 'SMT_BOT',
             'name': 'SMT BOT',
             'node_type': 'start',
-            'workcenter_ids': [fields.Command.set([cls.wc_smt_bot.id])],
+        })
+        cls.tpl_top = cls.env['mes.operation.template'].create({
+            'code': f'SMT_TOP-{cls.uniq}',
+            'name': 'SMT TOP',
+            'node_type': 'normal',
+            'track_mode': 'sn_pass',
+            'workcenter_ids': [fields.Command.set([cls.wc_smt_top.id])],
         })
         cls.node_top = cls.env['mes.route.node'].create({
             'route_id': cls.route.id,
             'sequence': 20,
+            'template_id': cls.tpl_top.id,
             'code': 'SMT_TOP',
             'name': 'SMT TOP',
             'node_type': 'normal',
-            'workcenter_ids': [fields.Command.set([cls.wc_smt_top.id])],
         })
         cls.env['mes.route.edge'].create({
             'route_id': cls.route.id,
@@ -103,7 +125,7 @@ class TestMesSmtReelPokaTracePaste(TransactionCase):
             'to_node_id': cls.node_top.id,
             'condition_type': 'pass',
         })
-        cls.route.action_activate()
+        activate_routes(cls.route)
 
         cls.mo = cls.env['mrp.production'].create({
             'product_id': cls.pcba_product.id,

@@ -16,3 +16,4 @@ from . import test_mrp_production_cancel_cleanup
 from . import test_mrp_production_removed_components
 from . import test_mrp_production_sequence_month
 from . import test_forecasted_perf
+from . import test_node_template_gate

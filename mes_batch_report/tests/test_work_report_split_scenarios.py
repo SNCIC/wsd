@@ -15,9 +15,13 @@ of the line settles it:
   ties from the last row to the first).
 """
 
+from uuid import uuid4
+
 from odoo import Command, fields
 from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
+
+from odoo.addons.mes_core.tests.common import activate_routes
 
 import math
 
@@ -47,15 +51,20 @@ class TestWorkReportSplitScenarios(TransactionCase):
                 'product_id': cls.component.id, 'product_qty': 1.0})],
         })
         cls.wc = cls.env['mrp.workcenter'].create({'name': 'Split WC'})
+        cls.uniq = 'SPLIT' + uuid4().hex[:6].upper()
         cls.route = cls.env['mes.route'].create({
             'name': 'Split Route', 'code': 'RT-SPLIT', 'version': '1.0',
             'default_track_mode': 'batch_report'})
+        cls.tpl = cls.env['mes.operation.template'].create({
+            'code': f'ASSY-{cls.uniq}', 'name': 'Assembly', 'node_type': 'start',
+            'track_mode': 'batch_report',
+            'workcenter_ids': [Command.set([cls.wc.id])]})
         cls.node = cls.env['mes.route.node'].create({
-            'route_id': cls.route.id, 'sequence': 10, 'code': 'ASSY',
+            'route_id': cls.route.id, 'sequence': 10, 'template_id': cls.tpl.id,
+            'code': 'ASSY',
             'name': 'Assembly', 'node_type': 'start',
-            'workcenter_ids': [Command.set([cls.wc.id])],
             'track_mode': 'batch_report', 'piece_unit_price': 0.5})
-        cls.route.action_activate()
+        activate_routes(cls.route)
 
         # the rate version of the process is seeded by the node creation
         # at the node price (0.5): both modes pay good qty x price
@@ -500,6 +509,44 @@ class TestWorkReportSplitScenarios(TransactionCase):
             lambda r: r.state == 'confirmed')
         self.assertAlmostEqual(confirmed.qty_good, 1000.0)
         self.assertAlmostEqual(confirmed.remaining_report_qty, 0.0)
+
+    def test_report_without_material_issue_backflushes_at_completion(self):
+        """No material issue (领料) is ever validated: reporting 200 on the
+        terminal process still submits and receipts the 200 finished goods,
+        and no component move is touched (the one-shot backflush waits for
+        the MO completion). The remaining 800 completes the MO and consumes
+        the whole component demand in one shot (BOM x plan, not per round)."""
+        mo = self._mo()
+        # the material pickings of the order stay open: nobody issued material
+        self.assertTrue(all(p.state != 'done' for p in mo.picking_ids))
+        wizard = self._wizard(mo)
+        wizard.line_ids.write({'qty_good': 200.0})
+        wizard._onchange_line_qty_good()
+        action = wizard.action_submit()
+        report = self._reports(mo)
+        self.assertEqual(report.state, 'confirmed')
+        self.assertAlmostEqual(report.qty_good, 200.0)
+        # the 200 finished goods are receipted into stock, the MO stays open
+        self.assertAlmostEqual(self._picking_qty(action), 200.0)
+        self.assertAlmostEqual(mo.qty_produced, 200.0)
+        self.assertNotEqual(mo.state, 'done')
+        # no component consumed: raw moves open, the issue picking untouched
+        self.assertTrue(all(m.state not in ('done', 'cancel')
+                            for m in mo.move_raw_ids))
+        self.assertTrue(all(p.state != 'done' for p in mo.picking_ids))
+
+        # round 2: the remaining 800 completes the MO, the whole component
+        # demand (BOM x 1000) is backflushed in one shot from pre-production
+        wizard = self._wizard(mo)
+        wizard.line_ids.write({'qty_good': 800.0})
+        wizard._onchange_line_qty_good()
+        wizard.action_submit()
+        self.assertEqual(mo.state, 'done')
+        self.assertTrue(all(m.state == 'done' for m in mo.move_raw_ids))
+        quants = self.env['stock.quant']._gather(
+            self.component, self.warehouse.pbm_loc_id)
+        self.assertAlmostEqual(sum(quants.mapped('quantity')), 0.0)
+
     # ------------------------------------------------------------------
     # Batch calc mode switch (scenarios 16 / 25)
     # ------------------------------------------------------------------

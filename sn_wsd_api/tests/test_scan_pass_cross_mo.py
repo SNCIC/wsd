@@ -6,10 +6,13 @@ optional workOrderNo, and both resolve-or-claim the SN on that order through
 the mes_core kernel rules. Legacy reports without an order number keep their
 old behavior (strict lookup, AOI live-MO fallback + dynamic claim)."""
 
+from datetime import datetime
+
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Command
 from odoo.tests import TransactionCase, tagged
 
+from odoo.addons.mes_core.tests.common import activate_routes
 from odoo.addons.sn_wsd_api.models.api_scan_pass import ApiNotFound
 
 
@@ -38,25 +41,46 @@ class TestScanPassCrossMo(TransactionCase):
             })],
         })
         Workcenter = cls.env['mrp.workcenter']
+        Template = cls.env['mes.operation.template']
+        cls.tpl_smt = Template.create({
+            'code': 'XAPI-SMT-IN', 'name': 'XAPI-SMT-IN', 'node_type': 'start',
+            'company_id': cls.company.id,
+        })
+        cls.tpl_smt_out = Template.create({
+            'code': 'XAPI-SMT-OUT', 'name': 'XAPI-SMT-OUT',
+            'node_type': 'normal', 'company_id': cls.company.id,
+        })
+        cls.tpl_dip = Template.create({
+            'code': 'XAPI-DIP-IN', 'name': 'XAPI-DIP-IN', 'node_type': 'start',
+            'company_id': cls.company.id,
+        })
+        cls.tpl_dip_out = Template.create({
+            'code': 'XAPI-DIP-OUT', 'name': 'XAPI-DIP-OUT',
+            'node_type': 'normal', 'company_id': cls.company.id,
+        })
         cls.wc_smt = Workcenter.create({
             'name': 'XAPI-WC-SMT', 'code': 'XAPISMT', 'station_code': 'XAPISMT',
             'wc_type': 'station',
             'andon_consecutive_ng_limit': 0, 'andon_fpy_window': 0,
+            'operation_template_ids': [Command.set([cls.tpl_smt.id])],
         })
         cls.wc_smt_out = Workcenter.create({
             'name': 'XAPI-WC-SMT-OUT', 'code': 'XAPISMTOUT',
             'station_code': 'XAPISMTOUT', 'wc_type': 'station',
             'andon_consecutive_ng_limit': 0, 'andon_fpy_window': 0,
+            'operation_template_ids': [Command.set([cls.tpl_smt_out.id])],
         })
         cls.wc_dip = Workcenter.create({
             'name': 'XAPI-WC-DIP', 'code': 'XAPIDIP', 'station_code': 'XAPIDIP',
             'wc_type': 'station',
             'andon_consecutive_ng_limit': 0, 'andon_fpy_window': 0,
+            'operation_template_ids': [Command.set([cls.tpl_dip.id])],
         })
         cls.wc_dip_out = Workcenter.create({
             'name': 'XAPI-WC-DIP-OUT', 'code': 'XAPIDIPOUT',
             'station_code': 'XAPIDIPOUT', 'wc_type': 'station',
             'andon_consecutive_ng_limit': 0, 'andon_fpy_window': 0,
+            'operation_template_ids': [Command.set([cls.tpl_dip_out.id])],
         })
         Node = cls.env['mes.route.node']
         cls.route_smt = cls.env['mes.route'].create({
@@ -66,18 +90,20 @@ class TestScanPassCrossMo(TransactionCase):
         cls.node_smt = Node.create({
             'route_id': cls.route_smt.id, 'sequence': 10, 'code': 'XAPI-SMT-IN',
             'name': 'XAPI-SMT-IN', 'node_type': 'start',
-            'workcenter_ids': [Command.set([cls.wc_smt.id])],
+            'template_id': cls.tpl_smt.id,
         })
         cls.node_smt_out = Node.create({
             'route_id': cls.route_smt.id, 'sequence': 20, 'code': 'XAPI-SMT-OUT',
             'name': 'XAPI-SMT-OUT', 'node_type': 'normal',
-            'workcenter_ids': [Command.set([cls.wc_smt_out.id])],
+            'template_id': cls.tpl_smt_out.id,
         })
         cls.env['mes.route.edge'].create({
             'route_id': cls.route_smt.id, 'from_node_id': cls.node_smt.id,
             'to_node_id': cls.node_smt_out.id, 'condition_type': 'pass',
         })
-        cls.route_smt.action_activate()
+        # activation goes through the shared helper: the Kingdee gate (when
+        # installed on the database) requires an audited route
+        activate_routes(cls.route_smt)
         cls.route_dip = cls.env['mes.route'].create({
             'name': 'XAPI DIP Route', 'code': 'XAPIDIP', 'version': '1.0',
             'default_track_mode': 'sn_pass',
@@ -85,27 +111,29 @@ class TestScanPassCrossMo(TransactionCase):
         cls.node_dip = Node.create({
             'route_id': cls.route_dip.id, 'sequence': 10, 'code': 'XAPI-DIP-IN',
             'name': 'XAPI-DIP-IN', 'node_type': 'start',
-            'workcenter_ids': [Command.set([cls.wc_dip.id])],
+            'template_id': cls.tpl_dip.id,
         })
         cls.node_dip_out = Node.create({
             'route_id': cls.route_dip.id, 'sequence': 20, 'code': 'XAPI-DIP-OUT',
             'name': 'XAPI-DIP-OUT', 'node_type': 'normal',
-            'workcenter_ids': [Command.set([cls.wc_dip_out.id])],
+            'template_id': cls.tpl_dip_out.id,
         })
         cls.env['mes.route.edge'].create({
             'route_id': cls.route_dip.id, 'from_node_id': cls.node_dip.id,
             'to_node_id': cls.node_dip_out.id, 'condition_type': 'pass',
         })
-        cls.route_dip.action_activate()
+        activate_routes(cls.route_dip)
 
         cls.mo_smt = cls.env['mrp.production'].create({
             'product_id': cls.pcba_smt.id, 'product_qty': 10,
+            'date_start': datetime(2026, 12, 1, 8, 0, 0),
             'mes_route_id': cls.route_smt.id, 'company_id': cls.company.id,
         })
         cls.mo_smt.action_confirm()
         cls.mo_dip = cls.env['mrp.production'].create({
             'product_id': cls.pcba_dip.id, 'product_qty': 10,
             'bom_id': cls.bom_dip.id,
+            'date_start': datetime(2026, 12, 1, 8, 0, 0),
             'mes_route_id': cls.route_dip.id, 'company_id': cls.company.id,
         })
         cls.mo_dip.action_confirm()
@@ -203,6 +231,7 @@ class TestScanPassCrossMo(TransactionCase):
         mo_dip2 = self.env['mrp.production'].create({
             'product_id': self.pcba_dip.id, 'product_qty': 5,
             'bom_id': self.bom_dip.id,
+            'date_start': datetime(2026, 12, 1, 8, 0, 0),
             'mes_route_id': self.route_dip.id, 'company_id': self.company.id,
         })
         mo_dip2.action_confirm()

@@ -7,6 +7,8 @@ from odoo import fields
 from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, freeze_time, tagged
 
+from odoo.addons.mes_core.tests.common import activate_routes
+
 
 @tagged('post_install', '-at_install')
 class TestMesInlineRetest(TransactionCase):
@@ -47,6 +49,20 @@ class TestMesInlineRetest(TransactionCase):
         })
 
         # SMT -> AOI (inline retest enabled, 2 retests allowed) -> DIP ; AOI fail -> REPAIR
+        cls.tpl = {}
+        for code, name, node_type, wc in [
+            ('SMT', 'SMT Placement', 'start', cls.wc_smt),
+            ('AOI', 'AOI Inspection', 'inspect', cls.wc_aoi),
+            ('REPAIR', 'Repair', 'repair', None),
+            ('DIP', 'DIP Wave', 'normal', cls.wc_dip),
+        ]:
+            cls.tpl[code] = cls.env['mes.operation.template'].create({
+                'code': f'{cls.wc_uniq}-{code}',
+                'name': name,
+                'node_type': node_type,
+            })
+            if wc:
+                wc.write({'operation_template_ids': [fields.Command.link(cls.tpl[code].id)]})
         cls.route = cls.env['mes.route'].create({
             'name': 'Inline Retest Route',
             'code': f'RT-IRT-{cls.wc_uniq}',
@@ -56,23 +72,24 @@ class TestMesInlineRetest(TransactionCase):
         cls.node_smt = cls.env['mes.route.node'].create({
             'route_id': cls.route.id,
             'sequence': 10,
+            'template_id': cls.tpl['SMT'].id,
             'code': 'SMT',
             'name': 'SMT Placement',
             'node_type': 'start',
-            'workcenter_ids': [fields.Command.set([cls.wc_smt.id])],
         })
         cls.node_aoi = cls.env['mes.route.node'].create({
             'route_id': cls.route.id,
             'sequence': 20,
+            'template_id': cls.tpl['AOI'].id,
             'code': 'AOI',
             'name': 'AOI Inspection',
             'node_type': 'inspect',
             'inline_retest_limit': 2,
-            'workcenter_ids': [fields.Command.set([cls.wc_aoi.id])],
         })
         cls.node_repair = cls.env['mes.route.node'].create({
             'route_id': cls.route.id,
             'sequence': 25,
+            'template_id': cls.tpl['REPAIR'].id,
             'code': 'REPAIR',
             'name': 'Repair',
             'node_type': 'repair',
@@ -80,17 +97,17 @@ class TestMesInlineRetest(TransactionCase):
         cls.node_dip = cls.env['mes.route.node'].create({
             'route_id': cls.route.id,
             'sequence': 30,
+            'template_id': cls.tpl['DIP'].id,
             'code': 'DIP',
             'name': 'DIP Wave',
             'node_type': 'normal',
-            'workcenter_ids': [fields.Command.set([cls.wc_dip.id])],
         })
         cls.env['mes.route.edge'].create([
             {'route_id': cls.route.id, 'from_node_id': cls.node_smt.id, 'to_node_id': cls.node_aoi.id, 'condition_type': 'pass'},
             {'route_id': cls.route.id, 'from_node_id': cls.node_aoi.id, 'to_node_id': cls.node_dip.id, 'condition_type': 'pass'},
             {'route_id': cls.route.id, 'from_node_id': cls.node_aoi.id, 'to_node_id': cls.node_repair.id, 'condition_type': 'fail'},
         ])
-        cls.route.action_activate()
+        activate_routes(cls.route)
 
     def _create_mo(self, qty=1.0):
         mo = self.env['mrp.production'].create({

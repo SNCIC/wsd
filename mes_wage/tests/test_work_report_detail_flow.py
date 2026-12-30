@@ -5,6 +5,8 @@ from uuid import uuid4
 from odoo import Command, fields
 from odoo.tests import TransactionCase, tagged
 
+from odoo.addons.mes_core.tests.common import activate_routes
+
 
 @tagged('post_install', '-at_install')
 class TestWorkReportDetailFlow(TransactionCase):
@@ -30,13 +32,18 @@ class TestWorkReportDetailFlow(TransactionCase):
             'name': 'Flow Detail Route', 'code': f'RT-{cls.uniq}',
             'version': '1.0', 'default_track_mode': 'batch_report',
             'product_ids': [Command.set([cls.product.id])]})
+        cls.tpl = cls.env['mes.operation.template'].create({
+            'code': f'OP-FLOW-{cls.uniq}', 'name': 'Flow Detail Operation',
+            'node_type': 'start',
+            'track_mode': 'batch_report',
+            'workcenter_ids': [Command.set([cls.wc.id])]})
         cls.node = cls.env['mes.route.node'].create({
-            'route_id': cls.route.id, 'sequence': 10, 'code': 'OP-FLOW',
+            'route_id': cls.route.id, 'sequence': 10, 'template_id': cls.tpl.id,
+            'code': 'OP-FLOW',
             'name': 'Flow Detail Operation', 'node_type': 'start',
             'track_mode': 'batch_report',
-            'workcenter_ids': [Command.set([cls.wc.id])],
             'piece_unit_price': 10.0})
-        cls.route.action_activate()
+        activate_routes(cls.route)
         cls.mo = cls.env['mrp.production'].create({
             'product_id': cls.product.id, 'product_qty': 200.0,
             'date_start': datetime(2026, 12, 1, 8, 0, 0),

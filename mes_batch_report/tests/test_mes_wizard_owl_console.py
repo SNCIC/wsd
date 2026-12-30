@@ -12,9 +12,13 @@ calling ``action_submit``. These tests pin that server contract.
 Cross-route batches are supported: every order carries its own route (the
 same-route restriction only ever rejected mixed routes: it now only guards
 the company)."""
+from uuid import uuid4
+
 from odoo import Command, fields
 from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
+
+from odoo.addons.mes_core.tests.common import activate_routes
 
 
 @tagged('post_install', '-at_install')
@@ -22,6 +26,7 @@ class TestMesWizardOwlConsole(TransactionCase):
 
     def _setup_base_data(self):
         env = self.env
+        uniq = 'OWL' + uuid4().hex[:6].upper()
         warehouse = env['stock.warehouse'].search([], limit=1)
         component = env['product.product'].create({
             'name': 'Owl Component', 'type': 'consu', 'is_storable': True})
@@ -31,19 +36,29 @@ class TestMesWizardOwlConsole(TransactionCase):
             'product_tmpl_id': product.product_tmpl_id.id, 'product_qty': 1.0,
             'bom_line_ids': [Command.create({
                 'product_id': component.id, 'product_qty': 1.0})]})
-        wc = env['mrp.workcenter'].create({'name': 'Owl WC'})
+        # one station per operation (a station runs a single operation)
+        wc_10 = env['mrp.workcenter'].create({'name': 'Owl WC 10'})
+        wc_20 = env['mrp.workcenter'].create({'name': 'Owl WC 20'})
         route = env['mes.route'].create({
             'name': 'Owl Route', 'code': 'RT-OWL', 'version': '1.0',
             'default_track_mode': 'batch_report'})
+        tpl_10 = env['mes.operation.template'].create({
+            'code': f'OP10-{uniq}', 'name': 'Assembly', 'node_type': 'start',
+            'track_mode': 'batch_report',
+            'workcenter_ids': [Command.set([wc_10.id])]})
         node_10 = env['mes.route.node'].create({
-            'route_id': route.id, 'sequence': 10, 'code': 'OP10',
+            'route_id': route.id, 'sequence': 10, 'template_id': tpl_10.id,
+            'code': 'OP10',
             'name': 'Assembly', 'node_type': 'start',
-            'workcenter_ids': [Command.set([wc.id])],
             'track_mode': 'batch_report', 'piece_unit_price': 10.0})
+        tpl_20 = env['mes.operation.template'].create({
+            'code': f'OP20-{uniq}', 'name': 'Packing', 'node_type': 'pack',
+            'track_mode': 'batch_report',
+            'workcenter_ids': [Command.set([wc_20.id])]})
         node_20 = env['mes.route.node'].create({
-            'route_id': route.id, 'sequence': 20, 'code': 'OP20',
+            'route_id': route.id, 'sequence': 20, 'template_id': tpl_20.id,
+            'code': 'OP20',
             'name': 'Packing', 'node_type': 'pack',
-            'workcenter_ids': [Command.set([wc.id])],
             'track_mode': 'batch_report', 'piece_unit_price': 5.0})
         env['mes.route.edge'].create({
             'route_id': route.id,
@@ -51,7 +66,7 @@ class TestMesWizardOwlConsole(TransactionCase):
             'to_node_id': node_20.id,
             'condition_type': 'pass',
         })
-        route.action_activate()
+        activate_routes(route)
         # rate versions (seeded by the node creation) at the node prices:
         # both modes share qty x price
         mo = env['mrp.production'].create({
@@ -70,10 +85,10 @@ class TestMesWizardOwlConsole(TransactionCase):
                                 'weight': 50.0, 'weight_fixed': True}),
                 Command.create({'employee_id': employees[1].id,
                                 'weight': 50.0, 'weight_fixed': True})]})
-        # the default team of the station (the loader picks it up from the
-        # work center, like the native onchange)
-        wc.current_team_id = team.id
-        return mo, route, node_10, node_20, wc, employees, team
+        # the default team of the station of the FIRST node (the loader and
+        # the native onchange both pick it up from that work center)
+        wc_10.current_team_id = team.id
+        return mo, route, node_10, node_20, wc_10, wc_20, employees, team
 
     def _setup_second_route(self, route_prefix='RT-OWL-ALT'):
         """A second route with its own terminal process, for cross-route
@@ -82,30 +97,35 @@ class TestMesWizardOwlConsole(TransactionCase):
         product = env['product.product'].search([('name', '=', 'Owl Product')], limit=1)
         bom = env['mrp.bom'].search([
             ('product_tmpl_id', '=', product.product_tmpl_id.id)], limit=1)
-        wc = env['mrp.workcenter'].search([('name', '=', 'Owl WC')], limit=1)
+        wc_alt = env['mrp.workcenter'].create({'name': 'Owl WC ALT'})
         warehouse = env['stock.warehouse'].search([], limit=1)
         route_alt = env['mes.route'].create({
             'name': 'Owl Alt Route', 'code': route_prefix, 'version': '1.0',
             'default_track_mode': 'batch_report'})
-        env['mes.route.node'].create({
-            'route_id': route_alt.id, 'sequence': 10, 'code': 'ALT10',
+        tpl_alt = env['mes.operation.template'].create({
+            'code': 'ALT10-' + uuid4().hex[:6].upper(),
             'name': 'Alt Assembly', 'node_type': 'start',
-            'workcenter_ids': [Command.set([wc.id])],
+            'track_mode': 'batch_report',
+            'workcenter_ids': [Command.set([wc_alt.id])]})
+        env['mes.route.node'].create({
+            'route_id': route_alt.id, 'sequence': 10, 'template_id': tpl_alt.id,
+            'code': 'ALT10',
+            'name': 'Alt Assembly', 'node_type': 'start',
             'track_mode': 'batch_report', 'piece_unit_price': 8.0})
-        route_alt.action_activate()
+        activate_routes(route_alt)
         mo_alt = env['mrp.production'].create({
             'product_id': product.id, 'product_qty': 10, 'bom_id': bom.id,
             'mes_route_id': route_alt.id,
             'picking_type_id': warehouse.manu_type_id.id,
             'date_start': fields.Datetime.now()})
         mo_alt.action_confirm()
-        return mo_alt, route_alt
+        return mo_alt, route_alt, wc_alt
 
     def test_wizard_load_defaults(self):
         """The console loader builds the same defaults as the native
         onchange: one line per (order, node), quantities from the remaining
         budget, and the employee allocation from the team."""
-        mo, route, node_10, node_20, wc, employees, team = self._setup_base_data()
+        mo, route, node_10, node_20, wc_10, wc_20, employees, team = self._setup_base_data()
         Wizard = self.env['mes.batch.work.report.wizard']
 
         stored_before = len(self.env['mes.batch.work.report.line'].search([]))
@@ -154,8 +174,8 @@ class TestMesWizardOwlConsole(TransactionCase):
     def test_wizard_load_cross_route_orders(self):
         """Cross-route batches are supported: every order carries its own
         route, the lines are built per (order, route, node)."""
-        mo, route, node_10, node_20, wc, employees, team = self._setup_base_data()
-        mo_alt, route_alt = self._setup_second_route()
+        mo, route, node_10, node_20, wc_10, wc_20, employees, team = self._setup_base_data()
+        mo_alt, route_alt, wc_alt = self._setup_second_route()
         Wizard = self.env['mes.batch.work.report.wizard']
 
         data = Wizard.mes_wizard_load((mo + mo_alt).ids)
@@ -175,8 +195,8 @@ class TestMesWizardOwlConsole(TransactionCase):
     def test_native_onchange_cross_route_orders(self):
         """The native wizard onchange also builds cross-route batches: one
         line per (order, node of its own route)."""
-        mo, route, node_10, node_20, wc, employees, team = self._setup_base_data()
-        mo_alt, route_alt = self._setup_second_route()
+        mo, route, node_10, node_20, wc_10, wc_20, employees, team = self._setup_base_data()
+        mo_alt, route_alt, wc_alt = self._setup_second_route()
 
         wizard = self.env['mes.batch.work.report.wizard'].create({})
         wizard.write({'mo_ids': [Command.set((mo + mo_alt).ids)]})
@@ -190,14 +210,14 @@ class TestMesWizardOwlConsole(TransactionCase):
     def test_wizard_load_preserves_typed_quantities(self):
         """With ``current_lines`` the typed quantities are kept (the native
         team onchange of the console keeps them too)."""
-        mo, route, node_10, node_20, wc, employees, team = self._setup_base_data()
+        mo, route, node_10, node_20, wc_10, wc_20, employees, team = self._setup_base_data()
         Wizard = self.env['mes.batch.work.report.wizard']
 
         data = Wizard.mes_wizard_load(
             mo.ids,
             current_lines=[{
                 'mo_id': mo.id, 'node_id': node_10.id,
-                'workcenter_id': wc.id,
+                'workcenter_id': wc_10.id,
                 'qty_good': 4.0, 'qty_ng': 1.0, 'qty_scrap': 0.0,
             }])
         self.assertEqual(len(data['lines']), 2)
@@ -211,7 +231,7 @@ class TestMesWizardOwlConsole(TransactionCase):
     def test_wizard_qty_clamp_trims_to_upstream_output(self):
         """The instant clamp of the console: a downstream line may not carry
         more than its reported upstream ancestors produced."""
-        mo, route, node_10, node_20, wc, employees, team = self._setup_base_data()
+        mo, route, node_10, node_20, wc_10, wc_20, employees, team = self._setup_base_data()
         Wizard = self.env['mes.batch.work.report.wizard']
 
         clamped = Wizard._mes_wizard_qty_clamp([
@@ -227,11 +247,11 @@ class TestMesWizardOwlConsole(TransactionCase):
     def test_wizard_line_employees_rebuild_from_team(self):
         """Per-line team change: the employee rows are rebuilt from the team
         members, priced by the node rate (native line onchange)."""
-        mo, route, node_10, node_20, wc, employees, team = self._setup_base_data()
+        mo, route, node_10, node_20, wc_10, wc_20, employees, team = self._setup_base_data()
         Wizard = self.env['mes.batch.work.report.wizard']
 
         rows = Wizard._mes_wizard_line_employees({
-            'mo_id': mo.id, 'node_id': node_20.id, 'workcenter_id': wc.id,
+            'mo_id': mo.id, 'node_id': node_20.id, 'workcenter_id': wc_20.id,
             'qty_good': 3.0, 'qty_ng': 0.0, 'qty_scrap': 0.0,
             'team_id': team.id, 'qty_calc_mode': 'weight', 'shift': 'day',
             'start_time': fields.Datetime.now(),
@@ -246,8 +266,8 @@ class TestMesWizardOwlConsole(TransactionCase):
     def test_submit_cross_route_orders(self):
         """Cross-route mixed batches submit fine: one report per (order,
         process), each order priced from its own route."""
-        mo, route, node_10, node_20, wc, employees, team = self._setup_base_data()
-        mo_alt, route_alt = self._setup_second_route()
+        mo, route, node_10, node_20, wc_10, wc_20, employees, team = self._setup_base_data()
+        mo_alt, route_alt, wc_alt = self._setup_second_route()
 
         wizard = self.env['mes.batch.work.report.wizard'].create({})
         wizard.write({
@@ -260,19 +280,19 @@ class TestMesWizardOwlConsole(TransactionCase):
             'line_ids': [
                 (0, 0, {
                     'mo_id': mo.id, 'node_id': node_10.id,
-                    'workcenter_id': wc.id,
+                    'workcenter_id': wc_10.id,
                     'qty_good': 10.0, 'team_id': team.id,
                     'qty_calc_mode': 'qty', 'shift': 'day',
                 }),
                 (0, 0, {
                     'mo_id': mo.id, 'node_id': node_20.id,
-                    'workcenter_id': wc.id,
+                    'workcenter_id': wc_20.id,
                     'qty_good': 10.0, 'team_id': team.id,
                     'qty_calc_mode': 'qty', 'shift': 'day',
                 }),
                 (0, 0, {
                     'mo_id': mo_alt.id, 'node_id': route_alt.node_ids[0].id,
-                    'workcenter_id': wc.id,
+                    'workcenter_id': wc_alt.id,
                     'qty_good': 10.0, 'team_id': team.id,
                     'qty_calc_mode': 'qty', 'shift': 'day',
                 }),
@@ -295,7 +315,7 @@ class TestMesWizardOwlConsole(TransactionCase):
 
     def test_submit_rejects_cross_company_orders(self):
         """Mixed companies stay rejected: a batch is one company."""
-        mo, route, node_10, node_20, wc, employees, team = self._setup_base_data()
+        mo, route, node_10, node_20, wc_10, wc_20, employees, team = self._setup_base_data()
         company_2 = self.env['res.company'].search([
             ('id', '!=', mo.company_id.id)], limit=1)
         if not company_2:
@@ -327,12 +347,17 @@ class TestMesWizardOwlConsole(TransactionCase):
             'name': 'Owl Route Co 2', 'code': 'RT-OWL-2', 'version': '1.0',
             'default_track_mode': 'batch_report', 'company_id': company_2.id})
         env = self.env
-        node2 = env['mes.route.node'].create({
-            'route_id': route_2.id, 'sequence': 10, 'code': 'OP10',
+        tpl_2 = env['mes.operation.template'].create({
+            'code': 'OP10-' + uuid4().hex[:6].upper(),
             'name': 'Assembly 2', 'node_type': 'start',
-            'workcenter_ids': [Command.set([wc_2.id])],
+            'track_mode': 'batch_report', 'company_id': company_2.id,
+            'workcenter_ids': [Command.set([wc_2.id])]})
+        node2 = env['mes.route.node'].create({
+            'route_id': route_2.id, 'sequence': 10, 'template_id': tpl_2.id,
+            'code': 'OP10',
+            'name': 'Assembly 2', 'node_type': 'start',
             'track_mode': 'batch_report', 'piece_unit_price': 10.0})
-        route_2.action_activate()
+        activate_routes(route_2)
         mo_2 = self.env['mrp.production'].create({
             'product_id': product_2.id, 'product_qty': 10, 'bom_id': bom_2.id,
             'mes_route_id': route_2.id,
@@ -357,7 +382,7 @@ class TestMesWizardOwlConsole(TransactionCase):
         is written with the line creates carrying the employee rows as
         nested one2many commands, then action_submit runs the native
         validation and creation."""
-        mo, route, node_10, node_20, wc, employees, team = self._setup_base_data()
+        mo, route, node_10, node_20, wc_10, wc_20, employees, team = self._setup_base_data()
 
         wizard = self.env['mes.batch.work.report.wizard'].create({})
         wizard.write({
@@ -372,7 +397,7 @@ class TestMesWizardOwlConsole(TransactionCase):
                 (0, 0, {
                     'mo_id': mo.id,
                     'node_id': node_10.id,
-                    'workcenter_id': wc.id,
+                    'workcenter_id': wc_10.id,
                     'qty_good': 10.0, 'qty_ng': 0.0, 'qty_scrap': 0.0,
                     'team_id': team.id,
                     'qty_calc_mode': 'qty',
@@ -401,7 +426,7 @@ class TestMesWizardOwlConsole(TransactionCase):
                 (0, 0, {
                     'mo_id': mo.id,
                     'node_id': node_20.id,
-                    'workcenter_id': wc.id,
+                    'workcenter_id': wc_20.id,
                     'qty_good': 10.0, 'qty_ng': 0.0, 'qty_scrap': 0.0,
                     'team_id': team.id,
                     'qty_calc_mode': 'qty',
@@ -452,8 +477,8 @@ class TestMesWizardOwlConsole(TransactionCase):
         """The production order list button no longer rejects mixed routes:
         it opens the OWL workbench with exactly the selected orders, which
         then load one line per (order, node of its own route)."""
-        mo, route, node_10, node_20, wc, employees, team = self._setup_base_data()
-        mo_alt, route_alt = self._setup_second_route()
+        mo, route, node_10, node_20, wc_10, wc_20, employees, team = self._setup_base_data()
+        mo_alt, route_alt, wc_alt = self._setup_second_route()
         action = (mo + mo_alt).action_open_batch_work_report_wizard()
         self.assertEqual(action['type'], 'ir.actions.client')
         self.assertEqual(action['tag'], 'mes_batch_report.workbench')
@@ -469,8 +494,8 @@ class TestMesWizardOwlConsole(TransactionCase):
     # ------------------------------------------------------------------
     # Preview / submit protocol of the workbench
     # ------------------------------------------------------------------
-    def _workbench_state(self, mo, route, node_10, node_20, wc, team,
-                         employees, **over):
+    def _workbench_state(self, mo, route, node_10, node_20, wc_10, wc_20,
+                         team, employees, **over):
         state = {
             'mo_ids': [mo.id],
             'team_id': team.id,
@@ -482,7 +507,7 @@ class TestMesWizardOwlConsole(TransactionCase):
             'lines': [
                 {
                     'mo_id': mo.id, 'node_id': node_10.id,
-                    'workcenter_id': wc.id,
+                    'workcenter_id': wc_10.id,
                     'qty_good': 10.0, 'qty_ng': 0.0, 'qty_scrap': 0.0,
                     'employees': [
                         {'employee_id': employees[0].id, 'qty': 6.0,
@@ -495,7 +520,7 @@ class TestMesWizardOwlConsole(TransactionCase):
                 },
                 {
                     'mo_id': mo.id, 'node_id': node_20.id,
-                    'workcenter_id': wc.id,
+                    'workcenter_id': wc_20.id,
                     'qty_good': 10.0, 'qty_ng': 0.0, 'qty_scrap': 0.0,
                     'employees': [],
                 },
@@ -508,11 +533,11 @@ class TestMesWizardOwlConsole(TransactionCase):
         """The preview recomputes the crew amounts server side (largest
         remainder cents), flags a pending quantity and a chain over-report
         without raising, and never stores anything."""
-        mo, route, node_10, node_20, wc, employees, team = self._setup_base_data()
+        mo, route, node_10, node_20, wc_10, wc_20, employees, team = self._setup_base_data()
         Wizard = self.env['mes.batch.work.report.wizard']
 
         stored_before = len(Wizard.search([]))
-        state = self._workbench_state(mo, route, node_10, node_20, wc, team, employees)
+        state = self._workbench_state(mo, route, node_10, node_20, wc_10, wc_20, team, employees)
         result = Wizard.mes_wizard_preview(state)
         self.assertEqual(len(result['lines']), 2)
         line_10 = result['lines'][0]
@@ -546,10 +571,10 @@ class TestMesWizardOwlConsole(TransactionCase):
         and runs the strict native checks: a pending quantity rejects the
         whole batch (no report, no receipt), the fixed state submits and
         receipts once."""
-        mo, route, node_10, node_20, wc, employees, team = self._setup_base_data()
+        mo, route, node_10, node_20, wc_10, wc_20, employees, team = self._setup_base_data()
         Wizard = self.env['mes.batch.work.report.wizard']
 
-        state = self._workbench_state(mo, route, node_10, node_20, wc, team, employees)
+        state = self._workbench_state(mo, route, node_10, node_20, wc_10, wc_20, team, employees)
         state['lines'][0]['employees'][1]['qty'] = 3.0  # 6 + 3 = 9 of 10
         with self.assertRaisesRegex(UserError, 'pending allocation'):
             Wizard.mes_wizard_submit(state)
@@ -568,7 +593,7 @@ class TestMesWizardOwlConsole(TransactionCase):
         """Weight mode submit: the weights share the qty x price process
         amount and the cents land 33.33 / 33.33 / 33.34 on the report lines
         (weights 33.333 / 33.333 / 33.334)."""
-        mo, route, node_10, node_20, wc, employees, team = self._setup_base_data()
+        mo, route, node_10, node_20, wc_10, wc_20, employees, team = self._setup_base_data()
         Wizard = self.env['mes.batch.work.report.wizard']
         crew = self.env['hr.employee'].create([{'name': 'WB Ratio C'}])
         team_ratio = self.env['mes.team'].create({
@@ -584,7 +609,7 @@ class TestMesWizardOwlConsole(TransactionCase):
             ]})
         # 10 x 10 pays 100 over three rows
         state = self._workbench_state(
-            mo, route, node_10, node_20, wc, team_ratio, employees,
+            mo, route, node_10, node_20, wc_10, wc_20, team_ratio, employees,
             qty_calc_mode='weight')
         state['lines'][0]['employees'] = [
             {'employee_id': employees[0].id, 'qty': 10.0,

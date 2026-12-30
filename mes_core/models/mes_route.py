@@ -718,34 +718,31 @@ class MesRoute(models.Model):
     def create_dag_node(self, vals):
         self.ensure_one()
         vals = vals or {}
-        allowed = {
-            'code', 'name', 'node_type', 'track_mode', 'gate_policy',
-            'is_panel_split', 'min_stay_minutes', 'max_rework_count',
-            'inline_retest_limit',
-            'piece_unit_price', 'pos_x', 'pos_y', 'sequence', 'template_id',
-        }
-        clean = {}
         template_id = vals.get('template_id')
-        if template_id:
-            tpl = self.env['mes.operation.template'].browse(int(template_id)).exists()
-            if tpl:
-                clean = tpl._prepare_route_node_vals(self)
+        if not template_id:
+            #. odoo-python
+            raise UserError(_(
+                'Pick an operation template from the library — free-typed '
+                'nodes cannot be run by any station.'))
+        tpl = self.env['mes.operation.template'].browse(
+            int(template_id)).exists()
+        if not tpl:
+            #. odoo-python
+            raise UserError(_('Operation template not found.'))
+        # identity (code / name / node_type / track mode...) comes from the
+        # template only; the client may position and price the node.
+        clean = tpl._prepare_route_node_vals(self)
+        allowed = {
+            'is_panel_split', 'min_stay_minutes', 'max_rework_count',
+            'inline_retest_limit', 'piece_unit_price', 'pos_x', 'pos_y',
+            'sequence',
+        }
         for k, v in vals.items():
-            if k in allowed and k != 'template_id':
+            if k in allowed:
                 clean[k] = v
         clean['route_id'] = self.id
-        if not clean.get('code'):
-            existing_codes = set(self.node_ids.mapped('code'))
-            idx = len(self.node_ids) + 1
-            while f'OP-{idx:02d}' in existing_codes:
-                idx += 1
-            clean['code'] = f'OP-{idx:02d}'
-        if not clean.get('name'):
-            clean['name'] = clean['code']
         if 'sequence' not in clean:
             clean['sequence'] = (max(self.node_ids.mapped('sequence'), default=0) + 10)
-        if 'workcenter_ids' in vals:
-            clean['workcenter_ids'] = [(6, 0, [int(i) for i in vals['workcenter_ids']])]
         node = self.env['mes.route.node'].create(clean)
         return {'node_id': node.id, 'graph': self.get_dag_graph_data()}
 
@@ -754,15 +751,15 @@ class MesRoute(models.Model):
         node = self.node_ids.filtered(lambda n: n.id == int(node_id))
         if not node:
             raise UserError(_('Node not found in this route.'))
+        # code / name stay frozen to the template identity; the node work
+        # center list is Kingdee-only and is not edited from the designer.
         allowed = {
-            'code', 'name', 'node_type', 'track_mode', 'gate_policy',
+            'node_type', 'track_mode', 'gate_policy',
             'is_panel_split', 'min_stay_minutes', 'max_rework_count',
             'inline_retest_limit',
             'piece_unit_price', 'pos_x', 'pos_y', 'sequence',
         }
         clean = {k: v for k, v in (vals or {}).items() if k in allowed}
-        if 'workcenter_ids' in (vals or {}):
-            clean['workcenter_ids'] = [(6, 0, [int(i) for i in vals['workcenter_ids']])]
         if clean:
             node.write(clean)
         return self.get_dag_graph_data()
@@ -868,6 +865,53 @@ class MesRouteNode(models.Model):
         'Node code must be unique within a route.',
     )
 
+    @api.constrains('template_id', 'route_id')
+    def _check_template_id(self):
+        """Nodes come from the operation-template library only: station pass
+        rights and report attribution resolve through ``template_id``, so a
+        template-less node could be run by no station at all. Module install
+        and the legacy migration tool opt out via context keys. ``route_id``
+        is listed so creation without a template (template_id absent from
+        vals) still trips the check."""
+        if (self.env.context.get('install_mode')
+                or self.env.context.get('mes_skip_template_check')):
+            return
+        for node in self:
+            if not node.template_id:
+                #. odoo-python
+                raise ValidationError(_(
+                    'Node %s: pick an operation template — free-typed nodes '
+                    'cannot be run by any station.', node.code or node.name))
+
+    @api.model
+    def _prepare_template_identity(self, vals_list):
+        """Derive node identity (code / name / node type...) from the
+        operation template when the client does not send it: the route form
+        shows those fields readonly, and the web client drops onchange
+        values of readonly fields on save, so the server fills them in."""
+        Template = self.env['mes.operation.template']
+        for vals in vals_list:
+            tpl = Template.browse(vals.get('template_id')) if vals.get(
+                'template_id') else Template
+            if not tpl:
+                continue
+            if not vals.get('code'):
+                route = self.env['mes.route'].browse(vals.get('route_id'))
+                existing = set(route.node_ids.mapped('code'))
+                code = tpl.code
+                idx = 2
+                while code in existing:
+                    code = f'{tpl.code}-{idx}'
+                    idx += 1
+                vals['code'] = code
+            vals.setdefault('name', tpl.name)
+            vals.setdefault('node_type', tpl.node_type)
+            vals.setdefault('track_mode', tpl.track_mode)
+            vals.setdefault('gate_policy', tpl.gate_policy)
+            vals.setdefault('is_panel_split', tpl.is_panel_split)
+            vals.setdefault('min_stay_minutes', tpl.min_stay_minutes)
+            vals.setdefault('max_rework_count', tpl.max_rework_count)
+
     route_id = fields.Many2one(
         'mes.route',
         string='Route',
@@ -969,8 +1013,11 @@ class MesRouteNode(models.Model):
     template_id = fields.Many2one(
         'mes.operation.template',
         string='Operation Template',
-        ondelete='set null',
-        help='Optional standard operation template to pre-fill defaults.',
+        ondelete='restrict',
+        index=True,
+        help='Standard operation template this node runs. Station pass rights '
+             'and report work centers resolve through this link; the node '
+             'work center list below is Kingdee accounting data only.',
     )
     code = fields.Char(string='Node Code', required=True)
     name = fields.Char(string='Node Name', required=True)
@@ -1027,9 +1074,11 @@ class MesRouteNode(models.Model):
         'mes_route_node_workcenter_rel',
         'node_id',
         'workcenter_id',
-        string='Default Work Centers',
-        help='Preferred work centers used to default UI selections (station '
-             'node, report work center). Never restricts station passes.',
+        string='Kingdee Work Centers',
+        help='Kingdee accounting data only: the account-side work centers '
+             'used when pushing hours to Kingdee. Never gates station passes '
+             'or report attribution — those resolve from the operation '
+             'template configured on each work center.',
     )
     is_panel_split = fields.Boolean(
         string='Panel Split Station',
@@ -1197,6 +1246,7 @@ class MesRouteNode(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        self._prepare_template_identity(vals_list)
         if not (self.env.context.get('mes_skip_route_lock') or self.env.context.get('install_mode')):
             route_ids = {vals['route_id'] for vals in vals_list if vals.get('route_id')}
             locked_routes = self.env['mes.route'].browse(list(route_ids)).filtered('is_structure_locked')
@@ -1272,6 +1322,16 @@ class MesRouteNode(models.Model):
         routes._sync_mo_wip_routing()
         return res
 
+    def _business_workcenter_ids(self):
+        """Work centers allowed to run this node's operation: the operation
+        template's station list — the same relation the work center form
+        edits (``operation_template_ids``). The node-level ``workcenter_ids``
+        is Kingdee accounting data only and never feeds business logic."""
+        self.ensure_one()
+        if self.template_id:
+            return self.template_id.workcenter_ids
+        return self.env['mrp.workcenter']
+
     @api.onchange('template_id')
     def _onchange_template_id(self):
         if self.template_id:
@@ -1281,7 +1341,6 @@ class MesRouteNode(models.Model):
             self.node_type = tpl.node_type
             self.track_mode = tpl.track_mode
             self.gate_policy = tpl.gate_policy
-            self.workcenter_ids = tpl.workcenter_ids
             self.is_panel_split = tpl.is_panel_split
             self.min_stay_minutes = tpl.min_stay_minutes
             self.max_rework_count = tpl.max_rework_count

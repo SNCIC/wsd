@@ -1,9 +1,12 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 from unittest import mock
+from uuid import uuid4
 
 from odoo import Command, fields
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests import TransactionCase, tagged
+
+from odoo.addons.mes_core.tests.common import activate_routes
 
 
 @tagged('post_install', '-at_install')
@@ -32,31 +35,48 @@ class TestWorkReportFlow(TransactionCase):
                 'product_id': cls.component.id, 'product_qty': 1.0})],
         })
         cls.wc = cls.env['mrp.workcenter'].create({'name': 'Flow WC'})
+        cls.uniq = 'FLOW' + uuid4().hex[:6].upper()
 
         cls.route = cls.env['mes.route'].create({
             'name': 'Flow Route', 'code': 'RT-FLOW', 'version': '1.0',
             'default_track_mode': 'batch_report'})
+        cls.tpl = cls.env['mes.operation.template'].create({
+            'code': f'ASM-{cls.uniq}', 'name': 'Final Assembly',
+            'node_type': 'start',
+            'track_mode': 'batch_report',
+            'workcenter_ids': [Command.set([cls.wc.id])]})
         cls.node = cls.env['mes.route.node'].create({
-            'route_id': cls.route.id, 'sequence': 10, 'code': 'ASM',
+            'route_id': cls.route.id, 'sequence': 10, 'template_id': cls.tpl.id,
+            'code': 'ASM',
             'name': 'Final Assembly', 'node_type': 'start',
-            'workcenter_ids': [Command.set([cls.wc.id])],
             'track_mode': 'batch_report', 'piece_unit_price': 10.0})
-        cls.route.action_activate()
+        activate_routes(cls.route)
         # rate version of the node (seeded by the node creation) at the
         # node price 10: both modes share qty x price
 
         cls.route_chain = cls.env['mes.route'].create({
             'name': 'Flow Chain Route', 'code': 'RT-FLOW2', 'version': '1.0',
             'default_track_mode': 'batch_report'})
+        # one station per operation (a station runs a single operation)
+        cls.wc_smt = cls.env['mrp.workcenter'].create({'name': 'Flow WC SMT'})
+        cls.tpl_smt = cls.env['mes.operation.template'].create({
+            'code': f'SMT-{cls.uniq}', 'name': 'SMT', 'node_type': 'start',
+            'track_mode': 'batch_report',
+            'workcenter_ids': [Command.set([cls.wc_smt.id])]})
         cls.node_smt = cls.env['mes.route.node'].create({
-            'route_id': cls.route_chain.id, 'sequence': 10, 'code': 'SMT',
+            'route_id': cls.route_chain.id, 'sequence': 10,
+            'template_id': cls.tpl_smt.id, 'code': 'SMT',
             'name': 'SMT', 'node_type': 'start',
-            'workcenter_ids': [Command.set([cls.wc.id])],
             'track_mode': 'batch_report', 'piece_unit_price': 4.0})
+        cls.wc_asm = cls.env['mrp.workcenter'].create({'name': 'Flow WC ASM'})
+        cls.tpl_asm = cls.env['mes.operation.template'].create({
+            'code': f'ASM2-{cls.uniq}', 'name': 'Assembly', 'node_type': 'normal',
+            'track_mode': 'batch_report',
+            'workcenter_ids': [Command.set([cls.wc_asm.id])]})
         cls.node_asm = cls.env['mes.route.node'].create({
-            'route_id': cls.route_chain.id, 'sequence': 20, 'code': 'ASM2',
+            'route_id': cls.route_chain.id, 'sequence': 20,
+            'template_id': cls.tpl_asm.id, 'code': 'ASM2',
             'name': 'Assembly', 'node_type': 'normal',
-            'workcenter_ids': [Command.set([cls.wc.id])],
             'track_mode': 'batch_report', 'piece_unit_price': 10.0})
         cls.env['mes.route.edge'].create({
             'route_id': cls.route_chain.id,
@@ -64,18 +84,23 @@ class TestWorkReportFlow(TransactionCase):
             'to_node_id': cls.node_asm.id,
             'condition_type': 'pass',
         })
-        cls.route_chain.action_activate()
+        activate_routes(cls.route_chain)
 
         cls.route_pass = cls.env['mes.route'].create({
             'name': 'Flow Pass Route', 'code': 'RT-FLOW3', 'version': '1.0',
             'default_track_mode': 'sn_pass'})
+        cls.wc_pass = cls.env['mrp.workcenter'].create({'name': 'Flow WC Pass'})
+        cls.tpl_pass = cls.env['mes.operation.template'].create({
+            'code': f'SNP-{cls.uniq}', 'name': 'SN Pass', 'node_type': 'start',
+            'track_mode': 'sn_pass',
+            'workcenter_ids': [Command.set([cls.wc_pass.id])]})
         cls.pass_node = cls.env['mes.route.node'].create({
-            'route_id': cls.route_pass.id, 'sequence': 10, 'code': 'SNP',
+            'route_id': cls.route_pass.id, 'sequence': 10,
+            'template_id': cls.tpl_pass.id, 'code': 'SNP',
             'name': 'SN Pass', 'node_type': 'start',
             'track_mode': 'sn_pass',
-            'workcenter_ids': [Command.set([cls.wc.id])],
             'piece_unit_price': 10.0})
-        cls.route_pass.action_activate()
+        activate_routes(cls.route_pass)
 
         cls.emp1, cls.emp2 = cls.env['hr.employee'].create([
             {'name': 'Flow Op 1'}, {'name': 'Flow Op 2'}])
@@ -233,7 +258,7 @@ class TestWorkReportFlow(TransactionCase):
                 Command.set(self.route_pass._get_start_nodes().ids)],
         } for idx in range(1, 4)])
         for unit in units:
-            unit.action_pass(self.pass_node, self.wc)
+            unit.action_pass(self.pass_node, self.wc_pass)
 
         wizard = self._wizard(mo)
         line = wizard.line_ids[0]
@@ -320,11 +345,16 @@ class TestWorkReportFlow(TransactionCase):
         other_route = self.env['mes.route'].create({
             'name': 'Flow Other Route', 'code': 'RT-FLOWB', 'version': '1.0',
             'default_track_mode': 'batch_report'})
+        other_tpl = self.env['mes.operation.template'].create({
+            'code': f'OTHER-{self.uniq}', 'name': 'Other Operation',
+            'node_type': 'start',
+            'track_mode': 'batch_report'})
         other_node = self.env['mes.route.node'].create({
-            'route_id': other_route.id, 'sequence': 10, 'code': 'OTHER',
+            'route_id': other_route.id, 'sequence': 10,
+            'template_id': other_tpl.id, 'code': 'OTHER',
             'name': 'Other Operation', 'node_type': 'start',
             'track_mode': 'batch_report'})
-        other_route.action_activate()
+        activate_routes(other_route)
         mo = self._mo(10.0)
         Report = self.env['mes.work.report']
         with self.assertRaisesRegex(ValidationError, 'does not belong to route'):

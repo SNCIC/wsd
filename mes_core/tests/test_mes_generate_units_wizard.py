@@ -6,6 +6,8 @@ from odoo import fields
 from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
 
+from odoo.addons.mes_core.tests.common import activate_routes
+
 
 @tagged('post_install', '-at_install')
 class TestMesGenerateUnitsWizard(TransactionCase):
@@ -26,6 +28,10 @@ class TestMesGenerateUnitsWizard(TransactionCase):
             'wc_type': 'station',
             'station_code': f'{cls.uniq}-ST-SMT',
         })
+        cls.tpl_start = cls.env['mes.operation.template'].create({
+            'code': f'{cls.uniq}-SMT', 'name': 'SMT Placement', 'node_type': 'start',
+        })
+        cls.wc.write({'operation_template_ids': [fields.Command.link(cls.tpl_start.id)]})
         cls.route = cls.env['mes.route'].create({
             'name': 'Wizard Serial Route',
             'code': f'RT-WZD-{cls.uniq}',
@@ -35,12 +41,12 @@ class TestMesGenerateUnitsWizard(TransactionCase):
         cls.node_start = cls.env['mes.route.node'].create({
             'route_id': cls.route.id,
             'sequence': 10,
+            'template_id': cls.tpl_start.id,
             'code': 'SMT',
             'name': 'SMT Placement',
             'node_type': 'start',
-            'workcenter_ids': [fields.Command.set([cls.wc.id])],
         })
-        cls.route.action_activate()
+        activate_routes(cls.route)
 
         cls.lot_route = cls.env['mes.route'].create({
             'name': 'Wizard Lot Route',
@@ -51,11 +57,15 @@ class TestMesGenerateUnitsWizard(TransactionCase):
         cls.env['mes.route.node'].create({
             'route_id': cls.lot_route.id,
             'sequence': 10,
+            'template_id': cls.env['mes.operation.template'].create({
+                'code': f'{cls.uniq}-LOTOP', 'name': 'Lot Operation',
+                'node_type': 'start',
+            }).id,
             'code': 'LOTOP',
             'name': 'Lot Operation',
             'node_type': 'start',
         })
-        cls.lot_route.action_activate()
+        activate_routes(cls.lot_route)
 
     def _create_mo(self, qty=10.0, route=None):
         mo = self.env['mrp.production'].create({

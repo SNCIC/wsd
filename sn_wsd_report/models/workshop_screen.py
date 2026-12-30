@@ -258,7 +258,7 @@ class SnWsdWorkshopScreenService(models.AbstractModel):
         node_wc = {}
         for node in (self.env['mes.route.node'].browse(node_ids) if node_ids
                      else self.env['mes.route.node']):
-            wc = node.workcenter_ids.filtered(
+            wc = node._business_workcenter_ids().filtered(
                 lambda w: w.id in station_ids)[:1]
             if wc:
                 node_wc[node.id] = wc.id

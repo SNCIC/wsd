@@ -2,9 +2,13 @@
 
 """Tests for direct single-MO manual finished goods receipt."""
 
-from odoo import Command
+from uuid import uuid4
+
+from odoo import Command, fields
 from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
+
+from odoo.addons.mes_core.tests.common import activate_routes
 
 
 @tagged('post_install', '-at_install')
@@ -62,22 +66,35 @@ class TestMesManualReceipt(TransactionCase):
             'wc_type': 'station',
             'station_code': 'MR-ST-BATCH',
         })
+        cls.wc_test = cls.env['mrp.workcenter'].create({
+            'name': 'Manual Receipt Final Test WC',
+            'wc_type': 'station',
+            'station_code': 'MR-ST-TEST',
+        })
+        cls.uniq = 'MR' + uuid4().hex[:6].upper()
         cls.route_batch = cls.env['mes.route'].create({
             'name': 'Manual Receipt Batch Route',
             'code': 'RT-MR-BATCH',
             'version': '1.0',
             'default_track_mode': 'batch_report',
         })
+        cls.tpl_batch = cls.env['mes.operation.template'].create({
+            'code': f'ASM-{cls.uniq}',
+            'name': 'Final Assembly',
+            'node_type': 'start',
+            'track_mode': 'batch_report',
+            'workcenter_ids': [Command.set([cls.wc_batch.id])],
+        })
         cls.node_batch = cls.env['mes.route.node'].create({
             'route_id': cls.route_batch.id,
             'sequence': 10,
+            'template_id': cls.tpl_batch.id,
             'code': 'ASM',
             'name': 'Final Assembly',
             'node_type': 'start',
-            'workcenter_ids': [Command.set([cls.wc_batch.id])],
             'track_mode': 'batch_report',
         })
-        cls.route_batch.action_activate()
+        activate_routes(cls.route_batch)
 
         cls.route_sn = cls.env['mes.route'].create({
             'name': 'Manual Receipt SN Route',
@@ -85,16 +102,23 @@ class TestMesManualReceipt(TransactionCase):
             'version': '1.0',
             'default_track_mode': 'sn_pass',
         })
+        cls.tpl_sn = cls.env['mes.operation.template'].create({
+            'code': f'TST-{cls.uniq}',
+            'name': 'Final Test',
+            'node_type': 'start',
+            'track_mode': 'sn_pass',
+            'workcenter_ids': [Command.set([cls.wc_test.id])],
+        })
         cls.node_sn = cls.env['mes.route.node'].create({
             'route_id': cls.route_sn.id,
             'sequence': 10,
+            'template_id': cls.tpl_sn.id,
             'code': 'TST',
             'name': 'Final Test',
             'node_type': 'start',
-            'workcenter_ids': [Command.set([cls.wc_batch.id])],
             'track_mode': 'sn_pass',
         })
-        cls.route_sn.action_activate()
+        activate_routes(cls.route_sn)
 
     def _stock_component(self, qty):
         self.env['stock.quant']._update_available_quantity(
@@ -109,6 +133,8 @@ class TestMesManualReceipt(TransactionCase):
             'bom_id': bom.id,
             'mes_route_id': route.id,
             'picking_type_id': self.warehouse.manu_type_id.id,
+            # MO confirmation requires a planned start (mes_core)
+            'date_start': fields.Datetime.now(),
         })
         mo.action_confirm()
         return mo
@@ -293,16 +319,34 @@ class TestMesManualReceipt(TransactionCase):
             'default_track_mode': 'batch_report',
         })
         nodes = self.env['mes.route.node']
+        # one station per chain operation (one station runs one operation);
+        # each report line carries its own node's station
+        wcs = {}
+        uniq = uuid4().hex[:6].upper()
         for seq, code in ((10, 'SMT'), (20, 'DIP'), (30, 'ASM')):
-            nodes |= self.env['mes.route.node'].create({
+            wc = self.env['mrp.workcenter'].create({
+                'name': f'Manual Receipt Chain {code} Station',
+                'wc_type': 'station',
+                'station_code': f'MR-ST-CH-{code}',
+            })
+            tpl = self.env['mes.operation.template'].create({
+                'code': f'{code}-CH-{uniq}',
+                'name': code,
+                'node_type': 'start' if seq == 10 else 'normal',
+                'track_mode': 'batch_report',
+                'workcenter_ids': [Command.set([wc.id])],
+            })
+            node = self.env['mes.route.node'].create({
                 'route_id': route.id,
                 'sequence': seq,
+                'template_id': tpl.id,
                 'code': code,
                 'name': code,
                 'node_type': 'start' if seq == 10 else 'normal',
-                'workcenter_ids': [Command.set([self.wc_batch.id])],
                 'track_mode': 'batch_report',
             })
+            nodes |= node
+            wcs[node.id] = wc
         for index in range(2):
             self.env['mes.route.edge'].create({
                 'route_id': route.id,
@@ -310,14 +354,14 @@ class TestMesManualReceipt(TransactionCase):
                 'to_node_id': nodes[index + 1].id,
                 'condition_type': 'pass',
             })
-        route.action_activate()
+        activate_routes(route)
 
         mo = self._create_mo(self.product_lot, self.bom_lot, route, 3.0)
         smt, dip, asm = nodes
         self.env['mes.work.report'].create([{
             'mo_id': mo.id,
             'node_id': node.id,
-            'workcenter_id': self.wc_batch.id,
+            'workcenter_id': wcs[node.id].id,
             'qty_good': qty,
             'qty_ng': ng,
         } for node, qty, ng in ((smt, 2.0, 1.0), (dip, 3.0, 0.0), (asm, 3.0, 0.0))
@@ -339,7 +383,7 @@ class TestMesManualReceipt(TransactionCase):
         self.env['mes.work.report'].create({
             'mo_id': mo.id,
             'node_id': smt.id,
-            'workcenter_id': self.wc_batch.id,
+            'workcenter_id': wcs[smt.id].id,
             'qty_good': 1.0,
         }).action_confirm()
         self.assertAlmostEqual(mo._mes_get_completed_good_qty(), 3.0)

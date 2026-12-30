@@ -198,7 +198,6 @@ class TestMesEsopStructuredSteps(TransactionCase):
             'name': 'SMT Placement',
             'node_type': 'normal',
             'template_id': cls.op_smt.id,
-            'workcenter_ids': [Command.set([cls.workcenter.id])],
         })
         cls.mo = env['mrp.production'].create({
             'product_id': cls.product.id,
