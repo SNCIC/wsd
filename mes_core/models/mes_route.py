@@ -1181,10 +1181,12 @@ class MesRouteNode(models.Model):
         'node_id',
         'workcenter_id',
         string='Kingdee Work Centers',
-        help='Kingdee accounting data only: the account-side work centers '
-             'used when pushing hours to Kingdee. Never gates station passes '
-             'or report attribution — those resolve from the operation '
-             'template configured on each work center.',
+        help='Internal Kingdee mirror only: written by the account sync as '
+             'bookkeeping of the account-side planning. Hidden from views and '
+             'never read — pushes take the account\'s own planning or the '
+             'Kingdee work center number of the operation template, business '
+             'resolves from the operation template configured on each work '
+             'center.',
     )
     is_panel_split = fields.Boolean(
         string='Panel Split Station',
@@ -1492,7 +1494,6 @@ class MesRouteNode(models.Model):
         self.node_type = tpl.node_type
         self.track_mode = tpl.track_mode
         self.gate_policy = tpl.gate_policy
-        self.workcenter_ids = tpl.workcenter_ids
         self.is_panel_split = tpl.is_panel_split
         self.min_stay_minutes = tpl.min_stay_minutes
         self.max_rework_count = tpl.max_rework_count

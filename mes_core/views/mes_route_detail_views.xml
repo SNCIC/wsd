@@ -30,8 +30,6 @@
                        decoration-muted="route_state == 'obsolete'"/>
                 <field name="sequence" string="Operation No."/>
                 <field name="name" string="Operation"/>
-                <field name="workcenter_ids" widget="many2many_tags"
-                       string="Work Center" optional="hide"/>
                 <field name="piece_unit_price" string="Operation Unit Price"/>
                 <field name="route_version" optional="hide"/>
                 <field name="route_track_mode" optional="hide"/>
@@ -72,7 +70,6 @@
                 <field name="name"/>
                 <field name="template_id"/>
                 <field name="product_ids"/>
-                <field name="workcenter_ids"/>
                 <separator/>
                 <filter name="standard_routes" string="Standard Routes"
                         domain="[('route_is_mo_override', '=', False)]"/>
@@ -92,8 +89,6 @@
                             context="{'group_by': 'node_type'}"/>
                     <filter name="group_track_mode" string="Tracking Mode"
                             context="{'group_by': 'track_mode'}"/>
-                    <filter name="group_workcenter" string="Default Work Centers"
-                            context="{'group_by': 'workcenter_ids'}"/>
                     <filter name="group_route_state" string="Status"
                             context="{'group_by': 'route_state'}"/>
                 </group>

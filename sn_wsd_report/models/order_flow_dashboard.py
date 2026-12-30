@@ -398,7 +398,7 @@ class SnWsdOrderFlowDashboardService(models.AbstractModel):
             ng_sns = set(histories.filtered(
                 lambda h: h.result == 'fail').mapped('unit_id').ids)
             out_dts = ok_histories.mapped('pass_time')
-            workcenter = m_op.workcenter_ids[:1]
+            workcenter = m_op._business_workcenter_ids()[:1]
             rows.append({
                 'op_id': m_op.id,
                 'step_code': m_op.code or '-',

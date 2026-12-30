@@ -3,10 +3,10 @@
 
 A process route of the account needs a work center on every operation line
 (``FWorkCenterId``): the account refuses a line of a normal production route
-without one. The MES core keeps the allowed work centers of a process node on
-the node itself (``mes.route.node.workcenter_ids``), so the account number is
-stored here and filled on the work center form, the way a route push finds it
-without asking the account.
+without one. Route pushes take that work center from the account's own planning
+or from the Kingdee work center number of the operation template; the number
+stored here ties the account's work center to this one, so an imported route
+line can link it as its internal mirror.
 
 The account is read only: a work center keeps its name and its identity here,
 only the number that ties it to the account is filled, and only when it is

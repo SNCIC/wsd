@@ -13,8 +13,8 @@ same way, so a route of the account becomes:
 * ``mes.route`` — the route itself, the account number mirrored on ``code``;
 * ``mes.route.node`` — one node per account operation line, with the piece unit
   price written directly on ``piece_unit_price`` and the work center of the line
-  linked on ``workcenter_ids`` (the default work center the shop floor starts
-  from);
+  mirrored on ``workcenter_ids`` (internal bookkeeping only: pushes read the
+  account's own planning first, then the operation's Kingdee number);
 * ``mes.route.edge`` — the linear main sequence as pass edges between the nodes;
 * ``mes.route.product_ids`` — the applicable material of the route
   (``FMATERIALID``). The default route of a material is not inferred from it:
@@ -636,8 +636,8 @@ class MesRoute(models.Model):
         """Work center of each account line, keyed by the operation code.
 
         Reusing the line's own work center keeps the account's planning intact; a
-        line the account does not have yet falls back to the work center of the
-        node (see ``_kingdee_node_workcenter``).
+        line the account does not have yet falls back to the Kingdee work center
+        number of the operation template (see ``_kingdee_node_workcenter``).
         """
         return {
             line["code"]: line["workcenter"]
@@ -653,54 +653,23 @@ class MesRoute(models.Model):
         * the line the account already holds for the operation of the node
           (``workcenters``, keyed by operation code): the account's own planning
           stays untouched;
-        * a work center linked on the node and belonging to the company of the
-          route;
-        * the operation template of the node.
-
-        A work center of **another company** is reported as such instead of being
-        read as "no work center": ``mrp.workcenter`` carries a multi-company rule,
-        so a node linked to the work center of the other company looks empty to
-        this one and a push would otherwise fail with a message that names nothing.
+        * the operation template of the node — the single place the Kingdee work
+          center of an operation is maintained. The node-level work center list
+          is an internal mirror of the account's planning and is never read.
         """
         code = (node.code or "").strip()
         number = (workcenters or {}).get(code)
         if number:
             return number, ""
-        company = node.route_id.company_id
-        # Read through a sudoed node: the multi-company rule of ``mrp.workcenter``
-        # would otherwise hide the work center of the other company, and the node
-        # would look as if it had none at all.
-        linked = node.sudo().workcenter_ids
-        own = foreign = self.env["mrp.workcenter"]
-        for workcenter in linked:
-            if company and workcenter.company_id and workcenter.company_id != company:
-                foreign |= workcenter
-            else:
-                own |= workcenter
-        for workcenter in own:
-            number = (workcenter.kingdee_workcenter_number or "").strip()
-            if number:
-                return number, ""
         template = node.sudo().template_id
         if template:
             number = (template.kingdee_workcenter_number or "").strip()
             if number:
                 return number, ""
-        if foreign:
             return "", _(
-                "it is linked to %(workcenters)s, which belong(s) to another company "
-                "and are not visible to %(company)s",
-                workcenters=", ".join(foreign.mapped("display_name")),
-                company=company.name or _("this company"))
-        if own:
-            return "", _(
-                "its work center(s) %s carry no Kingdee work center number",
-                ", ".join(own.mapped("display_name")))
-        if template:
-            return "", _(
-                "it has no work center and its operation %s has no Kingdee work "
-                "center number", template.display_name)
-        return "", _("it has no work center")
+                "its operation %s has no Kingdee work center number",
+                template.display_name)
+        return "", _("it has no operation template")
 
     def _kingdee_line_price(self, node, account_price=0.0):
         """Piece price written on the account line of ``node``.
@@ -732,9 +701,8 @@ class MesRoute(models.Model):
         raise UserError(_(
             "The account needs a work center on every line of a normal production "
             "route and %(route)s cannot name one for:\n%(lines)s\n\n"
-            "Link a work center of the route's company carrying a Kingdee work "
-            "center number on the node, or fill the Kingdee work center of the "
-            "operation.") % {
+            "Fill the Kingdee work center number on the operation of each line "
+            "listed above.") % {
                 "route": self.display_name, "lines": "\n".join(missing)})
 
     def _kingdee_expected_control_code(self, client, existing_code="", node=None):
@@ -2213,8 +2181,8 @@ class MesRoute(models.Model):
         The account runs one main sequence: the nodes are chained by pass edges,
         in the order of the operations (``FOperNumber``). Each node carries the
         piece unit price of its line directly (``piece_unit_price``) and the work
-        center of the line on ``workcenter_ids`` (the default work center the shop
-        floor starts from).
+        center of the line mirrored on ``workcenter_ids`` (internal bookkeeping
+        only, never read by pushes or business code).
         """
         Node = self.env["mes.route.node"].with_context(
             mes_skip_route_lock=True, mes_skip_wip_sync=True)
