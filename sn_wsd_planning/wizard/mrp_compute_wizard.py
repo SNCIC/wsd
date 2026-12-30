@@ -167,12 +167,49 @@ class SnMrpComputeWizard(models.TransientModel):
         wizard._explode_children(run, plans)
         if self.merge_same_material:
             wizard._merge_same_material(run)
+        wizard._round_purchase_to_min_packaging(run)
         wizard._restore_planning_stored_fields(company, scheme)
         action = env['ir.actions.actions']._for_xml_id(
             'sn_wsd_planning.action_sn_mrp_plan')
         action['domain'] = [('run_id', '=', run.id)]
         action['context'] = dict(self.env.context, create=False)
         return action
+
+    # ------------------------------------------------------------------
+    # Minimum packaging of the material
+    # ------------------------------------------------------------------
+    @api.model
+    def _min_packaging_qty(self, product, qty):
+        """``qty`` rounded up to whole minimum packages of ``product``.
+
+        Same rounding as the replenishment rule
+        (``stock.warehouse.orderpoint._get_multiple_rounded_qty``): the
+        material is bought by whole reels or boxes, so a plan order must not
+        ask the supplier for a broken package.
+        """
+        packaging = product.sn_min_packaging_uom_id
+        uom = product.uom_id
+        if not packaging or qty <= 0 or packaging == uom:
+            return qty
+        packages = uom._compute_quantity(uom.round(qty), packaging)
+        packages = fields.Float.round(packages, precision_digits=0, rounding_method='UP')
+        return packaging._compute_quantity(packages, uom)
+
+    def _round_purchase_to_min_packaging(self, run):
+        """Round the purchased plan orders of the run up to whole packages.
+
+        Done after the merge, so the documents sharing a material share the
+        packages instead of each one opening a package of its own. The net
+        demand stays as calculated; the extra quantity goes to stock.
+        """
+        plans = run.plan_ids.filtered(
+            lambda plan: plan.supply_type == 'purchase' and plan.state == 'draft')
+        for plan in plans:
+            qty = self._min_packaging_qty(plan.product_id, plan.order_qty)
+            if fields.Float.compare(
+                    qty, plan.order_qty,
+                    precision_rounding=plan.product_id.uom_id.rounding) > 0:
+                plan.write({'order_qty': qty, 'confirm_qty': qty})
 
     # ------------------------------------------------------------------
     # Merge of the plan orders of the same material
@@ -395,6 +432,10 @@ class SnMrpComputeWizard(models.TransientModel):
                 and (not item.partner_id.company_id
                      or item.partner_id.company_id == self.company_id))[:1]
             supplier = seller.partner_id
+        if supply_type == 'subcontract':
+            # Rounded before the explosion, so the components sent to the
+            # subcontractor match the whole packages ordered from them.
+            qty = self._min_packaging_qty(product, qty)
         workshop = False
         if bom and 'x_workshop_id' in bom._fields and bom.x_workshop_id:
             if not bom.x_workshop_id.company_id \
