@@ -610,6 +610,7 @@ msgstr "确定要一键熄灭该服务配置下的所有货架灯吗？"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_picklight.view_picklight_location_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_picklight.view_picklight_location_form
 #: model_terms:ir.ui.view,arch_db:sn_wsd_picklight.view_stock_move_operations_picklight
+#: model_terms:ir.ui.view,arch_db:sn_wsd_picklight.view_stock_quant_tree_inventory_editable_picklight
 msgid "Light On"
 msgstr "亮灯"
 
@@ -617,6 +618,7 @@ msgstr "亮灯"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_picklight.view_picklight_location_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_picklight.view_picklight_location_form
 #: model_terms:ir.ui.view,arch_db:sn_wsd_picklight.view_stock_move_operations_picklight
+#: model_terms:ir.ui.view,arch_db:sn_wsd_picklight.view_stock_quant_tree_inventory_editable_picklight
 msgid "Light Off"
 msgstr "灭灯"
 
@@ -849,3 +851,35 @@ msgstr "货架设备的维护设备记录：拣选灯硬件通过设备记录进
 #: model_terms:ir.ui.view,arch_db:sn_wsd_picklight.view_stock_move_operations_picklight
 msgid "This will reset all automatically assigned rack locations. Continue?"
 msgstr "这将重置所有自动分配的货架库位。是否继续？"
+
+#. module: sn_wsd_picklight
+#. odoo-python
+#: code:addons/sn_wsd_picklight/models/stock_quant.py:0
+msgid "Select at least one inventory record."
+msgstr "请至少选择一条盘点记录。"
+
+#. module: sn_wsd_picklight
+#. odoo-python
+#: code:addons/sn_wsd_picklight/models/stock_quant.py:0
+msgid "No picklight location is mapped to the selected inventory records."
+msgstr "所选盘点记录没有对应的按灯拣选库位。"
+
+#. module: sn_wsd_picklight
+#. odoo-python
+#: code:addons/sn_wsd_picklight/models/stock_quant.py:0
+msgid "Lights turned on for %(count)s location(s)."
+msgstr "已点亮 %(count)s 个库位。"
+
+#. module: sn_wsd_picklight
+#. odoo-python
+#: code:addons/sn_wsd_picklight/models/stock_quant.py:0
+msgid "All lights turned off for %(count)s shelf(s)."
+msgstr "已熄灭所有货架灯（共 %(count)s 个货架）。"
+
+#. module: sn_wsd_picklight
+#. odoo-python
+#: code:addons/sn_wsd_picklight/models/stock_quant.py:0
+msgid ""
+"%(count)s selected inventory record(s) are not linked to a picklight location "
+"and were skipped."
+msgstr "已跳过 %(count)s 条未关联按灯拣选库位的所选盘点记录。"

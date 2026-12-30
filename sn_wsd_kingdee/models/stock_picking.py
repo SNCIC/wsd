@@ -140,6 +140,14 @@ class StockPicking(models.Model):
         string="Kingdee Split Stock-in Summary",
         compute="_compute_kingdee_split_message",
     )
+    kingdee_receive_links = fields.Json(
+        string="Kingdee Receive Notice Links",
+        copy=False,
+        readonly=True,
+        help="Receive notices (PUR_ReceiveBill) this receipt is converted into: "
+             "one entry per source Kingdee purchase order when the purchase order "
+             "maps to several Kingdee purchase orders.",
+    )
 
     @api.depends("kingdee_split_links")
     def _compute_kingdee_split_message(self):
@@ -159,6 +167,53 @@ class StockPicking(models.Model):
                             "state": picking._kingdee_state_label(link.get("state")),
                         })
             picking.kingdee_split_message = "\n".join(lines) or False
+
+    def _kingdee_receive_notice_links(self):
+        """Kingdee receive notices this receipt is converted into."""
+        self.ensure_one()
+        links = []
+        stored = self.kingdee_receive_links
+        if isinstance(stored, list):
+            for item in stored:
+                if not isinstance(item, dict):
+                    continue
+                number = str(item.get("number") or "").strip()
+                master_id = str(item.get("master_id") or "").strip()
+                if number or master_id:
+                    links.append(dict(item, number=number, master_id=master_id))
+        if links:
+            return links
+        number = (self.kingdee_number or "").strip()
+        master_id = (self.kingdee_master_id or "").strip()
+        if number or master_id:
+            return [{
+                "number": number,
+                "master_id": master_id,
+                "source_master_id": "",
+                "source_number": "",
+                "state": self.kingdee_sync_state or "",
+            }]
+        return []
+
+    def _kingdee_receive_notice_refs(self, client=None):
+        """``(master_id, number)`` of every Kingdee receive notice of the receipt."""
+        self.ensure_one()
+        refs = []
+        for link in self._kingdee_receive_notice_links():
+            master_id = str(link.get("master_id") or "").strip()
+            number = str(link.get("number") or "").strip()
+            if not master_id and number and client is not None:
+                escaped = number.replace("'", "''")
+                rows = client.query_rows(
+                    client.bill_query(
+                        "PUR_ReceiveBill", "FID,FBillNo",
+                        filter_string="FBillNo = '%s'" % escaped, limit=1),
+                    "FID,FBillNo")
+                if rows:
+                    master_id = str(rows[0].get("FID") or "")
+            if master_id or number:
+                refs.append((master_id, number))
+        return refs
 
     def _kingdee_flag_push_failure(self, error):
         number = getattr(error, "kingdee_notice_number", False)
@@ -181,11 +236,17 @@ class StockPicking(models.Model):
                 sn_kingdee_syncing=True,
             ).write(vals)
         links = getattr(error, "kingdee_split_links", None)
-        if links:
+        receive_links = getattr(error, "kingdee_receive_links", None)
+        if links or receive_links:
+            vals = {}
+            if links:
+                vals["kingdee_split_links"] = links
+            if receive_links:
+                vals["kingdee_receive_links"] = receive_links
             self.with_context(
                 sn_kingdee_skip_numbering=True,
                 sn_kingdee_syncing=True,
-            ).write({"kingdee_split_links": links})
+            ).write(vals)
         return result
 
     @api.model_create_multi
@@ -801,19 +862,35 @@ class StockPicking(models.Model):
                 "orders": ", ".join(orders.mapped("name")),
             })
         order = orders[:1]
-        if not (order.kingdee_master_id or "").strip() \
-                and not (order.kingdee_number or "").strip():
+        if not order._kingdee_purchase_sources():
             raise UserError(_(
                 "The purchase order %s is not in Kingdee yet: push it before its "
                 "receipt.",
             ) % order.display_name)
         return order
 
-    def _kingdee_po_entries(self, client, order):
-        """Entries the account holds on the Kingdee purchase order."""
-        record_id = (order.kingdee_master_id or "").strip()
-        if not record_id:
-            number = (order.kingdee_number or "").strip()
+    @staticmethod
+    def _kingdee_po_source_key(master_id, number):
+        master_id = str(master_id or "").strip()
+        number = str(number or "").strip()
+        return master_id or ("number:%s" % number if number else "")
+
+    def _kingdee_po_source(self, client, order, source, cache):
+        """Read one source Kingdee purchase order and cache its entries."""
+        master_id = str(source.get("master_id") or "").strip()
+        number = str(source.get("number") or "").strip()
+        by_master = cache.setdefault("master", {})
+        by_number = cache.setdefault("number", {})
+        resolved = by_master.get(master_id) if master_id else None
+        if resolved is None and number:
+            resolved = by_number.get(number)
+        if resolved is not None:
+            return resolved
+        if not master_id:
+            if not number:
+                raise UserError(_(
+                    "The purchase order %s has no Kingdee internal id.",
+                ) % order.display_name)
             escaped = number.replace("'", "''")
             rows = client.query_rows(
                 client.bill_query(
@@ -824,21 +901,60 @@ class StockPicking(models.Model):
                 raise UserError(_(
                     "Kingdee does not hold the purchase order %s.",
                 ) % number)
-            record_id = str(rows[0].get("FID") or "")
-        if not record_id:
+            master_id = str(rows[0].get("FID") or "").strip()
+            number = str(rows[0].get("FBillNo") or number).strip()
+        if not master_id:
             raise UserError(_(
                 "The purchase order %s has no Kingdee internal id.",
             ) % order.display_name)
         data = client.get_response_data(client.view(
-            "PUR_PurchaseOrder", record_id=record_id, res_record=self))
-        entries = data.get("POOrderEntry") or []
-        if not isinstance(entries, list):
-            return []
-        return [entry for entry in entries if isinstance(entry, dict)]
+            "PUR_PurchaseOrder", record_id=master_id, res_record=self))
+        number = str(data.get("BillNo") or number).strip()
+        raw_entries = data.get("POOrderEntry") or []
+        entries = [
+            dict(entry, _kingdee_source_master_id=master_id,
+                 _kingdee_source_number=number)
+            for entry in raw_entries if isinstance(entry, dict)
+        ] if isinstance(raw_entries, list) else []
+        resolved = {
+            "master_id": master_id,
+            "number": number,
+            "entries": entries,
+        }
+        by_master[master_id] = resolved
+        if number:
+            by_number[number] = resolved
+        return resolved
 
-    def _kingdee_po_entry_map(self, client, order):
+    def _kingdee_po_entries(self, client, order, cache=None):
+        """Entries the account holds on the Kingdee purchase orders of the order."""
+        cache = {} if cache is None else cache
+        entries = []
+        seen_masters = set()
+        sources = order._kingdee_purchase_sources()
+        if not sources:
+            sources = [{
+                "master_id": order.kingdee_master_id,
+                "number": order.kingdee_number,
+            }]
+        for source in sources:
+            resolved = self._kingdee_po_source(
+                client, order, source, cache)
+            master_id = resolved["master_id"]
+            if master_id in seen_masters:
+                continue
+            seen_masters.add(master_id)
+            for entry in resolved["entries"]:
+                item = dict(entry)
+                item["_kingdee_source_master_id"] = master_id
+                item["_kingdee_source_number"] = resolved["number"]
+                entries.append(item)
+        return entries
+
+    def _kingdee_po_entry_map(self, client, order, entries=None):
         """Map each purchase order line to its Kingdee entry ids."""
-        entries = self._kingdee_po_entries(client, order)
+        if entries is None:
+            entries = self._kingdee_po_entries(client, order)
         by_id = {
             str(entry.get("Id")): entry for entry in entries
             if entry.get("Id") not in (None, "", 0)
@@ -856,7 +972,9 @@ class StockPicking(models.Model):
         for line in lines:
             ids = []
             for item in (line.kingdee_entries or []):
-                entry_id = str((item or {}).get("entry_id") or "").strip()
+                if not isinstance(item, dict):
+                    continue
+                entry_id = str(item.get("entry_id") or "").strip()
                 if entry_id and entry_id in by_id and entry_id not in ids:
                     ids.append(entry_id)
             if not ids:
@@ -871,10 +989,12 @@ class StockPicking(models.Model):
             line_entries[line.id] = ids
         return by_id, line_entries
 
-    def _kingdee_receive_targets(self, client, order):
+    def _kingdee_receive_targets(self, client, order, entries_by_id=None,
+                                 line_entries=None):
         """Quantity of every Kingdee purchase order entry this receipt converts."""
         self.ensure_one()
-        entries_by_id, line_entries = self._kingdee_po_entry_map(client, order)
+        if entries_by_id is None or line_entries is None:
+            entries_by_id, line_entries = self._kingdee_po_entry_map(client, order)
         targets = {}
         for row in self._kingdee_receive_rows():
             line = row["purchase_line"]
@@ -917,6 +1037,28 @@ class StockPicking(models.Model):
         if not targets:
             raise UserError(_("%s has no quantity to push.") % self.display_name)
         return targets
+
+    def _kingdee_receive_source_groups(self, targets, entries_by_id):
+        """Group receipt target entries by their source Kingdee purchase order."""
+        groups = []
+        by_key = {}
+        for entry_id, quantity in targets.items():
+            entry = entries_by_id.get(str(entry_id)) or {}
+            master_id = str(
+                entry.get("_kingdee_source_master_id") or "").strip()
+            number = str(entry.get("_kingdee_source_number") or "").strip()
+            key = self._kingdee_po_source_key(master_id, number)
+            group = by_key.get(key)
+            if group is None:
+                group = {
+                    "master_id": master_id,
+                    "number": number,
+                    "targets": {},
+                }
+                by_key[key] = group
+                groups.append(group)
+            group["targets"][str(entry_id)] = quantity
+        return groups
 
     def _kingdee_receive_price_values(self, row):
         """``(price, tax_price, tax_rate)`` of a receipt line from its PO line."""
@@ -1002,9 +1144,21 @@ class StockPicking(models.Model):
                 "The Kingdee receive notice %s is voided.",) % number)
         return data
 
-    def _kingdee_push_down_receive_bill(self, client, order, targets):
+    def _kingdee_push_down_receive_bill(self, client, order, targets,
+                                        source_id=None, source_number=None):
         """Convert the purchase order entries into a receive notice."""
-        source_id = (order.kingdee_master_id or "").strip()
+        source_id = (source_id or order.kingdee_master_id or "").strip()
+        if not source_id:
+            number = (source_number or order.kingdee_number or "").strip()
+            if number:
+                escaped = number.replace("'", "''")
+                rows = client.query_rows(
+                    client.bill_query(
+                        "PUR_PurchaseOrder", "FID,FBillNo",
+                        filter_string="FBillNo = '%s'" % escaped, limit=1),
+                    "FID,FBillNo")
+                if rows:
+                    source_id = str(rows[0].get("FID") or "").strip()
         if not source_id:
             raise UserError(_(
                 "The purchase order %s has no Kingdee internal id yet: push it first.",
@@ -1308,7 +1462,7 @@ class StockPicking(models.Model):
         return data
 
     def _kingdee_push_receive_bill(self):
-        """Convert the receipt into a receive notice and align its lines."""
+        """Convert the receipt into receive notice(s) and align their lines."""
         self.ensure_one()
         if self._kingdee_is_cancelled():
             raise UserError(_(
@@ -1319,50 +1473,146 @@ class StockPicking(models.Model):
         client = self.env[CLIENT_MODEL].with_company(
             self.company_id or self.env.company)
         order = self._kingdee_source_purchase_order()
-        entries_by_id, _line_entries = self._kingdee_po_entry_map(client, order)
-        targets = self._kingdee_receive_targets(client, order)
-        number = (self.kingdee_number or "").strip()
-        master_id = (self.kingdee_master_id or "").strip()
-        converted = not (number or master_id)
+        entries_by_id, line_entries = self._kingdee_po_entry_map(client, order)
+        targets = self._kingdee_receive_targets(
+            client, order, entries_by_id, line_entries)
+        groups = self._kingdee_receive_source_groups(targets, entries_by_id)
+        multi = len(groups) > 1 or bool(self.kingdee_receive_links)
+        group_keys = [
+            self._kingdee_po_source_key(group["master_id"], group["number"])
+            for group in groups
+        ]
+        known = {}
+        for link in self._kingdee_receive_notice_links():
+            key = self._kingdee_po_source_key(
+                link.get("source_master_id"), link.get("source_number"))
+            if key and key not in known:
+                known[key] = dict(link)
+        legacy_links = [
+            link for link in self._kingdee_receive_notice_links()
+            if not self._kingdee_po_source_key(
+                link.get("source_master_id"), link.get("source_number"))
+        ]
+        if legacy_links:
+            if not multi:
+                known.setdefault(group_keys[0], dict(legacy_links[0]))
+            else:
+                header_key = self._kingdee_po_source_key(
+                    order.kingdee_master_id, order.kingdee_number)
+                fallback_key = header_key if header_key in group_keys \
+                    else group_keys[0]
+                known.setdefault(fallback_key, dict(legacy_links[0]))
+
+        def _ordered_links():
+            ordered = []
+            seen = set()
+            for key in group_keys:
+                link = known.get(key)
+                if link is not None and key not in seen:
+                    ordered.append(link)
+                    seen.add(key)
+            for key, link in known.items():
+                if key not in seen:
+                    ordered.append(link)
+                    seen.add(key)
+            return ordered
+
+        number = ""
+        master_id = ""
+        created = False
         try:
-            if converted:
-                pushed = self._kingdee_push_down_receive_bill(
-                    client, order, targets)
-                master_id = pushed["Id"]
-                number = pushed["BillNo"]
-                converted_values = {
-                    "kingdee_number": number,
-                    "kingdee_master_id": master_id,
-                    "kingdee_sync_state": "saved",
-                    "kingdee_sync_message": _(
-                        "Converted from the purchase order: %(number)s.",
-                    ) % {"number": number},
-                }
-                if self._kingdee_can_take_number_as_name(number):
-                    converted_values["name"] = number
-                self.with_context(
-                    sn_kingdee_syncing=True, sn_kingdee_skip_numbering=True,
-                ).write(converted_values)
-            data = self._kingdee_apply_receive_bill(
-                client, map_row, number, master_id, targets, entries_by_id)
-            if map_row.auto_audit:
-                status = str(data.get("DocumentStatus") or "").strip()
-                if status != "C":
-                    self._kingdee_submit_audit(client, map_row, number)
+            for group in groups:
+                key = self._kingdee_po_source_key(
+                    group["master_id"], group["number"])
+                link = known.get(key)
+                number = str(link.get("number") or "").strip() if link else ""
+                master_id = str(link.get("master_id") or "").strip() if link else ""
+                if link is not None and not self._kingdee_po_source_key(
+                        link.get("source_master_id"), link.get("source_number")):
+                    link["source_master_id"] = group["master_id"]
+                    link["source_number"] = group["number"]
+                converted = not (number or master_id)
+                if converted:
+                    pushed = self._kingdee_push_down_receive_bill(
+                        client, order, group["targets"],
+                        group["master_id"], group["number"])
+                    number = pushed["BillNo"]
+                    master_id = pushed["Id"]
+                    link = {
+                        "source_master_id": group["master_id"],
+                        "source_number": group["number"],
+                        "number": number,
+                        "master_id": master_id,
+                        "quantity": sum(group["targets"].values()),
+                        "state": "saved",
+                    }
+                    known[key] = link
+                    created = True
+                    if not multi:
+                        converted_values = {
+                            "kingdee_number": number,
+                            "kingdee_master_id": master_id,
+                            "kingdee_sync_state": "saved",
+                            "kingdee_sync_message": _(
+                                "Converted from the purchase order: %(number)s.",
+                            ) % {"number": number},
+                        }
+                        if self._kingdee_can_take_number_as_name(number):
+                            converted_values["name"] = number
+                        self.with_context(
+                            sn_kingdee_syncing=True,
+                            sn_kingdee_skip_numbering=True,
+                        ).write(converted_values)
+                data = self._kingdee_apply_receive_bill(
+                    client, map_row, number, master_id, group["targets"],
+                    entries_by_id)
+                if map_row.auto_audit:
+                    status = str(data.get("DocumentStatus") or "").strip()
+                    if status != "C":
+                        self._kingdee_submit_audit(client, map_row, number)
+                        data = self._kingdee_view_receive_bill(
+                            client, master_id, number)
+                if self._kd_approver_is_required():
+                    self._kingdee_ensure_approver(
+                        client, map_row.form_id, master_id, number)
                     data = self._kingdee_view_receive_bill(
                         client, master_id, number)
-            if self._kd_approver_is_required():
-                self._kingdee_ensure_approver(
-                    client, map_row.form_id, master_id, number)
-                data = self._kingdee_view_receive_bill(
-                    client, master_id, number)
-            status = str(data.get("DocumentStatus") or "").strip()
+                status = str(data.get("DocumentStatus") or "").strip()
+                link.update({
+                    "number": str(data.get("BillNo") or number).strip(),
+                    "master_id": str(data.get("Id") or master_id).strip(),
+                    "quantity": sum(group["targets"].values()),
+                    "state": {
+                        "C": "audited", "B": "submitted",
+                    }.get(status, "saved"),
+                    "document_status": status,
+                })
+                known[key] = link
+            ordered_links = _ordered_links()
+            states = {link.get("state") for link in ordered_links}
+            if len(states) == 1 and "audited" in states:
+                state = "audited"
+            elif states and states <= {"audited", "submitted"}:
+                state = "submitted"
+            else:
+                state = "saved"
+            primary = ordered_links[0] if ordered_links else {}
+            numbers = [
+                str(link.get("number") or "").strip()
+                for link in ordered_links
+                if str(link.get("number") or "").strip()
+            ]
+            statuses = [
+                str(link.get("document_status") or "").strip()
+                for link in ordered_links
+                if str(link.get("document_status") or "").strip()
+            ]
             now = fields.Datetime.now()
             values = {
-                "kingdee_number": number,
-                "kingdee_master_id": master_id,
-                "kingdee_sync_state": {
-                    "C": "audited", "B": "submitted"}.get(status, "saved"),
+                "kingdee_number": primary.get("number") or number,
+                "kingdee_master_id": str(
+                    primary.get("master_id") or master_id),
+                "kingdee_sync_state": state,
                 "kingdee_pushed_at": now,
                 "kingdee_last_sync_at": now,
                 "kingdee_verified_at": now,
@@ -1372,22 +1622,35 @@ class StockPicking(models.Model):
                 "kingdee_sync_message": _(
                     "Read back from Kingdee: %(number)s, status %(status)s.",
                 ) % {
-                    "number": data.get("BillNo") or number,
-                    "status": status,
+                    "number": ", ".join(numbers),
+                    "status": ", ".join(statuses),
                 },
             }
+            if multi:
+                values["kingdee_receive_links"] = ordered_links
+                if numbers and self._kingdee_can_take_number_as_name(numbers[0]):
+                    values["name"] = numbers[0]
             self.with_context(
                 sn_kingdee_syncing=True, sn_kingdee_skip_numbering=True,
             ).write(values)
             self._kingdee_post_message(_(
                 "Pushed to Kingdee: %(number)s (%(state)s).",
             ) % {
-                "number": values["kingdee_number"],
+                "number": ", ".join(numbers) or values["kingdee_number"],
                 "state": self._kingdee_state_label(values["kingdee_sync_state"]),
             })
             return values
         except Exception as err:
-            if converted and number and master_id:
+            ordered_links = _ordered_links()
+            if multi:
+                if ordered_links:
+                    err.kingdee_receive_links = [
+                        dict(link) for link in ordered_links]
+                    first = ordered_links[0]
+                    if first.get("number") and first.get("master_id"):
+                        err.kingdee_notice_number = first["number"]
+                        err.kingdee_master_id = str(first["master_id"])
+            elif created and number and master_id:
                 err.kingdee_notice_number = number
                 err.kingdee_master_id = master_id
             raise
@@ -2389,11 +2652,15 @@ class StockPicking(models.Model):
         self._kingdee_check_approver_applied(data, approver_ref, number)
         return data
 
-    def _kingdee_receive_notice_data(self, client, receipt):
+    def _kingdee_receive_notice_data(self, client, receipt, notice=None):
         """Kingdee receive notice of one upstream Odoo receipt."""
         self.ensure_one()
-        receive_master_id = (receipt.kingdee_master_id or "").strip()
-        receive_number = (receipt.kingdee_number or "").strip()
+        if notice:
+            receive_master_id = str(notice.get("master_id") or "").strip()
+            receive_number = str(notice.get("number") or "").strip()
+        else:
+            receive_master_id = (receipt.kingdee_master_id or "").strip()
+            receive_number = (receipt.kingdee_number or "").strip()
         if not receive_master_id:
             if receive_number:
                 rows = client.query_rows(
@@ -2427,12 +2694,12 @@ class StockPicking(models.Model):
         return receive_master_id, receive_number, receive_data
 
     def _kingdee_push_stock_in_receipt(self, client, map_row, receipt, rows,
-                                       known=None):
+                                       known=None, notice=None):
         """Convert one receive notice into its purchase receipt and align it."""
         self.ensure_one()
         known = known or {}
         receive_master_id, receive_number, receive_data = (
-            self._kingdee_receive_notice_data(client, receipt))
+            self._kingdee_receive_notice_data(client, receipt, notice=notice))
         targets = self._kingdee_stock_in_targets(
             receive_data, client, rows=rows)
         number = str(known.get("stock_in_number") or "").strip()
@@ -2547,27 +2814,93 @@ class StockPicking(models.Model):
                     receipt_id = int(item.get("receipt_id"))
                 except (TypeError, ValueError):
                     continue
-                known[receipt_id] = item
+                notice_id = str(
+                    item.get("receipt_kingdee_master_id") or "").strip()
+                known[(receipt_id, notice_id)] = item
         stored_by_id = dict(known)
         pushed = []
         for receipt in receipts:
             rows = rows_by_receipt.get(receipt.id) or []
             if not rows:
                 continue
-            try:
-                link = self._kingdee_push_stock_in_receipt(
-                    client, map_row, receipt, rows, known.get(receipt.id))
-            except Exception as err:
-                partial = getattr(err, "kingdee_stock_in_link", None)
-                if partial:
-                    stored_by_id[receipt.id] = dict(partial)
-                failed_links = [
-                    dict(stored_by_id[rid]) for rid in sorted(stored_by_id)]
-                if failed_links:
-                    err.kingdee_split_links = failed_links
-                raise
-            stored_by_id[receipt.id] = dict(link)
-            pushed.append(dict(link))
+            refs = receipt._kingdee_receive_notice_refs(client)
+            if not refs:
+                self._kingdee_receive_notice_data(client, receipt)
+            notice_payloads = []
+            for master_id, number in refs:
+                resolved_id, resolved_number, notice_data = (
+                    self._kingdee_receive_notice_data(
+                        client, receipt,
+                        notice={"master_id": master_id, "number": number}))
+                materials = {}
+                for entry in notice_data.get("PUR_ReceiveEntry") or []:
+                    if not isinstance(entry, dict):
+                        continue
+                    material = self._kd_ref_number(entry.get("MaterialID"))
+                    if not material:
+                        continue
+                    materials[material] = materials.get(material, 0.0) \
+                        + self._kd_float(
+                            entry.get("ActReceiveQty"), entry.get("MustQty"))
+                notice_payloads.append((
+                    {"master_id": resolved_id, "number": resolved_number},
+                    materials,
+                ))
+            units = []
+            if len(notice_payloads) == 1:
+                notice, _materials = notice_payloads[0]
+                units.append((rows, notice))
+            else:
+                rows_by_notice = [[] for _ in notice_payloads]
+                for row in rows:
+                    material = self._kd_product_number(row["product"])
+                    weights = [
+                        (index, materials.get(material, 0.0))
+                        for index, (_notice, materials) in enumerate(notice_payloads)
+                        if material in materials
+                    ]
+                    if not weights:
+                        # Let the regular conversion report the missing line.
+                        rows_by_notice[0].append(row)
+                        continue
+                    total_weight = sum(
+                        weight for _index, weight in weights) or len(weights)
+                    remaining_qty = row["quantity"]
+                    for position, (index, weight) in enumerate(weights):
+                        if position == len(weights) - 1:
+                            quantity = remaining_qty
+                        else:
+                            quantity = round(
+                                row["quantity"] * (weight if weight else 1.0)
+                                / total_weight, 6)
+                            if quantity > remaining_qty:
+                                quantity = remaining_qty
+                            remaining_qty -= quantity
+                        if quantity <= QTY_EPSILON:
+                            continue
+                        new_row = dict(row)
+                        new_row["quantity"] = quantity
+                        rows_by_notice[index].append(new_row)
+                for index, (notice, _materials) in enumerate(notice_payloads):
+                    if rows_by_notice[index]:
+                        units.append((rows_by_notice[index], notice))
+            for unit_rows, notice in units:
+                key = (receipt.id, str(notice.get("master_id") or "").strip())
+                try:
+                    link = self._kingdee_push_stock_in_receipt(
+                        client, map_row, receipt, unit_rows,
+                        known.get(key), notice=notice)
+                except Exception as err:
+                    partial = getattr(err, "kingdee_stock_in_link", None)
+                    if partial:
+                        stored_by_id[key] = dict(partial)
+                    failed_links = [
+                        dict(stored_by_id[item]) for item in sorted(stored_by_id)]
+                    if failed_links:
+                        err.kingdee_split_links = failed_links
+                    raise
+                stored_by_id[key] = dict(link)
+                pushed.append(dict(link))
         if not pushed:
             raise UserError(_(
                 "%s has no upstream receipt quantities to push.",
@@ -2636,9 +2969,15 @@ class StockPicking(models.Model):
                 "%s has no receipt: validate and push the receipt before its "
                 "storage transfer.",
             ) % self.display_name)
-        if len(receipts) > 1:
+        if len(receipts) > 1 or any(
+                len(receipt._kingdee_receive_notice_refs(client)) > 1
+                for receipt in receipts):
             return self._kingdee_push_receipt_split(client, map_row, receipts)
         receipt = receipts[:1]
+        refs = receipt._kingdee_receive_notice_refs(client)
+        notice = {
+            "master_id": refs[0][0], "number": refs[0][1],
+        } if refs else None
         rows = self._kingdee_move_lines()
         known = {}
         if self.kingdee_number or self.kingdee_master_id:
@@ -2649,7 +2988,7 @@ class StockPicking(models.Model):
         converted = not (self.kingdee_number or self.kingdee_master_id)
         try:
             link = self._kingdee_push_stock_in_receipt(
-                client, map_row, receipt, rows, known)
+                client, map_row, receipt, rows, known, notice=notice)
         except Exception as err:
             partial = getattr(err, "kingdee_stock_in_link", {}) or {}
             if partial.get("stock_in_number") and partial.get(
@@ -3672,6 +4011,15 @@ class StockPicking(models.Model):
             entry["FOwnerTypeID"] = owner_type
             entry["FOwnerID"] = owner
             self._kd_put(entry, "FEntrynote", row["note"])
+            # A row shipped only from gift lines of the sales order is a gift:
+            # a row mixing gift and paid moves keeps the paid amount and is
+            # not flagged. The gift field is optional on the sale order line
+            # (sn_wsd_sale), read the same way as its other line fields.
+            sale_lines = (
+                row["moves"].sale_line_id
+                if "sale_line_id" in row["moves"]._fields else False)
+            entry["FIsFree"] = bool(sale_lines) and all(
+                getattr(line, "sn_is_gift", False) for line in sale_lines)
             entries.append(entry)
         self._kd_put(header, "FEntity", entries)
         return header

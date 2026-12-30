@@ -82,9 +82,7 @@ msgstr "已归档 BOM"
 #. module: sn_wsd_bom
 #: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_change_log__bom_id
 #: model:ir.model.fields.selection,name:sn_wsd_bom.selection__sn_bom_change_log__target__bom
-#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_change_log_form
 #: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_change_log_search
-#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_mrp_bom_form_change_log
 #: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_detail_form
 #: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_bom_detail_search
 msgid "BOM"
@@ -253,6 +251,7 @@ msgstr "已创建 %s 个 BOM（%s 行）；跳过 %s 个已存在的 BOM 编码�
 #: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_import_wizard__create_uid
 #: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_line_batch_update__create_uid
 #: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_mrp_workshop__create_uid
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_change_log__create_uid
 msgid "Created by"
 msgstr "创建人"
 
@@ -260,6 +259,7 @@ msgstr "创建人"
 #: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_import_wizard__create_date
 #: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_line_batch_update__create_date
 #: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_mrp_workshop__create_date
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_change_log__create_date
 msgid "Created on"
 msgstr "创建日期"
 
@@ -299,6 +299,7 @@ msgstr "详情"
 #: model:ir.model.fields,field_description:sn_wsd_bom.field_product_template__display_name
 #: model:ir.model.fields,field_description:sn_wsd_bom.field_report_mrp_report_bom_structure__display_name
 #: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_mrp_workshop__display_name
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_change_log__display_name
 msgid "Display Name"
 msgstr "显示名称"
 
@@ -354,6 +355,7 @@ msgstr "组件明细行的备注。"
 #: model:ir.model.fields,field_description:sn_wsd_bom.field_product_template__id
 #: model:ir.model.fields,field_description:sn_wsd_bom.field_report_mrp_report_bom_structure__id
 #: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_mrp_workshop__id
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_change_log__id
 msgid "ID"
 msgstr "ID"
 
@@ -406,6 +408,7 @@ msgstr "导入完成"
 #: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_import_wizard__write_uid
 #: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_line_batch_update__write_uid
 #: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_mrp_workshop__write_uid
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_change_log__write_uid
 msgid "Last Updated by"
 msgstr "上一更新人"
 
@@ -414,6 +417,7 @@ msgstr "上一更新人"
 #: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_import_wizard__write_date
 #: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_line_batch_update__write_date
 #: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_mrp_workshop__write_date
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_sn_bom_change_log__write_date
 msgid "Last Updated on"
 msgstr "上次更新日期"
 
@@ -1017,6 +1021,7 @@ msgstr "车间"
 #. odoo-python
 #: code:addons/sn_wsd_bom/models/bom_export.py:0
 #: code:addons/sn_wsd_bom/tests/test_bom_export.py:0
+#: code:addons/sn_wsd_bom/models/bom_change_log.py:0
 msgid "Yes"
 msgstr "是"
 
@@ -1024,6 +1029,7 @@ msgstr "是"
 #. odoo-python
 #: code:addons/sn_wsd_bom/models/bom_export.py:0
 #: code:addons/sn_wsd_bom/tests/test_bom_export.py:0
+#: code:addons/sn_wsd_bom/models/bom_change_log.py:0
 msgid "No"
 msgstr "否"
 
@@ -1148,16 +1154,6 @@ msgid "Bill of Materials"
 msgstr "物料清单"
 
 #. module: sn_wsd_bom
-#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_plm_bom_list
-msgid "New BOM"
-msgstr "新建物料清单"
-
-#. module: sn_wsd_bom
-#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_plm_bom_list
-msgid "BOM Overview"
-msgstr "物料清单总览"
-
-#. module: sn_wsd_bom
 #: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_byproduct__material_specification
 #: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_plm_bom_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_plm_bom_search
@@ -1168,11 +1164,6 @@ msgstr "规格型号"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_plm_bom_search
 msgid "Manufacturing"
 msgstr "制造"
-
-#. module: sn_wsd_bom
-#: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_plm_bom_search
-msgid "Kit"
-msgstr "套件"
 
 #. module: sn_wsd_bom
 #: model:ir.model.fields.selection,name:sn_wsd_bom.selection__mrp_bom__type__phantom
@@ -1189,6 +1180,7 @@ msgstr "分包（委外）"
 #. module: sn_wsd_bom
 #: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom_line__bom_type
 #: model_terms:ir.ui.view,arch_db:sn_wsd_bom.view_sn_plm_bom_search
+#: model:ir.model.fields,field_description:sn_wsd_bom.field_mrp_bom__type
 msgid "BoM Type"
 msgstr "物料清单（BOM）类型"
 

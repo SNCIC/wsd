@@ -349,24 +349,12 @@ msgstr "物料清单行"
 #. module: sn_wsd_plm
 #. odoo-python
 #: code:addons/sn_wsd_plm/models/mrp_eco.py:0
-#: model:ir.actions.act_window,name:sn_wsd_plm.mrp_bom_action_kanban
 #: model:ir.model.fields,field_description:sn_wsd_plm.field_mrp_eco__bom_id
 #: model:ir.ui.menu,name:sn_wsd_plm.menu_sn_wsd_plm_boms
 #: model_terms:ir.ui.view,arch_db:sn_wsd_plm.mrp_eco_search
 #: model:ir.actions.act_window,name:sn_wsd_plm.action_sn_plm_bom_list
 msgid "Bill of Materials"
 msgstr "物料清单"
-
-#. module: sn_wsd_plm
-#: model_terms:ir.actions.act_window,help:sn_wsd_plm.mrp_bom_action_kanban
-msgid ""
-"Bills of materials allow you to define the list of required components\n"
-"              used to make a finished product; through a manufacturing\n"
-"              order or a pack of products."
-msgstr ""
-"通过物料清单，可以定义制造成品\n"
-"              所需组件的清单；通过制造订单\n"
-"              或产品包。"
 
 #. module: sn_wsd_plm
 #. odoo-python
@@ -1247,11 +1235,6 @@ msgstr "下一活动摘要"
 #: model:ir.model.fields,field_description:sn_wsd_plm.field_mrp_eco__activity_type_id
 msgid "Next Activity Type"
 msgstr "下一活动类型"
-
-#. module: sn_wsd_plm
-#: model_terms:ir.actions.act_window,help:sn_wsd_plm.mrp_bom_action_kanban
-msgid "No bill of materials found. Let's create one!"
-msgstr "无物料清单（BOM）。请创建！"
 
 #. module: sn_wsd_plm
 #: model_terms:ir.actions.act_window,help:sn_wsd_plm.mrp_eco_action

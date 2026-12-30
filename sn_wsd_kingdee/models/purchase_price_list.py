@@ -504,7 +504,54 @@ class SnPurchasePriceList(models.Model):
         down_price = line.sn_down_price or round(base * PRICE_BAND_FLOOR_RATIO, 6)
         return up_price, down_price
 
-    def _kingdee_entry_payload(self, line):
+    @staticmethod
+    def _kingdee_entry_key(product_number, unit_number, min_qty, date_start):
+        """Business key identifying one price list entry in the account."""
+        return (
+            (product_number or "").strip(),
+            (unit_number or "").strip(),
+            round(float(min_qty or 0.0), 6),
+            str(date_start or "")[:10],
+        )
+
+    def _kingdee_existing_entry_ids(self, client):
+        """Entry id (``FEntryID``) of every entry the account already holds.
+
+        A ``Save`` of an existing bill replaces its entry collection
+        (``IsDeleteEntry``): an entry sent without its ``FEntryID`` is taken as a new
+        row and the existing row of the same key is deleted. The account refuses
+        to delete a row that was pushed down to a purchase price adjustment
+        ("不允许删除已经下推的数据行"), which made the re-save of every price list
+        whose rows had been adjusted fail. ``FEntryID`` is not queryable by
+        ``BillQuery``, but the ``View`` answer carries it as ``Id`` of each entry.
+        """
+        self.ensure_one()
+        master_id = (self.kingdee_master_id or "").strip()
+        if not master_id.isdigit() or not client.is_enabled():
+            return {}
+        payload = client.view(
+            self._kingdee_active_form(), record_id=int(master_id), res_record=self)
+        data = client.get_response_data(payload)
+        entries = data.get("PriceListEntry") if isinstance(data, dict) else None
+        if not isinstance(entries, list):
+            return {}
+        mapping = {}
+        for entry in entries:
+            if not isinstance(entry, dict):
+                continue
+            entry_id = str(entry.get("Id") or "").strip()
+            if not entry_id.isdigit():
+                continue
+            key = self._kingdee_entry_key(
+                self._kingdee_text(entry.get("MaterialId")),
+                self._kingdee_text(entry.get("UnitId")),
+                self._kingdee_float(entry.get("FROMQTY")),
+                entry.get("EffectiveDate"),
+            )
+            mapping.setdefault(key, int(entry_id))
+        return mapping
+
+    def _kingdee_entry_payload(self, line, entry_id=None):
         """One ``FPriceListEntry`` of the payload."""
         product_number = (line.product_tmpl_id.kingdee_number or "").strip()
         if not product_number:
@@ -537,6 +584,11 @@ class SnPurchasePriceList(models.Model):
         }
         if line.sn_note:
             entry["FNote"] = line.sn_note
+        if entry_id:
+            # Existing rows are sent with their id so the account updates them
+            # instead of deleting and recreating them (see
+            # ``_kingdee_existing_entry_ids``).
+            entry["FEntryID"] = int(entry_id)
         return entry
 
     def _kingdee_ensure_master_id(self):
@@ -605,8 +657,14 @@ class SnPurchasePriceList(models.Model):
             # without the internal id the save is taken as a new list and refused
             # ("编码唯一"). The id comes back from the first save.
             header["FID"] = int(self.kingdee_master_id)
+        entry_ids = self._kingdee_existing_entry_ids(client)
         header["FPriceListEntry"] = [
-            self._kingdee_entry_payload(line) for line in self.line_ids]
+            self._kingdee_entry_payload(line, entry_ids.get(self._kingdee_entry_key(
+                line.product_tmpl_id.kingdee_number,
+                line.product_uom_id.kingdee_number,
+                line.min_qty, line.date_start)))
+            for line in self.line_ids
+        ]
         return header
 
     def _kingdee_watched_fields(self, form_id=None):

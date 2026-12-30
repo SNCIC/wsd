@@ -149,7 +149,8 @@ class SaleOrder(models.Model):
 
         Section, note and combo lines carry no price of their own, and a down
         payment is an amount computed by its wizard: they are not quoted lines
-        and are left out of the check.
+        and are left out of the check. A gift line is given free of charge: its
+        zero unit price is intended and the line is left out as well.
         """
         self.ensure_one()
         return self.order_line.filtered(
@@ -157,6 +158,7 @@ class SaleOrder(models.Model):
             and line.product_id
             and line.product_type != 'combo'
             and not line.is_downpayment
+            and not line.sn_is_gift
             and line.currency_id.is_zero(line.price_unit))
 
     def _sn_check_zero_price_lines(self):

@@ -1,0 +1,21 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: muk_web_group
+#. odoo-javascript
+#: code:addons/muk_web_group/static/src/search/collapse_all/collapse_all.xml:0
+msgid "Collapse All"
+msgstr "全部折叠"
+
+#. module: muk_web_group
+#. odoo-javascript
+#: code:addons/muk_web_group/static/src/search/expand_all/expand_all.xml:0
+msgid "Expand All"
+msgstr "全部展开"

@@ -406,6 +406,8 @@ class MesRoute(models.Model):
             for route in self:
                 removed_by_route[route.id] = set(route.product_ids.ids)
         res = super().write(vals)
+        if 'node_ids' in vals:
+            self._sync_linear_pass_edges()
         if 'product_ids' in vals:
             for route in self:
                 old_ids = removed_by_route.get(route.id, set())
@@ -420,6 +422,110 @@ class MesRoute(models.Model):
                         affected_products.write({'mes_default_route_id': False})
             self._sync_product_records()
         return res
+
+    def _is_linear_pass_topology(self, nodes):
+        """Return whether existing edges form unbranched PASS chains only."""
+        edges = self.edge_ids
+        if edges.filtered(
+            lambda edge: edge.condition_type != 'pass'
+            or edge.sample_rate
+            or edge.is_dynamic_return
+        ):
+            return False
+        incoming = {}
+        outgoing = {}
+        for edge in edges:
+            from_id = edge.from_node_id.id
+            to_id = edge.to_node_id.id
+            if from_id in outgoing or to_id in incoming:
+                return False
+            outgoing[from_id] = to_id
+            incoming[to_id] = from_id
+        node_ids = set(nodes.ids)
+        if any(
+            node_id not in node_ids
+            for node_id in set(outgoing) | set(incoming)
+        ):
+            return False
+        for start_id in outgoing:
+            seen = set()
+            current_id = start_id
+            while current_id in outgoing:
+                if current_id in seen:
+                    return False
+                seen.add(current_id)
+                current_id = outgoing[current_id]
+        return True
+
+    def _sync_linear_pass_edges(self):
+        """Keep the DAG PASS chain aligned with the node list order.
+
+        The route form reorders nodes through ``sequence`` (the handle widget),
+        while shopfloor execution follows the DAG edges. For simple linear draft
+        routes, rebuild or repair the PASS chain from the sequence order so
+        dragging a row, adding a node inline or removing one keeps both views
+        in sync. Branched or conditional DAGs are left to the visual designer.
+        """
+        if (
+            self.env.context.get('sn_kingdee_syncing')
+            or self.env.context.get('mes_skip_route_lock')
+            or self.env.context.get('mes_skip_route_edge_sync')
+        ):
+            return False
+        Edge = self.env['mes.route.edge']
+        changed = False
+        for route in self.filtered(
+            lambda r: r.state == 'draft'
+            and not r.is_mo_override
+            and not r.is_structure_locked
+        ):
+            nodes = route.node_ids.sorted(lambda node: (node.sequence, node.id))
+            if len(nodes) < 2 or not route._is_linear_pass_topology(nodes):
+                continue
+            expected = list(zip(nodes, nodes[1:]))
+            edges = route.edge_ids
+            expected_keys = {(from_node.id, to_node.id) for from_node, to_node in expected}
+            current_keys = {
+                (edge.from_node_id.id, edge.to_node_id.id) for edge in edges
+            }
+            if expected_keys == current_keys and all(
+                edge.condition_type == 'pass'
+                and edge.priority == 10
+                and not edge.sample_rate
+                and not edge.is_dynamic_return
+                for edge in edges
+            ):
+                continue
+            edge_by_from = {}
+            for edge in edges.sorted('id'):
+                edge_by_from.setdefault(edge.from_node_id.id, edge)
+            used = set()
+            for from_node, to_node in expected:
+                edge = edge_by_from.get(from_node.id)
+                if edge and edge.id not in used:
+                    used.add(edge.id)
+                    vals = {}
+                    if edge.to_node_id.id != to_node.id:
+                        vals['to_node_id'] = to_node.id
+                    if edge.priority != 10:
+                        vals['priority'] = 10
+                    if vals:
+                        edge.write(vals)
+                        changed = True
+                else:
+                    Edge.create({
+                        'route_id': route.id,
+                        'from_node_id': from_node.id,
+                        'to_node_id': to_node.id,
+                        'condition_type': 'pass',
+                        'priority': 10,
+                    })
+                    changed = True
+            leftover = edges.filtered(lambda edge: edge.id not in used)
+            if leftover:
+                leftover.unlink()
+                changed = True
+        return changed
 
     def _sync_product_records(self):
         """Mirror the live ``product_ids`` binding into the append-only record table.
@@ -1244,6 +1350,16 @@ class MesRouteNode(models.Model):
             lambda n: n.is_locked and n.route_id.is_mo_override and not n.route_id.is_structure_locked
         )
 
+    @api.model
+    def _unique_node_code(self, code, used_codes):
+        """Return a code that is not in ``used_codes``, suffixed like the designer does."""
+        if not code or code not in used_codes:
+            return code
+        idx = 2
+        while f'{code}-{idx}' in used_codes:
+            idx += 1
+        return f'{code}-{idx}'
+
     @api.model_create_multi
     def create(self, vals_list):
         self._prepare_template_identity(vals_list)
@@ -1256,6 +1372,27 @@ class MesRouteNode(models.Model):
                     'Cannot add process nodes to locked route %s. Create a new version or customize an MO route instead.',
                     route.display_name,
                 ))
+        route_ids = {
+            vals['route_id'] for vals in vals_list
+            if vals.get('route_id') and vals.get('code')
+        }
+        if route_ids:
+            used_by_route = {
+                route_id: set(
+                    self.sudo().search([('route_id', '=', route_id)]).mapped('code')
+                )
+                for route_id in route_ids
+            }
+            for index, vals in enumerate(vals_list):
+                route_id = vals.get('route_id')
+                code = vals.get('code')
+                if not route_id or not code:
+                    continue
+                used = used_by_route.setdefault(route_id, set())
+                unique_code = self._unique_node_code(code, used)
+                if unique_code != code:
+                    vals_list[index] = dict(vals, code=unique_code)
+                used.add(unique_code)
         nodes = super().create(vals_list)
         nodes._init_rate_versions()
         nodes.mapped('route_id')._sync_mo_wip_routing()
@@ -1284,6 +1421,16 @@ class MesRouteNode(models.Model):
                             node=node.display_name,
                             mo=node.route_id.mo_id.name,
                         ))
+        if vals.get('code') and len(self) == 1:
+            route_id = vals.get('route_id') or (self.route_id.id if self.route_id else False)
+            if route_id:
+                used_codes = set(self.sudo().search([
+                    ('route_id', '=', route_id),
+                    ('id', '!=', self.id),
+                ]).mapped('code'))
+                unique_code = self._unique_node_code(vals['code'], used_codes)
+                if unique_code != vals['code']:
+                    vals = dict(vals, code=unique_code)
         res = super().write(vals)
         if 'piece_unit_price' in vals:
             self._sync_rate_version()
@@ -1334,16 +1481,21 @@ class MesRouteNode(models.Model):
 
     @api.onchange('template_id')
     def _onchange_template_id(self):
-        if self.template_id:
-            tpl = self.template_id
-            self.code = tpl.code
-            self.name = tpl.name
-            self.node_type = tpl.node_type
-            self.track_mode = tpl.track_mode
-            self.gate_policy = tpl.gate_policy
-            self.is_panel_split = tpl.is_panel_split
-            self.min_stay_minutes = tpl.min_stay_minutes
-            self.max_rework_count = tpl.max_rework_count
+        if not self.template_id:
+            return
+        tpl = self.template_id
+        route = self.route_id
+        if not route or not isinstance(route.id, int):
+            route = self._origin.route_id if self._origin else self.env['mes.route']
+        self.code = tpl._prepare_route_node_code(route, exclude_node=self) if route else tpl.code
+        self.name = tpl.name
+        self.node_type = tpl.node_type
+        self.track_mode = tpl.track_mode
+        self.gate_policy = tpl.gate_policy
+        self.workcenter_ids = tpl.workcenter_ids
+        self.is_panel_split = tpl.is_panel_split
+        self.min_stay_minutes = tpl.min_stay_minutes
+        self.max_rework_count = tpl.max_rework_count
 
     @api.depends('route_id.default_track_mode')
     def _compute_track_mode(self):

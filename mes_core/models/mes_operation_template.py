@@ -94,16 +94,21 @@ class MesOperationTemplate(models.Model):
         default=lambda self: self.env.company,
     )
 
+    def _prepare_route_node_code(self, route, exclude_node=None):
+        """Return the operation code, suffixed to remain unique inside the route."""
+        self.ensure_one()
+        if not route:
+            return self.code
+        exclude_id = exclude_node._origin.id if exclude_node else False
+        existing_codes = set(
+            route.node_ids.filtered(lambda node: node.id != exclude_id).mapped('code')
+        )
+        return self.env['mes.route.node']._unique_node_code(self.code, existing_codes)
+
     def _prepare_route_node_vals(self, route, extra_vals=None):
         """Prepare values for creating a mes.route.node from this standard template."""
         self.ensure_one()
-        existing_codes = set(route.node_ids.mapped('code'))
-        code = self.code
-        if code in existing_codes:
-            idx = 2
-            while f'{self.code}-{idx}' in existing_codes:
-                idx += 1
-            code = f'{self.code}-{idx}'
+        code = self._prepare_route_node_code(route)
         vals = {
             'route_id': route.id,
             'template_id': self.id,
@@ -121,3 +126,22 @@ class MesOperationTemplate(models.Model):
         if extra_vals:
             vals.update(extra_vals)
         return vals
+
+    def write(self, vals):
+        old_names = {}
+        if 'name' in vals and vals.get('name'):
+            old_names = {template.id: template.name for template in self}
+        res = super().write(vals)
+        if old_names:
+            new_name = vals['name']
+            nodes = self.env['mes.route.node'].sudo().search([
+                ('template_id', 'in', list(old_names)),
+                ('route_state', '=', 'draft'),
+                ('route_is_mo_override', '=', False),
+            ]).filtered(
+                lambda node: old_names.get(node.template_id.id) == node.name
+                and not node.is_locked
+            )
+            if nodes:
+                nodes.write({'name': new_name})
+        return res

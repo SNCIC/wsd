@@ -311,7 +311,7 @@ class EamPmLine(models.Model):
     )
     sequence = fields.Integer(string='Sequence', default=10)
     name = fields.Char(string='PM Item', required=True)
-    check_method = fields.Char(string='Check Method')
+    check_method = fields.Char(string='PM Method')
     standard_desc = fields.Char(string='Standard / Criteria')
     is_mandatory = fields.Boolean(string='Mandatory', default=True)
     qualified = fields.Boolean(

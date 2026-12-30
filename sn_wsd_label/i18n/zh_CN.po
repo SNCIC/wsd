@@ -1641,3 +1641,8 @@ msgstr "网站沟通记录"
 #: code:addons/sn_wsd_label/static/src/label_designer/label_designer.xml:0
 msgid "dpi)"
 msgstr "dpi)"
+
+#. module: sn_wsd_label
+#: model:ir.model.fields,field_description:sn_wsd_label.field_sn_label_template__rating_ids
+msgid "Ratings"
+msgstr "点评"

@@ -138,6 +138,7 @@ msgstr "创建时间"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_receipt_detail_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_storage_detail_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_transfer_detail_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_production_return_list
 msgid "Destination Location"
 msgstr "目的位置"
 
@@ -166,6 +167,7 @@ msgstr "目的位置"
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_return_picking__display_name
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_rule__display_name
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_warehouse__display_name
+#: model:ir.model.fields,field_description:sn_wsd_stock.field_mrp_workcenter__display_name
 msgid "Display Name"
 msgstr "显示名称"
 
@@ -258,6 +260,7 @@ msgstr "用于指示异常活动的图标。"
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_return_picking__id
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_rule__id
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_warehouse__id
+#: model:ir.model.fields,field_description:sn_wsd_stock.field_mrp_workcenter__id
 msgid "ID"
 msgstr "ID"
 
@@ -625,6 +628,7 @@ msgstr "短信发送错误"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_consignment_in_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_other_delivery_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_other_receipt_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_production_return_list
 msgid "Source Location"
 msgstr "来源位置"
 
@@ -1397,6 +1401,7 @@ msgstr "质量隐患"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_manufacture_detail_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_other_delivery_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_other_receipt_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_production_return_list
 msgid "Source Document"
 msgstr "来源单据"
 
@@ -1793,6 +1798,7 @@ msgstr "库存状态"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_picking_tree_workshop
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_picking_search_workshop
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_operation_detail_search
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_production_return_list
 msgid "Workshop"
 msgstr "车间"
 
@@ -1890,6 +1896,7 @@ msgstr "往来单位"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_reception_detail_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_storage_detail_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_transfer_detail_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_production_return_list
 msgid "Document No."
 msgstr "单据号"
 
@@ -1947,6 +1954,7 @@ msgstr "预留合计"
 #: model:ir.model,name:sn_wsd_stock.model_mrp_production
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_stock_picking__x_mes_order_id
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_manufacture_detail_list
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_production_return_list
 msgid "Manufacturing Order"
 msgstr "制造订单"
 
@@ -2642,6 +2650,7 @@ msgstr "退货明细"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_other_receipt_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_reception_detail_search
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_line_side_stock_form
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_production_return_list
 msgid "Scheduled Date"
 msgstr "安排的日期"
 
@@ -2760,6 +2769,7 @@ msgstr "唯一批次/序列号码"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_other_delivery_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_other_receipt_list
 #: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_reception_detail_search
+#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.view_sn_wsd_production_return_list
 msgid "Validation Date"
 msgstr "验证日期"
 
@@ -3144,11 +3154,13 @@ msgstr "占用明细"
 
 #. module: sn_wsd_stock
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_product_template__x_reel_material_override
+#: model:ir.model.fields,field_description:sn_wsd_stock.field_product_product__x_reel_material_override
 msgid "Reel Material Mode"
 msgstr "电子料盘设置"
 
 #. module: sn_wsd_stock
 #: model:ir.model.fields,help:sn_wsd_stock.field_product_template__x_reel_material_override
+#: model:ir.model.fields,help:sn_wsd_stock.field_product_product__x_reel_material_override
 msgid ""
 "Default follows the Reel Material flag of the product category (children "
 "included). Force Reel Material or Exclude from Reel Material overrides the "
@@ -3172,11 +3184,13 @@ msgstr "不作为料盘物料"
 
 #. module: sn_wsd_stock
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_product_template__x_reel_material_effective
+#: model:ir.model.fields,field_description:sn_wsd_stock.field_product_product__x_reel_material_effective
 msgid "Effective Reel Material"
 msgstr "实际按料盘处理"
 
 #. module: sn_wsd_stock
 #: model:ir.model.fields,help:sn_wsd_stock.field_product_template__x_reel_material_effective
+#: model:ir.model.fields,help:sn_wsd_stock.field_product_product__x_reel_material_effective
 msgid ""
 "Computed result combining the category Reel Material flag and the material "
 "override. Whole-reel issue and return quantities apply only to lot-tracked "
@@ -3185,8 +3199,6 @@ msgstr "综合产品类别「料盘物料」和本物料电子料盘设置计算
 
 #. module: sn_wsd_stock
 #: model:ir.model.fields,field_description:sn_wsd_stock.field_mrp_workcenter__return_location_id
-#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.mrp_workcenter_view_sn_return_location
-#: model_terms:ir.ui.view,arch_db:sn_wsd_stock.mrp_workcenter_tree_view_sn_return_location
 msgid "Return Line-side Location"
 msgstr "退料线边库位"
 
@@ -3197,3 +3209,13 @@ msgid ""
 "returns (e.g. WH/Stock/SMT-LINE). Inherited upward through parent work "
 "centers when left empty."
 msgstr "生产余料退库在仓库库存下的默认目的库位（如 WH/Stock/SMT-LINE）。留空时逐级向上继承父工作中心的配置。"
+
+#. module: sn_wsd_stock
+#: model:ir.model.fields,field_description:sn_wsd_stock.field_sn_wsd_stock_hold__rating_ids
+msgid "Ratings"
+msgstr "点评"
+
+#. module: sn_wsd_stock
+#: model:ir.model,name:sn_wsd_stock.model_mrp_workcenter
+msgid "Work Center"
+msgstr "工作中心"

@@ -68,7 +68,7 @@
                        decoration-danger="archive_state == 'archived'"/>
             </xpath>
             <xpath expr="//list" position="attributes">
-                <attribute name="decoration-muted">not active</attribute>
+                <attribute name="decoration-danger">not active</attribute>
             </xpath>
         </field>
     </record>

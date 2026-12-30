@@ -102,6 +102,25 @@ class MesOperationTemplate(models.Model):
                 "process_defect_type") or "QXLX000001_SYS"},
         }
 
+    def _kingdee_save_record(self):
+        """Save the operation and keep the state the account really holds.
+
+        The shared save marks the record ``saved``, which a first save deserves.
+        An operation already audited in the account keeps its audit when it is
+        saved again (``FDocumentStatus`` stays ``C``), so the state is read back
+        instead of being downgraded here.
+        """
+        result = super()._kingdee_save_record()
+        for record in self:
+            number = record._kingdee_number()
+            status = (self.env[CLIENT_MODEL].document_status(
+                OPERATION_FORM_ID, number) if number else "")
+            state = record._kingdee_sync_state({"FDocumentStatus": status})
+            if status and state != "saved":
+                record._kingdee_mark_done(
+                    state, _("Saved to Kingdee."), number=number)
+        return result
+
     @api.model
     def _kingdee_push_operations(self, filter_string="", limit=0, dry_run=False,
                                  **kwargs):

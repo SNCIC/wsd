@@ -39,3 +39,5 @@ access_sn_purchase_order_change_manager,sn.purchase.order.change.manager,model_s
 access_sn_purchase_order_change_user,sn.purchase.order.change.user,model_sn_purchase_order_change,purchase.group_purchase_user,1,1,1,1
 access_sn_purchase_order_change_line_manager,sn.purchase.order.change.line.manager,model_sn_purchase_order_change_line,purchase.group_purchase_manager,1,1,1,1
 access_sn_purchase_order_change_line_user,sn.purchase.order.change.line.user,model_sn_purchase_order_change_line,purchase.group_purchase_user,1,1,1,1
+access_sn_wsd_kingdee_picker_user,sn.wsd.kingdee.picker.user,model_sn_wsd_kingdee_picker,base.group_user,1,1,1,1
+access_sn_wsd_kingdee_picker_line_user,sn.wsd.kingdee.picker.line.user,model_sn_wsd_kingdee_picker_line,base.group_user,1,1,1,1

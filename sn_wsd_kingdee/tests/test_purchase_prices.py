@@ -95,6 +95,7 @@ class TestPurchasePrices(TransactionCase):
             patch.object(client_model, "is_enabled", return_value=True),
             patch.object(client_model, "document_status", return_value="A"),
             patch.object(client_model, "iter_bill_query", return_value=[]),
+            patch.object(client_model, "view", return_value={}),
         )
 
     def _adjustment(self, adjust_type="A", after_price=12.0, date_start="2026-06-01"):
@@ -223,7 +224,7 @@ class TestPurchasePrices(TransactionCase):
         admin = self.env.ref("base.user_admin")
         calls = []
         patches = self._stub_client(calls)
-        with patches[0], patches[1], patches[2], patches[3], patches[4], patches[5]:
+        with patches[0], patches[1], patches[2], patches[3], patches[4], patches[5], patches[6]:
             price_list.with_user(admin).action_sn_approve()
         self.assertEqual([call[0] for call in calls],
                          ["save", "Submit", "Audit"])
@@ -267,6 +268,54 @@ class TestPurchasePrices(TransactionCase):
         payload = self.price_list._kingdee_payload(self.env["sn.wsd.kingdee.client"])
         self.assertNotIn("FID", payload)
 
+    def test_payload_carries_the_entry_id_of_an_existing_row(self):
+        """Existing rows are sent with FEntryID so the account updates them in place.
+
+        Without the id the account deletes the existing row and creates a new one,
+        which is refused for a row already pushed down to a price adjustment.
+        """
+        client_model = type(self.env["sn.wsd.kingdee.client"])
+        view_payload = {
+            "Result": {
+                "ResponseStatus": {"IsSuccess": True},
+                "Result": {
+                    "Id": 42,
+                    "Number": self.price_list.kingdee_number,
+                    "PriceListEntry": [
+                        {
+                            "Id": 120483,
+                            "MaterialId": {"Number": "ZZ-TEST-MAT"},
+                            "UnitId": {"Number": "001"},
+                            "FROMQTY": 0.0,
+                            "EffectiveDate": "2026-01-01T00:00:00",
+                        },
+                        {
+                            "Id": 120484,
+                            "MaterialId": {"Number": "ZZ-OTHER"},
+                            "UnitId": {"Number": "001"},
+                            "FROMQTY": 0.0,
+                            "EffectiveDate": "2026-01-01T00:00:00",
+                        },
+                    ],
+                },
+            },
+        }
+        with patch.object(client_model, "is_enabled", return_value=True), \
+                patch.object(client_model, "view", return_value=view_payload) as view_mock:
+            payload = self.price_list._kingdee_payload(
+                self.env["sn.wsd.kingdee.client"])
+        self.assertTrue(view_mock.called)
+        self.assertEqual(payload["FPriceListEntry"][0]["FEntryID"], 120483)
+        # A row the account does not hold yet stays a new row.
+        self.price_list.line_ids.with_context(sn_approval_write=True).write({
+            "date_start": "2027-01-01",
+        })
+        with patch.object(client_model, "is_enabled", return_value=True), \
+                patch.object(client_model, "view", return_value=view_payload):
+            payload = self.price_list._kingdee_payload(
+                self.env["sn.wsd.kingdee.client"])
+        self.assertNotIn("FEntryID", payload["FPriceListEntry"][0])
+
     def test_push_reads_the_internal_id_of_a_mirror(self):
         """A list imported without its FID gets it from the account before Save."""
         price_list = self.price_list.copy({
@@ -277,7 +326,8 @@ class TestPurchasePrices(TransactionCase):
         client_model = type(self.env["sn.wsd.kingdee.client"])
         with patch.object(client_model, "is_enabled", return_value=True), \
                 patch.object(client_model, "iter_bill_query",
-                             return_value=[{"FID": 424027, "FNumber": "CGJM-TEST-ID"}]):
+                             return_value=[{"FID": 424027, "FNumber": "CGJM-TEST-ID"}]), \
+                patch.object(client_model, "view", return_value={}):
             self.assertEqual(price_list._kingdee_ensure_master_id(), "424027")
         self.assertEqual(price_list.kingdee_master_id, "424027")
         self.assertEqual(
@@ -423,7 +473,7 @@ class TestPurchasePrices(TransactionCase):
         })
         calls = []
         patches = self._stub_client(calls)
-        with patches[0], patches[1], patches[2], patches[3], patches[4], patches[5]:
+        with patches[0], patches[1], patches[2], patches[3], patches[4], patches[5], patches[6]:
             price_list.action_kingdee_save()
         self.assertEqual(partner.kingdee_supplier_number, "ZZ-AUTO-001")
         self.assertEqual(calls[0][0], "save")
@@ -539,7 +589,7 @@ class TestPurchasePrices(TransactionCase):
         })
         calls = []
         patches = self._stub_client(calls)
-        with patches[0], patches[1], patches[2], patches[3], patches[4], patches[5]:
+        with patches[0], patches[1], patches[2], patches[3], patches[4], patches[5], patches[6]:
             adjust.action_kingdee_push()
         self.assertEqual(
             [(call[0], call[1]) for call in calls[:3]],
@@ -609,7 +659,7 @@ class TestPurchasePrices(TransactionCase):
         """A list is saved, then submitted and audited: a draft prices nothing."""
         calls = []
         patches = self._stub_client(calls)
-        with patches[0], patches[1], patches[2], patches[3], patches[4], patches[5]:
+        with patches[0], patches[1], patches[2], patches[3], patches[4], patches[5], patches[6]:
             self.price_list.action_kingdee_save()
         self.assertEqual([call[0] for call in calls],
                          ["save", "Submit", "Audit"])
@@ -621,7 +671,7 @@ class TestPurchasePrices(TransactionCase):
         adjust = self._adjustment()
         calls = []
         patches = self._stub_client(calls)
-        with patches[0], patches[1], patches[2], patches[3], patches[4], patches[5]:
+        with patches[0], patches[1], patches[2], patches[3], patches[4], patches[5], patches[6]:
             adjust.action_kingdee_push()
         self.assertEqual([call[0] for call in calls],
                          ["save", "Submit", "Audit", "Effectitve"])
@@ -635,7 +685,7 @@ class TestPurchasePrices(TransactionCase):
         adjust = self._adjustment()
         calls = []
         patches = self._stub_client(calls, save_error=ValueError("account refused"))
-        with patches[0], patches[1], patches[2], patches[3], patches[4], patches[5]:
+        with patches[0], patches[1], patches[2], patches[3], patches[4], patches[5], patches[6]:
             adjust.action_kingdee_push()
         self.assertEqual(adjust.kingdee_sync_state, "error")
         self.assertIn("account refused", adjust.kingdee_sync_message)

@@ -8,6 +8,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
 from .kingdee_client import (
+    DEPARTMENT_FORM_ID,
     MATERIAL_FORM_ID,
     STOCK_FLEX_DIMENSIONS,
     STOCK_FLEX_FORM_ID,
@@ -327,7 +328,9 @@ class ProductTemplate(models.Model):
     kingdee_stock_number = fields.Char(
         string="Kingdee Warehouse", copy=False,
         help="BD_STOCK number of the default warehouse of the material (FStockId), "
-             "e.g. 02.01. Read from Kingdee. A new material needs one before it can be "
+             "e.g. 05.01, or the warehouse name, e.g. 智能仪表成品仓. A name is "
+             "resolved to its code in the account when the product is saved. Read "
+             "from Kingdee. A new material needs a warehouse before it can be "
              "pushed; an empty value of an existing material leaves its warehouse "
              "untouched in Kingdee.",
     )
@@ -339,9 +342,17 @@ class ProductTemplate(models.Model):
     kingdee_stock_place_id = fields.Char(
         string="Kingdee Bin", copy=False,
         help="Internal id of the default bin of the material (FStockPlaceId, a "
-             "BD_FLEXVALUESDETAIL id). Read from Kingdee; leave it empty to use the "
-             "default bin of the Kingdee warehouse when the material is pushed. A bin "
-             "is only written for a warehouse that manages bins.",
+             "BD_FLEXVALUESDETAIL id), or the bin name (e.g. A000) as the warehouse "
+             "shows it. A name is resolved to its id in the account when the product "
+             "is saved. Read from Kingdee; leave it empty to use the default bin of "
+             "the Kingdee warehouse when the material is pushed. A bin is only "
+             "written for a warehouse that manages bins.",
+    )
+    kingdee_stock_place_name = fields.Char(
+        string="Kingdee Bin Name", copy=False, readonly=True,
+        help="Name of the bin above in its warehouse (the bin dimension values, "
+             "e.g. A000), so the screen shows the bin a human recognises instead "
+             "of its internal id. Read from Kingdee or set when the bin is chosen.",
     )
     kingdee_batch_managed = fields.Boolean(
         string="Kingdee Batch Management", copy=False, readonly=True,
@@ -353,8 +364,10 @@ class ProductTemplate(models.Model):
     kingdee_workshop_number = fields.Char(
         string="Kingdee Workshop", copy=False,
         help="Production workshop of the material in the account (FWorkShopId, a "
-             "BD_Department number such as ZN0305). Read from Kingdee; a new material "
-             "without one takes the workshop of its bill of materials.",
+             "BD_Department number such as ZN0305), or the department name, e.g. "
+             "生产部—智能仪表一车间. A name is resolved to its code in the account "
+             "when the product is saved. Read from Kingdee; a new material without "
+             "one takes the workshop of its bill of materials.",
     )
     kingdee_workshop_name = fields.Char(
         string="Kingdee Workshop Name", copy=False, readonly=True,
@@ -601,6 +614,16 @@ class ProductTemplate(models.Model):
         return parts
 
     @api.model
+    def _kingdee_warehouse_view_data(self, client, warehouse_number):
+        """Current Kingdee warehouse (``BD_STOCK`` View), refused when unknown."""
+        data = client.get_response_data(client.view(
+            STOCK_FORM_ID, number=warehouse_number))
+        if not data.get("Id"):
+            raise UserError(_(
+                "Kingdee did not find the warehouse %s.") % warehouse_number)
+        return data
+
+    @api.model
     def _kingdee_warehouse_place_parts(self, client, warehouse_number):
         """Default bin dimensions of a Kingdee warehouse, empty without bins.
 
@@ -610,11 +633,7 @@ class ProductTemplate(models.Model):
         the bin the existing documents of the account carry. A warehouse that
         does not manage bins returns nothing.
         """
-        data = client.get_response_data(client.view(
-            STOCK_FORM_ID, number=warehouse_number))
-        if not data.get("Id"):
-            raise UserError(_(
-                "Kingdee did not find the warehouse %s.") % warehouse_number)
+        data = self._kingdee_warehouse_view_data(client, warehouse_number)
         if not data.get("IsOpenLocation"):
             return {}
         default_id = data.get("F_QNBG_Flex_Id") or (
@@ -643,6 +662,198 @@ class ProductTemplate(models.Model):
             parts["FF%06d" % flex_id] = {"FNumber": value}
         return parts
 
+    @api.model
+    def _kingdee_warehouse_bin_dimensions(self, data):
+        """Bin dimensions of a warehouse View, with the values each one allows.
+
+        Returns a list of ``(flex_field, allowed_values)`` in the order of the
+        warehouse form, e.g. ``[("FF100011", ["A000", "B-2", ...])]``. Empty
+        when the warehouse does not manage bins.
+        """
+        if not data.get("IsOpenLocation"):
+            return []
+        dimensions = []
+        for item in data.get("StockFlexItem") or []:
+            flex = item.get("FlexId") or {}
+            field = (flex.get("FlexNumber") or "").strip()
+            if not field:
+                try:
+                    flex_id = int(flex.get("Id") or 0)
+                except (TypeError, ValueError):
+                    flex_id = 0
+                if flex_id <= 0:
+                    continue
+                field = "FF%06d" % flex_id
+            allowed = []
+            for detail in item.get("StockFlexDetail") or []:
+                value = str(
+                    (detail.get("FlexEntryId") or {}).get("Number") or "").strip()
+                if value and value not in allowed:
+                    allowed.append(value)
+            dimensions.append((field, allowed))
+        return dimensions
+
+    @api.model
+    def _kingdee_stock_place_rows(self, client, warehouse_number):
+        """Bins of a Kingdee warehouse as ``{"code": fid, "name": ..., "values": [...]}``.
+
+        A bin is a combination of the warehouse bin dimensions; this reads the
+        ``BD_FLEXVALUESDETAIL`` rows that match every dimension of the warehouse
+        and names each one by its dimension values joined with ``/`` (the single
+        dimension warehouses show the value itself, e.g. ``A000``).
+        """
+        data = self._kingdee_warehouse_view_data(client, warehouse_number)
+        dimensions = self._kingdee_warehouse_bin_dimensions(data)
+        if not dimensions:
+            return []
+        fields = ["FID"] + ["%s.FNumber" % field for field, _allowed in dimensions]
+        conditions = []
+        for field, allowed in dimensions:
+            if allowed:
+                quoted = ", ".join(
+                    "'%s'" % value.replace("'", "''") for value in allowed)
+                conditions.append("%s.FNumber in (%s)" % (field, quoted))
+            else:
+                conditions.append("%s.FNumber <> ''" % field)
+        key_string = ",".join(fields)
+        rows = []
+        seen = set()
+        for row in client.iter_bill_query(
+                STOCK_FLEX_FORM_ID, key_string,
+                filter_string=" and ".join(conditions),
+                order_string="FID ASC", page_size=500):
+            code = str(row.get("FID") or "").strip()
+            if not code or code in seen:
+                continue
+            values = []
+            for field, allowed in dimensions:
+                value = str(row.get("%s.FNumber" % field) or "").strip()
+                if not value or (allowed and value not in allowed):
+                    values = []
+                    break
+                values.append(value)
+            if not values:
+                continue
+            seen.add(code)
+            rows.append({"code": code, "name": "/".join(values), "values": values})
+        return rows
+
+    @api.model
+    def _kingdee_resolve_code_or_name(self, client, form_id, kind_label, value):
+        """Resolve a Kingdee master value given as code or name to ``(code, name)``.
+
+        The account owns its warehouses and departments; a user may type either
+        the code (``05.01``, ``ZN0304``) or the name (``智能仪表成品仓``,
+        ``生产部—智能仪表一车间``). A code match wins, then an enabled exact name
+        match; a name shared by several records is refused with their codes so the
+        user can pick the right one instead of the first row being sent.
+        """
+        value = (value or "").strip()
+        if not value:
+            return False, False
+        escaped = value.replace("'", "''")
+        fields = "FNumber,FName,FForbidStatus"
+        rows = client.query_rows(
+            client.bill_query(
+                form_id, fields,
+                filter_string="FNumber = '%s' or FName = '%s'" % (escaped, escaped),
+                limit=100,
+            ),
+            fields,
+        )
+
+        def number(row):
+            return (row.get("FNumber") or "").strip()
+
+        def name(row):
+            return (row.get("FName") or "").strip()
+
+        def enabled(row):
+            return (row.get("FForbidStatus") or "").strip() != "B"
+
+        code_rows = [
+            row for row in rows
+            if number(row).lower() == value.lower()
+        ]
+        if code_rows:
+            active = [row for row in code_rows if enabled(row)]
+            if active:
+                return number(active[0]), name(active[0])
+            raise UserError(_(
+                "The Kingdee %(kind)s %(value)s is disabled: pick an enabled one.",
+                kind=kind_label, value=value))
+        name_rows = [row for row in rows if name(row) == value]
+        active = [row for row in name_rows if enabled(row)]
+        if len(active) == 1:
+            return number(active[0]), name(active[0])
+        if len(active) > 1:
+            matches = ", ".join(
+                "%s (%s)" % (number(row), name(row)) for row in active)
+            raise UserError(_(
+                "The Kingdee %(kind)s name %(value)s matches several records "
+                "(%(matches)s): enter the code instead.",
+                kind=kind_label, value=value, matches=matches))
+        if name_rows:
+            raise UserError(_(
+                "The Kingdee %(kind)s %(value)s is disabled: pick an enabled one.",
+                kind=kind_label, value=value))
+        raise UserError(_(
+            "Kingdee did not find the %(kind)s %(value)s by its code or name.",
+            kind=kind_label, value=value))
+
+    @api.model
+    def _kingdee_resolve_stock_place(self, client, warehouse_number, value):
+        """Resolve a bin given as ``BD_FLEXVALUESDETAIL`` id or bin name.
+
+        The name is the dimension value(s) shown by the warehouse (``A000``, or
+        ``A/000`` for a two-dimension warehouse). Returns ``(id, name)``.
+        """
+        value = (value or "").strip()
+        warehouse_number = (warehouse_number or "").strip()
+        if not value:
+            return False, False
+        if not warehouse_number:
+            raise UserError(_(
+                "Fill in the Kingdee warehouse before the Kingdee bin."))
+        if value.isdigit():
+            parts = self._kingdee_stock_place_parts(client, value)
+            if parts:
+                return value, self._kingdee_place_name_from_parts(parts) or value
+        rows = self._kingdee_stock_place_rows(client, warehouse_number)
+        if not rows:
+            raise UserError(_(
+                "The Kingdee warehouse %(warehouse)s has no bin or does not manage bins.",
+                warehouse=warehouse_number))
+        wanted = [part.strip().lower() for part in value.split("/") if part.strip()]
+        matches = []
+        for row in rows:
+            folded = [item.lower() for item in row["values"]]
+            if len(wanted) == len(folded):
+                if wanted == folded:
+                    matches.append(row)
+            elif len(wanted) == 1 and wanted[0] in folded:
+                matches.append(row)
+        if len(matches) == 1:
+            return matches[0]["code"], matches[0]["name"]
+        if len(matches) > 1:
+            listed = ", ".join(
+                "%s (%s)" % (row["code"], row["name"]) for row in matches)
+            raise UserError(_(
+                "The bin %(value)s of Kingdee warehouse %(warehouse)s matches "
+                "several bins (%(matches)s): enter the bin id instead.",
+                value=value, warehouse=warehouse_number, matches=listed))
+        raise UserError(_(
+            "Kingdee warehouse %(warehouse)s has no bin named %(value)s.",
+            warehouse=warehouse_number, value=value))
+
+    def _kingdee_place_name_from_parts(self, parts):
+        """Display name of a bin from its dimension parts (``A000``)."""
+        names = [
+            parts[dim]["FNumber"] for dim in STOCK_FLEX_DIMENSIONS
+            if dim in parts
+        ]
+        return "/".join(names)
+
     def _kingdee_material_place_fields(self, client, warehouse_number):
         """Save keys of the material bin (``FStockPlaceId``), empty when none.
 
@@ -669,6 +880,142 @@ class ProductTemplate(models.Model):
         return {
             "FSTOCKPLACEID__%s" % dim: value for dim, value in parts.items()
         }
+
+    def _kingdee_resolve_reference_vals(self, vals):
+        """Turn warehouse, bin and workshop names typed by a user into account codes.
+
+        The Kingdee tab keeps the account code (and the name beside it), but a
+        user may type the name (``智能仪表成品仓``, ``A000``, ``生产部—智能仪表一车间``).
+        The name is resolved against the account when the record is written so the
+        stored pair stays canonical and the push sends codes Kingdee accepts.
+        """
+        fields = {"kingdee_stock_number", "kingdee_stock_place_id",
+                  "kingdee_workshop_number"}
+        if (not fields & set(vals)
+                or self.env.context.get("sn_kingdee_syncing")
+                or self.env.context.get("sn_kingdee_skip_reference_resolve")):
+            return vals
+        client = self.env["sn.wsd.kingdee.client"]
+        sample = self[:1]
+        if "company_id" in self._fields and sample.company_id:
+            client = sample.with_company(sample.company_id).env["sn.wsd.kingdee.client"]
+        if not client.is_enabled():
+            return vals
+        values = dict(vals)
+        stored_names = {
+            "kingdee_stock_number": (
+                (sample.kingdee_stock_number or "").strip(),
+                (sample.kingdee_stock_name or "").strip(),
+            ),
+            "kingdee_workshop_number": (
+                (sample.kingdee_workshop_number or "").strip(),
+                (sample.kingdee_workshop_name or "").strip(),
+            ),
+        }
+        for field, name_field, form_id, kind in (
+                ("kingdee_stock_number", "kingdee_stock_name",
+                 STOCK_FORM_ID, _("warehouse")),
+                ("kingdee_workshop_number", "kingdee_workshop_name",
+                 DEPARTMENT_FORM_ID, _("workshop"))):
+            if field not in vals:
+                continue
+            raw = (vals.get(field) or "").strip()
+            stored_code, stored_name = stored_names[field]
+            if not raw:
+                values[field] = False
+                values[name_field] = False
+            elif raw == stored_code and stored_name:
+                values[field] = stored_code
+                values[name_field] = stored_name
+            elif raw == stored_name and stored_code:
+                values[field] = stored_code
+                values[name_field] = stored_name
+            else:
+                try:
+                    code, name = self._kingdee_resolve_code_or_name(
+                        client, form_id, kind, raw)
+                except UserError:
+                    raise
+                except Exception as err:  # noqa: BLE001 - keep raw input if offline
+                    _logger.warning(
+                        "Could not resolve Kingdee %s %s: %s", kind, raw, err)
+                else:
+                    values[field] = code
+                    values[name_field] = name
+        if "kingdee_stock_place_id" in vals:
+            raw = (vals.get("kingdee_stock_place_id") or "").strip()
+            stored_id = (sample.kingdee_stock_place_id or "").strip()
+            stored_name = (sample.kingdee_stock_place_name or "").strip()
+            if not raw:
+                values["kingdee_stock_place_id"] = False
+                values["kingdee_stock_place_name"] = False
+            elif raw == stored_id and stored_name:
+                values["kingdee_stock_place_id"] = stored_id
+                values["kingdee_stock_place_name"] = stored_name
+            elif raw == stored_name and stored_id:
+                values["kingdee_stock_place_id"] = stored_id
+                values["kingdee_stock_place_name"] = stored_name
+            else:
+                warehouse = (
+                    values.get("kingdee_stock_number", sample.kingdee_stock_number)
+                    or "").strip()
+                if not warehouse:
+                    raise UserError(_(
+                        "Fill in the Kingdee warehouse before the Kingdee bin."))
+                try:
+                    place_id, name = self._kingdee_resolve_stock_place(
+                        client, warehouse, raw)
+                except UserError:
+                    raise
+                except Exception as err:  # noqa: BLE001 - keep raw input if offline
+                    _logger.warning(
+                        "Could not resolve Kingdee bin %s: %s", raw, err)
+                else:
+                    values["kingdee_stock_place_id"] = place_id
+                    values["kingdee_stock_place_name"] = name
+        return values
+
+    def _kingdee_normalize_reference_fields(self):
+        """Resolve names stored before the write rule existed, right before a push.
+
+        A record written before the name resolution, or imported with a name in
+        the code field, would send that name as a reference and Kingdee answers
+        "传递的编码值不存在". Resolving it here keeps the push working and stores
+        the canonical code and name pair.
+        """
+        self.ensure_one()
+        client = self.env["sn.wsd.kingdee.client"]
+        updates = {}
+        stock = (self.kingdee_stock_number or "").strip()
+        stock_name = (self.kingdee_stock_name or "").strip()
+        if stock and (not stock_name or stock_name == stock):
+            number, name = self._kingdee_resolve_code_or_name(
+                client, STOCK_FORM_ID, _("warehouse"), stock)
+            if number != stock:
+                updates["kingdee_stock_number"] = number
+            if name:
+                updates["kingdee_stock_name"] = name
+            stock = number
+        workshop = (self.kingdee_workshop_number or "").strip()
+        workshop_name = (self.kingdee_workshop_name or "").strip()
+        if workshop and (not workshop_name or workshop_name == workshop):
+            number, name = self._kingdee_resolve_code_or_name(
+                client, DEPARTMENT_FORM_ID, _("workshop"), workshop)
+            if number != workshop:
+                updates["kingdee_workshop_number"] = number
+            if name:
+                updates["kingdee_workshop_name"] = name
+        place = (self.kingdee_stock_place_id or "").strip()
+        place_name = (self.kingdee_stock_place_name or "").strip()
+        if place and (not place_name or not place.isdigit()):
+            place_id, name = self._kingdee_resolve_stock_place(client, stock, place)
+            if place_id != place:
+                updates["kingdee_stock_place_id"] = place_id
+            if name:
+                updates["kingdee_stock_place_name"] = name
+        if updates:
+            self.with_context(sn_kingdee_syncing=True).write(updates)
+        return True
 
     def _kingdee_check_ready(self):
         """Refuse a new material without its default warehouse.
@@ -910,6 +1257,7 @@ class ProductTemplate(models.Model):
             self._kingdee_read_master_id()
         if old_number and target_number and target_number != old_number:
             self._kingdee_check_material_rename(old_number, target_number)
+        self._kingdee_normalize_reference_fields()
         return super()._kingdee_prepare_save()
 
     def _kingdee_check_material_rename(self, old_number, new_number):
@@ -1020,6 +1368,9 @@ class ProductTemplate(models.Model):
             (data.get("FStockId.FName") or "").strip() or False)
         place_id = self._kingdee_flex_reference(data.get("FStockPlaceId"))
         values["kingdee_stock_place_id"] = str(place_id) if place_id else False
+        if not place_id or not self or (
+                (self.kingdee_stock_place_id or "").strip() != str(place_id)):
+            values["kingdee_stock_place_name"] = False
         values["kingdee_batch_managed"] = self._kingdee_material_bool(
             data.get("FIsBatchManage"))
         values["kingdee_workshop_number"] = (
@@ -1661,6 +2012,7 @@ class ProductTemplate(models.Model):
 
     def write(self, vals):
         """Send the material again when a field the account reads has changed."""
+        vals = self._kingdee_resolve_reference_vals(vals)
         specification_changed = False
         if "material_specification" in vals:
             specification = (vals.get("material_specification") or "").strip()
@@ -1675,6 +2027,7 @@ class ProductTemplate(models.Model):
                    for record in self):
                 vals = dict(vals)
                 vals["kingdee_stock_place_id"] = False
+                vals["kingdee_stock_place_name"] = False
         if (not self.env.context.get("sn_kingdee_template_writing")
                 and {"default_code", "mes_default_route_id", "weight"} & set(vals)):
             result = super(ProductTemplate, self.with_context(
@@ -1707,18 +2060,19 @@ class ProductTemplate(models.Model):
     # ------------------------------------------------------------------
     # Archived materials: disabling the material in the account
     # ------------------------------------------------------------------
+    def _kingdee_archive_mirrored(self):
+        return True
+
     def _kingdee_visibility_target(self):
         """Operation matching the archive flag of the material.
 
         A material archived here is no longer issued, so the account must stop
         proposing it: it is disabled there. Unarchiving gives it back to production,
-        so a material **this module** disabled for that reason is enabled again; one
-        the team disabled by hand, here or in the account, is left alone
-        (``kingdee_forbidden_by_archive`` tells them apart).
+        so a material the account holds as disabled is enabled again.
         """
         if not self.active:
             return "Forbid"
-        return "Enable" if self.kingdee_forbidden_by_archive else None
+        return "Enable" if self.kingdee_forbidden else None
 
     def _kingdee_save_record(self):
         """Disable an archived material instead of saving it again.
@@ -1776,6 +2130,48 @@ class ProductTemplate(models.Model):
         products.action_kingdee_pull()
         return True
 
+    # ------------------------------------------------------------------
+    # Pickers (warehouse, bin, workshop from the live account)
+    # ------------------------------------------------------------------
+    def action_kingdee_pick_stock(self):
+        return self._kingdee_open_picker("stock")
+
+    def action_kingdee_pick_place(self):
+        return self._kingdee_open_picker("place")
+
+    def action_kingdee_pick_workshop(self):
+        return self._kingdee_open_picker("workshop")
+
+    def _kingdee_open_picker(self, kind):
+        """Open the live option list of the account for one reference field."""
+        self.ensure_one()
+        record = self.with_company(self.company_id) if self.company_id else self
+        client = record.env["sn.wsd.kingdee.client"]
+        if not client.is_enabled():
+            raise UserError(_(
+                "Kingdee synchronization is not enabled for this company."))
+        warehouse_number = False
+        if kind == "place":
+            warehouse = (self.kingdee_stock_number or "").strip()
+            if not warehouse:
+                raise UserError(_(
+                    "Fill in the Kingdee warehouse before selecting the Kingdee bin."))
+            warehouse_number, _name = self._kingdee_resolve_code_or_name(
+                client, STOCK_FORM_ID, _("warehouse"), warehouse)
+        picker = self.env["sn.wsd.kingdee.picker"].create({
+            "product_tmpl_id": self.id,
+            "kind": kind,
+            "warehouse_number": warehouse_number,
+        })
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Select in Kingdee"),
+            "res_model": "sn.wsd.kingdee.picker",
+            "res_id": picker.id,
+            "view_mode": "form",
+            "target": "new",
+        }
+
 
 class ProductProduct(models.Model):
     """Kingdee material actions on the product variants.
@@ -1799,6 +2195,10 @@ class ProductProduct(models.Model):
 
     def write(self, vals):
         """Push the template when a variant form changes a material field."""
+        if self.product_tmpl_id and (
+                {"kingdee_stock_number", "kingdee_stock_place_id",
+                 "kingdee_workshop_number"} & set(vals)):
+            vals = self.product_tmpl_id[:1]._kingdee_resolve_reference_vals(vals)
         result = super().write(vals)
         if (self.env.context.get("sn_kingdee_template_writing")
                 or self.env.context.get("sn_kingdee_syncing")):
@@ -1835,3 +2235,12 @@ class ProductProduct(models.Model):
 
     def action_kingdee_delete(self):
         return self.product_tmpl_id.action_kingdee_delete()
+
+    def action_kingdee_pick_stock(self):
+        return self.product_tmpl_id.action_kingdee_pick_stock()
+
+    def action_kingdee_pick_place(self):
+        return self.product_tmpl_id.action_kingdee_pick_place()
+
+    def action_kingdee_pick_workshop(self):
+        return self.product_tmpl_id.action_kingdee_pick_workshop()

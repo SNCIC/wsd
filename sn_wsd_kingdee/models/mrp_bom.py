@@ -467,19 +467,20 @@ class MrpBom(models.Model):
     # ------------------------------------------------------------------
     # Archived bills: disabling the version in the account
     # ------------------------------------------------------------------
+    def _kingdee_archive_mirrored(self):
+        return True
+
     def _kingdee_visibility_target(self):
         """Operation matching the archive flag of the bill.
 
         A bill archived here is a version that stopped being produced (the next
         version of the same product is a new bill) and the account must stop
         proposing it: it is disabled there. Unarchiving gives the bill back to
-        production, so a bill **this module** disabled for that reason is enabled
-        again; one the team disabled by hand, here or in the account, is left alone
-        (``kingdee_forbidden_by_archive`` tells them apart).
+        production, so a bill the account holds as disabled is enabled again.
         """
         if not self.active:
             return "Forbid"
-        return "Enable" if self.kingdee_forbidden_by_archive else None
+        return "Enable" if self.kingdee_forbidden else None
 
     def _kingdee_save_record(self):
         """Disable an archived bill instead of saving it again.

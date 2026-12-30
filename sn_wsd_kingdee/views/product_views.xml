@@ -45,12 +45,23 @@
                                 <label for="kingdee_stock_number"/>
                                 <div class="o_row">
                                     <field name="kingdee_stock_number" nolabel="1"
-                                           placeholder="e.g. 02.01"/>
+                                           placeholder="Name or code, e.g. 智能仪表成品仓"/>
                                     <field name="kingdee_stock_name" nolabel="1"
                                            readonly="1" class="text-muted"/>
+                                    <button name="action_kingdee_pick_stock"
+                                            type="object" string="Pick"
+                                            class="btn-link"/>
                                 </div>
-                                <field name="kingdee_stock_place_id"
-                                       placeholder="Defaults to the warehouse bin"/>
+                                <label for="kingdee_stock_place_id"/>
+                                <div class="o_row">
+                                    <field name="kingdee_stock_place_id" nolabel="1"
+                                           placeholder="Name or id, defaults to the warehouse bin"/>
+                                    <field name="kingdee_stock_place_name" nolabel="1"
+                                           readonly="1" class="text-muted"/>
+                                    <button name="action_kingdee_pick_place"
+                                            type="object" string="Pick"
+                                            class="btn-link"/>
+                                </div>
                                 <field name="kingdee_batch_managed" readonly="1"/>
                             </group>
                             <group string="Synchronization">
@@ -64,9 +75,12 @@
                                 <label for="kingdee_workshop_number"/>
                                 <div class="o_row">
                                     <field name="kingdee_workshop_number" nolabel="1"
-                                           placeholder="e.g. ZN0304"/>
+                                           placeholder="Name or code, e.g. 生产部—智能仪表一车间"/>
                                     <field name="kingdee_workshop_name" nolabel="1"
                                            readonly="1" class="text-muted"/>
+                                    <button name="action_kingdee_pick_workshop"
+                                            type="object" string="Pick"
+                                            class="btn-link"/>
                                 </div>
                                 <field name="kingdee_default_route_number" readonly="1"/>
                                 <field name="sn_operation_type_id" readonly="1"/>

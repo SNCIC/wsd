@@ -541,19 +541,21 @@ class SnPurchasePriceAdjustLine(models.Model):
     )
     before_price = fields.Float(
         string="Price Before", digits="Product Price", readonly=True,
-        help="Unit price the price list holds before the change (FBeforePrice).",
+        help="Tax included unit price the price list holds before the change "
+             "(FBeforeTaxPrice).",
     )
     after_price = fields.Float(
         string="Price After", digits="Product Price", required=True,
-        help="Unit price the price list holds after the change (FAfterPrice).",
+        help="Tax included unit price the price list holds after the change "
+             "(FAfterTaxPrice).",
     )
     before_tax_price = fields.Float(
         string="Price Without Tax Before", digits="Product Price", readonly=True,
-        help="Tax included price before the change (FBeforeTaxPrice).",
+        help="Tax excluded unit price before the change (FBeforePrice).",
     )
     after_tax_price = fields.Float(
         string="Price Without Tax After", digits="Product Price",
-        help="Tax included price after the change (FAfterTaxPrice).",
+        help="Tax excluded unit price after the change (FAfterPrice).",
     )
     before_tax_rate = fields.Float(
         string="Tax Rate Before (%)", digits=(16, 4), readonly=True,
@@ -630,14 +632,15 @@ class SnPurchasePriceAdjustLine(models.Model):
             entry = line.price_entry_id
             if not entry:
                 continue
+            factor = 1.0 + (entry.sn_tax_rate or 0.0) / 100.0
+            exclude_tax = entry.sn_price_exclude_tax or round(
+                entry.price / factor, 6)
             line.before_price = entry.price
-            line.before_tax_price = entry.sn_price_exclude_tax or round(
-                entry.price / (line._tax_factor() or 1.0), 6)
+            line.before_tax_price = exclude_tax
             line.before_tax_rate = entry.sn_tax_rate
             line.after_price = entry.price
             line.after_tax_rate = entry.sn_tax_rate
-            line.after_tax_price = entry.sn_price_exclude_tax or round(
-                entry.price / (line._tax_factor() or 1.0), 6)
+            line.after_tax_price = exclude_tax
             # The change takes effect today by default: an added price opens a
             # version from today and closes the one it supersedes the same day, so
             # the history of the list stays readable. A version that already ended
@@ -655,6 +658,34 @@ class SnPurchasePriceAdjustLine(models.Model):
         """
         self.ensure_one()
         return self.price_entry_id
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        """Keep the "before" prices when a caller creates a line directly.
+
+        The onchange fills them in the form, but a caller that creates the line
+        without the form (an import, an adjustment prepared by a purchase order)
+        only names the vendor price: the figures the document changes are read
+        from it here, the way the form would.
+        """
+        for vals in vals_list:
+            if not vals.get("price_entry_id"):
+                continue
+            if (vals.get("before_price") and vals.get("before_tax_price")
+                    and vals.get("before_tax_rate")):
+                continue
+            entry = self.env["product.supplierinfo"].browse(vals["price_entry_id"])
+            rate = vals.get("before_tax_rate")
+            if rate is None:
+                rate = entry.sn_tax_rate or 0.0
+                vals["before_tax_rate"] = rate
+            if not vals.get("before_price"):
+                vals["before_price"] = entry.price
+            if not vals.get("before_tax_price"):
+                factor = 1.0 + (rate or 0.0) / 100.0
+                vals["before_tax_price"] = entry.sn_price_exclude_tax or round(
+                    entry.price / factor, 6)
+        return super().create(vals_list)
 
     # ------------------------------------------------------------------
     # Apply
@@ -682,16 +713,23 @@ class SnPurchasePriceAdjustLine(models.Model):
         """Write the change of this line into its price list."""
         for line in self.with_context(sn_approval_write=True):
             version = line._find_version()
-            if version and not line.before_price:
-                # The document has to say what it changes: the "before" prices are
-                # read from the version in force, so a document created without the
-                # onchange (an import, an adjustment created by a purchase order) is
-                # still complete when it is pushed.
-                line.write({
-                    "before_price": version.price,
-                    "before_tax_price": version.sn_tax_price,
-                    "before_tax_rate": version.sn_tax_rate,
-                })
+            if version:
+                missing = {}
+                if not line.before_price:
+                    missing["before_price"] = version.price
+                if not line.before_tax_price:
+                    rate = version.sn_tax_rate or 0.0
+                    missing["before_tax_price"] = (
+                        version.sn_price_exclude_tax
+                        or round(version.price / (1.0 + rate / 100.0), 6))
+                if not line.before_tax_rate:
+                    missing["before_tax_rate"] = version.sn_tax_rate
+                if missing:
+                    # The document has to say what it changes: the "before" prices
+                    # are read from the version in force, so a document created
+                    # without the onchange (an import, an adjustment created by a
+                    # purchase order) is still complete when it is pushed.
+                    line.write(missing)
             if line.adjust_type == "D":
                 if version:
                     # A deleted price is not removed: its validity ends where the

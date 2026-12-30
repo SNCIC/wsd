@@ -475,7 +475,7 @@ Odoo 的取消随事务回滚 —— 宁可取消不了，也不要一边取消�
 
 | 项 | 取值 / 来源 |
 | :--- | :--- |
-| 单据类型 | 基础值 `XSDD01_SYS`（映射行 `sn.wsd.kingdee.bill.map` 的 kind=`sale_order`）；订单类型映射字段 `order_type_bill_types` 覆盖：MES 订单类型 `consignment`（寄售销售订单）→ `XSDD02_SYS`（金蝶寄售销售订单），其余类型沿用基础值 |
+| 单据类型 | 基础值 `XSDD01_SYS`（映射行 `sn.wsd.kingdee.bill.map` 的 kind=`sale_order`）；订单类型映射字段 `order_type_bill_types` 覆盖：MES 订单类型 `consignment`（寄售销售订单）→ `XSDD02_SYS`（金蝶寄售销售订单），`toll`（受托加工订单）→ `XSDD03_SYS`（金蝶受托加工销售），其余类型沿用基础值 |
 | 组织 | 表头 `FSaleOrgId`、分录 `FSettleOrgIds` 取账套 `Create Organization`（本账套 100） |
 | 客户 | `FCustId` = 客户 `kingdee_number`；必填检查要求非空，不再回退 ref / 名称 |
 | 销售员 | `FSalerId` = 客户 `kingdee_salesman_number`（**BD_Saler**，如 `XS1005_GW000002_1`）；用户级覆盖、账套默认依次兜底。**不能用员工 `kingdee_number`（BD_Empinfo，如 `XS1005`）**，两套目录对同一个人编号不同，金蝶会把员工号当成不存在的销售员 |
@@ -502,7 +502,7 @@ Odoo 的取消随事务回滚 —— 宁可取消不了，也不要一边取消�
 
 **历史单不补推**：启用同步前已存在的单据勾选“不推送金蝶”（`kingdee_skip_push`），自动推送、控制台 `Push Pending` 与定时重试都会跳过，控制台的待推计数也不再包含它们；确需推送某一张时，在单据“金蝶”页签取消勾选即可。ZONE0 于 2026-12-10 启用，启用前已有的销售订单全部按此处理（金蝶已由销售员手工录入同内容的单，重复推送会产生双份）。
 
-**订单类型映射**：销售订单推送的 `FBillTypeID` 先读映射行 `order_type_bill_types`（JSON，键为 `sale.order.sn_order_type` 的取值），未命中时回退 `bill_type_number`。当前账套配置 `{"consignment": "XSDD02_SYS"}`：寄售销售订单推成金蝶寄售销售订单，标准与受托加工类型仍推标准销售订单 `XSDD01_SYS`。映射行属 `noupdate="1"` 数据，已有数据库由 `migrations/19.0.10.78/post-migrate.py` 补写该字段；可在 `Kingdee → Documents` 的 Sales Order 行调整。
+**订单类型映射**：销售订单推送的 `FBillTypeID` 先读映射行 `order_type_bill_types`（JSON，键为 `sale.order.sn_order_type` 的取值），未命中时回退 `bill_type_number`。当前账套配置 `{"consignment": "XSDD02_SYS", "toll": "XSDD03_SYS"}`：寄售销售订单推成金蝶寄售销售订单，受托加工订单推成金蝶受托加工销售，标准销售订单推标准销售订单 `XSDD01_SYS`。映射行属 `noupdate="1"` 数据，已有数据库依次由 `migrations/19.0.10.78/post-migrate.py` 补写 `consignment`、`migrations/19.0.10.135/post-migrate.py` 补写 `toll`；可在 `Kingdee → Documents` 的 Sales Order 行调整。
 
 **合同附件推送**：销售订单“合同”页签的 `contract_attachment_ids`（合同 PDF，包括上传与生成的文件）在订单推送成功后调用金蝶 WebAPI `DynamicFormService.AttachmentUpload`，以单据头附件绑定到 `SAL_SaleOrder`（`FormId=SAL_SaleOrder`，`InterId=kingdee_master_id`，`BillNO=kingdee_number`；表头附件不带 `Entrykey`/`EntryinterId`）。大文件按 1 MiB 分块（首块不传 `FileId`，后续块携带首块返回的 `FileId`，最后一块 `IsLast=true`）。每个附件在 `sn.wsd.kingdee.attachment` 记录 `checksum`、`FileId` 与金蝶附件内码，已同步且内容未变化的文件不重复上传（该接口重复上传同名文件会生成多个附件）；上传失败只记台账并留言，不回滚订单推送，也不重新反审核订单。订单已推送后再上传/生成合同附件，由 `sale.order.write` 在事务提交后自动补推；也可在订单“金蝶”页签点击 `Sync Attachments`，或使用列表服务器动作 `Kingdee: Sync Sales Order Attachments`。定时重试任务 `Kingdee: retry document attachments` 默认关闭，按需在计划任务中启用。附件上传前需确认账套附件存储为文件服务器/云存储（该接口不支持数据库存储的附件），且测试确认已审核单据可上传附件。`XSDD26120157` 等历史已推送订单升级后点一次 `Sync Attachments` 即可补推已有合同附件。
 
@@ -581,6 +581,8 @@ Odoo 的取消随事务回滚 —— 宁可取消不了，也不要一边取消�
   - 批次管理物料在金蝶无批号主数据时，`_kingdee_create_default_batch()` 自动创建占位批号 `1`（`BD_BatchMainFile`，业务类型库存、生效），避免首次入库 Push 报“启用了批号，批号为空”。
   - 补写收料通知单分录仓库时，若仓库启用仓位管理，同步写入该仓库默认仓位组合（`_kingdee_fg_receipt_location()` 取 `F_QNBG_Flex` 对应 `FStockLocId` 动态字段），且仓库字段在前。
   - 下推库存前先按来源收料通知单查找已存在的 `STK_InStock`；若其分录来源已覆盖本次收料分录且数量/批号匹配，直接认领该单据并继续提交审核，不再重复 Push（人工在金蝶先建的入库单也能被接管）。
+- **同一 Odoo 采购订单映射多张金蝶采购订单（19.0.10.132）**：历史采购订单可能对应多张金蝶采购订单（如 `P00101` 同时对应 `CGDD26050134` 与 `CGDD26060250`）。订单行 `kingdee_entries` 可带 `kingdee_master_id` / `kingdee_number` 指明分录所属源采购订单；收货单按分录所属的源采购订单分别下推、对齐收料通知单，多张通知单存入 `kingdee_receive_links`，后续 IQC 检验与采购入库按物料选择或拆分对应通知单。
+- **来料检验反写单补审（19.0.10.133）**：Odoo 推送检验结果时在审核前把分录质检状态写成「质检完成」，金蝶审核会提示「不能从质检完成执行至质检完成」，检验单虽已审核，但自动生成的检验反写单 `QM_QCWriteBack` 会停在「重新审核(D)」或「审核中(B)」，导致之后反审检验单被拒（提示先提交审核检验反写单）。`_kingdee_push_one()` 审核后调用 `_kingdee_audit_writebacks()`，按分录 `QCFormId`/`QCBillNo` 找到反写单并提交、审核；若收料通知单已回写数量而被金蝶以「检验关联数量小于检验数量」拒绝，不阻断检验单推送，错误写入同步消息 `kingdee_sync_message` 提示人工处理。
 - **已有已审核检验单的复用（19.0.10.111）**：一张金蝶检验单 `QM_InspectBill` 可包含同一收料通知单多条物料分录，而 Odoo 按物料/批次拆成多张 `qms.inspection`。后续检验单查找已有检验单时，若金蝶单据已审核且对应分录的检验结果、检验/合格/不合格数量、使用决策、处置数量已与 Odoo 一致，`_kingdee_apply_inspection()` 直接复用该单据和分录回写本地身份/状态，不再尝试 `UnAudit` 重写整张已审核检验单（金蝶会以“采购收料单接收数量将小于关联入库数量”拒绝）；不一致时才走原更新流程。
 - **金蝶备注不再写入 Odoo 追溯文本（19.0.10.110）**：所有单据同步不再把 `Odoo <model> <单号>` 写入金蝶备注/说明字段（表头 `FNote`/`FDescription`、分录 `FEntryNote`/`FNoteEntry`/`FEntrynote`）；只保留业务字段本身（销售订单摘要、请购单来源/说明、单据行备注、检验 `FMemo`、费用应付单 `FAP_Remark`、价目表/BOM 备注等），业务字段为空时不写。`_kd_note_text()` / `_kingdee_note_trace()` 及各处追溯回退已删除。
 - **质检中转作业单不再误报推送失败（19.0.10.125）**：三步收货中的质检移库（操作类型 `qc_type_id`）只是 Odoo 内部环节，金蝶侧由收料通知单与采购入库单体现。`stock.picking.action_kingdee_push()` 会先过滤这类无金蝶单据种类的作业单：只选中质检单时返回提示而非失败，混选时只推送其余可推送单据，不再把质检单标成错误状态。

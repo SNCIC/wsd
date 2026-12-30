@@ -92,6 +92,11 @@
             <xpath expr="//field[@name='sale_ok']" position="after">
                 <field name="purchase_ok" optional="hide"/>
             </xpath>
+            <!-- Archived materials are shown in red, as the archived rows of
+                 the ERP material list read. -->
+            <xpath expr="//list" position="attributes">
+                <attribute name="decoration-danger">not active</attribute>
+            </xpath>
         </field>
     </record>
 
@@ -105,6 +110,9 @@
             </xpath>
             <xpath expr="//field[@name='material_specification']" position="after">
                 <field name="mnemonic_code" optional="show"/>
+            </xpath>
+            <xpath expr="//list" position="attributes">
+                <attribute name="decoration-danger">not active</attribute>
             </xpath>
         </field>
     </record>

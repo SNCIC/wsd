@@ -21,7 +21,9 @@ methods.
 """
 
 import logging
-from datetime import timedelta
+import re
+from datetime import date, datetime, time, timedelta
+from zoneinfo import ZoneInfo
 
 from odoo import SUPERUSER_ID, _, api, fields, models
 from odoo.exceptions import UserError
@@ -36,6 +38,11 @@ CLIENT_MODEL = "sn.wsd.kingdee.client"
 # The last step waits a day: a record the account keeps refusing waits for a human
 # instead of being sent again every ten minutes.
 AUTO_RETRY_DELAYS = (10, 30, 120, 360, 1440)
+# Kingdee refuses a document dated in a closed period ("...成本关账日期2026-12-31...").
+# Retrying before the period reopens only repeats the error, so the retry waits for
+# the first day after the closing date (Kingdee server time, China).
+CLOSED_PERIOD_PATTERN = re.compile(r"关账日期\s*(\d{4})-(\d{1,2})-(\d{1,2})")
+KINGDEE_TIMEZONE = ZoneInfo("Asia/Shanghai")
 SYNC_LOG_MODEL = "sn.wsd.kingdee.sync.log"
 
 # FDocumentStatus of a Kingdee record -> synchronization state. The five values of
@@ -817,16 +824,49 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
             self._kingdee_field("last_sync", form): now,
             self._kingdee_field("message", form): str(error),
         }
+        reopen_at = self._kingdee_closed_period_retry_at(str(error))
+        if reopen_at:
+            values[self._kingdee_field("message", form)] = _(
+                "Kingdee has closed the period up to %(closed)s, so it refuses this "
+                "operation today. It is sent again automatically on %(reopen)s.\n%(error)s",
+            ) % {
+                "closed": reopen_at[1],
+                "reopen": reopen_at[1] + timedelta(days=1),
+                "error": error,
+            }
         if len(self) == 1:
             attempts = (self.kingdee_auto_push_attempts or 0) + 1
             values["kingdee_auto_push_attempts"] = attempts
-            if retry:
+            if retry and reopen_at:
+                values["kingdee_auto_push_retry_at"] = max(
+                    reopen_at[0], now + timedelta(minutes=AUTO_RETRY_DELAYS[0]))
+            elif retry:
                 delay = AUTO_RETRY_DELAYS[
                     min(attempts, len(AUTO_RETRY_DELAYS)) - 1]
                 values["kingdee_auto_push_retry_at"] = now + timedelta(minutes=delay)
             else:
                 values["kingdee_auto_push_retry_at"] = False
         self.write(values)
+
+    @api.model
+    def _kingdee_closed_period_retry_at(self, message):
+        """When Kingdee refused because a period is closed, the time to retry.
+
+        Returns ``(retry_at, closing_date)`` with ``retry_at`` a naive UTC datetime
+        30 minutes into the day after the closing date (Kingdee server time), or
+        ``None`` for any other error.
+        """
+        match = CLOSED_PERIOD_PATTERN.search(message or "")
+        if not match:
+            return None
+        try:
+            closed = date(*(int(part) for part in match.groups()))
+        except ValueError:
+            return None
+        local = datetime.combine(closed + timedelta(days=1), time(0, 30),
+                                 tzinfo=KINGDEE_TIMEZONE)
+        retry_at = local.astimezone(ZoneInfo("UTC")).replace(tzinfo=None)
+        return retry_at, closed
 
     @api.model
     def _kingdee_notify(self, title, message, kind="success", sticky=False):
@@ -1113,6 +1153,15 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
         """
         return None
 
+    def _kingdee_archive_mirrored(self):
+        """Whether ``active`` is the Odoo side of Kingdee's disable state.
+
+        A mirrored record keeps its archive flag and the account's disable state
+        as one state: archiving disables it there, unarchiving enables it again,
+        and the manual disable/enable buttons move both sides together.
+        """
+        return False
+
     def _kingdee_visibility_api(self, api_name):
         """Kingdee operation number serving a disable or an enable request.
 
@@ -1395,16 +1444,33 @@ class SnWsdKingdeeSyncMixin(models.AbstractModel):
         return self._kingdee_run(_("Kingdee %s") % api_name, worker)
 
     def action_kingdee_forbid(self):
-        """Disable the record in Kingdee (FForbidStatus), by hand."""
+        """Disable the record in Kingdee; a mirrored record is archived here too.
+
+        The account call runs first, inside a savepoint: when Kingdee rejects it,
+        the Odoo archive is rolled back as well, so the two sides never drift.
+        """
         return self._kingdee_run(
             _("Disable in Kingdee"),
-            lambda record: record._kingdee_apply_visibility("Forbid"))
+            lambda record: record._kingdee_forbid_sync())
+
+    def _kingdee_forbid_sync(self):
+        self.ensure_one()
+        mirrored = self._kingdee_archive_mirrored()
+        self._kingdee_apply_visibility("Forbid", by_archive=mirrored)
+        if mirrored and self.active:
+            self.with_context(sn_kingdee_syncing=True).write({"active": False})
 
     def action_kingdee_enable(self):
-        """Re-enable a disabled record in Kingdee, by hand."""
+        """Re-enable a disabled record in Kingdee; a mirrored record is unarchived."""
         return self._kingdee_run(
             _("Enable in Kingdee"),
-            lambda record: record._kingdee_apply_visibility("Enable"))
+            lambda record: record._kingdee_enable_sync())
+
+    def _kingdee_enable_sync(self):
+        self.ensure_one()
+        self._kingdee_apply_visibility("Enable")
+        if self._kingdee_archive_mirrored() and not self.active:
+            self.with_context(sn_kingdee_syncing=True).write({"active": True})
 
     def _kingdee_pull_check_exists(self, client, number):
         """Hook called before ``View`` by ``action_kingdee_pull()``.

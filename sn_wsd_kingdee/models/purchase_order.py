@@ -220,6 +220,50 @@ class PurchaseOrder(models.Model):
             return True
         return any(line.kingdee_entries for line in self.order_line)
 
+    def _kingdee_purchase_sources(self):
+        """Kingdee purchase orders the product lines of this order map to.
+
+        The order's primary Kingdee purchase order (``kingdee_master_id`` /
+        ``kingdee_number``) comes first, followed by any other Kingdee purchase
+        order named by a line mapping. A ``kingdee_entries`` item may carry its
+        own ``kingdee_master_id`` and/or ``kingdee_number`` when the order is
+        linked to several existing Kingdee purchase orders; items without those
+        keys belong to the primary Kingdee purchase order.
+        """
+        self.ensure_one()
+        sources = []
+        by_key = {}
+
+        def _add(master_id, number):
+            master_id = str(master_id or "").strip()
+            number = str(number or "").strip()
+            if not master_id and not number:
+                return
+            key = master_id or ("number:%s" % number)
+            source = by_key.get(key)
+            if source is None:
+                source = {"master_id": master_id, "number": number}
+                by_key[key] = source
+                sources.append(source)
+                return
+            if not source["master_id"] and master_id:
+                source["master_id"] = master_id
+            if not source["number"] and number:
+                source["number"] = number
+
+        _add(self.kingdee_master_id, self.kingdee_number)
+        for line in self.order_line:
+            if line.display_type:
+                continue
+            for mapping in (line.kingdee_entries or []):
+                if not isinstance(mapping, dict):
+                    continue
+                _add(
+                    mapping.get("kingdee_master_id") or mapping.get("master_id"),
+                    mapping.get("kingdee_number") or mapping.get("number"),
+                )
+        return sources
+
     def _kingdee_has_converted_target(self):
         """Whether the conversion already produced the Kingdee order.
 

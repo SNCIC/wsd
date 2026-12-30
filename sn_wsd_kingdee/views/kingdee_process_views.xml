@@ -3,8 +3,8 @@
     <!--
         The Kingdee page of the process master data, laid out like the one of a
         material and of a bill of materials: the state of the record in the account,
-        the calls that move it and the history of the calls. A route is pushed back
-        (save, submit, audit), an operation is only read.
+        the calls that move it and the history of the calls. Both a route and an
+        operation are pushed back (save, submit, audit, un-audit).
     -->
     <record id="view_mes_operation_template_form_kingdee" model="ir.ui.view">
         <field name="name">mes.operation.template.form.inherit.sn.wsd.kingdee</field>
@@ -32,6 +32,21 @@
                                 type="object"
                                 string="Save to Kingdee"
                                 class="btn-primary me-2"/>
+                        <button name="action_kingdee_submit"
+                                type="object"
+                                string="Submit"
+                                class="btn-secondary me-2"
+                                invisible="not kingdee_number or kingdee_sync_state in ('submitted', 'audited')"/>
+                        <button name="action_kingdee_audit"
+                                type="object"
+                                string="Audit"
+                                class="btn-secondary me-2"
+                                invisible="not kingdee_number or kingdee_sync_state == 'audited'"/>
+                        <button name="action_kingdee_unaudit"
+                                type="object"
+                                string="Un-audit"
+                                class="btn-secondary me-2"
+                                invisible="not kingdee_number or kingdee_sync_state != 'audited'"/>
                         <button name="action_kingdee_pull"
                                 type="object"
                                 string="Refresh from Kingdee"

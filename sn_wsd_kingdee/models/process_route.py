@@ -28,6 +28,11 @@ material group or a generic operation set (``FProcessType`` G/C, no
 onto. Their **name** is still read back onto a route of this database carrying
 the same number, so one number never shows two names.
 
+**A generic route bound to one material is repaired.** A route the account holds
+as a generic operation set (``C``, no ``FMATERIALID``) becomes the material route
+(``M``) of the single product bound here on the next push, so a route first
+created before a product was bound stops being generic.
+
 **Structure changes are versions, not edits.** The MES core locks a route once it
 is active or referenced by manufacturing orders: an import whose sequence changed
 never edits such a route, it publishes a new draft version of it and activates
@@ -485,13 +490,23 @@ class MesRoute(models.Model):
         The account types a route by what it is built for: a material
         (``FMATERIALID``), a material group (``FMaterialGroupId``) or a generic
         operation set (通用工序集, no material at all). The type of a bill the
-        account already holds is kept: a generic route is never turned into a
-        material route by a push. A route created from here is a material route
-        when it is bound to exactly one product and a generic one otherwise.
+        account already holds is kept, with one exception: a generic operation
+        set binding no material becomes a material route when exactly one
+        product with a material code is bound here, so a route first saved as
+        generic is repaired on the next push. A route created from here is a
+        material route when it is bound to exactly one product and a generic
+        one otherwise.
         """
         self.ensure_one()
-        existing = ((header or {}).get("FProcessType") or "").strip()
+        header = header or {}
+        existing = (header.get("FProcessType") or "").strip()
         if existing:
+            if existing == "C" and not (
+                    header.get("FMATERIALID.FNumber") or "").strip():
+                products = self._kingdee_route_products()
+                if len(products) == 1 \
+                        and (products[0].default_code or "").strip():
+                    return "M"
             return existing
         if self.is_mo_override:
             return "M" if self._kingdee_mo_material() else "C"
@@ -503,10 +518,12 @@ class MesRoute(models.Model):
         The account keeps one route per material, and also generic routes that
         bind no material (``FProcessType`` ``C`` 通用工序集 and ``G`` material
         group). The identity of a route (its type and its material) belongs to
-        the account and is never rewritten here:
+        the account and is kept, with one exception:
 
         * a bill the account already holds keeps its type and its material,
-          which is what lets a generic route be saved back unchanged;
+          which is what lets a generic route be saved back unchanged; a generic
+          operation set holding no material is upgraded to the material route
+          (``M``) of the single product bound here when there is one;
         * a bill it does not hold yet is built for the one product bound here
           (``M``), or as a generic operation set when no product is bound
           (``C``). Several products cannot be turned into one account route and
@@ -879,7 +896,8 @@ class MesRoute(models.Model):
         Returns a line per operation it could not create, saying why: a node with
         no template, a template of another company (its own save goes to that
         company's account, not to the one of the route) and the answer of the
-        account itself.
+        account itself. A created operation is submitted and audited: a route
+        line only resolves an operation the account has approved.
         """
         nodes = self.node_ids.filtered(
             lambda node: (node.code or "").strip() in codes)
@@ -914,6 +932,16 @@ class MesRoute(models.Model):
             if template.kingdee_sync_state in KINGDEE_PENDING_STATES:
                 reported.append("%s: %s" % (
                     code, template.kingdee_sync_message or ""))
+                continue
+            if template.kingdee_sync_state != "audited":
+                try:
+                    template.action_kingdee_audit()
+                except Exception as error:  # noqa: BLE001 - reported with the route
+                    reported.append("%s: %s" % (code, error))
+                    continue
+                if template.kingdee_sync_state != "audited":
+                    reported.append("%s: %s" % (
+                        code, template.kingdee_sync_message or ""))
         return reported
 
     def _kingdee_ensure_operations(self, client):
@@ -981,6 +1009,17 @@ class MesRoute(models.Model):
 
     def _kingdee_route_header_matches(self, header):
         """Whether local header fields agree with the account route."""
+        account_type = (header.get("FProcessType") or "").strip()
+        if account_type and account_type != self._kingdee_process_type(header):
+            return False
+        if not (header.get("FMATERIALID.FNumber") or "").strip():
+            products = self._kingdee_route_products()
+            expected_material = (
+                (products[0].default_code or "").strip()
+                if len(products) == 1 else "")
+            if expected_material \
+                    and self._kingdee_process_type(header) == "M":
+                return False
         account_name = (header.get("FName") or "").strip()
         if account_name and (self.name or "").strip() != account_name:
             return False

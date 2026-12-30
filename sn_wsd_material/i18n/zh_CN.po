@@ -31,6 +31,7 @@ msgstr "规格型号"
 #: model:ir.model.fields,field_description:sn_wsd_material.field_mrp_bom__product_code
 #: model:ir.model.fields,field_description:sn_wsd_material.field_stock_move__product_code
 #: model:ir.model.fields,field_description:sn_wsd_material.field_stock_move_line__product_code
+#: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_mrp_bom_form_material_specification
 #: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_mrp_bom_list_material_specification
 #: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_mrp_bom_search_material_specification
 #: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_product_product_easy_form_material_code
@@ -56,6 +57,7 @@ msgstr "物料编码"
 #: model:ir.model.fields,field_description:sn_wsd_material.field_mrp_bom__product_name
 #: model:ir.model.fields,field_description:sn_wsd_material.field_stock_move__product_name
 #: model:ir.model.fields,field_description:sn_wsd_material.field_stock_move_line__product_name
+#: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_mrp_bom_form_material_specification
 #: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_mrp_bom_list_material_specification
 #: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_mrp_bom_search_material_specification
 #: model_terms:ir.ui.view,arch_db:sn_wsd_material.view_stock_quant_inventory_list_material_specification

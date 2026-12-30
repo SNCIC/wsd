@@ -678,3 +678,8 @@ msgstr "ir.sequence"
 #: model_terms:ir.ui.view,arch_db:sn_wsd_code_rule.view_sn_code_rule_segment_form
 msgid "product_id.default_code"
 msgstr "product_id.default_code"
+
+#. module: sn_wsd_code_rule
+#: model:ir.model.fields,field_description:sn_wsd_code_rule.field_sn_code_rule__rating_ids
+msgid "Ratings"
+msgstr "点评"

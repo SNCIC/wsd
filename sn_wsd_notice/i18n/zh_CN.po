@@ -346,6 +346,7 @@ msgstr "通知单明细对应的交货单：通知单一次性验证这些交货
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_wizard__display_name
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_wizard_line__display_name
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sale_order__display_name
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_stock_picking__display_name
 msgid "Display Name"
 msgstr "显示名称"
 
@@ -415,6 +416,7 @@ msgstr "有消息"
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_wizard__id
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sn_transfer_notice_wizard_line__id
 #: model:ir.model.fields,field_description:sn_wsd_notice.field_sale_order__id
+#: model:ir.model.fields,field_description:sn_wsd_notice.field_stock_picking__id
 msgid "ID"
 msgstr "ID"
 
@@ -1552,13 +1554,18 @@ msgstr "评分"
 #. module: sn_wsd_notice
 #. odoo-python
 #: code:addons/sn_wsd_notice/models/stock_picking.py:0
-msgid "The delivery %(picking)s cannot be validated directly: a sale delivery is validated from its delivery notice. Ask the sales staff to send the delivery notice first."
+msgid ""
+"The delivery %(picking)s cannot be validated directly: a sale delivery is "
+"validated from its delivery notice. Ask the sales staff to send the delivery"
+" notice first."
 msgstr "交货单 %(picking)s 不能直接验证：销售出库必须通过发货通知单验证。请先让销售员发送发货通知单。"
 
 #. module: sn_wsd_notice
 #. odoo-python
 #: code:addons/sn_wsd_notice/models/delivery_notice.py:0
-msgid "Line %(product)s: the delivery is already done with %(delivered)s; the notice cannot carry %(quantity)s."
+msgid ""
+"Line %(product)s: the delivery is already done with %(delivered)s; the "
+"notice cannot carry %(quantity)s."
 msgstr "行 %(product)s：该交货已完成，已交数量为 %(delivered)s；通知单数量不能为 %(quantity)s。"
 
 #. module: sn_wsd_notice
@@ -1751,7 +1758,9 @@ msgstr "销售出库单"
 #. module: sn_wsd_notice
 #. odoo-python
 #: code:addons/sn_wsd_notice/models/sale_order.py:0
-msgid "Cancel the open delivery notices of %(order)s before closing it: %(notices)s."
+msgid ""
+"Cancel the open delivery notices of %(order)s before closing it: "
+"%(notices)s."
 msgstr "关闭订单%(order)s前请先取消其未完成的发货通知：%(notices)s。"
 
 #. module: sn_wsd_notice
@@ -1771,5 +1780,12 @@ msgstr "%(line)s：订单已关闭。"
 #. module: sn_wsd_notice
 #. odoo-python
 #: code:addons/sn_wsd_notice/models/delivery_notice.py:0
-msgid "The order %(order)s is closed: a delivery notice cannot be confirmed or validated."
+msgid ""
+"The order %(order)s is closed: a delivery notice cannot be confirmed or "
+"validated."
 msgstr "订单%(order)s已关闭，发货通知不能下发仓库或验证。"
+
+#. module: sn_wsd_notice
+#: model:ir.model,name:sn_wsd_notice.model_stock_picking
+msgid "Transfer"
+msgstr "转账"
