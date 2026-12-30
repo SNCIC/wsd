@@ -145,7 +145,7 @@ class MrpWorkcenter(models.Model):
     def action_lock_by_quality(self, trigger_rule, detail, mo=False, node=False):
         """Lock work center due to IPQC/Andon violation and log OEE quality downtime."""
         self.ensure_one()
-        now = self.env.cr.now()
+        now = fields.Datetime.now()
         company_id = self.company_id.id or self.env.company.id
         downtime = self.env['mes.downtime.log'].create({
             'workcenter_id': self.id,

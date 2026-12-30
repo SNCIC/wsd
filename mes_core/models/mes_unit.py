@@ -317,7 +317,7 @@ class MesUnit(models.Model):
         ``_find_sn_range_conflicts``.
         """
         cr = self.env.cr
-        now = cr.now()
+        now = fields.Datetime.now()
         uid = self.env.uid
         sn_expr = "%(prefix)s || lpad(n::text, %(padding)s, '0')" if sn_prefix \
             else "lpad(n::text, %(padding)s, '0')"

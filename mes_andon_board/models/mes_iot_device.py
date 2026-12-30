@@ -280,7 +280,7 @@ class MesIotDevice(models.Model):
             raise
 
     def _do_heartbeat(self, payload, remote_ip, request_id):
-        now = self.env.cr.now()
+        now = fields.Datetime.now()
         cmd, reason = self._compute_control_command()
         vals = {
             'last_heartbeat': now,
@@ -372,7 +372,7 @@ class MesIotDevice(models.Model):
             raise
 
     def _log_rejected(self, endpoint, payload, request_id, remote_ip, error_msg):
-        now = self.env.cr.now()
+        now = fields.Datetime.now()
         sn = str(payload.get('sn') or '').strip()
         cmd, reason = self._compute_control_command(pass_error=error_msg)
         response = {
@@ -412,7 +412,7 @@ class MesIotDevice(models.Model):
         log.flush_recordset()
 
     def _execute_api(self, endpoint, payload, request_id, remote_ip):
-        now = self.env.cr.now()
+        now = fields.Datetime.now()
         sn = str(payload.get('sn') or '').strip()
         result_val = str(payload.get('result') or 'pass').strip().lower()
         note = payload.get('note') if isinstance(payload.get('note'), str) else False
@@ -482,7 +482,7 @@ class MesIotDevice(models.Model):
         3. Auto-seal when full; partial/tail boxes stay valid without blocking inbound or query.
         """
         self.ensure_one()
-        now = self.env.cr.now()
+        now = fields.Datetime.now()
         self.sudo().write({
             'last_heartbeat': now,
             'last_ip': remote_ip or self.last_ip,
@@ -637,7 +637,7 @@ class MesIotDevice(models.Model):
     @api.model
     def _cron_check_device_heartbeats(self, now=None):
         """Mark online devices as offline when their last heartbeat exceeds timeout."""
-        now = now or self.env.cr.now()
+        now = now or fields.Datetime.now()
         online_devices = self.search([('state', '=', 'online'), ('active', '=', True)])
         stale = self.browse()
         for dev in online_devices:
@@ -650,7 +650,7 @@ class MesIotDevice(models.Model):
     @api.model
     def get_shopfloor_board_data(self, workcenter_id=False):
         """Aggregate real-time FPY, output achievement, device heartbeats, and active Andon alerts."""
-        now = self.env.cr.now()
+        now = fields.Datetime.now()
         day_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
         company_ids = self.env.companies.ids
 
