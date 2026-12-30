@@ -10426,3 +10426,12 @@ msgstr "同一收料明细下，检验单的金蝶单号必须唯一。"
 #: model:ir.model.fields,help:sn_wsd_kingdee.field_mes_route__kingdee_unit model:ir.model.fields,help:sn_wsd_kingdee.field_mes_route_node__route_unit
 msgid "Unit name of the account route (FUnitID.FName)."
 msgstr "金蝶工艺路线单位名称（FUnitID.FName）。"
+
+#. odoo-python
+msgid ""
+"Kingdee has closed the period up to %(closed)s, so it refuses this operation "
+"today. It is sent again automatically on %(reopen)s.\n"
+"%(error)s"
+msgstr ""
+"金蝶已关账至 %(closed)s，今天不允许此操作，将于 %(reopen)s 自动重新推送。\n"
+"%(error)s"
