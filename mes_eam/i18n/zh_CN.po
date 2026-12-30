@@ -556,7 +556,8 @@ msgid "Check Lines"
 msgstr "点检明细行"
 
 #. module: mes_eam
-#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__check_method model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template_item__check_method model:ir.model.fields,field_description:mes_eam.field_eam_pm_template_item__check_method model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan_item__check_method model:ir.model.fields,field_description:mes_eam.field_eam_pm_line__check_method
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__check_method
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template_item__check_method
 msgid "Check Method"
 msgstr "点检方法"
 
@@ -3270,6 +3271,13 @@ msgstr "保养单 %(req)s 上的必检保养项目“%(item)s”尚未判定合�
 #: model:ir.actions.act_window,name:mes_eam.eam_pm_template_action model:ir.ui.menu,name:mes_eam.mes_eam_menu_pm_template model_terms:ir.ui.view,arch_db:mes_eam.eam_pm_template_view_list model_terms:ir.ui.view,arch_db:mes_eam.eam_pm_template_view_search
 msgid "PM Item Templates"
 msgstr "保养项目模板"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_template_item__check_method
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan_item__check_method
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_line__check_method
+msgid "PM Method"
+msgstr "保养方法"
 
 #. module: mes_eam
 #: model:ir.model.fields,help:mes_eam.field_eam_pm_line__result model:ir.model.fields,help:mes_eam.field_eam_daily_check_line__result
