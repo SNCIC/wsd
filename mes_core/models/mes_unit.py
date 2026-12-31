@@ -282,7 +282,7 @@ class MesUnit(models.Model):
         if not sn_prefix:
             self.env.cr.execute(
                 "SELECT sn FROM mes_unit "
-                "WHERE sn ~ '^[0-9]+$' AND sn::bigint >= %s AND sn::bigint <= %s",
+                "WHERE sn ~ '^[0-9]+$' AND sn::numeric >= %s AND sn::numeric <= %s",
                 (sn_start, sn_end),
             )
             return [sn for (sn,) in self.env.cr.fetchall()]
