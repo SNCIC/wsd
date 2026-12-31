@@ -491,7 +491,7 @@ msgid "Calibrations"
 msgstr "计量校准"
 
 #. module: mes_eam
-#: model_terms:ir.ui.view,arch_db:mes_eam.eam_cal_task_view_form model_terms:ir.ui.view,arch_db:mes_eam.eam_doc_sync_wizard_view_form model_terms:ir.ui.view,arch_db:mes_eam.eam_oee_batch_wizard_view_form model_terms:ir.ui.view,arch_db:mes_eam.eam_oee_import_wizard_view_form model_terms:ir.ui.view,arch_db:mes_eam.eam_plan_config_view_form
+#: model_terms:ir.ui.view,arch_db:mes_eam.eam_cal_task_view_form model_terms:ir.ui.view,arch_db:mes_eam.eam_doc_sync_wizard_view_form model_terms:ir.ui.view,arch_db:mes_eam.eam_oee_batch_wizard_view_form model_terms:ir.ui.view,arch_db:mes_eam.eam_oee_import_wizard_view_form model_terms:ir.ui.view,arch_db:mes_eam.eam_plan_config_view_form model_terms:ir.ui.view,arch_db:mes_eam.maintenance_request_complete_wizard_view_form
 msgid "Cancel"
 msgstr "取消"
 
@@ -556,8 +556,7 @@ msgid "Check Lines"
 msgstr "点检明细行"
 
 #. module: mes_eam
-#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__check_method
-#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template_item__check_method
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__check_method model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template_item__check_method
 msgid "Check Method"
 msgstr "点检方法"
 
@@ -628,7 +627,7 @@ msgid "Company of the matched equipment ledger. Records pushed by login-free dev
 msgstr "匹配设备台账所属的公司。免登录设备推送且未匹配到设备时公司留空（False），即各公司共享。"
 
 #. module: mes_eam
-#: model_terms:ir.ui.view,arch_db:mes_eam.maintenance_request_view_form_inherit_mes_eam
+#: model_terms:ir.ui.view,arch_db:mes_eam.maintenance_request_view_form_inherit_mes_eam model:ir.actions.act_window,name:mes_eam.action_maintenance_request_complete_wizard model_terms:ir.ui.view,arch_db:mes_eam.maintenance_request_view_list_inherit_mes_eam_complete
 msgid "Complete Maintenance"
 msgstr "完成维护"
 
@@ -735,12 +734,12 @@ msgid "Create Records"
 msgstr "生成记录"
 
 #. module: mes_eam
-#: model:ir.model.fields,field_description:mes_eam.field_eam_cal_plan__create_uid model:ir.model.fields,field_description:mes_eam.field_eam_cal_task__create_uid model:ir.model.fields,field_description:mes_eam.field_eam_calibration_record__create_uid model:ir.model.fields,field_description:mes_eam.field_eam_check_plan__create_uid model:ir.model.fields,field_description:mes_eam.field_eam_daily_check__create_uid model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__create_uid model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template__create_uid model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template_item__create_uid model:ir.model.fields,field_description:mes_eam.field_eam_doc_sync_wizard__create_uid model:ir.model.fields,field_description:mes_eam.field_eam_doc_type__create_uid model:ir.model.fields,field_description:mes_eam.field_eam_equipment_document__create_uid model:ir.model.fields,field_description:mes_eam.field_eam_knowledge__create_uid model:ir.model.fields,field_description:mes_eam.field_eam_knowledge_step__create_uid model:ir.model.fields,field_description:mes_eam.field_eam_location__create_uid model:ir.model.fields,field_description:mes_eam.field_eam_manufacturer__create_uid model:ir.model.fields,field_description:mes_eam.field_eam_oee_batch_line__create_uid model:ir.model.fields,field_description:mes_eam.field_eam_oee_batch_wizard__create_uid model:ir.model.fields,field_description:mes_eam.field_eam_oee_downtime__create_uid model:ir.model.fields,field_description:mes_eam.field_eam_oee_import_wizard__create_uid model:ir.model.fields,field_description:mes_eam.field_eam_oee_record__create_uid model:ir.model.fields,field_description:mes_eam.field_eam_plan_config__create_uid model:ir.model.fields,field_description:mes_eam.field_eam_plan_generation_log__create_uid model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__create_uid model:ir.model.fields,field_description:mes_eam.field_eam_spare_part_line__create_uid model:ir.model.fields,field_description:mes_eam.field_mes_downtime_log__create_uid model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_aging_record__create_uid model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_record__create_uid model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_zone__create_uid model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_record__create_uid model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_zone__create_uid model:ir.model.fields,field_description:mes_eam.field_eam_pm_line__create_uid model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan_item__create_uid model:ir.model.fields,field_description:mes_eam.field_eam_pm_template__create_uid model:ir.model.fields,field_description:mes_eam.field_eam_pm_template_item__create_uid
+#: model:ir.model.fields,field_description:mes_eam.field_eam_cal_plan__create_uid model:ir.model.fields,field_description:mes_eam.field_eam_cal_task__create_uid model:ir.model.fields,field_description:mes_eam.field_eam_calibration_record__create_uid model:ir.model.fields,field_description:mes_eam.field_eam_check_plan__create_uid model:ir.model.fields,field_description:mes_eam.field_eam_daily_check__create_uid model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__create_uid model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template__create_uid model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template_item__create_uid model:ir.model.fields,field_description:mes_eam.field_eam_doc_sync_wizard__create_uid model:ir.model.fields,field_description:mes_eam.field_eam_doc_type__create_uid model:ir.model.fields,field_description:mes_eam.field_eam_equipment_document__create_uid model:ir.model.fields,field_description:mes_eam.field_eam_knowledge__create_uid model:ir.model.fields,field_description:mes_eam.field_eam_knowledge_step__create_uid model:ir.model.fields,field_description:mes_eam.field_eam_location__create_uid model:ir.model.fields,field_description:mes_eam.field_eam_manufacturer__create_uid model:ir.model.fields,field_description:mes_eam.field_eam_oee_batch_line__create_uid model:ir.model.fields,field_description:mes_eam.field_eam_oee_batch_wizard__create_uid model:ir.model.fields,field_description:mes_eam.field_eam_oee_downtime__create_uid model:ir.model.fields,field_description:mes_eam.field_eam_oee_import_wizard__create_uid model:ir.model.fields,field_description:mes_eam.field_eam_oee_record__create_uid model:ir.model.fields,field_description:mes_eam.field_eam_plan_config__create_uid model:ir.model.fields,field_description:mes_eam.field_eam_plan_generation_log__create_uid model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__create_uid model:ir.model.fields,field_description:mes_eam.field_eam_spare_part_line__create_uid model:ir.model.fields,field_description:mes_eam.field_mes_downtime_log__create_uid model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_aging_record__create_uid model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_record__create_uid model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_zone__create_uid model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_record__create_uid model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_zone__create_uid model:ir.model.fields,field_description:mes_eam.field_eam_pm_line__create_uid model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan_item__create_uid model:ir.model.fields,field_description:mes_eam.field_eam_pm_template__create_uid model:ir.model.fields,field_description:mes_eam.field_eam_pm_template_item__create_uid model:ir.model.fields,field_description:mes_eam.field_maintenance_request_complete_wizard__create_uid
 msgid "Created by"
 msgstr "创建人"
 
 #. module: mes_eam
-#: model:ir.model.fields,field_description:mes_eam.field_eam_cal_plan__create_date model:ir.model.fields,field_description:mes_eam.field_eam_cal_task__create_date model:ir.model.fields,field_description:mes_eam.field_eam_calibration_record__create_date model:ir.model.fields,field_description:mes_eam.field_eam_check_plan__create_date model:ir.model.fields,field_description:mes_eam.field_eam_daily_check__create_date model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__create_date model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template__create_date model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template_item__create_date model:ir.model.fields,field_description:mes_eam.field_eam_doc_sync_wizard__create_date model:ir.model.fields,field_description:mes_eam.field_eam_doc_type__create_date model:ir.model.fields,field_description:mes_eam.field_eam_equipment_document__create_date model:ir.model.fields,field_description:mes_eam.field_eam_knowledge__create_date model:ir.model.fields,field_description:mes_eam.field_eam_knowledge_step__create_date model:ir.model.fields,field_description:mes_eam.field_eam_location__create_date model:ir.model.fields,field_description:mes_eam.field_eam_manufacturer__create_date model:ir.model.fields,field_description:mes_eam.field_eam_oee_batch_line__create_date model:ir.model.fields,field_description:mes_eam.field_eam_oee_batch_wizard__create_date model:ir.model.fields,field_description:mes_eam.field_eam_oee_downtime__create_date model:ir.model.fields,field_description:mes_eam.field_eam_oee_import_wizard__create_date model:ir.model.fields,field_description:mes_eam.field_eam_oee_record__create_date model:ir.model.fields,field_description:mes_eam.field_eam_plan_config__create_date model:ir.model.fields,field_description:mes_eam.field_eam_plan_generation_log__create_date model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__create_date model:ir.model.fields,field_description:mes_eam.field_eam_spare_part_line__create_date model:ir.model.fields,field_description:mes_eam.field_mes_downtime_log__create_date model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_aging_record__create_date model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_record__create_date model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_zone__create_date model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_record__create_date model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_zone__create_date model_terms:ir.ui.view,arch_db:mes_eam.view_aging_record_list model_terms:ir.ui.view,arch_db:mes_eam.view_reflow_record_list model_terms:ir.ui.view,arch_db:mes_eam.view_wave_record_list model:ir.model.fields,field_description:mes_eam.field_eam_pm_line__create_date model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan_item__create_date model:ir.model.fields,field_description:mes_eam.field_eam_pm_template__create_date model:ir.model.fields,field_description:mes_eam.field_eam_pm_template_item__create_date
+#: model:ir.model.fields,field_description:mes_eam.field_eam_cal_plan__create_date model:ir.model.fields,field_description:mes_eam.field_eam_cal_task__create_date model:ir.model.fields,field_description:mes_eam.field_eam_calibration_record__create_date model:ir.model.fields,field_description:mes_eam.field_eam_check_plan__create_date model:ir.model.fields,field_description:mes_eam.field_eam_daily_check__create_date model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__create_date model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template__create_date model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template_item__create_date model:ir.model.fields,field_description:mes_eam.field_eam_doc_sync_wizard__create_date model:ir.model.fields,field_description:mes_eam.field_eam_doc_type__create_date model:ir.model.fields,field_description:mes_eam.field_eam_equipment_document__create_date model:ir.model.fields,field_description:mes_eam.field_eam_knowledge__create_date model:ir.model.fields,field_description:mes_eam.field_eam_knowledge_step__create_date model:ir.model.fields,field_description:mes_eam.field_eam_location__create_date model:ir.model.fields,field_description:mes_eam.field_eam_manufacturer__create_date model:ir.model.fields,field_description:mes_eam.field_eam_oee_batch_line__create_date model:ir.model.fields,field_description:mes_eam.field_eam_oee_batch_wizard__create_date model:ir.model.fields,field_description:mes_eam.field_eam_oee_downtime__create_date model:ir.model.fields,field_description:mes_eam.field_eam_oee_import_wizard__create_date model:ir.model.fields,field_description:mes_eam.field_eam_oee_record__create_date model:ir.model.fields,field_description:mes_eam.field_eam_plan_config__create_date model:ir.model.fields,field_description:mes_eam.field_eam_plan_generation_log__create_date model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__create_date model:ir.model.fields,field_description:mes_eam.field_eam_spare_part_line__create_date model:ir.model.fields,field_description:mes_eam.field_mes_downtime_log__create_date model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_aging_record__create_date model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_record__create_date model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_zone__create_date model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_record__create_date model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_zone__create_date model_terms:ir.ui.view,arch_db:mes_eam.view_aging_record_list model_terms:ir.ui.view,arch_db:mes_eam.view_reflow_record_list model_terms:ir.ui.view,arch_db:mes_eam.view_wave_record_list model:ir.model.fields,field_description:mes_eam.field_eam_pm_line__create_date model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan_item__create_date model:ir.model.fields,field_description:mes_eam.field_eam_pm_template__create_date model:ir.model.fields,field_description:mes_eam.field_eam_pm_template_item__create_date model:ir.model.fields,field_description:mes_eam.field_maintenance_request_complete_wizard__create_date
 msgid "Created on"
 msgstr "创建时间"
 
@@ -826,12 +825,6 @@ msgid "Daily Checks Count"
 msgstr "日常点检数"
 
 #. module: mes_eam
-#. odoo-python
-#: code:addons/mes_eam/models/maintenance_equipment.py:0
-msgid "Daily check required: equipment %(name)s has not passed the %(shift)s shift daily check for %(date)s."
-msgstr "需要日常点检：设备 %(name)s 尚未通过 %(date)s %(shift)s 班次的日常点检。"
-
-#. module: mes_eam
 #: model:ir.model.fields,field_description:mes_eam.field_eam_oee_batch_wizard__date model:ir.model.fields,field_description:mes_eam.field_eam_oee_record__date model_terms:ir.ui.view,arch_db:mes_eam.eam_daily_check_view_search model_terms:ir.ui.view,arch_db:mes_eam.eam_oee_record_view_search
 msgid "Date"
 msgstr "日期"
@@ -877,7 +870,7 @@ msgid "Dimensions (cm)"
 msgstr "外形尺寸（cm）"
 
 #. module: mes_eam
-#: model:ir.model.fields,field_description:mes_eam.field_eam_cal_plan__display_name model:ir.model.fields,field_description:mes_eam.field_eam_cal_task__display_name model:ir.model.fields,field_description:mes_eam.field_eam_calibration_record__display_name model:ir.model.fields,field_description:mes_eam.field_eam_check_plan__display_name model:ir.model.fields,field_description:mes_eam.field_eam_daily_check__display_name model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__display_name model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template__display_name model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template_item__display_name model:ir.model.fields,field_description:mes_eam.field_eam_doc_sync_wizard__display_name model:ir.model.fields,field_description:mes_eam.field_eam_doc_type__display_name model:ir.model.fields,field_description:mes_eam.field_eam_equipment_document__display_name model:ir.model.fields,field_description:mes_eam.field_eam_knowledge__display_name model:ir.model.fields,field_description:mes_eam.field_eam_knowledge_step__display_name model:ir.model.fields,field_description:mes_eam.field_eam_location__display_name model:ir.model.fields,field_description:mes_eam.field_eam_manufacturer__display_name model:ir.model.fields,field_description:mes_eam.field_eam_oee_batch_line__display_name model:ir.model.fields,field_description:mes_eam.field_eam_oee_batch_wizard__display_name model:ir.model.fields,field_description:mes_eam.field_eam_oee_downtime__display_name model:ir.model.fields,field_description:mes_eam.field_eam_oee_import_wizard__display_name model:ir.model.fields,field_description:mes_eam.field_eam_oee_record__display_name model:ir.model.fields,field_description:mes_eam.field_eam_plan_config__display_name model:ir.model.fields,field_description:mes_eam.field_eam_plan_generation_log__display_name model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__display_name model:ir.model.fields,field_description:mes_eam.field_eam_spare_part_line__display_name model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__display_name model:ir.model.fields,field_description:mes_eam.field_maintenance_request__display_name model:ir.model.fields,field_description:mes_eam.field_mes_downtime_log__display_name model:ir.model.fields,field_description:mes_eam.field_mes_test_record__display_name model:ir.model.fields,field_description:mes_eam.field_mes_work_report__display_name model:ir.model.fields,field_description:mes_eam.field_mrp_workcenter__display_name model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_aging_record__display_name model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_record__display_name model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_zone__display_name model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_record__display_name model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_zone__display_name model:ir.model.fields,field_description:mes_eam.field_stock_picking__display_name model:ir.model.fields,field_description:mes_eam.field_eam_pm_line__display_name model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan_item__display_name model:ir.model.fields,field_description:mes_eam.field_eam_pm_template__display_name model:ir.model.fields,field_description:mes_eam.field_eam_pm_template_item__display_name
+#: model:ir.model.fields,field_description:mes_eam.field_eam_cal_plan__display_name model:ir.model.fields,field_description:mes_eam.field_eam_cal_task__display_name model:ir.model.fields,field_description:mes_eam.field_eam_calibration_record__display_name model:ir.model.fields,field_description:mes_eam.field_eam_check_plan__display_name model:ir.model.fields,field_description:mes_eam.field_eam_daily_check__display_name model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__display_name model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template__display_name model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template_item__display_name model:ir.model.fields,field_description:mes_eam.field_eam_doc_sync_wizard__display_name model:ir.model.fields,field_description:mes_eam.field_eam_doc_type__display_name model:ir.model.fields,field_description:mes_eam.field_eam_equipment_document__display_name model:ir.model.fields,field_description:mes_eam.field_eam_knowledge__display_name model:ir.model.fields,field_description:mes_eam.field_eam_knowledge_step__display_name model:ir.model.fields,field_description:mes_eam.field_eam_location__display_name model:ir.model.fields,field_description:mes_eam.field_eam_manufacturer__display_name model:ir.model.fields,field_description:mes_eam.field_eam_oee_batch_line__display_name model:ir.model.fields,field_description:mes_eam.field_eam_oee_batch_wizard__display_name model:ir.model.fields,field_description:mes_eam.field_eam_oee_downtime__display_name model:ir.model.fields,field_description:mes_eam.field_eam_oee_import_wizard__display_name model:ir.model.fields,field_description:mes_eam.field_eam_oee_record__display_name model:ir.model.fields,field_description:mes_eam.field_eam_plan_config__display_name model:ir.model.fields,field_description:mes_eam.field_eam_plan_generation_log__display_name model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__display_name model:ir.model.fields,field_description:mes_eam.field_eam_spare_part_line__display_name model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__display_name model:ir.model.fields,field_description:mes_eam.field_maintenance_request__display_name model:ir.model.fields,field_description:mes_eam.field_mes_downtime_log__display_name model:ir.model.fields,field_description:mes_eam.field_mes_test_record__display_name model:ir.model.fields,field_description:mes_eam.field_mes_work_report__display_name model:ir.model.fields,field_description:mes_eam.field_mrp_workcenter__display_name model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_aging_record__display_name model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_record__display_name model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_zone__display_name model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_record__display_name model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_zone__display_name model:ir.model.fields,field_description:mes_eam.field_stock_picking__display_name model:ir.model.fields,field_description:mes_eam.field_eam_pm_line__display_name model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan_item__display_name model:ir.model.fields,field_description:mes_eam.field_eam_pm_template__display_name model:ir.model.fields,field_description:mes_eam.field_eam_pm_template_item__display_name model:ir.model.fields,field_description:mes_eam.field_maintenance_request_complete_wizard__display_name
 msgid "Display Name"
 msgstr "显示名称"
 
@@ -1097,36 +1090,6 @@ msgid "Equipment"
 msgstr "设备"
 
 #. module: mes_eam
-#. odoo-python
-#: code:addons/mes_eam/models/maintenance_equipment.py:0
-msgid "Equipment %(name)s is locked due to expired calibration (due %(due)s). Complete recalibration before operating."
-msgstr "设备 %(name)s 因计量校准过期（到期日 %(due)s）已被锁定，请先完成重新校准后再操作。"
-
-#. module: mes_eam
-#. odoo-python
-#: code:addons/mes_eam/models/maintenance_equipment.py:0
-msgid "Equipment %s is currently under breakdown repair."
-msgstr "设备 %s 当前正在故障维修中。"
-
-#. module: mes_eam
-#. odoo-python
-#: code:addons/mes_eam/models/maintenance_equipment.py:0
-msgid "Equipment %s is currently under preventive maintenance."
-msgstr "设备 %s 当前正在执行预防性维护（PM）。"
-
-#. module: mes_eam
-#. odoo-python
-#: code:addons/mes_eam/models/maintenance_equipment.py:0
-msgid "Equipment %s is locked due to overdue preventive maintenance (PM)."
-msgstr "设备 %s 因预防性维护（PM）超期已被锁定。"
-
-#. module: mes_eam
-#. odoo-python
-#: code:addons/mes_eam/models/maintenance_equipment.py:0
-msgid "Equipment %s is scrapped and cannot be used."
-msgstr "设备 %s 已报废，无法使用。"
-
-#. module: mes_eam
 #: model:ir.ui.menu,name:mes_eam.mes_eam_menu_root
 msgid "Equipment & EAM"
 msgstr "设备与 EAM"
@@ -1314,7 +1277,7 @@ msgid "Factory Serial Number"
 msgstr "出厂编号"
 
 #. module: mes_eam
-#: model:ir.model.fields.selection,name:mes_eam.selection__eam_daily_check_line__result__fail model_terms:ir.ui.view,arch_db:mes_eam.eam_calibration_record_view_search model:ir.model.fields.selection,name:mes_eam.selection__eam_pm_line__result__fail
+#: model:ir.model.fields.selection,name:mes_eam.selection__eam_daily_check_line__result__fail model_terms:ir.ui.view,arch_db:mes_eam.eam_calibration_record_view_search
 msgid "Fail"
 msgstr "不合格"
 
@@ -1444,7 +1407,7 @@ msgid "How to prevent it"
 msgstr "如何预防"
 
 #. module: mes_eam
-#: model:ir.model.fields,field_description:mes_eam.field_eam_cal_plan__id model:ir.model.fields,field_description:mes_eam.field_eam_cal_task__id model:ir.model.fields,field_description:mes_eam.field_eam_calibration_record__id model:ir.model.fields,field_description:mes_eam.field_eam_check_plan__id model:ir.model.fields,field_description:mes_eam.field_eam_daily_check__id model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__id model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template__id model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template_item__id model:ir.model.fields,field_description:mes_eam.field_eam_doc_sync_wizard__id model:ir.model.fields,field_description:mes_eam.field_eam_doc_type__id model:ir.model.fields,field_description:mes_eam.field_eam_equipment_document__id model:ir.model.fields,field_description:mes_eam.field_eam_knowledge__id model:ir.model.fields,field_description:mes_eam.field_eam_knowledge_step__id model:ir.model.fields,field_description:mes_eam.field_eam_location__id model:ir.model.fields,field_description:mes_eam.field_eam_manufacturer__id model:ir.model.fields,field_description:mes_eam.field_eam_oee_batch_line__id model:ir.model.fields,field_description:mes_eam.field_eam_oee_batch_wizard__id model:ir.model.fields,field_description:mes_eam.field_eam_oee_downtime__id model:ir.model.fields,field_description:mes_eam.field_eam_oee_import_wizard__id model:ir.model.fields,field_description:mes_eam.field_eam_oee_record__id model:ir.model.fields,field_description:mes_eam.field_eam_plan_config__id model:ir.model.fields,field_description:mes_eam.field_eam_plan_generation_log__id model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__id model:ir.model.fields,field_description:mes_eam.field_eam_spare_part_line__id model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__id model:ir.model.fields,field_description:mes_eam.field_maintenance_request__id model:ir.model.fields,field_description:mes_eam.field_mes_downtime_log__id model:ir.model.fields,field_description:mes_eam.field_mes_test_record__id model:ir.model.fields,field_description:mes_eam.field_mes_work_report__id model:ir.model.fields,field_description:mes_eam.field_mrp_workcenter__id model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_aging_record__id model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_record__id model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_zone__id model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_record__id model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_zone__id model:ir.model.fields,field_description:mes_eam.field_stock_picking__id model:ir.model.fields,field_description:mes_eam.field_eam_pm_line__id model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan_item__id model:ir.model.fields,field_description:mes_eam.field_eam_pm_template__id model:ir.model.fields,field_description:mes_eam.field_eam_pm_template_item__id
+#: model:ir.model.fields,field_description:mes_eam.field_eam_cal_plan__id model:ir.model.fields,field_description:mes_eam.field_eam_cal_task__id model:ir.model.fields,field_description:mes_eam.field_eam_calibration_record__id model:ir.model.fields,field_description:mes_eam.field_eam_check_plan__id model:ir.model.fields,field_description:mes_eam.field_eam_daily_check__id model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__id model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template__id model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template_item__id model:ir.model.fields,field_description:mes_eam.field_eam_doc_sync_wizard__id model:ir.model.fields,field_description:mes_eam.field_eam_doc_type__id model:ir.model.fields,field_description:mes_eam.field_eam_equipment_document__id model:ir.model.fields,field_description:mes_eam.field_eam_knowledge__id model:ir.model.fields,field_description:mes_eam.field_eam_knowledge_step__id model:ir.model.fields,field_description:mes_eam.field_eam_location__id model:ir.model.fields,field_description:mes_eam.field_eam_manufacturer__id model:ir.model.fields,field_description:mes_eam.field_eam_oee_batch_line__id model:ir.model.fields,field_description:mes_eam.field_eam_oee_batch_wizard__id model:ir.model.fields,field_description:mes_eam.field_eam_oee_downtime__id model:ir.model.fields,field_description:mes_eam.field_eam_oee_import_wizard__id model:ir.model.fields,field_description:mes_eam.field_eam_oee_record__id model:ir.model.fields,field_description:mes_eam.field_eam_plan_config__id model:ir.model.fields,field_description:mes_eam.field_eam_plan_generation_log__id model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__id model:ir.model.fields,field_description:mes_eam.field_eam_spare_part_line__id model:ir.model.fields,field_description:mes_eam.field_maintenance_equipment__id model:ir.model.fields,field_description:mes_eam.field_maintenance_request__id model:ir.model.fields,field_description:mes_eam.field_mes_downtime_log__id model:ir.model.fields,field_description:mes_eam.field_mes_test_record__id model:ir.model.fields,field_description:mes_eam.field_mes_work_report__id model:ir.model.fields,field_description:mes_eam.field_mrp_workcenter__id model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_aging_record__id model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_record__id model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_zone__id model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_record__id model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_zone__id model:ir.model.fields,field_description:mes_eam.field_stock_picking__id model:ir.model.fields,field_description:mes_eam.field_eam_pm_line__id model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan_item__id model:ir.model.fields,field_description:mes_eam.field_eam_pm_template__id model:ir.model.fields,field_description:mes_eam.field_eam_pm_template_item__id model:ir.model.fields,field_description:mes_eam.field_maintenance_request_complete_wizard__id
 msgid "ID"
 msgstr "ID"
 
@@ -1489,7 +1452,7 @@ msgid "Initial Calibration Date"
 msgstr "初始校准日期"
 
 #. module: mes_eam
-#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__value_type model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template_item__value_type model:ir.model.fields,field_description:mes_eam.field_eam_pm_template_item__value_type model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan_item__value_type model:ir.model.fields,field_description:mes_eam.field_eam_pm_line__value_type
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__value_type model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template_item__value_type
 msgid "Input Type"
 msgstr "录入类型"
 
@@ -1655,12 +1618,12 @@ msgid "Last Task"
 msgstr "最近任务"
 
 #. module: mes_eam
-#: model:ir.model.fields,field_description:mes_eam.field_eam_cal_plan__write_uid model:ir.model.fields,field_description:mes_eam.field_eam_cal_task__write_uid model:ir.model.fields,field_description:mes_eam.field_eam_calibration_record__write_uid model:ir.model.fields,field_description:mes_eam.field_eam_check_plan__write_uid model:ir.model.fields,field_description:mes_eam.field_eam_daily_check__write_uid model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__write_uid model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template__write_uid model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template_item__write_uid model:ir.model.fields,field_description:mes_eam.field_eam_doc_sync_wizard__write_uid model:ir.model.fields,field_description:mes_eam.field_eam_doc_type__write_uid model:ir.model.fields,field_description:mes_eam.field_eam_equipment_document__write_uid model:ir.model.fields,field_description:mes_eam.field_eam_knowledge__write_uid model:ir.model.fields,field_description:mes_eam.field_eam_knowledge_step__write_uid model:ir.model.fields,field_description:mes_eam.field_eam_location__write_uid model:ir.model.fields,field_description:mes_eam.field_eam_manufacturer__write_uid model:ir.model.fields,field_description:mes_eam.field_eam_oee_batch_line__write_uid model:ir.model.fields,field_description:mes_eam.field_eam_oee_batch_wizard__write_uid model:ir.model.fields,field_description:mes_eam.field_eam_oee_downtime__write_uid model:ir.model.fields,field_description:mes_eam.field_eam_oee_import_wizard__write_uid model:ir.model.fields,field_description:mes_eam.field_eam_oee_record__write_uid model:ir.model.fields,field_description:mes_eam.field_eam_plan_config__write_uid model:ir.model.fields,field_description:mes_eam.field_eam_plan_generation_log__write_uid model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__write_uid model:ir.model.fields,field_description:mes_eam.field_eam_spare_part_line__write_uid model:ir.model.fields,field_description:mes_eam.field_mes_downtime_log__write_uid model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_aging_record__write_uid model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_record__write_uid model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_zone__write_uid model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_record__write_uid model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_zone__write_uid model:ir.model.fields,field_description:mes_eam.field_eam_pm_line__write_uid model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan_item__write_uid model:ir.model.fields,field_description:mes_eam.field_eam_pm_template__write_uid model:ir.model.fields,field_description:mes_eam.field_eam_pm_template_item__write_uid
+#: model:ir.model.fields,field_description:mes_eam.field_eam_cal_plan__write_uid model:ir.model.fields,field_description:mes_eam.field_eam_cal_task__write_uid model:ir.model.fields,field_description:mes_eam.field_eam_calibration_record__write_uid model:ir.model.fields,field_description:mes_eam.field_eam_check_plan__write_uid model:ir.model.fields,field_description:mes_eam.field_eam_daily_check__write_uid model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__write_uid model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template__write_uid model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template_item__write_uid model:ir.model.fields,field_description:mes_eam.field_eam_doc_sync_wizard__write_uid model:ir.model.fields,field_description:mes_eam.field_eam_doc_type__write_uid model:ir.model.fields,field_description:mes_eam.field_eam_equipment_document__write_uid model:ir.model.fields,field_description:mes_eam.field_eam_knowledge__write_uid model:ir.model.fields,field_description:mes_eam.field_eam_knowledge_step__write_uid model:ir.model.fields,field_description:mes_eam.field_eam_location__write_uid model:ir.model.fields,field_description:mes_eam.field_eam_manufacturer__write_uid model:ir.model.fields,field_description:mes_eam.field_eam_oee_batch_line__write_uid model:ir.model.fields,field_description:mes_eam.field_eam_oee_batch_wizard__write_uid model:ir.model.fields,field_description:mes_eam.field_eam_oee_downtime__write_uid model:ir.model.fields,field_description:mes_eam.field_eam_oee_import_wizard__write_uid model:ir.model.fields,field_description:mes_eam.field_eam_oee_record__write_uid model:ir.model.fields,field_description:mes_eam.field_eam_plan_config__write_uid model:ir.model.fields,field_description:mes_eam.field_eam_plan_generation_log__write_uid model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__write_uid model:ir.model.fields,field_description:mes_eam.field_eam_spare_part_line__write_uid model:ir.model.fields,field_description:mes_eam.field_mes_downtime_log__write_uid model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_aging_record__write_uid model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_record__write_uid model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_zone__write_uid model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_record__write_uid model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_zone__write_uid model:ir.model.fields,field_description:mes_eam.field_eam_pm_line__write_uid model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan_item__write_uid model:ir.model.fields,field_description:mes_eam.field_eam_pm_template__write_uid model:ir.model.fields,field_description:mes_eam.field_eam_pm_template_item__write_uid model:ir.model.fields,field_description:mes_eam.field_maintenance_request_complete_wizard__write_uid
 msgid "Last Updated by"
 msgstr "最后更新人"
 
 #. module: mes_eam
-#: model:ir.model.fields,field_description:mes_eam.field_eam_cal_plan__write_date model:ir.model.fields,field_description:mes_eam.field_eam_cal_task__write_date model:ir.model.fields,field_description:mes_eam.field_eam_calibration_record__write_date model:ir.model.fields,field_description:mes_eam.field_eam_check_plan__write_date model:ir.model.fields,field_description:mes_eam.field_eam_daily_check__write_date model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__write_date model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template__write_date model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template_item__write_date model:ir.model.fields,field_description:mes_eam.field_eam_doc_sync_wizard__write_date model:ir.model.fields,field_description:mes_eam.field_eam_doc_type__write_date model:ir.model.fields,field_description:mes_eam.field_eam_equipment_document__write_date model:ir.model.fields,field_description:mes_eam.field_eam_knowledge__write_date model:ir.model.fields,field_description:mes_eam.field_eam_knowledge_step__write_date model:ir.model.fields,field_description:mes_eam.field_eam_location__write_date model:ir.model.fields,field_description:mes_eam.field_eam_manufacturer__write_date model:ir.model.fields,field_description:mes_eam.field_eam_oee_batch_line__write_date model:ir.model.fields,field_description:mes_eam.field_eam_oee_batch_wizard__write_date model:ir.model.fields,field_description:mes_eam.field_eam_oee_downtime__write_date model:ir.model.fields,field_description:mes_eam.field_eam_oee_import_wizard__write_date model:ir.model.fields,field_description:mes_eam.field_eam_oee_record__write_date model:ir.model.fields,field_description:mes_eam.field_eam_plan_config__write_date model:ir.model.fields,field_description:mes_eam.field_eam_plan_generation_log__write_date model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__write_date model:ir.model.fields,field_description:mes_eam.field_eam_spare_part_line__write_date model:ir.model.fields,field_description:mes_eam.field_mes_downtime_log__write_date model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_aging_record__write_date model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_record__write_date model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_zone__write_date model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_record__write_date model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_zone__write_date model:ir.model.fields,field_description:mes_eam.field_eam_pm_line__write_date model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan_item__write_date model:ir.model.fields,field_description:mes_eam.field_eam_pm_template__write_date model:ir.model.fields,field_description:mes_eam.field_eam_pm_template_item__write_date
+#: model:ir.model.fields,field_description:mes_eam.field_eam_cal_plan__write_date model:ir.model.fields,field_description:mes_eam.field_eam_cal_task__write_date model:ir.model.fields,field_description:mes_eam.field_eam_calibration_record__write_date model:ir.model.fields,field_description:mes_eam.field_eam_check_plan__write_date model:ir.model.fields,field_description:mes_eam.field_eam_daily_check__write_date model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__write_date model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template__write_date model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template_item__write_date model:ir.model.fields,field_description:mes_eam.field_eam_doc_sync_wizard__write_date model:ir.model.fields,field_description:mes_eam.field_eam_doc_type__write_date model:ir.model.fields,field_description:mes_eam.field_eam_equipment_document__write_date model:ir.model.fields,field_description:mes_eam.field_eam_knowledge__write_date model:ir.model.fields,field_description:mes_eam.field_eam_knowledge_step__write_date model:ir.model.fields,field_description:mes_eam.field_eam_location__write_date model:ir.model.fields,field_description:mes_eam.field_eam_manufacturer__write_date model:ir.model.fields,field_description:mes_eam.field_eam_oee_batch_line__write_date model:ir.model.fields,field_description:mes_eam.field_eam_oee_batch_wizard__write_date model:ir.model.fields,field_description:mes_eam.field_eam_oee_downtime__write_date model:ir.model.fields,field_description:mes_eam.field_eam_oee_import_wizard__write_date model:ir.model.fields,field_description:mes_eam.field_eam_oee_record__write_date model:ir.model.fields,field_description:mes_eam.field_eam_plan_config__write_date model:ir.model.fields,field_description:mes_eam.field_eam_plan_generation_log__write_date model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan__write_date model:ir.model.fields,field_description:mes_eam.field_eam_spare_part_line__write_date model:ir.model.fields,field_description:mes_eam.field_mes_downtime_log__write_date model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_aging_record__write_date model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_record__write_date model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_reflow_zone__write_date model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_record__write_date model:ir.model.fields,field_description:mes_eam.field_sn_wsd_device_wave_zone__write_date model:ir.model.fields,field_description:mes_eam.field_eam_pm_line__write_date model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan_item__write_date model:ir.model.fields,field_description:mes_eam.field_eam_pm_template__write_date model:ir.model.fields,field_description:mes_eam.field_eam_pm_template_item__write_date model:ir.model.fields,field_description:mes_eam.field_maintenance_request_complete_wizard__write_date
 msgid "Last Updated on"
 msgstr "最后更新时间"
 
@@ -1846,7 +1809,7 @@ msgid "Material Specification"
 msgstr "规格型号"
 
 #. module: mes_eam
-#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__max_val model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template_item__max_val model:ir.model.fields,field_description:mes_eam.field_eam_pm_template_item__max_val model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan_item__max_val model:ir.model.fields,field_description:mes_eam.field_eam_pm_line__max_val
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__max_val model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template_item__max_val
 msgid "Max Value"
 msgstr "最大值"
 
@@ -1861,7 +1824,7 @@ msgid "Mean Time To Repair in minutes from closed corrective maintenance request
 msgstr "基于已关闭故障维修请求计算的平均修复时间（分钟）。"
 
 #. module: mes_eam
-#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__measured_val model:ir.model.fields,field_description:mes_eam.field_eam_pm_line__measured_val
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__measured_val
 msgid "Measured Value"
 msgstr "实测值"
 
@@ -1911,18 +1874,12 @@ msgid "Metrology Instrument"
 msgstr "计量器具"
 
 #. module: mes_eam
-#. odoo-python
-#: code:addons/mes_eam/models/maintenance_equipment.py:0
-msgid "Metrology instrument %(name)s calibration expired on %(due)s and is now locked."
-msgstr "计量器具 %(name)s 的校准已于 %(due)s 过期，现已锁定。"
-
-#. module: mes_eam
 #: model:ir.model.fields.selection,name:mes_eam.selection__eam_daily_check__shift__mid model:ir.model.fields.selection,name:mes_eam.selection__maintenance_equipment__last_daily_check_shift__mid model:ir.model.fields.selection,name:mes_eam.selection__mrp_workcenter__current_shift__mid
 msgid "Mid Shift"
 msgstr "中班"
 
 #. module: mes_eam
-#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__min_val model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template_item__min_val model:ir.model.fields,field_description:mes_eam.field_eam_pm_template_item__min_val model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan_item__min_val model:ir.model.fields,field_description:mes_eam.field_eam_pm_line__min_val
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__min_val model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template_item__min_val
 msgid "Min Value"
 msgstr "最小值"
 
@@ -1943,7 +1900,7 @@ msgid "Equipment Model"
 msgstr "设备型号"
 
 #. module: mes_eam
-#: model:ir.model.fields,help:mes_eam.field_maintenance_equipment__model
+#: model:ir.model.fields,help:mes_eam.field_maintenance_equipment__model model:ir.model.fields,help:mes_eam.field_maintenance_request__equipment_model
 msgid "Model or specification of the equipment."
 msgstr "设备的型号或规格。"
 
@@ -2059,7 +2016,7 @@ msgid "Number of messages with delivery error"
 msgstr "发送失败的消息数"
 
 #. module: mes_eam
-#: model:ir.model.fields.selection,name:mes_eam.selection__eam_daily_check_line__value_type__numeric model:ir.model.fields.selection,name:mes_eam.selection__eam_daily_check_template_item__value_type__numeric model:ir.model.fields.selection,name:mes_eam.selection__eam_pm_template_item__value_type__numeric model:ir.model.fields.selection,name:mes_eam.selection__eam_pm_plan_item__value_type__numeric model:ir.model.fields.selection,name:mes_eam.selection__eam_pm_line__value_type__numeric
+#: model:ir.model.fields.selection,name:mes_eam.selection__eam_daily_check_line__value_type__numeric model:ir.model.fields.selection,name:mes_eam.selection__eam_daily_check_template_item__value_type__numeric
 msgid "Numeric Range"
 msgstr "数值范围"
 
@@ -2253,7 +2210,7 @@ msgid "Partial"
 msgstr "部分成功"
 
 #. module: mes_eam
-#: model:ir.model.fields.selection,name:mes_eam.selection__eam_daily_check_line__result__pass model_terms:ir.ui.view,arch_db:mes_eam.eam_calibration_record_view_search model:ir.model.fields.selection,name:mes_eam.selection__eam_pm_line__result__pass
+#: model:ir.model.fields.selection,name:mes_eam.selection__eam_daily_check_line__result__pass model_terms:ir.ui.view,arch_db:mes_eam.eam_calibration_record_view_search
 msgid "Pass"
 msgstr "合格"
 
@@ -2263,7 +2220,7 @@ msgid "Pass (Qualified)"
 msgstr "合格（通过）"
 
 #. module: mes_eam
-#: model:ir.model.fields.selection,name:mes_eam.selection__eam_daily_check_line__value_type__pass_fail model:ir.model.fields.selection,name:mes_eam.selection__eam_daily_check_template_item__value_type__pass_fail model:ir.model.fields.selection,name:mes_eam.selection__eam_pm_template_item__value_type__pass_fail model:ir.model.fields.selection,name:mes_eam.selection__eam_pm_plan_item__value_type__pass_fail model:ir.model.fields.selection,name:mes_eam.selection__eam_pm_line__value_type__pass_fail
+#: model:ir.model.fields.selection,name:mes_eam.selection__eam_daily_check_line__value_type__pass_fail model:ir.model.fields.selection,name:mes_eam.selection__eam_daily_check_template_item__value_type__pass_fail
 msgid "Pass / Fail"
 msgstr "合格 / 不合格"
 
@@ -2273,7 +2230,7 @@ msgid "Passed"
 msgstr "已通过"
 
 #. module: mes_eam
-#: model:ir.model.fields.selection,name:mes_eam.selection__eam_cal_task__state__pending model:ir.model.fields.selection,name:mes_eam.selection__eam_daily_check_line__result__pending model:ir.model.fields.selection,name:mes_eam.selection__eam_spare_part_line__state__draft model_terms:ir.ui.view,arch_db:mes_eam.eam_cal_task_view_search model:ir.model.fields.selection,name:mes_eam.selection__eam_pm_line__result__pending
+#: model:ir.model.fields.selection,name:mes_eam.selection__eam_cal_task__state__pending model:ir.model.fields.selection,name:mes_eam.selection__eam_daily_check_line__result__pending model:ir.model.fields.selection,name:mes_eam.selection__eam_spare_part_line__state__draft model_terms:ir.ui.view,arch_db:mes_eam.eam_cal_task_view_search
 msgid "Pending"
 msgstr "待处理"
 
@@ -2469,7 +2426,7 @@ msgid "Repair Duration (min)"
 msgstr "维修时长（分钟）"
 
 #. module: mes_eam
-#: model:ir.model.fields,field_description:mes_eam.field_maintenance_request__repair_end_time
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_request__repair_end_time model:ir.model.fields,field_description:mes_eam.field_maintenance_request_complete_wizard__end_time
 msgid "Repair End Time"
 msgstr "维修结束时间"
 
@@ -2519,7 +2476,7 @@ msgid "Responsible"
 msgstr "负责人"
 
 #. module: mes_eam
-#: model:ir.model.fields,field_description:mes_eam.field_eam_cal_task__result model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__result model:ir.model.fields,field_description:mes_eam.field_eam_pm_line__result
+#: model:ir.model.fields,field_description:mes_eam.field_eam_cal_task__result model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__result
 msgid "Result"
 msgstr "结果"
 
@@ -3025,12 +2982,12 @@ msgid "Unified material specification / 规格型号 (Kingdee FSpecification), s
 msgstr "统一物料规格 / 规格型号（对应金蝶 FSpecification），在所有引用产品处与物料编码一同显示。"
 
 #. module: mes_eam
-#: model:ir.model.fields,help:mes_eam.field_eam_oee_record__equipment_code model:ir.model.fields,help:mes_eam.field_maintenance_equipment__equipment_code
+#: model:ir.model.fields,help:mes_eam.field_eam_oee_record__equipment_code model:ir.model.fields,help:mes_eam.field_maintenance_equipment__equipment_code model:ir.model.fields,help:mes_eam.field_maintenance_request__equipment_code
 msgid "Unique code used by shopfloor terminals and test benches."
 msgstr "车间终端和测试治具使用的唯一编码。"
 
 #. module: mes_eam
-#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__uom model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template_item__uom model:ir.model.fields,field_description:mes_eam.field_eam_spare_part_line__uom_id model:ir.model.fields,field_description:mes_eam.field_eam_pm_template_item__uom model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan_item__uom model:ir.model.fields,field_description:mes_eam.field_eam_pm_line__uom
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__uom model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_template_item__uom model:ir.model.fields,field_description:mes_eam.field_eam_spare_part_line__uom_id
 msgid "Unit"
 msgstr "单品"
 
@@ -3055,7 +3012,7 @@ msgid "Valid"
 msgstr "有效"
 
 #. module: mes_eam
-#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__has_measured_val model:ir.model.fields,field_description:mes_eam.field_eam_pm_line__has_measured_val
+#: model:ir.model.fields,field_description:mes_eam.field_eam_daily_check_line__has_measured_val
 msgid "Value Entered"
 msgstr "录入值"
 
@@ -3191,12 +3148,6 @@ msgid "[PM] %(plan)s - %(eq)s"
 msgstr "[PM] %(plan)s - %(eq)s"
 
 #. module: mes_eam
-#. odoo-python
-#: code:addons/mes_eam/models/maintenance_equipment.py:0
-msgid "current"
-msgstr "当前"
-
-#. module: mes_eam
 #: model_terms:ir.ui.view,arch_db:mes_eam.eam_knowledge_view_form
 msgid "e.g. Feeder jam on the mounter"
 msgstr "例如：贴片机飞达卡料"
@@ -3273,14 +3224,12 @@ msgid "PM Item Templates"
 msgstr "保养项目模板"
 
 #. module: mes_eam
-#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_template_item__check_method
-#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan_item__check_method
-#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_line__check_method
+#: model:ir.model.fields,field_description:mes_eam.field_eam_pm_template_item__check_method model:ir.model.fields,field_description:mes_eam.field_eam_pm_plan_item__check_method model:ir.model.fields,field_description:mes_eam.field_eam_pm_line__check_method
 msgid "PM Method"
 msgstr "保养方法"
 
 #. module: mes_eam
-#: model:ir.model.fields,help:mes_eam.field_eam_pm_line__result model:ir.model.fields,help:mes_eam.field_eam_daily_check_line__result
+#: model:ir.model.fields,help:mes_eam.field_eam_daily_check_line__result
 msgid "Defaults to Pass: operators only mark the items that fail."
 msgstr "默认为合格：操作工只需标记不合格的项目。"
 
@@ -3355,3 +3304,50 @@ msgstr "设备 %s 正在故障维修中。"
 #: code:addons/mes_eam/models/maintenance_equipment.py:0
 msgid "设备 %s 正在预防性维护保养中。"
 msgstr "设备 %s 正在预防性维护保养中。"
+
+#. module: mes_eam
+#. odoo-python
+#: code:addons/mes_eam/models/maintenance_complete_wizard.py:0
+msgid "%(count)s maintenance request(s) completed."
+msgstr "已完成 %(count)s 张维护请求。"
+
+#. module: mes_eam
+#: model_terms:ir.ui.view,arch_db:mes_eam.maintenance_request_complete_wizard_view_form
+msgid "Complete"
+msgstr "完成"
+
+#. module: mes_eam
+#: model:ir.model,name:mes_eam.model_maintenance_request_complete_wizard model_terms:ir.ui.view,arch_db:mes_eam.maintenance_request_complete_wizard_view_form
+msgid "Complete Maintenance Requests"
+msgstr "批量完成维护请求"
+
+#. module: mes_eam
+#. odoo-python
+#: code:addons/mes_eam/models/maintenance_complete_wizard.py:0
+msgid "None of the selected requests is open."
+msgstr "所选请求都不是待处理状态。"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_request_complete_wizard__request_count
+msgid "Request Count"
+msgstr "请求数"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_request_complete_wizard__request_ids
+msgid "Requests"
+msgstr "维护请求"
+
+#. module: mes_eam
+#: model:ir.model.fields,help:mes_eam.field_maintenance_request_complete_wizard__user_id
+msgid "Set as technician on every request before completing it. Leave empty to keep each request's own technician."
+msgstr "完成前把每张请求的技术员设为此人；留空则保留各自原技术员。"
+
+#. module: mes_eam
+#: model:ir.model.fields,field_description:mes_eam.field_maintenance_request_complete_wizard__user_id
+msgid "Technician"
+msgstr "技术员"
+
+#. module: mes_eam
+#: model_terms:ir.ui.view,arch_db:mes_eam.maintenance_request_complete_wizard_view_form
+msgid "open request(s) will be moved to the done stage."
+msgstr "张待处理请求将移到已完成阶段。"

@@ -79,3 +79,4 @@ access_eam_pm_plan_item_maint,eam.pm.plan.item maint,model_eam_pm_plan_item,main
 access_eam_pm_line_user,eam.pm.line user,model_eam_pm_line,mes_core.mes_core_group_user,1,1,1,0
 access_eam_pm_line_manager,eam.pm.line manager,model_eam_pm_line,mes_core.mes_core_group_manager,1,1,1,1
 access_eam_pm_line_maint,eam.pm.line maint,model_eam_pm_line,maintenance.group_equipment_manager,1,1,1,1
+access_maintenance_request_complete_wizard_user,maintenance.request.complete.wizard user,model_maintenance_request_complete_wizard,base.group_user,1,1,1,1

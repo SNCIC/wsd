@@ -12,6 +12,7 @@ from . import (
     eam_pm_plan,
     eam_plan,
     eam_spare_part,
+    maintenance_complete_wizard,
     maintenance_equipment,
     maintenance_request,
     mes_downtime_log,

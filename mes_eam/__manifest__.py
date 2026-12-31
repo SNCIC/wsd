@@ -2,7 +2,7 @@
 
 {
     'name': 'MES Equipment & Metrology (EAM / TPM)',
-    'version': '19.0.1.2.1',
+    'version': '19.0.1.3.0',
     'category': 'Supply Chain/Manufacturing',
     'summary': 'Daily Check Interlock, Calendar & Counter PM, Breakdown OEE Downtime & Spare Parts, Calibration Expiry Lock',
     'depends': ['mes_core', 'maintenance', 'stock', 'mrp'],
@@ -14,6 +14,7 @@
         'views/maintenance_equipment_views.xml',
         'views/eam_manufacturer_views.xml',
         'views/maintenance_request_views.xml',
+        'views/maintenance_complete_wizard_views.xml',
         'views/eam_daily_check_views.xml',
         'views/eam_pm_plan_views.xml',
         'views/eam_calibration_views.xml',

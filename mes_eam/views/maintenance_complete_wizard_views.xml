@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="maintenance_request_complete_wizard_view_form" model="ir.ui.view">
+        <field name="name">maintenance.request.complete.wizard.form</field>
+        <field name="model">maintenance.request.complete.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Complete Maintenance Requests">
+                <p>
+                    <field name="request_count" class="oe_inline" readonly="1"/>
+                    open request(s) will be moved to the done stage.
+                </p>
+                <group>
+                    <field name="user_id"/>
+                    <field name="end_time"/>
+                </group>
+                <field name="request_ids" readonly="1">
+                    <list>
+                        <field name="name"/>
+                        <field name="equipment_id"/>
+                        <field name="maintenance_type"/>
+                        <field name="schedule_date"/>
+                        <field name="user_id"/>
+                        <field name="stage_id"/>
+                    </list>
+                </field>
+                <footer>
+                    <button name="action_confirm" string="Complete" type="object"
+                            class="btn-primary" data-hotkey="q"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_maintenance_request_complete_wizard" model="ir.actions.act_window">
+        <field name="name">Complete Maintenance</field>
+        <field name="res_model">maintenance.request.complete.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="maintenance_request_view_list_inherit_mes_eam_complete" model="ir.ui.view">
+        <field name="name">maintenance.request.list.inherit.mes.eam.complete</field>
+        <field name="model">maintenance.request</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_request_view_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <header>
+                    <button name="%(action_maintenance_request_complete_wizard)d"
+                            string="Complete Maintenance" type="action" class="btn-primary"/>
+                </header>
+            </xpath>
+        </field>
+    </record>
+</odoo>
