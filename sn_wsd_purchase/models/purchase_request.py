@@ -9,6 +9,11 @@ from odoo.tools import float_compare
 class PurchaseRequestLine(models.Model):
     _inherit = 'purchase.request.line'
 
+    sn_line_number = fields.Integer(
+        string='No.',
+        compute='_compute_sn_line_number',
+        help='Position of the line in its purchase request, counted from 1.',
+    )
     approved_qty = fields.Float(
         string='Approved Quantity',
         digits='Product Unit of Measure',
@@ -268,6 +273,13 @@ class PurchaseRequestLine(models.Model):
         options.append(('done', _('Fully Received')))
         options.extend(cancelled)
         return options
+
+    @api.depends('request_id.line_ids')
+    def _compute_sn_line_number(self):
+        for line in self:
+            siblings = line.request_id.line_ids._ids
+            line.sn_line_number = (
+                siblings.index(line.id) + 1 if line.id in siblings else 0)
 
     @api.depends('sn_sale_order_ids', 'sn_mo_ids')
     def _compute_sn_source_count(self):
